@@ -55,13 +55,26 @@ export function buscarTablaGraficos(rom) {
   }
   const animCaminar = [...usos.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
   const paletas = buscarPaletas(rom);
+  const deMapa = new Set([...paletas.keys()]);
   // Paletas B0xx de Johto, en una serie contigua en Alpha 9.
   for (let o = 0x111149c, tag = 0xb000; o + 8 <= rom.n && rom.u16(o + 4) === tag && rom.esPtr(rom.u32(o)); o += 8, tag++) {
     paletas.set(tag, rom.off(rom.u32(o)));
+    deMapa.add(tag);
   }
-  const r = { tabla, infos, animCaminar, paletas };
+  // Las de los personajes que Quetzal añadió (el Team Rocket, los entrenadores del anime): una tira aparte y larga
+  for (const [tag, o] of buscarPaletasExtra(rom)) if (!paletas.has(tag)) paletas.set(tag, o);
+  const r = { tabla, infos, animCaminar, paletas, deMapa };
   memoTabla.set(rom, r);
   return r;
+}
+
+// La tira de paletas más larga de la ROM: { puntero a 16 colores, u16 etiqueta, u16 0 } una tras otra
+const TIRA_PALETAS = 0x110b2dc;
+function buscarPaletasExtra(rom) {
+  const r = new Map(), vale = (o) => o + 8 <= rom.n && rom.esPtr(rom.u32(o)) && rom.u16(o + 6) === 0;
+  let o = TIRA_PALETAS;
+  while (vale(o)) { if (!r.has(rom.u16(o + 4))) r.set(rom.u16(o + 4), rom.off(rom.u32(o))); o += 8; }
+  return r.size > 1000 ? r : new Map(); // en otra ROM no está ahí
 }
 
 // Movimiento de un NPC (MOVEMENT_TYPE_* de include/constants/event_object_movement.h), simplificado:
@@ -72,13 +85,38 @@ const MIRAR = {
   0x13: [1, 2, 3], 0x14: [1, 2, 4], 0x15: [2, 3, 4], 0x16: [1, 3, 4], 0x17: TODAS, 0x18: TODAS,
 };
 const FIJO = { 0x07: 2, 0x08: 1, 0x09: 3, 0x0A: 4, 0x00: 1 };
+// Los recorridos fijos (MOVEMENT_TYPE_WALK_UP_AND_DOWN... y MOVEMENT_TYPE_WALK_SEQUENCE_*, 0x19 a 0x34): los lados en
+// orden; con dos va y vuelve, con cuatro da la vuelta (cómo se recorren: seguirRecorrido en servidor/npcs.mjs)
+const [AB, AR, IZ, DE] = [1, 2, 3, 4];
+const RECORRIDOS = [
+  [AR, AB], [AB, AR], [IZ, DE], [DE, IZ],
+  [AR, DE, IZ, AB], [DE, IZ, AB, AR], [AB, AR, DE, IZ], [IZ, AB, AR, DE], [AR, IZ, DE, AB], [IZ, DE, AB, AR],
+  [AB, AR, IZ, DE], [DE, AB, AR, IZ], [IZ, AR, AB, DE], [AR, AB, DE, IZ], [DE, IZ, AR, AB], [AB, DE, IZ, AR],
+  [DE, AR, AB, IZ], [AR, AB, IZ, DE], [IZ, DE, AR, AB], [AB, IZ, DE, AR], [AR, IZ, AB, DE], [AB, DE, AR, IZ],
+  [IZ, AB, DE, AR], [DE, AR, IZ, AB], [AR, DE, AB, IZ], [AB, IZ, AR, DE], [IZ, AR, DE, AB], [DE, AB, IZ, AR],
+];
+const IMITA = ['igual', 'contra', 'izquierda', 'derecha']; // MOVEMENT_TYPE_COPY_PLAYER, _OPPOSITE, _COUNTERCLOCKWISE, _CLOCKWISE
+const TROTE = [[0x40, 16], [0x44, 8], [0x48, 4], [0x4D, 32]]; // caminar, trotar, correr y caminar despacio en su sitio
+
+// Lo que movimiento() no dice de esos tipos (campos del NPC): recorrido [lados], vueltas (1 como el reloj, -1 al revés),
+// imita (copia tus pasos; hierba: solo por la hierba alta), trote (cuadros de cada paso en su sitio), disfraz
+export function detalleMovimiento(tipo) {
+  if (tipo === 0x17 || tipo === 0x18) return { vueltas: tipo === 0x18 ? 1 : -1 };
+  if (tipo >= 0x19 && tipo <= 0x34) return { recorrido: RECORRIDOS[tipo - 0x19] };
+  if (tipo >= 0x35 && tipo <= 0x38) return { imita: IMITA[tipo - 0x35] };
+  if (tipo >= 0x3B && tipo <= 0x3E) return { imita: IMITA[tipo - 0x3B], hierba: true };
+  if (tipo === 0x39 || tipo === 0x3A || tipo === 0x3F) return { disfraz: { 0x39: 'arbol', 0x3A: 'monte', 0x3F: 'ceniza' }[tipo] };
+  const t = TROTE.find(([a]) => tipo >= a && tipo < a + 4);
+  return t ? { trote: t[1] } : {};
+}
+
 export function movimiento(tipo) {
   if (FIJO[tipo]) return { mov: 'quieto', dir: FIJO[tipo] };
   if (MIRAR[tipo]) return { mov: 'mirar', dir: MIRAR[tipo][0], dirs: MIRAR[tipo] };
   if (tipo === 0x02) return { mov: 'pasear', dir: 1, dirs: TODAS };
   if (tipo === 0x03 || tipo === 0x04 || tipo === 0x19 || tipo === 0x1A) return { mov: 'pasear', dir: tipo === 0x03 || tipo === 0x19 ? 2 : 1, dirs: [1, 2] };
   if (tipo === 0x05 || tipo === 0x06 || tipo === 0x1B || tipo === 0x1C) return { mov: 'pasear', dir: tipo === 0x05 || tipo === 0x1B ? 3 : 4, dirs: [3, 4] };
-  if (tipo >= 0x1D && tipo <= 0x34) return { mov: 'pasear', dir: 1, dirs: TODAS };
+  if (tipo >= 0x1D && tipo <= 0x34) return { mov: 'pasear', dir: RECORRIDOS[tipo - 0x19][0], dirs: TODAS };
   if ((tipo >= 0x40 && tipo <= 0x4B) || (tipo >= 0x4D && tipo <= 0x50)) return { mov: 'quieto', dir: [1, 2, 3, 4][(tipo - (tipo >= 0x4D ? 0x4D : 0x40)) % 4] };
   if (tipo >= 0x35 && tipo <= 0x38) return { mov: 'quieto', dir: 1 }; // copian al jugador: aquí solo miran
   return null; // árboles de bayas, disfraces, enterrados, invisibles...
@@ -93,18 +131,39 @@ export class HojaNpcs {
     this.lista = [];
   }
 
+  // El ObjectEventGraphicsInfo de cualquier graphicsId, o -1
+  info(gfx) {
+    if (this.t.infos[gfx] >= 0 || !Number.isInteger(gfx) || gfx < MAX_GRAFICOS || gfx > 0xFFFF || this.t.tabla === null) return this.t.infos[gfx] ?? -1;
+    const o = this.t.tabla + gfx * 4;
+    return o + 4 <= this.rom.n && esInfo(this.rom, this.rom.u32(o)) ? this.rom.u32(o) - B : -1;
+  }
+
+  // Los que ya salían al leer los NPC de los mapas (los demás los pide la historia de cada región, ver spritesHistoria)
+  deMapa(gfx) {
+    const o = this.t.infos[gfx] ?? -1;
+    return o >= 0 && this.t.deMapa.has(this.rom.u16(o + 2));
+  }
+
+  // Camina: su tabla de animaciones empieza igual que la de la gente (o es la del protagonista, que añade correr)
+  camina(o) {
+    const { rom } = this, a = rom.u32(o + 0x18);
+    if (a === this.t.animCaminar) return true;
+    const cuadros = (t, k) => { const p = rom.u32(rom.off(t) + k * 4); return rom.esPtr(p) ? [0, 4, 8, 12].map((d) => rom.u16(rom.off(p) + d)).join() : null; };
+    return rom.esPtr(a) && [0, 1, 2, 4, 5, 6].every((k) => cuadros(a, k) !== null && cuadros(a, k) === cuadros(this.t.animCaminar, k));
+  }
+
   // índice del sprite para ese graphicsId, o -1 si no hay uno que se pueda dibujar
   sprite(gfx) {
     if (this.usados.has(gfx)) return this.usados.get(gfx);
-    const o = (gfx >= 0 && gfx < this.t.infos.length ? this.t.infos[gfx] : -1) ?? -1;
+    const o = this.info(gfx);
     let i = -1;
     if (o >= 0 && this.t.paletas.has(this.rom.u16(o + 2))) {
-      const rom = this.rom, w = rom.s16(o + 8), h = rom.s16(o + 10), tam = rom.u16(o + 6);
-      const camina = rom.u32(o + 0x18) === this.t.animCaminar;
+      const rom = this.rom, w = rom.s16(o + 8), h = rom.s16(o + 10), tam = (w * h) / 2; // (el protagonista dice más en +6)
+      const camina = this.camina(o);
       const imgs = rom.off(rom.u32(o + 0x1C)), cuadros = [];
       for (let f = 0; f < (camina ? 9 : 1); f++) {
         const p = rom.u32(imgs + f * 8);
-        if (!rom.esPtr(p) || rom.u16(imgs + f * 8 + 4) !== tam || tam !== (w * h) / 2) break;
+        if (!rom.esPtr(p) || rom.u16(imgs + f * 8 + 4) !== tam) break;
         cuadros.push(p - B);
       }
       if (cuadros.length === (camina ? 9 : 1)) {
@@ -161,7 +220,7 @@ export function leerNpcs(rom, m, banderas, hoja) {
     if (!textos.length) continue; // objetos en el suelo, actores de escenas...
     const gfx = rom.u16(e + 2), kanto = gfx >= KANTO_GFX;
     if (gfx >= 16000 && gfx < KANTO_GFX) continue; // Los añade la campaña sin alterar índices de los mapas.
-    const s = kanto ? -1 : hoja.sprite(gfx);
+    const s = kanto || !hoja.deMapa(gfx) ? -1 : hoja.sprite(gfx);
     if (s < 0 && !kanto) continue;
     const x = rom.s16(e + 4), y = rom.s16(e + 6);
     if (x < 0 || y < 0 || x >= m.ancho || y >= m.alto) continue;
@@ -169,6 +228,8 @@ export function leerNpcs(rom, m, banderas, hoja) {
     const npc = { i: rom.u8(e), x, y, e: rom.u8(e + 8), s, mov: mv.mov, dir: mv.dir, textos };
     if (mv.dirs) npc.dirs = mv.dirs;
     if (mv.mov === 'pasear') { npc.rx = rangos & 15; npc.ry = rangos >> 4; }
+    const detalle = detalleMovimiento(rom.u8(e + 9));
+    if (detalle.recorrido || detalle.vueltas || detalle.trote) Object.assign(npc, detalle);
     if (g.entrenador) {
       npc.entrenador = true;
       const alcance = rom.u16(e + 14); // trainerRange: a cuántas casillas te ve

@@ -80,6 +80,7 @@ export class Batalla {
 
   activo(l) { const lado = this.lados[l]; return lado.equipo[lado.activo] || null; }
   rival(p) { return this.activo(1 - p.lado); }
+  enPie(lado) { return [lado.activo]; } // los que están peleando (en dobles, dos)
   lado(p) { return this.lados[p.lado]; }
   // ¿Ese lado ya desbloqueó esa mecánica? (ver servidor/trucos.mjs)
   permite(lado, k) { return !lado.permitidos || lado.permitidos.has(k); }
@@ -1632,7 +1633,7 @@ export class Batalla {
       const lado = this.lados[p.lado], otro = this.lados[1 - p.lado];
       if (lado.entrenador && !otro.ia) {
         repartirExp(this, otro.i, p, true);
-        otro.participantes = new Set([otro.activo]);
+        otro.participantes = new Set(this.enPie(otro));
       }
     }
   }

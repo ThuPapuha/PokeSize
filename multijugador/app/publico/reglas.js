@@ -18,6 +18,8 @@ export const TIPOS = ['Normal', 'Lucha', 'Volador', 'Veneno', 'Tierra', 'Roca', 
 export function prepararMapa(m) {
   m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
   m.hierbaSet = new Set(Array.isArray(m.hierba) ? m.hierba.filter(Number.isInteger) : []);
+  m.salvajesSet = new Set(m.hierbaSet); // donde salen al caminar: la hierba alta y, en `salvajes`, el suelo de las cuevas...
+  for (const [i, n] of Array.isArray(m.salvajes) ? m.salvajes : []) for (let k = 0; k < n; k++) m.salvajesSet.add(i + k);
   m.cascadasSet = new Set(Array.isArray(m.cascadas) ? m.cascadas.filter(Number.isInteger) : []);
   m.secosSet = new Set(Array.isArray(m.secos) ? m.secos.filter(Number.isInteger) : []); // elevación 1 que no es agua
   m.saltosMap = new Map(); // casilla -> hacia dónde se salta ese bordillo
@@ -65,9 +67,18 @@ export const OPUESTA = { 1: 2, 2: 1, 3: 4, 4: 3 };
 export const esHierba = (m, x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < m.ancho
   && m.hierbaSet.has(y * m.ancho + x);
 
+// Dónde pueden salir y con qué tabla: { tabla, como: 'tierra' | 'agua' }, o null. surf: va sobre el agua
+export function salvajesEn(m, x, y, surf = false) {
+  const k = y * m.ancho + x;
+  if (surf) return m.encuentrosAgua && !m.cascadasSet.has(k) ? { tabla: m.encuentrosAgua, como: 'agua' } : null;
+  return m.encuentros && x >= 0 && x < m.ancho && m.salvajesSet.has(k) ? { tabla: m.encuentros, como: 'tierra' } : null;
+}
+
 // Pokémon salvajes. Cada mapa con hierba trae su tabla de la ROM: { tasa, ranuras: [[min, max, especie] x 12] }.
 // Como en el juego, las 12 ranuras salen con estas probabilidades (en %) y por paso sale uno con tasa*16 de 2880.
 export const PESOS_RANURA = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
+export const PESOS_AGUA = [60, 30, 5, 4, 1]; // con SURF y al romper rocas son 5
+export const pesosDe = (tabla) => (Array.isArray(tabla?.pesos) ? [tabla.pesos] : [PESOS_RANURA, PESOS_AGUA]).find((p) => p.length === tabla?.ranuras?.length) ?? null;
 export const probEncuentro = (tasa) => (tasa * 16) / 2880;
 // El nivel: el de la ranura; pero fuera de la historia, el que saldría por debajo de tu primer Pokémon (nivelGuia)
 // sale a su nivel ±2, para que la pelea tenga chiste.
@@ -76,7 +87,8 @@ export const nivelSalvaje = (n, nivelGuia, azar5) => (nivelGuia > n ? Math.max(1
 // Lo que sale en una tabla, por especie y de la más común a la más rara: [{ especie, prob (%), min, max }]
 // (min y max: los niveles que pueden salir con ese nivelGuia; 0 = los de la tabla). [] si la tabla no sirve.
 export function resumenSalvajes(tabla, nivelGuia = 0) {
-  if (!tabla || !Array.isArray(tabla.ranuras) || tabla.ranuras.length !== PESOS_RANURA.length) return [];
+  const pesos = Array.isArray(tabla?.ranuras) ? pesosDe(tabla) : null;
+  if (!pesos) return [];
   const porEspecie = new Map();
   for (const [i, r] of tabla.ranuras.entries()) {
     const [min, max, especie] = Array.isArray(r) ? r : [];
@@ -85,7 +97,7 @@ export function resumenSalvajes(tabla, nivelGuia = 0) {
     const lo = nivelGuia > min ? Math.max(1, nivelGuia - 2) : min;
     const hi = nivelGuia > min ? Math.min(100, Math.max(max, nivelGuia + 2)) : max;
     const e = porEspecie.get(especie);
-    if (e) { e.prob += PESOS_RANURA[i]; e.min = Math.min(e.min, lo); e.max = Math.max(e.max, hi); } else porEspecie.set(especie, { especie, prob: PESOS_RANURA[i], min: lo, max: hi });
+    if (e) { e.prob += pesos[i]; e.min = Math.min(e.min, lo); e.max = Math.max(e.max, hi); } else porEspecie.set(especie, { especie, prob: pesos[i], min: lo, max: hi });
   }
   return [...porEspecie.values()].sort((a, b) => b.prob - a.prob || a.especie - b.especie);
 }

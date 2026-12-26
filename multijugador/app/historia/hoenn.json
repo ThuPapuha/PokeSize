@@ -51,8 +51,8 @@
    "aviso": "GIMNASIO CERRADO. Detén a MAGNO ante la máquina de la cima."
   },
   "8.1": {
-   "paso": "medalla-4",
-   "aviso": "GIMNASIO CERRADO. Baja por el DESFILADERO y desafía a CANDELA en LAVACALDA."
+   "paso": "deportivas",
+   "aviso": "MAMÁ te espera en la puerta de casa."
   },
   "12.1": {
    "paso": "kecleon",
@@ -210,9 +210,9 @@
    "paso": "medalla-7",
    "aviso": "Primero debes ganar la medalla de ALGARIA."
   },
-  "24.85": {
+  "24.77": {
    "paso": "plubio",
-   "aviso": "PLUBIO te espera en la CUEVA ANCESTRAL."
+   "aviso": "El PILAR CELESTE está cerrado. PLUBIO te espera en la CUEVA ANCESTRAL."
   },
   "24.43": {
    "paso": "medalla-8",
@@ -229,6 +229,18 @@
   "16.10": {
    "paso": "medalla-8",
    "aviso": "Para recorrer la CALLE VICTORIA necesitas las ocho medallas de HOENN."
+  },
+  "8.1#2": {
+   "paso": "medalla-4",
+   "aviso": "La puerta está cerrada. PAPÁ te espera cuando tengas cuatro MEDALLAS."
+  },
+  "8.1#5": {
+   "paso": "medalla-4",
+   "aviso": "La puerta está cerrada. PAPÁ te espera cuando tengas cuatro MEDALLAS."
+  },
+  "24.107": {
+   "paso": "liga",
+   "aviso": "La entrada está tapada por unas rocas enormes. Quizá siendo CAMPEÓN se pueda pasar…"
   }
  },
  "ocultar": {
@@ -236,7 +248,11 @@
    0
   ],
   "0.10": [
+   1,
    2
+  ],
+  "0.18": [
+   13
   ]
  },
  "puntos": {
@@ -382,8 +398,8 @@
    "cap": 7,
    "llegada": {
     "mapa": "0.12",
-    "x": 11,
-    "y": 8,
+    "x": 15,
+    "y": 9,
     "dir": 2
    }
   },
@@ -452,7 +468,7 @@
  },
  "viajes": [
   {
-   "mapa": "0.19",
+   "mapa": "17.0",
    "a": "0.11",
    "abre": "carta",
    "textos": [
@@ -510,18 +526,6 @@
      ]
     }
    ]
-  },
-  {
-   "mapa": "0.15",
-   "a": "24.85",
-   "abre": "plubio",
-   "textos": [
-    {
-     "texto": [
-      "La puerta está cerrada. PLUBIO conoce el camino."
-     ]
-    }
-   ]
   }
  ],
  "actores": {
@@ -541,7 +545,8 @@
    ],
    "despues": [
     "MAMÁ: ¡Hola, {JUGADOR}! ¿Qué tal va la aventura? Ven a descansar siempre que quieras."
-   ]
+   ],
+   "eventoRom": 1
   },
   "vecino": {
    "nombre": "{RIVAL}",
@@ -561,7 +566,8 @@
    "charla": [
     "{RIVAL}: ¡Hola! ¿Ya has ido a ver a mi padre?"
    ],
-   "rival": true
+   "rival": true,
+   "soloTexto": true
   },
   "bolsa": {
    "nombre": "BOLSA",
@@ -580,7 +586,8 @@
    "fin": "bolsa",
    "charla": [
     "¡Oye! ¡Sí, tú! ¡Ayúdame, por favor! ¡Coge la POKé BALL! ¡En mi BOLSA!"
-   ]
+   ],
+   "eventoRom": 3
   },
   "abedul-campo": {
    "nombre": "PROF. ABEDUL",
@@ -599,7 +606,8 @@
    "fin": "rescate",
    "charla": [
     "¡Oye! ¡Sí, tú! ¡Ayúdame, por favor! ¡Coge la POKé BALL! ¡En mi BOLSA!"
-   ]
+   ],
+   "eventoRom": 2
   },
   "rescate": {
    "nombre": "ZIGZAGOON",
@@ -618,7 +626,8 @@
    "charla": [
     "¡Zigzaaaa!"
    ],
-   "g": 98
+   "g": 98,
+   "eventoRom": 4
   },
   "laboratorio": {
    "nombre": "PROF. ABEDUL",
@@ -643,7 +652,8 @@
    ],
    "despues": [
     "PROF. ABEDUL: ¡Innumerables POKéMON te esperan! ¡Y a mí me espera mi trabajo de campo!"
-   ]
+   ],
+   "eventoRom": 2
   },
   "rival-103": {
    "nombre": "{RIVAL}",
@@ -663,25 +673,28 @@
    "charla": [
     "{RIVAL}: Veamos… En la RUTA 103 puedes encontrar POKéMON como… ¡Oh, hola, {JUGADOR}…! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo entrenar POKéMON."
    ],
-   "rival": true
+   "rival": true,
+   "eventoRom": 2
   },
   "norman": {
-   "nombre": "PAPÁ",
-   "mapa": "0.0",
-   "x": 15,
-   "y": 10,
-   "dir": 1,
+   "mapa": "8.1",
+   "x": 4,
+   "y": 107,
    "g": 129,
-   "ver": [
-    [
-     1,
-     1
-    ]
-   ],
+   "dir": 1,
+   "nombre": "PAPÁ",
+   "eventoRom": 1,
    "desde": "pokedex",
-   "fin": "norman",
+   "fin": "medalla-4",
+   "cambio": "ralts",
    "charla": [
     "PAPÁ: ¿Eh? ¡Anda, si es mi {JUGADOR}! ¿Ya habéis terminado con la mudanza?"
+   ],
+   "antes": [
+    "PAPÁ: ¿Eh? ¡Anda, si es mi {JUGADOR}! ¿Ya habéis terminado con la mudanza?"
+   ],
+   "despues": [
+    "PAPÁ: ¿Y eso? ¿No vas a ir al GIMNASIO POKéMON de CIUDAD FÉRRICA? Reúne cuatro MEDALLAS y entonces combatiremos."
    ]
   },
   "ralts": {
@@ -701,7 +714,8 @@
    "fin": "ralts",
    "charla": [
     "BLASCO: ¡Ahí hay uno! ¡ZIGZAGOON, usa PLACAJE! Ahora la POKé BALL…"
-   ]
+   ],
+   "soloTexto": true
   },
   "recluta-bosque": {
    "nombre": "EQUIPO AQUA",
@@ -720,7 +734,8 @@
    "fin": "recluta-bosque",
    "charla": [
     "EMPLEADO: ¿Has visto algún SHROOMISH por aquí?"
-   ]
+   ],
+   "eventoRom": 3
   },
   "robo": {
    "nombre": "EMPLEADO DEVON",
@@ -739,7 +754,8 @@
    "fin": "robo",
    "charla": [
     "Ah, eres tú. Tú fuiste quien me ayudó en el BOSQUE PETALIA, ¿a que sí? ¡Ayúdame otra vez! ¡El EQUIPO AQUA me ha robado las PIEZAS DEVON! Si no las recupero…, voy a tener problemas graves."
-   ]
+   ],
+   "soloTexto": true
   },
   "arenque": {
    "nombre": "SR. ARENQUE",
@@ -758,7 +774,8 @@
    "fin": "arenque",
    "charla": [
     "SR. ARENQUE: ¡Mi PEEKO! ¡Un malandrín se ha llevado a mi PEEKO al túnel!"
-   ]
+   ],
+   "eventoRom": 11
   },
   "peeko": {
    "nombre": "PEEKO",
@@ -777,12 +794,13 @@
    "fin": "recluta-tunel",
    "charla": [
     "PEEKO: ¡Pi, pikooo!"
-   ]
+   ],
+   "eventoRom": 7
   },
   "recluta-tunel": {
    "nombre": "EQUIPO AQUA",
    "mapa": "24.4",
-   "x": 12,
+   "x": 14,
    "y": 5,
    "dir": 1,
    "g": 117,
@@ -796,7 +814,9 @@
    "fin": "recluta-tunel",
    "charla": [
     "¡Por todos los POKéMON! ¡Este POKéMON que he secuestrado ha resultado ser una carga inútil! Y pensar que me he escapado a todo correr por esta birria de túnel… ¡Eh, tú! ¿Quieres luchar conmigo?"
-   ]
+   ],
+   "eventoRom": 6,
+   "barrera": true
   },
   "carta": {
    "nombre": "SR. PEÑAS",
@@ -815,7 +835,8 @@
    "fin": "carta",
    "charla": [
     "Bueno, ¿cómo te fue? ¿Y las PIEZAS DEVON? ¡Lo lograste! ¡Las recuperaste! ¡Eres absolutamente genial! ¡Muchísimas gracias! ¡Toma otra SUPERBALL!"
-   ]
+   ],
+   "eventoRom": 1
   },
   "maximo-carta": {
    "nombre": "MÁXIMO",
@@ -834,7 +855,8 @@
    "fin": "maximo-carta",
    "charla": [
     "Soy MÁXIMO. Soy un aficionado a las rocas extrañas, por eso viajo mucho. ¿Y eso? ¿Es una CARTA para mí?"
-   ]
+   ],
+   "eventoRom": 1
   },
   "astillero": {
    "nombre": "MUÉLLEZ",
@@ -853,33 +875,15 @@
    "fin": "astillero",
    "charla": [
     "A ver… Si esto va aquí y aquello va allá… ¿Dónde va esto entonces? ¿Y qué es esta cosa? ¡Aaaaah! ¡No entiendo nada de nada! ¿Eh? Ah, hola, soy MUÉLLEZ. El CAP. BABOR me ha encargado que diseñe un ferry. Oh, eso de ahí… ¿Son las PIEZAS DEVON? Pero… No puede ser… El CAP. BABOR se fue a no sé dónde. Tenía algo que hacer. ¿Podrías ir a buscarlo y entregárselas?"
-   ]
-  },
-  "recluta-museo": {
-   "nombre": "EQUIPO AQUA",
-   "mapa": "9.8",
-   "x": 13,
-   "y": 6,
-   "dir": 1,
-   "g": 117,
-   "ver": [
-    [
-     3,
-     3
-    ]
    ],
-   "desde": "astillero",
-   "fin": "recluta-museo",
-   "charla": [
-    "Si estás buscando a un tal BABOR, ése soy yo. ¡Anda! Ésas deben de ser las piezas que pedí al SR. PEÑAS de DEVON. ¡Gracias! ¡Qué bien me vienen! Ya puedo preparar la expedición. ¡Je, je, je! ¡Alto ahí! ¡Esas piezas son nuestras! CAP. BABOR: ¿Pe-pero…? ¿Quiénes sois vosotros? ¡Somos el EQUIPO AQUA! ¡Nuestro JEFE quiere esas piezas! ¡Cierra el pico y suéltalas!"
-   ]
+   "eventoRom": 1
   },
   "recluta-museo-dos": {
    "nombre": "EQUIPO AQUA",
    "mapa": "9.8",
-   "x": 11,
-   "y": 6,
-   "dir": 1,
+   "x": 10,
+   "y": 5,
+   "dir": 4,
    "g": 117,
    "ver": [
     [
@@ -891,7 +895,8 @@
    "fin": "recluta-museo-dos",
    "charla": [
     "¡No saldrás de aquí con las piezas!"
-   ]
+   ],
+   "eventoRom": 3
   },
   "rival-110": {
    "nombre": "{RIVAL}",
@@ -911,13 +916,14 @@
    "charla": [
     "{RIVAL}: ¡Hola, {JUGADOR}! ¿Qué tal va la POKéDEX? A ver cuánto has entrenado desde la última vez."
    ],
-   "rival": true
+   "rival": true,
+   "eventoRom": 28
   },
   "rival-blasco": {
    "nombre": "BLASCO",
    "mapa": "0.2",
    "x": 8,
-   "y": 7,
+   "y": 6,
    "dir": 1,
    "g": 135,
    "ver": [
@@ -930,7 +936,9 @@
    "fin": "rival-blasco",
    "charla": [
     "BLASCO: Eh… ¿TÍO? Quiero desafiar al LÍDER de este GIMNASIO y ver cuánto he mejorado. ¿Puedo? ¿Puedo? Porfaaaa…"
-   ]
+   ],
+   "eventoRom": 6,
+   "barrera": true
   },
   "cozmo": {
    "nombre": "PROF. COZMO",
@@ -949,7 +957,8 @@
    "fin": "cozmo",
    "charla": [
     "PROF. COZMO: ¡Me han engañado! Encontré un METEORITO y el EQUIPO MAGMA se lo ha llevado."
-   ]
+   ],
+   "eventoRom": 10
   },
   "admin-tatiano": {
    "nombre": "TATIANO",
@@ -968,7 +977,8 @@
    "fin": "admin-tatiano",
    "charla": [
     "TATIANO: ¡Ni un paso más! El jefe está a punto de cambiar el mundo."
-   ]
+   ],
+   "eventoRom": 3
   },
   "jefe-cenizo": {
    "nombre": "MAGNO",
@@ -987,7 +997,8 @@
    "fin": "jefe-cenizo",
    "charla": [
     "Ese METEORITO posee un gran poder… Si lo amplificamos con esta máquina, la actividad volcánica del MONTE CENIZO aumentará al instante…"
-   ]
+   ],
+   "eventoRom": 2
   },
   "rio": {
    "nombre": "MÁXIMO",
@@ -1006,7 +1017,8 @@
    "fin": "rio",
    "charla": [
     "MÁXIMO: ¿Entrenas a tus favoritos o escoges a los más fuertes? Me interesaría saberlo. Por cierto, vi al EQUIPO AQUA camino de la RUTA 119."
-   ]
+   ],
+   "eventoRom": 19
   },
   "recluta-instituto": {
    "nombre": "EQUIPO AQUA",
@@ -1030,9 +1042,9 @@
   "admin-silvina": {
    "nombre": "SILVINA",
    "mapa": "32.1",
-   "x": 6,
+   "x": 4,
    "y": 6,
-   "dir": 1,
+   "dir": 4,
    "g": 118,
    "ver": [
     [
@@ -1044,7 +1056,9 @@
    "fin": "admin-silvina",
    "charla": [
     "SILVINA: ¿Tú también quieres saber cómo se forma la lluvia? ¡Qué oportuno!"
-   ]
+   ],
+   "eventoRom": 3,
+   "barrera": true
   },
   "rival-119": {
    "nombre": "{RIVAL}",
@@ -1064,7 +1078,8 @@
    "charla": [
     "{RIVAL}: ¡Te he buscado por todas partes! ¿Nos echamos un combate?"
    ],
-   "rival": true
+   "rival": true,
+   "soloTexto": true
   },
   "detector": {
    "nombre": "MÁXIMO",
@@ -1083,13 +1098,14 @@
    "fin": "detector",
    "charla": [
     "MÁXIMO: ¿Mmm? Ah, hola, {JUGADOR}…. ¡Cuánto tiempo…!"
-   ]
+   ],
+   "eventoRom": 31
   },
   "kecleon": {
    "nombre": "KECLEON",
    "mapa": "0.35",
    "x": 12,
-   "y": 15,
+   "y": 16,
    "dir": 1,
    "pk": "Kecleon",
    "ver": [
@@ -1102,12 +1118,14 @@
    "fin": "kecleon",
    "charla": [
     "¡El POKéMON invisible se ha sobresaltado!"
-   ]
+   ],
+   "eventoRom": 30,
+   "barrera": true
   },
   "rival-calagua": {
    "nombre": "{RIVAL}",
    "mapa": "0.5",
-   "x": 28,
+   "x": 27,
    "y": 7,
    "dir": 1,
    "g": 7,
@@ -1122,7 +1140,9 @@
    "charla": [
     "{RIVAL}: ¡He venido a comprar un montón de cosas! Antes de volver a casa, ¿qué tal un último combate?"
    ],
-   "rival": true
+   "rival": true,
+   "eventoRom": 17,
+   "barrera": true
   },
   "recluta-pirico": {
    "nombre": "EQUIPO AQUA",
@@ -1141,25 +1161,6 @@
    "fin": "recluta-pirico",
    "charla": [
     "¡Nuestro jefe ha ido a por la ESFERA ROJA!"
-   ]
-  },
-  "signo": {
-   "nombre": "ANCIANA",
-   "mapa": "24.22",
-   "x": 23,
-   "y": 6,
-   "dir": 1,
-   "g": 22,
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
-   "desde": "recluta-pirico",
-   "fin": "signo",
-   "charla": [
-    "Oh, no… No puede ser verdad… Se han llevado tanto la ESFERA AZUL como la ESFERA ROJA… No se puede separar la una de la otra. Las ESFERAS deben permanecer unidas."
    ]
   },
   "admin-guarida": {
@@ -1184,10 +1185,10 @@
   "groudon": {
    "nombre": "GROUDON",
    "mapa": "24.91",
-   "x": 14,
-   "y": 21,
+   "x": 16,
+   "y": 17,
    "dir": 1,
-   "g": 198,
+   "g": 206,
    "ver": [
     [
      7,
@@ -1198,14 +1199,16 @@
    "fin": "jefe-guarida",
    "charla": [
     "GROUDON duerme entre la lava."
-   ]
+   ],
+   "eventoRom": 7,
+   "agua": true
   },
   "jefe-guarida": {
    "nombre": "MAGNO",
    "mapa": "24.91",
-   "x": 13,
+   "x": 16,
    "y": 21,
-   "dir": 1,
+   "dir": 2,
    "g": 196,
    "ver": [
     [
@@ -1217,14 +1220,16 @@
    "fin": "jefe-guarida",
    "charla": [
     "MAGNO: GROUDON… Nada ha logrado despertarte y liberarte de tu prisión de magma… Lo que buscabas era esta ESFERA AZUL, ¿a que sí?"
-   ]
+   ],
+   "eventoRom": 6,
+   "barrera": true
   },
   "submarino": {
    "nombre": "CAP. BABOR",
    "mapa": "0.1",
-   "x": 27,
+   "x": 28,
    "y": 13,
-   "dir": 1,
+   "dir": 4,
    "g": 46,
    "ver": [
     [
@@ -1237,14 +1242,15 @@
    "charla": [
     "CAP. BABOR: ¡Hemos descubierto una caverna submarina en la RUTA 128!"
    ],
-   "barrera": true
+   "barrera": true,
+   "eventoRom": 11
   },
   "admin-tolo": {
    "nombre": "TOLO",
    "mapa": "24.25",
-   "x": 25,
+   "x": 23,
    "y": 19,
-   "dir": 1,
+   "dir": 3,
    "g": 117,
    "ver": [
     [
@@ -1256,7 +1262,9 @@
    "fin": "admin-tolo",
    "charla": [
     "TOLO: ¡Mi trabajo es entretenerte hasta que el jefe zarpe!"
-   ]
+   ],
+   "eventoRom": 1,
+   "barrera": true
   },
   "jefe-espacial": {
    "nombre": "MAGNO",
@@ -1276,7 +1284,8 @@
    "charla": [
     "MÁXIMO: EQUIPO MAGMA… ¿Por qué queréis robar el combustible del cohete?"
    ],
-   "barrera": true
+   "barrera": true,
+   "eventoRom": 9
   },
   "buceo": {
    "nombre": "MÁXIMO",
@@ -1295,15 +1304,16 @@
    "fin": "buceo",
    "charla": [
     "MÁXIMO: Parece que hay una gruta submarina entre ALGARIA y ARRECÍPOLIS. Sí, ya sabes, la que descubrió el CAP. BABOR con su submarino."
-   ]
+   ],
+   "eventoRom": 1
   },
   "kyogre": {
    "nombre": "KYOGRE",
    "mapa": "24.36",
    "x": 17,
-   "y": 42,
+   "y": 38,
    "dir": 1,
-   "g": 197,
+   "g": 205,
    "ver": [
     [
      8,
@@ -1314,7 +1324,9 @@
    "fin": "jefe-abisal",
    "charla": [
     "KYOGRE duerme al fondo de la caverna."
-   ]
+   ],
+   "eventoRom": 7,
+   "agua": true
   },
   "jefe-abisal": {
    "nombre": "AQUILES",
@@ -1333,15 +1345,16 @@
    "fin": "jefe-abisal",
    "charla": [
     "AQUILES: ¡Aquí está KYOGRE! Con la ESFERA ROJA despertaré al creador del mar. ¡Ni se te ocurra detenerme!"
-   ]
+   ],
+   "soloTexto": true
   },
   "tierra": {
    "nombre": "GROUDON",
    "mapa": "0.7",
    "x": 28,
-   "y": 35,
-   "dir": 1,
-   "g": 198,
+   "y": 44,
+   "dir": 4,
+   "g": 222,
    "ver": [
     [
      9,
@@ -1349,18 +1362,20 @@
     ]
    ],
    "desde": "jefe-abisal",
-   "fin": "paz",
+   "fin": "e:rayquaza-arrecipolis",
    "charla": [
     "¡GROUDON levanta una ola de calor!"
-   ]
+   ],
+   "eventoRom": 9,
+   "agua": true
   },
   "mar": {
    "nombre": "KYOGRE",
    "mapa": "0.7",
    "x": 34,
-   "y": 35,
-   "dir": 1,
-   "g": 197,
+   "y": 44,
+   "dir": 3,
+   "g": 221,
    "ver": [
     [
      9,
@@ -1368,10 +1383,12 @@
     ]
    ],
    "desde": "jefe-abisal",
-   "fin": "paz",
+   "fin": "e:rayquaza-arrecipolis",
    "charla": [
     "¡KYOGRE desata un diluvio!"
-   ]
+   ],
+   "eventoRom": 10,
+   "agua": true
   },
   "lago": {
    "nombre": "MÁXIMO",
@@ -1390,7 +1407,8 @@
    "fin": "lago",
    "charla": [
     "MÁXIMO: Esos dos POKéMON… GROUDON… y KYOGRE… Los dos POKéMON antiguos que despertaron de su largo sueño…"
-   ]
+   ],
+   "eventoRom": 7
   },
   "plubio": {
    "nombre": "PLUBIO",
@@ -1409,13 +1427,14 @@
    "fin": "plubio",
    "charla": [
     "Ah, así que eres {JUGADOR}…. He oído hablar mucho de ti. Me llamo PLUBIO. Era el LÍDER del GIMNASIO de ARRECÍPOLIS, pero ocurrió algo. Así que pedí a mi mentor, GALANO, que se ocupara del GIMNASIO."
-   ]
+   ],
+   "eventoRom": 1
   },
   "rayquaza": {
    "nombre": "RAYQUAZA",
    "mapa": "24.85",
-   "x": 13,
-   "y": 8,
+   "x": 14,
+   "y": 7,
    "dir": 1,
    "g": 207,
    "ver": [
@@ -1428,7 +1447,9 @@
    "fin": "rayquaza",
    "charla": [
     "RAYQUAZA: ¡Kruaaaaaa!"
-   ]
+   ],
+   "eventoRom": 1,
+   "barrera": true
   },
   "cielo": {
    "nombre": "RAYQUAZA",
@@ -1447,7 +1468,9 @@
    "fin": "paz",
    "charla": [
     "¡El cielo se abre sobre ARRECÍPOLIS!"
-   ]
+   ],
+   "eventoRom": 11,
+   "soloTexto": true
   },
   "paz": {
    "nombre": "PLUBIO",
@@ -1466,7 +1489,8 @@
    "fin": "paz",
    "charla": [
     "¡RAYQUAZA desciende entre GROUDON y KYOGRE! Su rugido atraviesa la tormenta."
-   ]
+   ],
+   "eventoRom": 18
   },
   "rival-victoria": {
    "nombre": "BLASCO",
@@ -1485,7 +1509,9 @@
    "fin": "rival-victoria",
    "charla": [
     "BLASCO: ¿Te acuerdas del día en que me ayudaste a atrapar a RALTS? ¡Ahora hemos llegado juntos hasta aquí! ¡Esta vez voy a ganarte!"
-   ]
+   ],
+   "eventoRom": 4,
+   "soloTexto": true
   },
   "parada-eon-villa-raiz": {
    "nombre": "LATIOS",
@@ -1609,8 +1635,8 @@
   "parada-eon-lavacalda": {
    "nombre": "LATIOS",
    "mapa": "0.12",
-   "x": 11,
-   "y": 7,
+   "x": 15,
+   "y": 8,
    "dir": 1,
    "g": 188,
    "ver": [
@@ -1739,7 +1765,8 @@
    "fin": "pokedex",
    "charla": [
     "{RIVAL}: ¡Enseña tus POKéMON a mi padre!"
-   ]
+   ],
+   "eventoRom": 3
   },
   "mama-salida": {
    "nombre": "MAMÁ",
@@ -1752,7 +1779,8 @@
    "fin": "deportivas",
    "charla": [
     "MAMÁ: Espera, {JUGADOR}."
-   ]
+   ],
+   "eventoRom": 4
   },
   "evento-1-0-2": {
    "nombre": "VIGOROTH",
@@ -1773,7 +1801,14 @@
    "charla": [
     "Goro, goro-goro…"
    ],
-   "animacion": "mudanza"
+   "animacion": "mudanza",
+   "mov": "pasear",
+   "rx": 3,
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   "evento-1-0-3": {
    "nombre": "VIGOROTH",
@@ -1794,7 +1829,8 @@
    "charla": [
     "¡Vigoró, vigoró!"
    ],
-   "animacion": "mudanza"
+   "animacion": "mudanza",
+   "trote": 16
   },
   "evento-1-2-4": {
    "nombre": "MADRE DE {RIVAL}",
@@ -1954,8 +1990,7 @@
    ],
    "charla": [
     "Hola, ¿has visto a un POKéMON llamado SHROOMISH por aquí? Me encanta ese POKéMON…"
-   ],
-   "inicia": "recluta-bosque"
+   ]
   },
   "evento-0-3-10": {
    "nombre": "SOLDADO AQUA",
@@ -1975,7 +2010,8 @@
    ],
    "charla": [
     "¡Fuera! ¡Apártate de mi camino!"
-   ]
+   ],
+   "soloTexto": true
   },
   "evento-0-31-19": {
    "nombre": "INVESTIGADOR DE DEVON",
@@ -1994,7 +2030,8 @@
    ],
    "charla": [
     "¡Recuerdo bien que me ayudaste en el BOSQUE PETALIA, recuperaste el paquete y lo llevaste a CIUDAD PORTUAL! ¡Muchas gracias!"
-   ]
+   ],
+   "fin": "e:devon-bola"
   },
   "evento-0-1-5": {
    "nombre": "EQUIPO AQUA",
@@ -2368,7 +2405,8 @@
    "charla": [
     "¡Aaaaah! ¿Qué haces aquí? ¿Yo? Soy el miembro del EQUIPO AQUA al que diste una paliza en el TÚNEL FERVERGAL, ¿recuerdas? ¡Hala, toma! ¡Y espero que me perdones!",
     "Esa MT va más contigo que conmigo. ¡Hasta nunca, espero! ¡Jua, ja, ja, ja!"
-   ]
+   ],
+   "regalo": 13
   },
   "evento-0-25-22": {
    "nombre": "EQUIPO AQUA",
@@ -2501,46 +2539,6 @@
     "Afirmativo. Y, hasta que vuelvan, por aquí no pasa nadie."
    ],
    "barrera": true
-  },
-  "evento-0-26-13": {
-   "nombre": "REPORTEROS",
-   "mapa": "0.26",
-   "x": 14,
-   "y": 86,
-   "g": 110,
-   "dir": 1,
-   "eventoRom": 13,
-   "desde": "medalla-3",
-   "fin": "cozmo",
-   "ver": [
-    [
-     0,
-     12
-    ]
-   ],
-   "charla": [
-    "TEO: ¡Eh, mira aquí! ¡Qué suerte, encontrar una estrella justo aquí! ¡Estoy listo para grabar!"
-   ]
-  },
-  "evento-0-26-14": {
-   "nombre": "REPORTEROS",
-   "mapa": "0.26",
-   "x": 13,
-   "y": 86,
-   "g": 68,
-   "dir": 1,
-   "eventoRom": 14,
-   "desde": "medalla-3",
-   "fin": "cozmo",
-   "ver": [
-    [
-     0,
-     12
-    ]
-   ],
-   "charla": [
-    "GABI: ¡Precisamente aquí hemos ido a encontrar una estrella como tú! ¡Mira a la cámara! ¡Vamos a hacerte una entrevista de alto voltaje!"
-   ]
   },
   "evento-24-0-5": {
    "nombre": "EQUIPO MAGMA",
@@ -2746,7 +2744,8 @@
    "charla": [
     "¡Guau, guau, guau!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 4
   },
   "evento-24-12-10": {
    "nombre": "ENFRENTAMIENTO",
@@ -2767,7 +2766,8 @@
    "charla": [
     "¡Guaguaguauuuu!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-11": {
    "nombre": "ENFRENTAMIENTO",
@@ -2809,7 +2809,8 @@
    "charla": [
     "¡Guaguaguauuuu!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-13": {
    "nombre": "ENFRENTAMIENTO",
@@ -2830,7 +2831,8 @@
    "charla": [
     "¡Guaguaguauuuu!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-14": {
    "nombre": "ENFRENTAMIENTO",
@@ -2893,7 +2895,8 @@
    "charla": [
     "¡Guau, guau, guau!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-17": {
    "nombre": "ENFRENTAMIENTO",
@@ -2914,7 +2917,8 @@
    "charla": [
     "¡Guaguaguauuuu!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-19": {
    "nombre": "ENFRENTAMIENTO",
@@ -2935,7 +2939,8 @@
    "charla": [
     "¡Guau, guau, guau!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
   },
   "evento-24-12-20": {
    "nombre": "ENFRENTAMIENTO",
@@ -2956,7 +2961,22 @@
    "charla": [
     "¡Guaguaguauuuu!"
    ],
-   "barrera": true
+   "barrera": true,
+   "trote": 16
+  },
+  "evento-24-12-7": {
+   "nombre": "VENDEDORA",
+   "mapa": "24.12",
+   "x": 19,
+   "y": 39,
+   "g": 30,
+   "dir": 4,
+   "eventoRom": 7,
+   "regalo": 7,
+   "desde": "jefe-cenizo",
+   "textos": [
+    "Las GALLETAS LAVA son la especialidad\ndel MONTE CENIZO.\fPrueba una. Son sólo 200$."
+   ]
   },
   "evento-24-13-5": {
    "nombre": "EQUIPO MAGMA",
@@ -3375,7 +3395,8 @@
    "charla": [
     "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
    ],
-   "barrera": true
+   "barrera": true,
+   "soloTexto": true
   },
   "evento-24-36-4": {
    "nombre": "EQUIPO MAGMA",
@@ -3396,7 +3417,8 @@
    "charla": [
     "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
    ],
-   "barrera": true
+   "barrera": true,
+   "soloTexto": true
   },
   "evento-24-36-5": {
    "nombre": "EQUIPO MAGMA",
@@ -3417,7 +3439,8 @@
    "charla": [
     "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
    ],
-   "barrera": true
+   "barrera": true,
+   "soloTexto": true
   },
   "blasco-petalia": {
    "mapa": "0.0",
@@ -3431,7 +3454,8 @@
    "inicia": "norman",
    "charla": [
     "BLASCO: Perdón… ¿Está el LÍDER del GIMNASIO?"
-   ]
+   ],
+   "soloTexto": true
   },
   "ralts-hierba": {
    "mapa": "0.17",
@@ -3446,7 +3470,8 @@
    "charla": [
     "¡Ralts!"
    ],
-   "animacion": "salto"
+   "animacion": "salto",
+   "soloTexto": true
   },
   "zigzagoon-blasco": {
    "mapa": "0.17",
@@ -3459,20 +3484,22 @@
    "fin": "ralts",
    "charla": [
     "¡Zigzaaaa!"
-   ]
+   ],
+   "soloTexto": true
   },
   "cap-babor": {
    "mapa": "9.8",
-   "x": 14,
+   "x": 13,
    "y": 6,
-   "g": 46,
-   "dir": 3,
+   "g": 70,
+   "dir": 1,
    "nombre": "CAP. BABOR",
    "desde": "astillero",
    "fin": "recluta-museo-dos",
    "charla": [
     "CAP. BABOR: ¡Esas son las PIEZAS de DEVON! ¡Cuidado, vienen a por ellas!"
-   ]
+   ],
+   "eventoRom": 1
   },
   "huellas": {
    "mapa": "0.10",
@@ -3485,7 +3512,8 @@
    "charla": [
     "¡Nooooo! ¡No te muevas! ¡Ni se te ocurra pisar aquí! Acabo de descubrir las huellas de un POKéMON raro. Espera hasta que termine de hacer mi bosquejo, ¿vale?"
    ],
-   "barrera": true
+   "barrera": true,
+   "eventoRom": 3
   },
   "huellas-fin": {
    "mapa": "0.10",
@@ -3497,6 +3525,6092 @@
    "desde": "pokedex",
    "charla": [
     "¡Resulta que eran mis propias huellas!"
+   ],
+   "eventoRom": 3
+  },
+  "bola-rival": {
+   "mapa": "1.3",
+   "x": 5,
+   "y": 4,
+   "g": 59,
+   "dir": 1,
+   "nombre": "POKé BALL",
+   "eventoRom": 16,
+   "inicia": "vecino",
+   "charla": [
+    "¡Es la POKé BALL de {RIVAL}! Será mejor que la deje donde está."
+   ]
+  },
+  "dependiente": {
+   "mapa": "0.10",
+   "x": 13,
+   "y": 14,
+   "g": 83,
+   "dir": 1,
+   "nombre": "DEPENDIENTE",
+   "eventoRom": 2,
+   "fin": "e:escaso-tienda",
+   "charla": [
+    "¡Hola! Trabajo en la TIENDA POKéMON."
+   ]
+  },
+  "dependiente-tienda": {
+   "mapa": "0.10",
+   "x": 13,
+   "y": 7,
+   "g": 83,
+   "dir": 1,
+   "nombre": "DEPENDIENTE",
+   "eventoRom": 2,
+   "desde": "e:escaso-tienda",
+   "charla": [
+    "Puedes usar una POCIÓN en cualquier momento, así que a veces es más útil que un CENTRO POKéMON."
+   ]
+  },
+  "empleado-ferrica": {
+   "mapa": "0.3",
+   "x": 30,
+   "y": 10,
+   "g": 23,
+   "dir": 1,
+   "nombre": "EMPLEADO DE DEVON",
+   "eventoRom": 9,
+   "desde": "robo",
+   "fin": "carta",
+   "charla": [
+    "Creo que ese personaje tan sospechoso se fue hacia aquel túnel de allí. El que atraviesa la RUTA 116."
+   ]
+  },
+  "aquiles-pirico": {
+   "mapa": "24.22",
+   "x": 23,
+   "y": 6,
+   "g": 195,
+   "dir": 2,
+   "nombre": "AQUILES",
+   "eventoRom": 2,
+   "desde": "rival-calagua",
+   "fin": "signo",
+   "charla": [
+    "AQUILES: …"
+   ]
+  },
+  "arenque-casa": {
+   "mapa": "17.0",
+   "x": 5,
+   "y": 3,
+   "g": 21,
+   "dir": 1,
+   "nombre": "SR. ARENQUE",
+   "eventoRom": 1,
+   "desde": "carta",
+   "fin": "azuliza",
+   "charla": [
+    "SR. ARENQUE: ¡Un segundo, grumete! ¡PEEKO, para de una vez!"
+   ]
+  },
+  "peeko-casa": {
+   "mapa": "17.0",
+   "x": 6,
+   "y": 3,
+   "g": 211,
+   "dir": 1,
+   "nombre": "PEEKO",
+   "eventoRom": 2,
+   "desde": "carta",
+   "fin": "azuliza",
+   "charla": [
+    "PEEKO: ¡Pi, pikooooo!"
+   ]
+  },
+  "evento-0-36-12": {
+   "mapa": "0.36",
+   "x": 30,
+   "y": 8,
+   "g": 117,
+   "dir": 2,
+   "nombre": "SOLDADO AQUA",
+   "eventoRom": 12,
+   "fin": "e:magma-121",
+   "charla": [
+    "¡Eh! ¡Lárgate de aquí!"
+   ],
+   "barrera": true
+  },
+  "evento-0-36-13": {
+   "mapa": "0.36",
+   "x": 30,
+   "y": 7,
+   "g": 117,
+   "dir": 4,
+   "nombre": "SOLDADO AQUA",
+   "eventoRom": 13,
+   "fin": "e:magma-121",
+   "charla": [
+    "¡Eh! ¡Lárgate de aquí!"
+   ],
+   "barrera": true
+  },
+  "evento-0-36-14": {
+   "mapa": "0.36",
+   "x": 31,
+   "y": 7,
+   "g": 117,
+   "dir": 3,
+   "nombre": "SOLDADO AQUA",
+   "eventoRom": 14,
+   "fin": "e:magma-121",
+   "charla": [
+    "¡Eh! ¡Lárgate de aquí!"
+   ],
+   "barrera": true
+  },
+  "evento-0-6-10": {
+   "mapa": "0.6",
+   "x": 44,
+   "y": 23,
+   "g": 119,
+   "dir": 1,
+   "nombre": "SOLDADO MAGMA",
+   "eventoRom": 10,
+   "desde": "medalla-7",
+   "fin": "e:algaria-magma",
+   "charla": [
+    "¡Al CENTRO ESPACIAL!"
+   ],
+   "barrera": true
+  },
+  "evento-0-6-11": {
+   "mapa": "0.6",
+   "x": 44,
+   "y": 24,
+   "g": 119,
+   "dir": 2,
+   "nombre": "SOLDADO MAGMA",
+   "eventoRom": 11,
+   "desde": "medalla-7",
+   "fin": "e:algaria-magma",
+   "charla": [
+    "¡Al CENTRO ESPACIAL!"
+   ],
+   "barrera": true
+  },
+  "evento-0-6-12": {
+   "mapa": "0.6",
+   "x": 44,
+   "y": 25,
+   "g": 119,
+   "dir": 1,
+   "nombre": "SOLDADO MAGMA",
+   "eventoRom": 12,
+   "desde": "medalla-7",
+   "fin": "e:algaria-magma",
+   "charla": [
+    "¡Al CENTRO ESPACIAL!"
+   ],
+   "barrera": true
+  },
+  "evento-0-6-13": {
+   "mapa": "0.6",
+   "x": 44,
+   "y": 26,
+   "g": 119,
+   "dir": 2,
+   "nombre": "SOLDADO MAGMA",
+   "eventoRom": 13,
+   "desde": "medalla-7",
+   "fin": "e:algaria-magma",
+   "charla": [
+    "¡Al CENTRO ESPACIAL!"
+   ],
+   "barrera": true
+  },
+  "evento-0-6-14": {
+   "mapa": "0.6",
+   "x": 45,
+   "y": 25,
+   "g": 196,
+   "dir": 3,
+   "nombre": "MAGNO",
+   "eventoRom": 14,
+   "desde": "medalla-7",
+   "fin": "e:algaria-magma",
+   "charla": [
+    "MAGNO: …"
+   ],
+   "barrera": true
+  },
+  "evento-9-9-6": {
+   "mapa": "9.9",
+   "x": 7,
+   "y": 10,
+   "g": 117,
+   "dir": 4,
+   "nombre": "SOLDADO AQUA",
+   "eventoRom": 6,
+   "desde": "submarino",
+   "fin": "e:puerto-aquiles",
+   "charla": [
+    "¡Fuera de aquí!"
+   ]
+  },
+  "evento-9-9-4": {
+   "mapa": "9.9",
+   "x": 6,
+   "y": 13,
+   "g": 70,
+   "dir": 1,
+   "nombre": "CAP. BABOR",
+   "eventoRom": 4,
+   "desde": "e:puerto-aquiles",
+   "fin": "jefe-abisal",
+   "charla": [
+    "CAP. BABOR: Esos bribones… Son los mismos que intentaron robar las PIEZAS DEVON en el MUSEO. ¡Se han llevado mi SUBMARINO a CIUDAD CALAGUA!"
+   ]
+  },
+  "rival-104": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.19",
+   "x": 18,
+   "y": 51,
+   "dir": 1,
+   "g": 7,
+   "desde": "carta",
+   "fin": "rival-104",
+   "charla": [
+    "{RIVAL}: Veamos… En la RUTA 103 puedes encontrar POKéMON como… ¡Oh, hola, {JUGADOR}…! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo entrenar POKéMON."
+   ],
+   "rival": true,
+   "eventoRom": 34,
+   "soloTexto": true
+  },
+  "barca-petalia": {
+   "nombre": "BARCA",
+   "mapa": "0.19",
+   "x": 12,
+   "y": 54,
+   "dir": 2,
+   "g": 88,
+   "charla": [
+    "Es la barca del SR. ARENQUE."
+   ],
+   "agua": true,
+   "eventoRom": 7
+  },
+  "barca-azuliza": {
+   "nombre": "BARCA",
+   "mapa": "0.11",
+   "x": 12,
+   "y": 8,
+   "dir": 1,
+   "g": 88,
+   "desde": "azuliza",
+   "charla": [
+    "Es la barca del SR. ARENQUE."
+   ],
+   "agua": true,
+   "eventoRom": 4
+  },
+  "barca-portual": {
+   "nombre": "BARCA",
+   "mapa": "0.24",
+   "x": 21,
+   "y": 26,
+   "dir": 2,
+   "g": 88,
+   "desde": "portual",
+   "charla": [
+    "Es la barca del SR. ARENQUE."
+   ],
+   "agua": true,
+   "eventoRom": 1
+  },
+  "evento-0-19-22": {
+   "nombre": "VECINA",
+   "mapa": "0.19",
+   "x": 8,
+   "y": 19,
+   "g": 34,
+   "dir": 3,
+   "eventoRom": 22,
+   "desde": "ralts",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Esta FLORISTERÍA empezó a vender plantas hace poco. Me hizo tanta ilusión que me volví loca comprando. No necesito esta HIERBA BLANCA. ¿Quieres quedártela?"
+   ],
+   "mov": "mirar"
+  },
+  "evento-0-2-8": {
+   "nombre": "ERICO",
+   "mapa": "0.2",
+   "x": 29,
+   "y": 9,
+   "g": 127,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "medalla-5",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "ERICO: ¡Anda, {JUGADOR}…! ¡Te veo muy en forma! Me parece genial, ja, ja, ja. Vale. Está decidido. Necesito que me hagas un favor. En CIUDAD MALVALONA hay una zona subterránea llamada MALVALANOVA. {JUGADOR}…, necesito que vayas allí y apagues el GENERADOR. El GENERADOR ha estado funcionando de cualquier manera. No es seguro. Toma. Ésta es la LLAVE para entrar en MALVALANOVA."
+   ],
+   "mov": "mirar"
+  },
+  "evento-0-7-2": {
+   "nombre": "VECINA",
+   "mapa": "0.7",
+   "x": 47,
+   "y": 33,
+   "g": 26,
+   "dir": 3,
+   "eventoRom": 2,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "El tiempo estaba despejado esta mañana, pero… De repente, el cielo se cubrió de nubes negras y una lluvia torrencial comenzó a caer acompañada de rayos y truenos. ¡El tiempo se ha vuelto loco! ¿Será a causa de esos POKéMON?"
+   ]
+  },
+  "evento-0-7-12": {
+   "nombre": "VECINO",
+   "mapa": "0.7",
+   "x": 17,
+   "y": 44,
+   "g": 39,
+   "dir": 4,
+   "eventoRom": 12,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Una antigua leyenda asegura que la tierra y el mar tomaron su forma a raíz de una pugna entre POKéMON. ¡Mira tú por dónde, estoy viendo eso mismo con mis propios ojos! ¡Guau! ¡Nunca pensé que sería testigo de un hecho histórico!"
+   ]
+  },
+  "evento-0-7-13": {
+   "nombre": "VECINA",
+   "mapa": "0.7",
+   "x": 14,
+   "y": 42,
+   "g": 14,
+   "dir": 4,
+   "eventoRom": 13,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Oh, no! ¡ARRECÍPOLIS quedará destruida!"
+   ]
+  },
+  "evento-0-7-14": {
+   "nombre": "VECINO",
+   "mapa": "0.7",
+   "x": 17,
+   "y": 40,
+   "g": 44,
+   "dir": 4,
+   "eventoRom": 14,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Adelante, POKéMON rojo! ¡No te rindas, POKéMON azul!"
+   ]
+  },
+  "evento-0-7-15": {
+   "nombre": "NIÑO",
+   "mapa": "0.7",
+   "x": 19,
+   "y": 37,
+   "g": 9,
+   "dir": 1,
+   "eventoRom": 15,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Yo creo que esos dos POKéMON en realidad no están furiosos. Creo que lo que pasa… es que no pueden controlar su poder…"
+   ],
+   "barrera": true
+  },
+  "evento-0-7-16": {
+   "nombre": "MAGNO",
+   "mapa": "0.7",
+   "x": 29,
+   "y": 33,
+   "g": 196,
+   "dir": 1,
+   "eventoRom": 16,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "MAGNO: GROU… GROUDON… ¡Te lo ruego, detente! ¡Ahora sé cuán grande es tu poder! ¡Si no paras, no sólo acabarás con ARRECÍPOLIS, sino con todo HOENN!"
+   ],
+   "barrera": true
+  },
+  "evento-0-7-17": {
+   "nombre": "AQUILES",
+   "mapa": "0.7",
+   "x": 31,
+   "y": 33,
+   "g": 195,
+   "dir": 1,
+   "eventoRom": 17,
+   "desde": "jefe-abisal",
+   "fin": "rayquaza",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "AQUILES: ¡KYOGRE! ¡¿Qué ocurre?! ¡Mira! ¡Es la ESFERA ROJA! ¡Tranquilízate, KYOGRE! Ah… No puede ser… ¡Esto no funciona! ¡No me hace caso!"
+   ],
+   "barrera": true
+  },
+  "evento-24-4-1": {
+   "nombre": "OBRERO",
+   "mapa": "24.4",
+   "x": 23,
+   "y": 5,
+   "g": 44,
+   "dir": 4,
+   "eventoRom": 1,
+   "desde": "carta",
+   "fin": "e:tunel-abierto",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Uf… ¿Por qué no se puede seguir excavando? ¿La roca está muy dura? Mi chica vive en PUEBLO VERDEGAL, un poco más lejos de aquí… Si un túnel uniera CIUDAD FÉRRICA y VERDEGAL, podría visitarla cada día… Pero no estamos adelantando nada. ¿Qué puedo hacer yo?"
+   ]
+  },
+  "evento-24-4-10": {
+   "nombre": "CLARA",
+   "mapa": "24.4",
+   "x": 25,
+   "y": 4,
+   "g": 20,
+   "dir": 3,
+   "eventoRom": 10,
+   "desde": "carta",
+   "fin": "e:tunel-abierto",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Mi novio me espera al otro lado de esta enorme roca. Está trabajando duro en el túnel, pero no es sólo para verme a mí. Lo está haciendo por el beneficio de todos. ¡Es tan generoso…!"
+   ]
+  },
+  "evento-6-6-1": {
+   "nombre": "BLASCO",
+   "mapa": "6.6",
+   "x": 14,
+   "y": 5,
+   "g": 135,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "rival-blasco",
+   "fin": "medalla-4",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "BLASCO: Me has vencido, {JUGADOR}, pero ahora eso me importa un comino… Porque tengo un nuevo objetivo en la vida. Junto a mi RALTS, voy a desafiar a los GIMNASIOS POKéMON y convertirme en un gran ENTRENADOR. No me pierdas de vista, {JUGADOR}. Voy a ser más fuerte que tú. Y, cuando lo sea, te voy a desafiar a otro combate…"
+   ],
+   "mov": "mirar"
+  },
+  "evento-6-6-3": {
+   "nombre": "TÍO DE BLASCO",
+   "mapa": "6.6",
+   "x": 7,
+   "y": 2,
+   "g": 25,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "rival-blasco",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TÍO: ¡Ey, {JUGADOR}…! BLASCO está al lado. Pero primero quiero contarte una cosa… Este entorno natural está sentando a BLASCO de maravilla. Quizás no sea sólo el entorno. Los POKéMON también tendrán que ver…"
+   ]
+  },
+  "evento-6-6-2": {
+   "nombre": "OBRERO",
+   "mapa": "6.6",
+   "x": 5,
+   "y": 4,
+   "g": 44,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "e:tunel-abierto",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Gracias a ti, puedo ver a mi novia cada día. ¿Que si estoy contento? ¿Acaso no se ve? Je, je, je…"
+   ]
+  },
+  "evento-6-6-5": {
+   "nombre": "CLARA",
+   "mapa": "6.6",
+   "x": 5,
+   "y": 5,
+   "g": 20,
+   "dir": 3,
+   "eventoRom": 5,
+   "desde": "e:tunel-abierto",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "CLARA: No te preocupes por BLASCO. Sabe cuidarse él solo. Conozco a mi primo y además no está solo: tiene a sus POKéMON."
+   ]
+  },
+  "evento-8-1-9": {
+   "nombre": "GUÍA DEL GIMNASIO",
+   "mapa": "8.1",
+   "x": 3,
+   "y": 109,
+   "g": 23,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "ralts",
+   "fin": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Eh, ¿cómo lo llevas, {JUGADOR}? ¿Camino del CAMPEONATO? Las puertas de este GIMNASIO se abren cuando derrotas a los ENTRENADORES del camino. ¡Oye, oye! ¡Estas puertas están abiertas! ¡No me ataques! Los ENTRENADORES del GIMNASIO de PETALIA usan toda clase de objetos. La puerta de la izquierda conduce a la SALA de VELOCIDAD. La puerta de la derecha lleva a la SALA de PRECISIÓN. El nombre de la sala está marcado en la puerta. Elige con cuidado. Cuando te hayas decidido por una, ¡ve a por todas!"
+   ]
+  },
+  "evento-9-0-4": {
+   "nombre": "SR. ARENQUE",
+   "mapa": "9.0",
+   "x": 12,
+   "y": 11,
+   "g": 21,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "medalla-7",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "SR. ARENQUE: ¡Anda, {JUGADOR}…! ¡Cuánto tiempo! Desde que te conocí, me he sentido la mar de inquieto. Así que he decidido ayudar a MUÉLLEZ a construir el ferry. ¡Imagina cuánta gente podría transportar en cada viaje! ¿Sabes? Este MUÉLLEZ es un tipo especial de verdad. Uniendo sus conocimientos y mi experiencia, haremos un gran barco, ¡ya lo creo!"
+   ],
+   "mov": "mirar"
+  },
+  "evento-32-0-3": {
+   "nombre": "AYUDANTE",
+   "mapa": "32.0",
+   "x": 5,
+   "y": 4,
+   "g": 65,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "admin-silvina",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Hola! ¡Nos has salvado! Lo que no logro entender es lo que pretenden los del EQUIPO AQUA…"
+   ]
+  },
+  "evento-32-0-4": {
+   "nombre": "AYUDANTE",
+   "mapa": "32.0",
+   "x": 2,
+   "y": 11,
+   "g": 65,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "admin-silvina",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Al PROFESOR le encanta la lluvia. Eso es un hecho. Pero si sigue lloviendo así, tendremos problemas. Eso también es un hecho. Por eso el PROFESOR está estudiando cómo hacer buen uso de esta lluvia."
+   ],
+   "mov": "mirar"
+  },
+  "evento-5-6-1": {
+   "nombre": "PROF. COZMO",
+   "mapa": "5.6",
+   "x": 6,
+   "y": 4,
+   "g": 46,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "PROF. COZMO: Oh… No debería haberme dejado amedrentar por el EQUIPO MAGMA y revelar dónde hay METEORITOS… Ese METEORITO de la CASCADA METEORO… Ya nunca lo recuperaré…"
+   ],
+   "mov": "mirar"
+  },
+  "evento-6-0-5": {
+   "nombre": "TRETO",
+   "mapa": "6.0",
+   "x": 12,
+   "y": 6,
+   "g": 219,
+   "dir": 3,
+   "eventoRom": 5,
+   "desde": "medalla-3",
+   "fin": "e:magma-112",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TRETO: ¿Qué tal, {JUGADOR}…? Pensaba que andarías por aquí. Una TIENDA de BATALLA es un buen lugar para encontrar buenos ENTRENADORES. No importa qué reglas haya ni cómo se libren los combates. ¡{JUGADOR}…, espero que des el máximo de ti!"
+   ]
+  },
+  "evento-5-1-5": {
+   "nombre": "TRETO",
+   "mapa": "5.1",
+   "x": 0,
+   "y": 7,
+   "g": 219,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "e:magma-112",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TRETO: ¡Hola, {JUGADOR}…! ¡Así que tú también has venido a la TIENDA de BATALLA! Verás, por aquí la gente se lo toma todo con mucha filosofía. Y yo lo que busco es gente que tenga… ¿Cómo te lo diría? ¡Gente que le eche ganas y que tenga hambre de victorias! Si tú fueras así, no te quepa duda que rápidamente yo… ¡Anda! ¡No importa! ¡Sigue esforzándote!"
+   ]
+  },
+  "evento-9-7-9": {
+   "nombre": "VISITANTE",
+   "mapa": "9.7",
+   "x": 4,
+   "y": 2,
+   "g": 34,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Quiero aprender todo lo que pueda sobre el mar y aplicarlo al combate."
+   ],
+   "mov": "mirar"
+  },
+  "evento-9-7-10": {
+   "nombre": "VISITANTE",
+   "mapa": "9.7",
+   "x": 10,
+   "y": 2,
+   "g": 39,
+   "dir": 2,
+   "eventoRom": 10,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Me entra un mareo horrible cada vez que veo el mar… ¡Ojalá pudiera ser tan valiente como el CAP. BABOR!"
+   ]
+  },
+  "evento-9-7-11": {
+   "nombre": "VISITANTE",
+   "mapa": "9.7",
+   "x": 17,
+   "y": 7,
+   "g": 25,
+   "dir": 4,
+   "eventoRom": 11,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "El mar es tan, tan grande y tan, tan profundo… Seguro que hay muchos POKéMON de los que nunca hemos oído hablar."
+   ]
+  },
+  "evento-9-7-12": {
+   "nombre": "VISITANTE",
+   "mapa": "9.7",
+   "x": 18,
+   "y": 8,
+   "g": 12,
+   "dir": 2,
+   "eventoRom": 12,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Quiero un POKéMON marino. Abrazarlo resultaría tan fresquito y agradable…"
+   ]
+  },
+  "evento-9-7-14": {
+   "nombre": "REPORTERA",
+   "mapa": "9.7",
+   "x": 7,
+   "y": 4,
+   "g": 67,
+   "dir": 1,
+   "eventoRom": 14,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Eh? ¿Te gustan los POKéMON? La emisora de TV me ha enviado a hacer un reportaje. Estoy recogiendo historias recientes sobre POKéMON y ENTRENADORES. Si no te importa, ¿podrías contarme algo sobre ti?"
+   ],
+   "mov": "mirar"
+  },
+  "evento-9-8-5": {
+   "nombre": "VISITANTE",
+   "mapa": "9.8",
+   "x": 12,
+   "y": 7,
+   "g": 29,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "He visto un modelo de barco aquí. Me ha recordado a la NAO ABANDONADA que hay cerca de PUEBLO AZULIZA."
+   ]
+  },
+  "evento-9-8-6": {
+   "nombre": "VISITANTE",
+   "mapa": "9.8",
+   "x": 9,
+   "y": 6,
+   "g": 18,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Ni se te ocurra correr por el MUSEO!"
+   ],
+   "mov": "mirar"
+  },
+  "evento-9-8-7": {
+   "nombre": "VISITANTE",
+   "mapa": "9.8",
+   "x": 1,
+   "y": 3,
+   "g": 5,
+   "dir": 4,
+   "eventoRom": 7,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guau, este submarino es impresionante! ¡Yo me quiero montar!"
+   ]
+  },
+  "evento-20-2-1": {
+   "nombre": "AREDIA",
+   "mapa": "20.2",
+   "x": 5,
+   "y": 4,
+   "g": 20,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "AREDIA: ¡Anda! ¡{JUGADOR}…! Perdona el desorden, es que estoy en medio de una investigación vital y no tengo tiempo para nada… Qué vergenza… No le digas a nadie lo desastre que soy. Mira, te daré esto en agradecimiento…"
+   ],
+   "mov": "mirar",
+   "regalo": 1
+  },
+  "evento-11-2-3": {
+   "nombre": "SR. PEÑAS",
+   "mapa": "11.2",
+   "x": 15,
+   "y": 5,
+   "g": 48,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "carta",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "SR. PEÑAS: ¡Cuento contigo!"
+   ],
+   "invisible": true
+  },
+  "evento-3-4-9": {
+   "nombre": "VECINO",
+   "mapa": "3.4",
+   "x": 8,
+   "y": 6,
+   "g": 39,
+   "dir": 3,
+   "eventoRom": 9,
+   "desde": "medalla-5",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "En mi opinión, BOMBA LODO está en su mejor momento. Es lo mejor. ¿Eh? ¿Me estás diciendo que no sabes lo que es BOMBA LODO? Qué pena, penita, pena. Pues te voy a dar una, fíjate tú."
+   ],
+   "mov": "mirar"
+  },
+  "evento-13-1-1": {
+   "nombre": "DISEÑADOR",
+   "mapa": "13.1",
+   "x": 4,
+   "y": 6,
+   "g": 33,
+   "dir": 3,
+   "eventoRom": 1,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Yo soy el DISEÑADOR del JUEGO. ¿Ah, sí? ¿Estás trabajando en una POKéDEX? Cuesta trabajo completarla, pero tú no desistas. Y, cuando esté completa, ven a verme."
+   ]
+  },
+  "evento-13-1-2": {
+   "nombre": "DISEÑADOR GRÁFICO",
+   "mapa": "13.1",
+   "x": 1,
+   "y": 4,
+   "g": 46,
+   "dir": 4,
+   "eventoRom": 2,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Soy el DISEÑADOR GRÁFICO. ¿A que los POKéMON de HOENN son particularmente interesantes?"
+   ]
+  },
+  "evento-13-1-3": {
+   "nombre": "DISEÑADOR",
+   "mapa": "13.1",
+   "x": 7,
+   "y": 7,
+   "g": 17,
+   "dir": 4,
+   "eventoRom": 3,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Las PLAYERAS son monas, ¿verdad? Combatir contra ellas es de lo más motivador… Pero que muy motivador… ¡Y las GEMELAS! ¿No son preciosas? Los combates dobles me encantan. ¡Es que me lo paso de miedo!"
+   ]
+  },
+  "evento-13-1-4": {
+   "nombre": "PROGRAMADOR",
+   "mapa": "13.1",
+   "x": 10,
+   "y": 3,
+   "g": 65,
+   "dir": 3,
+   "eventoRom": 4,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Eh? ¿Me hablas a mí? Soy el PROGRAMADOR. Me pregunto cómo serán las TRAGAPERRAS por aquí…"
+   ]
+  },
+  "evento-13-1-5": {
+   "nombre": "DISEÑADOR",
+   "mapa": "13.1",
+   "x": 7,
+   "y": 3,
+   "g": 189,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Nunca puedes saber quién ni cuándo te va a desafiar. Por eso nunca me voy de casa sin mi consola GAME BOY ADVANCE."
+   ]
+  },
+  "evento-13-1-6": {
+   "nombre": "DISEÑADORA",
+   "mapa": "13.1",
+   "x": 4,
+   "y": 4,
+   "g": 20,
+   "dir": 3,
+   "eventoRom": 6,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "No hay nada que me guste más que la brisa marina. ¡Qué bien se está!"
+   ]
+  },
+  "evento-14-2-3": {
+   "nombre": "WINGULL",
+   "mapa": "14.2",
+   "x": 4,
+   "y": 5,
+   "g": 211,
+   "dir": 2,
+   "eventoRom": 3,
+   "desde": "e:wingull-carta",
+   "fin": "e:wingull-hierba",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "WINGULL: ¡Winguuu!"
+   ]
+  },
+  "evento-14-7-2": {
+   "nombre": "POKé BALL",
+   "mapa": "14.7",
+   "x": 4,
+   "y": 3,
+   "g": 59,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "liga",
+   "fin": "e:maximo-beldum",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "{JUGADOR} comprobó la POKé BALL. Contiene el POKéMON BELDUM. ¿Quieres la POKé BALL?"
+   ],
+   "mov": "mirar",
+   "mesa": true
+  },
+  "evento-14-7-3": {
+   "nombre": "CARTA",
+   "mapa": "14.7",
+   "x": 6,
+   "y": 4,
+   "g": 5,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Es una carta. A ver qué dice… Para {JUGADOR}…… He decidido lanzarme a la aventura y entrenar mientras viajo. No creo que vuelva a casa en bastante tiempo. Por eso debo pedirte un favor. Quisiera que cojas la POKé BALL que está en la mesa. Dentro hay un BELDUM, mi POKéMON favorito. Cuento contigo. Espero que nuestros caminos se crucen algún día. MÁXIMO PEÑAS"
+   ],
+   "invisible": true
+  },
+  "evento-14-9-10": {
+   "nombre": "CARTA",
+   "mapa": "14.9",
+   "x": 2,
+   "y": 5,
+   "g": 5,
+   "dir": 1,
+   "eventoRom": 10,
+   "desde": "submarino",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Esto es… ¿un aviso de delito? “Al personal del CENTRO ESPACIAL: ¿Qué tal todo? Por aquí fenomenal.” “Pronto os vamos a hacer una visitilla para llevarnos vuestro combustible.” “No tratéis de detenernos. Nos lo vamos a llevar igual.” “¡La tierra al poder! EQUIPO MAGMA”"
+   ],
+   "invisible": true
+  },
+  "evento-16-12-4": {
+   "nombre": "TRETO",
+   "mapa": "16.12",
+   "x": 9,
+   "y": 4,
+   "g": 219,
+   "dir": 2,
+   "eventoRom": 4,
+   "desde": "rival-victoria",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TRETO: ¡{JUGADOR}…, has conseguido enfrentarte a la LIGA POKéMON! ¡Cuánto me alegro por ti! ¡Se ve que mis gritos de ánimo han servido de algo! {JUGADOR}…, si lograras hacerte con el CAMPEONATO de la LIGA POKéMON… Bueno, si eso ocurre, me pondré en contacto contigo. Eso es todo, {JUGADOR}…. ¡Graba tu nombre en la historia!"
+   ]
+  },
+  "evento-26-13-5": {
+   "nombre": "VECINO",
+   "mapa": "26.13",
+   "x": 12,
+   "y": 16,
+   "g": 31,
+   "dir": 3,
+   "eventoRom": 5,
+   "desde": "liga",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Ya ha concluido el proyecto de ampliación de la ZONA SAFARI. Espero que disfrutes de las nuevas instalaciones."
+   ]
+  },
+  "evento-24-43-7": {
+   "nombre": "BLASCO",
+   "mapa": "24.43",
+   "x": 31,
+   "y": 9,
+   "g": 135,
+   "dir": 1,
+   "eventoRom": 7,
+   "desde": "rival-victoria",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "BLASCO: ¡Hola, {JUGADOR}! He mejorado aún más desde la última vez. ¡Ahora lo vas a ver! Muy bien, ¡allá voy!"
+   ],
+   "mov": "mirar"
+  },
+  "evento-1-4-4": {
+   "nombre": "POKé BALL",
+   "mapa": "1.4",
+   "x": 8,
+   "y": 4,
+   "g": 59,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "fin": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Es la POKé BALL de CYNDAQUIL."
+   ],
+   "mesa": true
+  },
+  "evento-1-4-5": {
+   "nombre": "POKé BALL",
+   "mapa": "1.4",
+   "x": 9,
+   "y": 4,
+   "g": 59,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "fin": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Es la POKé BALL de TOTODILE."
+   ],
+   "mesa": true
+  },
+  "evento-1-4-6": {
+   "nombre": "POKé BALL",
+   "mapa": "1.4",
+   "x": 10,
+   "y": 4,
+   "g": 59,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "fin": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Es la POKé BALL de CHIKORITA."
+   ],
+   "mesa": true
+  },
+  "evento-0-34-35": {
+   "nombre": "KECLEON",
+   "mapa": "0.34",
+   "x": 31,
+   "y": 6,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 35,
+   "fin": "e:kecleon-0-34-35",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-34-36": {
+   "nombre": "KECLEON",
+   "mapa": "0.34",
+   "x": 25,
+   "y": 15,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 36,
+   "fin": "e:kecleon-0-34-36",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-4-7": {
+   "nombre": "KECLEON",
+   "mapa": "0.4",
+   "x": 25,
+   "y": 8,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 7,
+   "fin": "e:kecleon-0-4-7",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-35-37": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 20,
+   "y": 11,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 37,
+   "fin": "e:kecleon-0-35-37",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-35-38": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 27,
+   "y": 2,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 38,
+   "fin": "e:kecleon-0-35-38",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-35-39": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 4,
+   "y": 77,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 39,
+   "fin": "e:kecleon-0-35-39",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-35-40": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 7,
+   "y": 51,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 40,
+   "fin": "e:kecleon-0-35-40",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-0-35-41": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 19,
+   "y": 48,
+   "g": 204,
+   "dir": 1,
+   "eventoRom": 41,
+   "fin": "e:kecleon-0-35-41",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Algo invisible corta el paso."
+   ],
+   "invisible": true,
+   "barrera": true
+  },
+  "evento-14-9-9": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.9",
+   "y": 2,
+   "g": 119,
+   "dir": 1,
+   "eventoRom": 9,
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "x": 13,
+   "desde": "medalla-7",
+   "fin": "e:algaria-soldado",
+   "charla": [
+    "¡Nuestro líder me ordenó que no dejara pasar absolutamente a nadie!"
+   ],
+   "barrera": true
+  },
+  "soldado-apartado": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.9",
+   "y": 2,
+   "g": 119,
+   "dir": 3,
+   "eventoRom": 9,
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "x": 14,
+   "desde": "e:algaria-soldado",
+   "fin": "jefe-espacial",
+   "charla": [
+    "Te lo ruego, di a nuestro líder que no abandoné mi puesto y que me mantuve firme hasta el final…"
+   ]
+  },
+  "anime-0-9-9": {
+   "nombre": "PLATA",
+   "mapa": "0.9",
+   "x": 4,
+   "y": 17,
+   "dir": 2,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10306,
+   "charla": [
+    "Todavía no puedo ganar después de\ntodo ese entrenamiento...\fTengo que creer más en mis Pokémon..."
+   ]
+  },
+  "anime-0-16-7": {
+   "nombre": "ABEDUL",
+   "mapa": "0.16",
+   "x": 7,
+   "y": 9,
+   "dir": 4,
+   "eventoRom": 7,
+   "desde": "e:abedul-campeon",
+   "g": 10325,
+   "charla": [
+    "Espera...\f¡Me he quedado sin Pokémon de nuevo!\f¡Por favor! ¡Ayúdame!"
+   ]
+  },
+  "anime-0-18-21": {
+   "nombre": "AURA",
+   "mapa": "0.18",
+   "x": 10,
+   "y": 2,
+   "dir": 2,
+   "eventoRom": 21,
+   "desde": "e:abedul-campeon",
+   "g": 10009,
+   "charla": [
+    "Conocer a tantas personas diferentes\ny encontrarme con tantos Pokémon...\fEs solo que...\n¡Ha sido realmente divertido!"
+   ]
+  },
+  "anime-0-19-37": {
+   "nombre": "KUKUI",
+   "mapa": "0.19",
+   "x": 23,
+   "y": 75,
+   "dir": 1,
+   "eventoRom": 37,
+   "desde": "e:abedul-campeon",
+   "g": 10630,
+   "charla": [
+    "¡La calidad de los entrenadores de\nPokémon de Hoenn es incluso mayor\rque la calidad de sus playas!"
+   ]
+  },
+  "anime-0-19-38": {
+   "nombre": "PIMPINELA",
+   "mapa": "0.19",
+   "x": 24,
+   "y": 75,
+   "dir": 1,
+   "eventoRom": 38,
+   "desde": "e:abedul-campeon",
+   "g": 15005,
+   "charla": [
+    "Hola, soy la profesora Pimpinela,\nla esposa de Kukui.\f¡Encantada de conocerte!"
+   ]
+  },
+  "anime-0-19-39": {
+   "nombre": "BEL",
+   "mapa": "0.19",
+   "x": 3,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 39,
+   "desde": "e:abedul-campeon",
+   "g": 10711,
+   "charla": [
+    "Me encantan las flores, pero me parece\nque tu equipo es aún más hermoso...\fFelicidades por la victoria."
+   ]
+  },
+  "anime-0-3-21": {
+   "nombre": "MENCÍA",
+   "mapa": "0.3",
+   "x": 32,
+   "y": 31,
+   "dir": 1,
+   "eventoRom": 21,
+   "desde": "e:abedul-campeon",
+   "g": 10612,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "¡Ahora quiero intentar una estrategia\ndiferente!\f¡Vamos de nuevo, solo un combate más!\f...\f¡Ay, lo siento! Me emocioné un poco.\fLo siento mucho, {JUGADOR}."
+   ]
+  },
+  "anime-0-3-22": {
+   "nombre": "HIEDRA",
+   "mapa": "0.3",
+   "x": 24,
+   "y": 50,
+   "dir": 1,
+   "eventoRom": 22,
+   "desde": "e:abedul-campeon",
+   "g": 10928,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Gracias por la inspiración. Has dado\nun nuevo giro a nuestra música.\f¡Vamos a escribir una canción sobre\nla derrota y a dar a conocer\r’Hiedra y Nerio’ en todo el mundo!\fLa derrota es sólo un acorde menor,\n¡pero la música es la vida!"
+   ]
+  },
+  "anime-0-3-23": {
+   "nombre": "NERIO",
+   "mapa": "0.3",
+   "x": 23,
+   "y": 52,
+   "dir": 4,
+   "eventoRom": 23,
+   "desde": "e:abedul-campeon",
+   "g": 10892,
+   "charla": [
+    "Gracias por la inspiración.\fNos has dado una nueva idea para\nuna canción:\r’La derrota es sólo un acorde menor’.\fHiedra, ¡toma nota! ¡Seguiremos\nrockeando y haremos que la música\rde ’Hiedra y Nerio’ se escuche en\rtodo el mundo!"
+   ]
+  },
+  "anime-0-3-24": {
+   "nombre": "TOXTRICITY",
+   "mapa": "0.3",
+   "x": 22,
+   "y": 49,
+   "dir": 1,
+   "eventoRom": 24,
+   "desde": "e:abedul-campeon",
+   "pk": "Toxtricity",
+   "animacion": "marcha",
+   "charla": [
+    "¡Toxtricity!"
+   ]
+  },
+  "anime-0-3-25": {
+   "nombre": "TOXTRICITY",
+   "mapa": "0.3",
+   "x": 26,
+   "y": 49,
+   "dir": 1,
+   "eventoRom": 25,
+   "desde": "e:abedul-campeon",
+   "pk": "Toxtricity",
+   "animacion": "marcha",
+   "charla": [
+    "¡Toxtricity!"
+   ]
+  },
+  "anime-0-3-26": {
+   "nombre": "OBSTAGOON",
+   "mapa": "0.3",
+   "x": 23,
+   "y": 51,
+   "dir": 1,
+   "eventoRom": 26,
+   "desde": "e:abedul-campeon",
+   "pk": "Obstagoon",
+   "animacion": "marcha",
+   "charla": [
+    "¡Obstagoon!"
+   ]
+  },
+  "anime-0-3-27": {
+   "nombre": "SCOLIPEDE",
+   "mapa": "0.3",
+   "x": 25,
+   "y": 51,
+   "dir": 1,
+   "eventoRom": 27,
+   "desde": "e:abedul-campeon",
+   "pk": "Scolipede",
+   "animacion": "marcha",
+   "charla": [
+    "¡Scolipede!"
+   ]
+  },
+  "anime-0-3-28": {
+   "nombre": "RILLABOOM",
+   "mapa": "0.3",
+   "x": 24,
+   "y": 48,
+   "dir": 1,
+   "eventoRom": 28,
+   "desde": "e:abedul-campeon",
+   "pk": "Rillaboom",
+   "animacion": "marcha",
+   "charla": [
+    "¡Rillaboom!"
+   ]
+  },
+  "anime-0-3-29": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 20,
+   "y": 49,
+   "dir": 4,
+   "eventoRom": 29,
+   "desde": "e:abedul-campeon",
+   "g": 64,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-30": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 20,
+   "y": 50,
+   "dir": 4,
+   "eventoRom": 30,
+   "desde": "e:abedul-campeon",
+   "g": 27,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-31": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 20,
+   "y": 51,
+   "dir": 4,
+   "eventoRom": 31,
+   "desde": "e:abedul-campeon",
+   "g": 44,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-32": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 20,
+   "y": 52,
+   "dir": 4,
+   "eventoRom": 32,
+   "desde": "e:abedul-campeon",
+   "g": 30,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-33": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 28,
+   "y": 49,
+   "dir": 3,
+   "eventoRom": 33,
+   "desde": "e:abedul-campeon",
+   "g": 48,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-34": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 28,
+   "y": 50,
+   "dir": 3,
+   "eventoRom": 34,
+   "desde": "e:abedul-campeon",
+   "g": 31,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-35": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 28,
+   "y": 51,
+   "dir": 3,
+   "eventoRom": 35,
+   "desde": "e:abedul-campeon",
+   "g": 46,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-3-36": {
+   "nombre": "ESPECTADOR",
+   "mapa": "0.3",
+   "x": 28,
+   "y": 52,
+   "dir": 3,
+   "eventoRom": 36,
+   "desde": "e:abedul-campeon",
+   "g": 7,
+   "charla": [
+    "¡Me encanta la música rock!"
+   ]
+  },
+  "anime-0-32-19": {
+   "nombre": "LIRA",
+   "mapa": "0.32",
+   "x": 47,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 19,
+   "desde": "e:abedul-campeon",
+   "g": 10261,
+   "charla": [
+    "¡Veo que cuidas bien a tus\nPokémon!"
+   ]
+  },
+  "anime-0-32-20": {
+   "nombre": "AZUMARILL",
+   "mapa": "0.32",
+   "x": 48,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 20,
+   "desde": "e:abedul-campeon",
+   "pk": "Azumarill",
+   "animacion": "marcha",
+   "charla": [
+    "¡Azumarill!"
+   ]
+  },
+  "anime-0-25-37": {
+   "nombre": "HOJA",
+   "mapa": "0.25",
+   "x": 12,
+   "y": 89,
+   "dir": 1,
+   "eventoRom": 37,
+   "desde": "e:abedul-campeon",
+   "g": 10109,
+   "charla": [
+    "¡Me recuerdas a Rojo!\fPuedes quedarte con la Poké Flauta,\n¡quién sabe cuántos de esos molestos\rSnorlax aparecerán en el futuro!"
+   ]
+  },
+  "anime-0-25-41": {
+   "nombre": "FLORIAN",
+   "mapa": "0.25",
+   "x": 20,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 41,
+   "desde": "e:abedul-campeon",
+   "g": 10469,
+   "charla": [
+    "¡Vamos Koraidon!\f¡Tenemos que entrenar más para ser\nlos mejores del mundo!"
+   ]
+  },
+  "anime-0-25-42": {
+   "nombre": "JULIANA",
+   "mapa": "0.25",
+   "x": 23,
+   "y": 85,
+   "dir": 1,
+   "eventoRom": 42,
+   "desde": "e:abedul-campeon",
+   "g": 10514,
+   "charla": [
+    "¡Vamos Miraidon!\f¡Tenemos que entrenar más para ser\nlos mejores del mundo!"
+   ]
+  },
+  "anime-0-24-25": {
+   "nombre": "ELIO",
+   "mapa": "0.24",
+   "x": 24,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 25,
+   "desde": "e:abedul-campeon",
+   "g": 10117,
+   "charla": [
+    "Incluso utilizando mis cristales Z me\nhas derrotado en un abrir y cerrar de\rojos, ¡bien hecho!"
+   ]
+  },
+  "anime-0-24-26": {
+   "nombre": "CATHY",
+   "mapa": "0.24",
+   "x": 9,
+   "y": 32,
+   "dir": 4,
+   "eventoRom": 26,
+   "desde": "e:abedul-campeon",
+   "g": 10883,
+   "charla": [
+    "Este encuentro me ha abierto los ojos.\fPercibo en ti y en tu equipo un\nespíritu formidable.\fSin duda te ayudará a encadenar\nvictorias en tus próximos desafíos."
+   ],
+   "agua": true
+  },
+  "anime-0-35-49": {
+   "nombre": "KOGA",
+   "mapa": "0.35",
+   "x": 36,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 49,
+   "desde": "e:abedul-campeon",
+   "g": 10369,
+   "charla": [
+    "He probado contigo todo lo que sé.\fPero he fallado.\nDebería entrenarme bastante más."
+   ],
+   "releva": [
+    "turno-auto-0-35-4",
+    "turno-rom-0-35-19"
+   ]
+  },
+  "anime-0-35-50": {
+   "nombre": "SACHIKO",
+   "mapa": "0.35",
+   "x": 37,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 50,
+   "desde": "e:abedul-campeon",
+   "g": 10360,
+   "charla": [
+    "Voy a esforzarme de verdad para\nmejorar mis habilidades.\f¡Quiero llegar a ser mucho mejor\nque mi padre y que tú!"
+   ],
+   "releva": [
+    "turno-auto-0-35-4",
+    "turno-rom-0-35-19"
+   ]
+  },
+  "anime-0-35-51": {
+   "nombre": "LIKO",
+   "mapa": "0.35",
+   "x": 4,
+   "y": 60,
+   "dir": 1,
+   "eventoRom": 51,
+   "desde": "e:abedul-campeon",
+   "g": 10837,
+   "charla": [
+    "¡Puedes usar el Orbe Teracristal para\ncambiar el tipo de tus Pokémon en\rcombate y sacar todo su potencial!"
+   ]
+  },
+  "anime-0-35-52": {
+   "nombre": "TERAPAGOS",
+   "mapa": "0.35",
+   "x": 3,
+   "y": 60,
+   "dir": 1,
+   "eventoRom": 52,
+   "desde": "e:abedul-campeon",
+   "pk": "Terapagos",
+   "animacion": "marcha",
+   "charla": [
+    "¡Tera tera!"
+   ]
+  },
+  "anime-0-26-48": {
+   "nombre": "LUCHO",
+   "mapa": "0.26",
+   "x": 29,
+   "y": 90,
+   "dir": 1,
+   "eventoRom": 48,
+   "desde": "e:abedul-campeon",
+   "g": 10180,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Me pregunto si habrá algún fósil\npor aquí..."
+   ]
+  },
+  "anime-0-26-52": {
+   "nombre": "E-NIGMA",
+   "mapa": "0.26",
+   "x": 14,
+   "y": 88,
+   "dir": 2,
+   "eventoRom": 52,
+   "desde": "e:abedul-campeon",
+   "g": 10594,
+   "charla": [
+    "Aquí la Electrostreamer, en vivo y\nen directo. ¡Dejaos atrapar por mi\rElectrotela!\f¡Yo misma, la gran e-Nigma!\f¡Chaonaraaa!"
+   ]
+  },
+  "anime-0-7-27": {
+   "nombre": "AZ",
+   "mapa": "0.7",
+   "x": 29,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 27,
+   "desde": "e:abedul-campeon",
+   "g": 10693,
+   "charla": [
+    "¿Nunca hubo un árbol en esta ciudad?\n¿Está fallando mi memoria?\fCreo que me estoy haciendo mayor..."
+   ]
+  },
+  "anime-0-7-28": {
+   "nombre": "FLOETTE",
+   "mapa": "0.7",
+   "x": 28,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 28,
+   "desde": "e:abedul-campeon",
+   "pk": "Floette",
+   "animacion": "marcha",
+   "charla": [
+    "¡Floette!"
+   ]
+  },
+  "anime-24-11-14": {
+   "nombre": "GLORIA",
+   "mapa": "24.11",
+   "x": 36,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 14,
+   "desde": "e:abedul-campeon",
+   "g": 10045,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Creo que me recordarás...\ncomo una perdedora..."
+   ]
+  },
+  "anime-24-22-9": {
+   "nombre": "ROJO",
+   "mapa": "24.22",
+   "x": 35,
+   "y": 4,
+   "dir": 2,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10027,
+   "charla": [
+    "..."
+   ]
+  },
+  "anime-24-22-13": {
+   "nombre": "MORTI",
+   "mapa": "24.22",
+   "x": 9,
+   "y": 23,
+   "dir": 2,
+   "eventoRom": 13,
+   "desde": "e:abedul-campeon",
+   "g": 10873,
+   "charla": [
+    "No creo que nuestros potenciales\nsean tan diferentes. Pero parece\rque tienes algo más que eso..."
+   ]
+  },
+  "anime-24-15-4": {
+   "nombre": "AGATHA",
+   "mapa": "24.15",
+   "x": 21,
+   "y": 8,
+   "dir": 2,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10396,
+   "charla": [
+    "Creo que yo tampoco he envejecido\nmuy bien..."
+   ]
+  },
+  "anime-24-1-5": {
+   "nombre": "ADAMAS",
+   "mapa": "24.1",
+   "x": 18,
+   "y": 23,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "g": 10315,
+   "charla": [
+    "No he podido mostrar la verdadera\nfuerza del poderoso Dialga..."
+   ]
+  },
+  "anime-24-1-6": {
+   "nombre": "SERA",
+   "mapa": "24.1",
+   "x": 17,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "g": 11008,
+   "charla": [
+    "¡Me despeiné por completo después de\nrecibir tantos golpes!\f¿Cómo voy a poder hablar con Adamas\ncon este aspecto?"
+   ]
+  },
+  "anime-24-2-1": {
+   "nombre": "LANCE",
+   "mapa": "24.2",
+   "x": 15,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "e:abedul-campeon",
+   "g": 10252,
+   "charla": [
+    "Sigo sin poder creerme que mis\ndragones hayan sucumbido a tus\rataques..."
+   ]
+  },
+  "anime-24-2-2": {
+   "nombre": "DRAGONITE",
+   "mapa": "24.2",
+   "x": 16,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "pk": "Dragonite",
+   "animacion": "marcha",
+   "charla": [
+    "¡Dragonite!"
+   ]
+  },
+  "anime-24-2-4": {
+   "nombre": "NÁKARA",
+   "mapa": "24.2",
+   "x": 5,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10792,
+   "charla": [
+    "Creo que ya lo entiendo, aún que les\ndes órdenes a tus Pokémon puedes\rentender sus sentimientos.\fParece que al final eres una buena\npersona después de todo."
+   ]
+  },
+  "anime-24-3-2": {
+   "nombre": "DÉBORA",
+   "mapa": "24.3",
+   "x": 4,
+   "y": 12,
+   "dir": 4,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "g": 10739,
+   "charla": [
+    "¡Esto no acaba aquí!\fQuizá haya perdido esta vez, pero te\naseguro que la próxima vez te daré\runa verdadera paliza."
+   ],
+   "agua": true
+  },
+  "anime-24-42-2": {
+   "nombre": "HELIO",
+   "mapa": "24.42",
+   "x": 9,
+   "y": 13,
+   "dir": 2,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "g": 10351,
+   "charla": [
+    "¿Por qué eres capaz de crear lazos\ntan fuertes con tus Pokémon?\f¿Y cómo logras convertir esos lazos\nen fuerza?"
+   ],
+   "releva": "plubio"
+  },
+  "anime-24-42-4": {
+   "nombre": "VENUS",
+   "mapa": "24.42",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10864,
+   "charla": [
+    "¡Eres un oponente digno, pero al\nfinal, el Equipo Galaxia siempre\rsale victorioso!"
+   ]
+  },
+  "anime-24-53-13": {
+   "nombre": "CHRIS",
+   "mapa": "24.53",
+   "x": 36,
+   "y": 2,
+   "dir": 2,
+   "eventoRom": 13,
+   "desde": "e:abedul-campeon",
+   "g": 10972,
+   "charla": [
+    "¡Felicidades por completar la prueba!\f¡Eres tan brillante como los mejores\nentrenadores de Alola!"
+   ]
+  },
+  "anime-24-36-8": {
+   "nombre": "AQUILES",
+   "mapa": "24.36",
+   "x": 5,
+   "y": 39,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "e:abedul-campeon",
+   "g": 195,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Siéntete como en casa, ¿de acuerdo?\nPuedes relajarte y quedarte aquí."
+   ]
+  },
+  "anime-24-36-9": {
+   "nombre": "SILVINA",
+   "mapa": "24.36",
+   "x": 9,
+   "y": 26,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10954,
+   "charla": [
+    "¡¿Ahhh?! ¡Eres el héroe que salvó\nHoenn de la catástrofe climática!\fLo siento, no te había reconocido.\fSi quieres hablar con Aquiles, está\ndescansando un poco más adelante."
+   ]
+  },
+  "anime-24-58-3": {
+   "nombre": "GUZMÁN",
+   "mapa": "24.58",
+   "x": 1,
+   "y": 6,
+   "dir": 4,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10783,
+   "charla": [
+    "¡¡¡Guzmán!!! ¿Qué te pasa?!\fParece que al final tendré que\nbuscarla..."
+   ]
+  },
+  "anime-14-0-37": {
+   "nombre": "SABRINA",
+   "mapa": "14.0",
+   "x": 9,
+   "y": 32,
+   "dir": 1,
+   "eventoRom": 37,
+   "desde": "e:abedul-campeon",
+   "g": 10379,
+   "charla": [
+    "Tu poder...\fSuperó con creces lo que yo había\nprevisto...\fQuizás no sea posible predecir\ncompletamente lo que nos depara\rel futuro..."
+   ]
+  },
+  "anime-16-10-5": {
+   "nombre": "ASH",
+   "mapa": "16.10",
+   "x": 15,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "g": 10036,
+   "charla": [
+    "Aquí en Hoenn todo lo que hago es\nperder...\fCreo que voy a volver a Alola..."
+   ]
+  },
+  "anime-16-10-6": {
+   "nombre": "PIKACHU",
+   "mapa": "16.10",
+   "x": 16,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "pk": "Pikachu",
+   "animacion": "marcha",
+   "charla": [
+    "¡Pika pika!"
+   ]
+  },
+  "anime-16-10-7": {
+   "nombre": "SERENA",
+   "mapa": "16.10",
+   "x": 18,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 7,
+   "desde": "e:abedul-campeon",
+   "g": 10297,
+   "charla": [
+    "Mejor se lo digo luego..."
+   ]
+  },
+  "anime-1-4-7": {
+   "nombre": "OAK",
+   "mapa": "1.4",
+   "x": 2,
+   "y": 10,
+   "dir": 3,
+   "eventoRom": 7,
+   "desde": "e:abedul-campeon",
+   "g": 10081,
+   "charla": [
+    "Pareces ser un gran entrenador.\nTe pareces a Rojo y a mi nieto...\fOlvidé su nombre otra vez..."
+   ]
+  },
+  "anime-11-3-6": {
+   "nombre": "BROCK",
+   "mapa": "11.3",
+   "x": 7,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "g": 10333,
+   "charla": [
+    "Mi amiga Petra será humillada\nsi lucha contra ti..."
+   ]
+  },
+  "anime-11-4-8": {
+   "nombre": "SÁGITA",
+   "mapa": "11.4",
+   "x": 6,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "e:abedul-campeon",
+   "g": 10243,
+   "charla": [
+    "Creo que prolongaré mi estancia aquí\nen Hoenn para aprender un poco más\rsobre combates Pokémon..."
+   ]
+  },
+  "anime-11-4-9": {
+   "nombre": "CLAVEL",
+   "mapa": "11.4",
+   "x": 5,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10747,
+   "charla": [
+    "Tus conocimientos en combate son muy\navanzados.\fNo dudes en visitar la escuela cuando\nquieras, será un placer tenerte aquí."
+   ]
+  },
+  "anime-11-7-5": {
+   "nombre": "NANCI",
+   "mapa": "11.7",
+   "x": 5,
+   "y": 2,
+   "dir": 2,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "g": 10279,
+   "charla": [
+    "No creo que vendan espejos en esta\ntienda..."
+   ]
+  },
+  "anime-8-1-12": {
+   "nombre": "BRUNO",
+   "mapa": "8.1",
+   "x": 6,
+   "y": 110,
+   "dir": 1,
+   "eventoRom": 12,
+   "desde": "e:abedul-campeon",
+   "g": 10000,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "¡Los combates contra ti son realmente\nemocionantes!"
+   ]
+  },
+  "anime-8-1-13": {
+   "nombre": "BLANCA",
+   "mapa": "8.1",
+   "x": 2,
+   "y": 110,
+   "dir": 1,
+   "eventoRom": 13,
+   "desde": "e:abedul-campeon",
+   "g": 10990,
+   "charla": [
+    "No puedo creer que haya perdido contra\ndos entrenadores seguidos... snif..."
+   ]
+  },
+  "anime-11-0-3": {
+   "nombre": "ESPECTADOR",
+   "mapa": "11.0",
+   "x": 5,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 46,
+   "charla": [
+    "¡Hola!\f¿En qué puedo ayudarte?",
+    "¡Vuelve cuando quieras!"
+   ]
+  },
+  "anime-15-0-3": {
+   "nombre": "MISTY",
+   "mapa": "15.0",
+   "x": 5,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10441,
+   "charla": [
+    "Juan está tardando demasiado, supongo\nque lo bueno se hace esperar."
+   ]
+  },
+  "anime-10-0-8": {
+   "nombre": "CLEM",
+   "mapa": "10.0",
+   "x": 9,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "e:abedul-campeon",
+   "g": 10720,
+   "charla": [
+    "¡Ha sido un combate emocionante!\fPor cierto, ¿conoces a alguna chica que\npueda gustarle a mi hermano mayor?"
+   ]
+  },
+  "anime-10-3-12": {
+   "nombre": "GIOVANNI",
+   "mapa": "10.3",
+   "x": 3,
+   "y": 2,
+   "dir": 2,
+   "eventoRom": 12,
+   "desde": "e:abedul-campeon",
+   "g": 10090,
+   "charla": [
+    "Esa fue una pelea realmente intensa\nchico, tienes potencial.\fQuizás en el futuro te unas a mis\nplanes."
+   ]
+  },
+  "anime-18-1-2": {
+   "nombre": "JOY",
+   "mapa": "18.1",
+   "x": 3,
+   "y": 3,
+   "dir": 4,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "g": 10234,
+   "charla": [
+    "Si tus Pokémon están cansados después\ndel combate, puedes hablar con mi\rabuela para que descansen."
+   ]
+  },
+  "anime-19-0-3": {
+   "nombre": "MATÍS",
+   "mapa": "19.0",
+   "x": 0,
+   "y": 8,
+   "dir": 4,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10495,
+   "charla": [
+    "Mi amiga debe estar distraída en\nalgún lugar..."
+   ]
+  },
+  "anime-24-16-9": {
+   "nombre": "AGNÈS",
+   "mapa": "24.16",
+   "x": 5,
+   "y": 2,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10639,
+   "charla": [
+    "De noche es cuando los fantasmas\nprosperan...\fSi te asustan, deberías pensarlo\ndos veces antes de salir..."
+   ]
+  },
+  "anime-11-1-8": {
+   "nombre": "ACROMO",
+   "mapa": "11.1",
+   "x": 6,
+   "y": 8,
+   "dir": 2,
+   "eventoRom": 8,
+   "desde": "e:abedul-campeon",
+   "g": 10342,
+   "charla": [
+    "¡Justo como esperaba!\fTus Pokémon deben estar felices\nde estar a tu lado.\f¡Sacas lo mejor de su poder!"
+   ]
+  },
+  "anime-11-1-9": {
+   "nombre": "CINIO",
+   "mapa": "11.1",
+   "x": 10,
+   "y": 8,
+   "dir": 2,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 10801,
+   "charla": [
+    "Cada combate y cada descubrimiento me\nllevan a nuevas preguntas y\roportunidades de aprendizaje.\fLa biología de los Pokémon es un campo\nvasto y emocionante, y estoy ansioso\rpor seguir explorándolo."
+   ]
+  },
+  "anime-24-18-3": {
+   "nombre": "ALISTAIR",
+   "mapa": "24.18",
+   "x": 2,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10667,
+   "charla": [
+    "Cielos...\f...Eso estuvo genial.\f...\f¡B...buena suerte!\fCon...todo..."
+   ]
+  },
+  "anime-24-19-4": {
+   "nombre": "ZARALA",
+   "mapa": "24.19",
+   "x": 6,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10650,
+   "charla": [
+    "Casi todos mis Pokémon fueron\ndebilitados...\f¡Mimikins!\f¡Tenemos que darnos prisa o se nos\nadelantarán!\fMimikins: ..."
+   ]
+  },
+  "anime-24-20-4": {
+   "nombre": "ROXY",
+   "mapa": "24.20",
+   "x": 6,
+   "y": 9,
+   "dir": 2,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10072,
+   "charla": [
+    "Vuelve cuando quieras.\nNo me importa entrenar contigo."
+   ]
+  },
+  "anime-0-5-23": {
+   "nombre": "BENIGNO",
+   "mapa": "0.5",
+   "x": 58,
+   "y": 28,
+   "dir": 1,
+   "eventoRom": 23,
+   "desde": "e:abedul-campeon",
+   "g": 10551,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "¡Crear la mejor danza Pokémon del\nmundo es mi sueño, después de todo!\f¡Nací para bailar!"
+   ]
+  },
+  "anime-0-8-1": {
+   "nombre": "VERDE",
+   "mapa": "0.8",
+   "x": 14,
+   "y": 45,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "e:abedul-campeon",
+   "g": 10063,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "¡Vaya, eres fuerte!\fEntonces, ¿qué me dices?\f¿Quieres convertirte en uno\nde mis Pokémon?"
+   ]
+  },
+  "anime-0-8-6": {
+   "nombre": "ALAIN",
+   "mapa": "0.8",
+   "x": 20,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "g": 10657,
+   "charla": [
+    "Ash esta tardando mucho en llegar...\n¿Le habrá ocurrido algo?"
+   ]
+  },
+  "anime-0-11-6": {
+   "nombre": "TILO",
+   "mapa": "0.11",
+   "x": 3,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "g": 10450,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Parece que estamos varios pasos\nalejados de ser el entrenador y\requipo más fuertes."
+   ]
+  },
+  "anime-0-15-3": {
+   "nombre": "SELENE",
+   "mapa": "0.15",
+   "x": 1,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10099,
+   "charla": [
+    "En Alola hay algo que hacemos\nllamado el recorrido insular.\fDeberías hacerlo si vas allí,\nvisitas las diferentes islas\ry te lo pasas genial.\fComo ganaste, puedes quedarte esto.\nEspero que nos volvamos a ver. ¡Alola!"
+   ]
+  },
+  "anime-0-38-46": {
+   "nombre": "LULÚ",
+   "mapa": "0.38",
+   "x": 65,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 46,
+   "desde": "e:abedul-campeon",
+   "g": 10855,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "El restaurante de mi familia es famoso\nen Alola.\f¡No te olvides de visitarlo si pasas\npor allí!"
+   ]
+  },
+  "anime-0-39-13": {
+   "nombre": "LIZA",
+   "mapa": "0.39",
+   "x": 60,
+   "y": 41,
+   "dir": 1,
+   "eventoRom": 13,
+   "desde": "e:abedul-campeon",
+   "g": 10540,
+   "charla": [
+    "Puedes venderlo o guardarlo como\nrecuerdo."
+   ]
+  },
+  "anime-0-40-11": {
+   "nombre": "NEREIDA",
+   "mapa": "0.40",
+   "x": 12,
+   "y": 34,
+   "dir": 4,
+   "eventoRom": 11,
+   "desde": "e:abedul-campeon",
+   "g": 10829,
+   "charla": [
+    "¡Eres increíble!\fPor cierto, si algún día quieres\npescar un Mega Gyarados rojo, puedo\rdarte algunos consejos.\fSoy una experta en pescarlos."
+   ],
+   "agua": true
+  },
+  "anime-0-45-6": {
+   "nombre": "CRISTI",
+   "mapa": "0.45",
+   "x": 35,
+   "y": 23,
+   "dir": 1,
+   "eventoRom": 6,
+   "desde": "e:abedul-campeon",
+   "g": 10207,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Estoy casi segura de que Suicune\nestá por aquí..."
+   ],
+   "agua": true
+  },
+  "anime-0-45-7": {
+   "nombre": "TURO",
+   "mapa": "0.45",
+   "x": 53,
+   "y": 23,
+   "dir": 4,
+   "eventoRom": 7,
+   "desde": "e:abedul-campeon",
+   "g": 10981,
+   "charla": [
+    "Ceo qeu mi sitema eestá empezando a\nfllaar..."
+   ],
+   "agua": true
+  },
+  "anime-0-49-12": {
+   "nombre": "KIRA",
+   "mapa": "0.49",
+   "x": 59,
+   "y": 30,
+   "dir": 1,
+   "eventoRom": 12,
+   "desde": "e:abedul-campeon",
+   "g": 10425,
+   "charla": [
+    "Creo que después de tantos golpes, mi\nBraviary quedó aún más confundido..."
+   ],
+   "agua": true
+  },
+  "anime-0-51-2": {
+   "nombre": "SAMINA",
+   "mapa": "0.41",
+   "x": 19,
+   "y": 26,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "g": 10532,
+   "charla": [
+    "Por favor, Nihilego, no te separes\nde mí...\f¡Nuestro amor debe ser eterno!"
+   ],
+   "agua": true
+  },
+  "anime-7-6-1": {
+   "nombre": "CINTIA",
+   "mapa": "7.6",
+   "x": 6,
+   "y": 5,
+   "dir": 3,
+   "eventoRom": 1,
+   "desde": "e:abedul-campeon",
+   "g": 10216,
+   "charla": [
+    "¡Esto superó mis expectativas!\f¡Qué combate tan excepcional!\fCiertamente tienes un parecido con\nese entrenador que se enfrentó a\rGiratina..."
+   ]
+  },
+  "anime-13-2-10": {
+   "nombre": "KALM",
+   "mapa": "13.2",
+   "x": 1,
+   "y": 2,
+   "dir": 2,
+   "eventoRom": 10,
+   "desde": "e:abedul-campeon",
+   "g": 10189,
+   "charla": [
+    "¡Este combate fue una obra maestra!"
+   ]
+  },
+  "anime-13-5-33": {
+   "nombre": "MAYA",
+   "mapa": "13.5",
+   "x": 25,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 33,
+   "desde": "e:abedul-campeon",
+   "g": 10054,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Creo que debería enfocarme solo en\nhacer concursos, no soy tan buena en\rcombates..."
+   ]
+  },
+  "anime-13-5-34": {
+   "nombre": "DIANTA",
+   "mapa": "13.5",
+   "x": 42,
+   "y": 23,
+   "dir": 3,
+   "eventoRom": 34,
+   "desde": "e:abedul-campeon",
+   "g": 10225,
+   "charla": [
+    "Sabes, me encantaría aprender más\nsobre cómo un entrenador fuerte como\rtú entrena a sus Pokémon."
+   ]
+  },
+  "anime-13-5-35": {
+   "nombre": "CHLOE",
+   "mapa": "13.5",
+   "x": 20,
+   "y": 12,
+   "dir": 4,
+   "eventoRom": 35,
+   "desde": "e:abedul-campeon",
+   "g": 10729,
+   "charla": [
+    "Si que tarda en terminar el\nconcurso..."
+   ]
+  },
+  "anime-13-5-36": {
+   "nombre": "CAMILA",
+   "mapa": "13.5",
+   "x": 15,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 36,
+   "desde": "e:abedul-campeon",
+   "g": 10774,
+   "charla": [
+    "Me ha sido un placer combatir contigo,\npero debo regresar a mis deberes como\rjueza.\f¡Buena suerte en tus futuras aventuras!"
+   ]
+  },
+  "anime-13-21-3": {
+   "nombre": "LEÓN",
+   "mapa": "13.21",
+   "x": 1,
+   "y": 1,
+   "dir": 3,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10126,
+   "charla": [
+    "Bueno, parece que eres el más fuerte\nen toda la región de Hoenn."
+   ]
+  },
+  "anime-24-12-28": {
+   "nombre": "MIRTO",
+   "mapa": "24.12",
+   "x": 30,
+   "y": 36,
+   "dir": 4,
+   "eventoRom": 28,
+   "desde": "e:abedul-campeon",
+   "g": 10406,
+   "charla": [
+    "Si tú y tus Pokémon estáis juntos,\npodréis hacer cosas que no podéis\rhacer solos, y tus Pokémon podrán\rir a lugares a los que no podrían\rir solos."
+   ]
+  },
+  "anime-24-12-29": {
+   "nombre": "KIAWE",
+   "mapa": "24.12",
+   "x": 17,
+   "y": 15,
+   "dir": 4,
+   "eventoRom": 29,
+   "desde": "e:abedul-campeon",
+   "g": 10811,
+   "charla": [
+    "¡Aquí en Hoenn tenéis un estilo\nde baile muy llamativo!"
+   ]
+  },
+  "anime-24-13-8": {
+   "nombre": "LUKA",
+   "mapa": "24.13",
+   "x": 12,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "e:abedul-campeon",
+   "g": 10137,
+   "charla": [
+    "Derroté a Arceus mismo, pero tú eres\naún más fuerte que yo, ahora solo tengo\rque intentar regresar a mi mundo..."
+   ]
+  },
+  "anime-24-24-11": {
+   "nombre": "GLADIO",
+   "mapa": "24.24",
+   "x": 29,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 11,
+   "desde": "e:abedul-campeon",
+   "g": 10486,
+   "charla": [
+    "Debe estar escondido en algún lugar\nde esta guarida..."
+   ]
+  },
+  "anime-24-47-4": {
+   "nombre": "GHECHIS",
+   "mapa": "24.47",
+   "x": 22,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10432,
+   "charla": [
+    "¿Cómo puede ser esto?\f¡Soy perfecto!\f¡Soy el gobernante absoluto que\ncambiará el mundo!\f¡Y he perdido ante un entrenador\ndesconocido de nuevo!"
+   ]
+  },
+  "anime-24-47-5": {
+   "nombre": "SOMBRÍO",
+   "mapa": "24.47",
+   "x": 21,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "g": 10946,
+   "charla": [
+    "No importa...\fLo único que puedes hacer es ver al\nSeñor Ghechis usar a Kyurem para\rcongelar Hoenn por completo.\fEso es todo..."
+   ]
+  },
+  "anime-24-78-2": {
+   "nombre": "IRIS",
+   "mapa": "24.78",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "e:abedul-campeon",
+   "g": 10459,
+   "charla": [
+    "No me iré de aquí hasta que encuentre\nuna forma de llegar a Rayquaza."
+   ]
+  },
+  "anime-24-80-1": {
+   "nombre": "LIRIO",
+   "mapa": "24.80",
+   "x": 1,
+   "y": 2,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "e:abedul-campeon",
+   "g": 10765,
+   "charla": [
+    "No entiendo qué le está llevando\ntanto tiempo.\f¿Se olvidó de traer su bicicleta?"
+   ]
+  },
+  "anime-24-83-4": {
+   "nombre": "RIZZO",
+   "mapa": "24.83",
+   "x": 10,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10288,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "El Pokémon Yin y el Pokémon Yang,\nsi sabes cómo usar este objeto\rcorrectamente con el Pokémon Dragón\roriginal de Teselia, verás qué\rsucede..."
+   ]
+  },
+  "anime-24-85-5": {
+   "nombre": "TRISTANA",
+   "mapa": "24.85",
+   "x": 7,
+   "y": 16,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "e:abedul-campeon",
+   "g": 10999,
+   "charla": [
+    "Ahora debería viajar a esa otra\nrealidad donde también hay Mega\rEvoluciones..."
+   ]
+  },
+  "anime-24-91-9": {
+   "nombre": "MAGNO",
+   "mapa": "24.91",
+   "x": 10,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "e:abedul-campeon",
+   "g": 196,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "charla": [
+    "Puedes pasar una hora, o incluso un\ndía, en nuestro escondite.\fSiempre serás bienvenido."
+   ]
+  },
+  "anime-24-91-11": {
+   "nombre": "CAROLA",
+   "mapa": "24.91",
+   "x": 8,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 11,
+   "desde": "e:abedul-campeon",
+   "g": 10756,
+   "charla": [
+    "¡¿Ahhh?! ¡Eres el héroe que salvó\nHoenn de la catástrofe climática!\fLo siento, no te había reconocido.\fSi quieres hablar con Magno, está\ndescansando un poco más adelante."
+   ]
+  },
+  "anime-24-97-4": {
+   "nombre": "N",
+   "mapa": "24.97",
+   "x": 6,
+   "y": 2,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "e:abedul-campeon",
+   "g": 10270,
+   "charla": [
+    "Tu verdad y tus ideales...\fTus sentimientos...\fSon más fuertes que los míos..."
+   ]
+  },
+  "anime-24-98-3": {
+   "nombre": "ALBORA",
+   "mapa": "24.98",
+   "x": 16,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "e:abedul-campeon",
+   "g": 10936,
+   "charla": [
+    "Ceo qeu mi sitema eestá empezando a\nfllaar..."
+   ]
+  },
+  "anime-26-1-10": {
+   "nombre": "LYSSON",
+   "mapa": "26.1",
+   "x": 19,
+   "y": 31,
+   "dir": 4,
+   "eventoRom": 10,
+   "desde": "e:abedul-campeon",
+   "g": 10560,
+   "charla": [
+    "Salvarlo todo...\fEl mundo sufre debido a este\nabsurdo sueño..."
+   ]
+  },
+  "anime-26-3-7": {
+   "nombre": "DAMIÁN",
+   "mapa": "26.3",
+   "x": 18,
+   "y": 37,
+   "dir": 4,
+   "eventoRom": 7,
+   "desde": "e:abedul-campeon",
+   "g": 10686,
+   "charla": [
+    "Creo que voy a necesitar varias\nEspecias Ocultas..."
+   ]
+  },
+  "anime-26-12-11": {
+   "nombre": "SONIA",
+   "mapa": "26.12",
+   "x": 7,
+   "y": 31,
+   "dir": 4,
+   "eventoRom": 11,
+   "desde": "e:abedul-campeon",
+   "g": 10965,
+   "charla": [
+    "Espera un momento...\fMe pregunto si Cufant no estará\nsiguiendo sus propias huellas...\fTal vez no era el rastro de un\nPokémon Legendario después de todo..."
+   ]
+  },
+  "rocket-0-0-10": {
+   "nombre": "JESSIE",
+   "mapa": "0.0",
+   "x": 21,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-0-11": {
+   "nombre": "MEOWTH",
+   "mapa": "0.0",
+   "x": 22,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 11,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-0-12": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.0",
+   "x": 22,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 12,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-0-13": {
+   "nombre": "JAMES",
+   "mapa": "0.0",
+   "x": 23,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 13,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-9-10": {
+   "nombre": "JESSIE",
+   "mapa": "0.9",
+   "x": 2,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-9-11": {
+   "nombre": "MEOWTH",
+   "mapa": "0.9",
+   "x": 3,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 11,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-9-12": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.9",
+   "x": 3,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 12,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-9-13": {
+   "nombre": "JAMES",
+   "mapa": "0.9",
+   "x": 4,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 13,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-10-5": {
+   "nombre": "JESSIE",
+   "mapa": "0.10",
+   "x": 17,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 5,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-10-6": {
+   "nombre": "MEOWTH",
+   "mapa": "0.10",
+   "x": 18,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 6,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-10-7": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.10",
+   "x": 18,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-10-8": {
+   "nombre": "JAMES",
+   "mapa": "0.10",
+   "x": 19,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-3-17": {
+   "nombre": "JESSIE",
+   "mapa": "0.3",
+   "x": 7,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 17,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-3-18": {
+   "nombre": "MEOWTH",
+   "mapa": "0.3",
+   "x": 8,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 18,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-3-19": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.3",
+   "x": 8,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 19,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-3-20": {
+   "nombre": "JAMES",
+   "mapa": "0.3",
+   "x": 9,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 20,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-14-7": {
+   "nombre": "JESSIE",
+   "mapa": "0.14",
+   "x": 4,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-14-8": {
+   "nombre": "MEOWTH",
+   "mapa": "0.14",
+   "x": 5,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-14-9": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.14",
+   "x": 5,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 9,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-14-10": {
+   "nombre": "JAMES",
+   "mapa": "0.14",
+   "x": 6,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-2-12": {
+   "nombre": "JESSIE",
+   "mapa": "0.2",
+   "x": 28,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 12,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-2-13": {
+   "nombre": "MEOWTH",
+   "mapa": "0.2",
+   "x": 29,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 13,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-2-14": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.2",
+   "x": 29,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 14,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-2-15": {
+   "nombre": "JAMES",
+   "mapa": "0.2",
+   "x": 30,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 15,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-1-39": {
+   "nombre": "JESSIE",
+   "mapa": "0.1",
+   "x": 4,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 39,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-1-40": {
+   "nombre": "MEOWTH",
+   "mapa": "0.1",
+   "x": 5,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 40,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-1-41": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.1",
+   "x": 5,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 41,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-1-42": {
+   "nombre": "JAMES",
+   "mapa": "0.1",
+   "x": 6,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 42,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-4-9": {
+   "nombre": "JESSIE",
+   "mapa": "0.4",
+   "x": 18,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 9,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-4-10": {
+   "nombre": "MEOWTH",
+   "mapa": "0.4",
+   "x": 19,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-4-11": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.4",
+   "x": 19,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 11,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-4-12": {
+   "nombre": "JAMES",
+   "mapa": "0.4",
+   "x": 20,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 12,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-12-11": {
+   "nombre": "JESSIE",
+   "mapa": "0.12",
+   "x": 10,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 11,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-12-12": {
+   "nombre": "MEOWTH",
+   "mapa": "0.12",
+   "x": 11,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 12,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-12-13": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.12",
+   "x": 11,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 13,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-12-14": {
+   "nombre": "JAMES",
+   "mapa": "0.12",
+   "x": 12,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 14,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-13-6": {
+   "nombre": "JESSIE",
+   "mapa": "0.13",
+   "x": 7,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 6,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-13-7": {
+   "nombre": "MEOWTH",
+   "mapa": "0.13",
+   "x": 8,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-13-8": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.13",
+   "x": 8,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-13-9": {
+   "nombre": "JAMES",
+   "mapa": "0.13",
+   "x": 9,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 9,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-7-23": {
+   "nombre": "JESSIE",
+   "mapa": "0.7",
+   "x": 33,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 23,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-7-24": {
+   "nombre": "MEOWTH",
+   "mapa": "0.7",
+   "x": 34,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 24,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-7-25": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.7",
+   "x": 34,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 25,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-7-26": {
+   "nombre": "JAMES",
+   "mapa": "0.7",
+   "x": 35,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 26,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-5-24": {
+   "nombre": "JESSIE",
+   "mapa": "0.5",
+   "x": 53,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 24,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-5-25": {
+   "nombre": "MEOWTH",
+   "mapa": "0.5",
+   "x": 54,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 25,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-5-26": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.5",
+   "x": 54,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 26,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-5-27": {
+   "nombre": "JAMES",
+   "mapa": "0.5",
+   "x": 55,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 27,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-6-20": {
+   "nombre": "JESSIE",
+   "mapa": "0.6",
+   "x": 67,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 20,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-6-21": {
+   "nombre": "MEOWTH",
+   "mapa": "0.6",
+   "x": 68,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 21,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-6-22": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.6",
+   "x": 68,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 22,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-6-23": {
+   "nombre": "JAMES",
+   "mapa": "0.6",
+   "x": 69,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 23,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-8-2": {
+   "nombre": "JESSIE",
+   "mapa": "0.8",
+   "x": 27,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 2,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-8-3": {
+   "nombre": "MEOWTH",
+   "mapa": "0.8",
+   "x": 28,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 3,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-8-4": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.8",
+   "x": 28,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 4,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-8-5": {
+   "nombre": "JAMES",
+   "mapa": "0.8",
+   "x": 29,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 5,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-11-7": {
+   "nombre": "JESSIE",
+   "mapa": "0.11",
+   "x": 4,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-11-8": {
+   "nombre": "MEOWTH",
+   "mapa": "0.11",
+   "x": 5,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-11-9": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.11",
+   "x": 5,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 9,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-11-10": {
+   "nombre": "JAMES",
+   "mapa": "0.11",
+   "x": 6,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-15-4": {
+   "nombre": "JESSIE",
+   "mapa": "0.15",
+   "x": 9,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 4,
+   "g": 10576,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-15-5": {
+   "nombre": "MEOWTH",
+   "mapa": "0.15",
+   "x": 10,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 5,
+   "g": 15003,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "rocket-0-15-6": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "0.15",
+   "x": 10,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 6,
+   "g": 15004,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ],
+   "fondo": true
+  },
+  "rocket-0-15-7": {
+   "nombre": "JAMES",
+   "mapa": "0.15",
+   "x": 11,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 10567,
+   "fin": "e:team-rocket",
+   "charla": [
+    "Jessie: ¿Buscáis problemas?"
+   ]
+  },
+  "legendario-articuno": {
+   "nombre": "ARTICUNO",
+   "mapa": "24.83",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 144,
+   "animacion": "marcha",
+   "fin": "e:articuno",
+   "pide": {
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zapdos": {
+   "nombre": "ZAPDOS",
+   "mapa": "24.53",
+   "x": 34,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 145,
+   "animacion": "marcha",
+   "fin": "e:zapdos",
+   "pide": {
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-moltres": {
+   "nombre": "MOLTRES",
+   "mapa": "24.12",
+   "x": 31,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 27,
+   "pk": 146,
+   "animacion": "marcha",
+   "fin": "e:moltres",
+   "pide": {
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-mewtwo": {
+   "nombre": "MEWTWO",
+   "mapa": "24.44",
+   "x": 42,
+   "y": 6,
+   "dir": 2,
+   "eventoRom": 22,
+   "pk": 150,
+   "animacion": "marcha",
+   "fin": "e:mewtwo",
+   "pide": {
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-entei": {
+   "nombre": "ENTEI",
+   "mapa": "24.13",
+   "x": 18,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 244,
+   "animacion": "marcha",
+   "fin": "e:entei",
+   "pide": {
+    "tras": [
+     "moltres"
+    ],
+    "delante": [
+     146
+    ],
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-raikou": {
+   "nombre": "RAIKOU",
+   "mapa": "0.34",
+   "x": 7,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 44,
+   "pk": 243,
+   "animacion": "marcha",
+   "fin": "e:raikou",
+   "pide": {
+    "tras": [
+     "zapdos"
+    ],
+    "delante": [
+     145
+    ],
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-suicune": {
+   "nombre": "SUICUNE",
+   "mapa": "0.45",
+   "x": 45,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 245,
+   "animacion": "marcha",
+   "fin": "e:suicune",
+   "pide": {
+    "tras": [
+     "raikou",
+     "entei"
+    ],
+    "delante": [
+     243,
+     244
+    ],
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-uxie": {
+   "nombre": "UXIE",
+   "mapa": "0.35",
+   "x": 15,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 45,
+   "pk": 480,
+   "animacion": "marcha",
+   "fin": "e:uxie",
+   "pide": {
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-mesprit": {
+   "nombre": "MESPRIT",
+   "mapa": "0.35",
+   "x": 27,
+   "y": 74,
+   "dir": 1,
+   "eventoRom": 46,
+   "pk": 481,
+   "animacion": "marcha",
+   "fin": "e:mesprit",
+   "pide": {
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-azelf": {
+   "nombre": "AZELF",
+   "mapa": "0.35",
+   "x": 4,
+   "y": 83,
+   "dir": 1,
+   "eventoRom": 47,
+   "pk": 482,
+   "animacion": "marcha",
+   "fin": "e:azelf",
+   "pide": {
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-dialga-24-22": {
+   "nombre": "DIALGA",
+   "mapa": "24.22",
+   "x": 20,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 483,
+   "animacion": "marcha",
+   "desde": "e:anime-13-21-3",
+   "fin": "e:dialga",
+   "pide": {
+    "tras": [
+     "uxie",
+     "mesprit",
+     "azelf"
+    ],
+    "gen": [
+     387,
+     493
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-dialga-24-1": {
+   "nombre": "DIALGA",
+   "mapa": "24.1",
+   "x": 21,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 483,
+   "animacion": "marcha",
+   "desde": "e:anime-13-21-3",
+   "fin": "e:dialga",
+   "pide": {
+    "tras": [
+     "uxie",
+     "mesprit",
+     "azelf"
+    ],
+    "gen": [
+     387,
+     493
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-palkia-24-22": {
+   "nombre": "PALKIA",
+   "mapa": "24.22",
+   "x": 26,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 484,
+   "animacion": "marcha",
+   "desde": "e:anime-13-21-3",
+   "fin": "e:palkia",
+   "pide": {
+    "tras": [
+     "uxie",
+     "mesprit",
+     "azelf"
+    ],
+    "gen": [
+     387,
+     493
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-palkia-24-2": {
+   "nombre": "PALKIA",
+   "mapa": "24.2",
+   "x": 13,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 484,
+   "animacion": "marcha",
+   "desde": "e:anime-13-21-3",
+   "fin": "e:palkia",
+   "pide": {
+    "tras": [
+     "uxie",
+     "mesprit",
+     "azelf"
+    ],
+    "gen": [
+     387,
+     493
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-heatran": {
+   "nombre": "HEATRAN",
+   "mapa": "24.90",
+   "x": 13,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 485,
+   "animacion": "marcha",
+   "fin": "e:heatran",
+   "pide": {
+    "tipos": [
+     8,
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-giratina": {
+   "nombre": "GIRATINA",
+   "mapa": "24.20",
+   "x": 11,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 487,
+   "animacion": "marcha",
+   "fin": "e:giratina",
+   "pide": {
+    "tras": [
+     "dialga",
+     "palkia"
+    ],
+    "gen": [
+     387,
+     493
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-cresselia": {
+   "nombre": "CRESSELIA",
+   "mapa": "24.0",
+   "x": 2,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 488,
+   "animacion": "marcha",
+   "fin": "e:cresselia",
+   "pide": {
+    "mov": 236
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-manaphy": {
+   "nombre": "MANAPHY",
+   "mapa": "0.41",
+   "x": 45,
+   "y": 69,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 490,
+   "animacion": "marcha",
+   "fin": "e:manaphy",
+   "pide": {
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-shaymin": {
+   "nombre": "SHAYMIN",
+   "mapa": "0.19",
+   "x": 9,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 35,
+   "pk": 492,
+   "animacion": "marcha",
+   "fin": "e:shaymin",
+   "pide": {
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus": {
+   "nombre": "ARCEUS",
+   "mapa": "24.106",
+   "x": 26,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 493,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:arceus",
+   "pide": {
+    "solo": 100,
+    "delante": [
+     399
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-type-null": {
+   "nombre": "TYPE: NULL",
+   "mapa": "24.24",
+   "x": 27,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 772,
+   "animacion": "marcha",
+   "fin": "e:type-null",
+   "pide": {
+    "lista": "legendario"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-articuno-galar": {
+   "nombre": "ARTICUNO",
+   "mapa": "0.28",
+   "x": 31,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 17,
+   "pk": 975,
+   "animacion": "marcha",
+   "fin": "e:articuno-galar",
+   "pide": {
+    "tras": [
+     "articuno"
+    ],
+    "delante": [
+     144
+    ],
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zapdos-galar": {
+   "nombre": "ZAPDOS",
+   "mapa": "0.25",
+   "x": 34,
+   "y": 47,
+   "dir": 1,
+   "eventoRom": 38,
+   "pk": 976,
+   "animacion": "marcha",
+   "fin": "e:zapdos-galar",
+   "pide": {
+    "tras": [
+     "zapdos"
+    ],
+    "delante": [
+     145
+    ],
+    "tipos": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-moltres-galar": {
+   "nombre": "MOLTRES",
+   "mapa": "0.28",
+   "x": 76,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 977,
+   "animacion": "marcha",
+   "fin": "e:moltres-galar",
+   "pide": {
+    "tras": [
+     "moltres"
+    ],
+    "delante": [
+     146
+    ],
+    "tipos": [
+     17
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-victini": {
+   "nombre": "VICTINI",
+   "mapa": "0.1",
+   "x": 33,
+   "y": 55,
+   "dir": 1,
+   "eventoRom": 37,
+   "pk": 494,
+   "animacion": "marcha",
+   "fin": "e:victini",
+   "pide": {
+    "tipos": [
+     10
+    ],
+    "dinero": 999999
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-cobalion": {
+   "nombre": "COBALION",
+   "mapa": "0.30",
+   "x": 28,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 24,
+   "pk": 638,
+   "animacion": "marcha",
+   "fin": "e:cobalion",
+   "pide": {
+    "tipos": [
+     8
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-terrakion": {
+   "nombre": "TERRAKION",
+   "mapa": "0.26",
+   "x": 25,
+   "y": 30,
+   "dir": 1,
+   "eventoRom": 49,
+   "pk": 639,
+   "animacion": "marcha",
+   "fin": "e:terrakion",
+   "pide": {
+    "tipos": [
+     5
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-virizion": {
+   "nombre": "VIRIZION",
+   "mapa": "0.38",
+   "x": 80,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 44,
+   "pk": 640,
+   "animacion": "marcha",
+   "fin": "e:virizion",
+   "pide": {
+    "tipos": [
+     12
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tornadus": {
+   "nombre": "TORNADUS",
+   "mapa": "0.34",
+   "x": 11,
+   "y": 101,
+   "dir": 1,
+   "eventoRom": 45,
+   "pk": 641,
+   "animacion": "marcha",
+   "fin": "e:tornadus",
+   "pide": {
+    "tipos": [
+     2
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-thundurus": {
+   "nombre": "THUNDURUS",
+   "mapa": "0.34",
+   "x": 13,
+   "y": 90,
+   "dir": 1,
+   "eventoRom": 46,
+   "pk": 642,
+   "animacion": "marcha",
+   "fin": "e:thundurus",
+   "pide": {
+    "tipos": [
+     13
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-reshiram": {
+   "nombre": "RESHIRAM",
+   "mapa": "24.85",
+   "x": 12,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 643,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:reshiram",
+   "pide": {
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zekrom": {
+   "nombre": "ZEKROM",
+   "mapa": "24.85",
+   "x": 16,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 644,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:zekrom",
+   "pide": {
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-landorus": {
+   "nombre": "LANDORUS",
+   "mapa": "0.38",
+   "x": 14,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 45,
+   "pk": 645,
+   "animacion": "marcha",
+   "fin": "e:landorus",
+   "pide": {
+    "tipos": [
+     4
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kyurem": {
+   "nombre": "KYUREM",
+   "mapa": "24.47",
+   "x": 22,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 646,
+   "animacion": "marcha",
+   "fin": "e:kyurem",
+   "pide": {
+    "tras": [
+     "reshiram",
+     "zekrom"
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-keldeo": {
+   "nombre": "KELDEO",
+   "mapa": "26.2",
+   "x": 20,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 647,
+   "animacion": "marcha",
+   "fin": "e:keldeo",
+   "pide": {
+    "tras": [
+     "cobalion",
+     "terrakion",
+     "virizion"
+    ],
+    "delante": [
+     638,
+     639,
+     640
+    ],
+    "tipos": [
+     11
+    ],
+    "gen": [
+     494,
+     649
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-meloetta": {
+   "nombre": "MELOETTA",
+   "mapa": "0.3",
+   "x": 26,
+   "y": 50,
+   "dir": 1,
+   "eventoRom": 37,
+   "pk": 648,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:meloetta",
+   "pide": {
+    "mov": 47
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-genesect": {
+   "nombre": "GENESECT",
+   "mapa": "11.1",
+   "x": 10,
+   "y": 2,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 649,
+   "animacion": "marcha",
+   "fin": "e:genesect",
+   "pide": {
+    "lista": "fosil"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-xerneas": {
+   "nombre": "XERNEAS",
+   "mapa": "26.3",
+   "x": 18,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 716,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:xerneas",
+   "pide": {
+    "gen": [
+     650,
+     721
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-yveltal": {
+   "nombre": "YVELTAL",
+   "mapa": "24.22",
+   "x": 36,
+   "y": 23,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 717,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:yveltal",
+   "pide": {
+    "gen": [
+     650,
+     721
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-diancie": {
+   "nombre": "DIANCIE",
+   "mapa": "24.10",
+   "x": 5,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 719,
+   "animacion": "marcha",
+   "fin": "e:diancie",
+   "pide": {
+    "lista": "carbink"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-hoopa": {
+   "nombre": "HOOPA",
+   "mapa": "24.61",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 720,
+   "animacion": "marcha",
+   "fin": "e:hoopa",
+   "pide": {
+    "mov": 168
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-volcanion": {
+   "nombre": "VOLCANION",
+   "mapa": "0.12",
+   "x": 4,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 721,
+   "animacion": "marcha",
+   "fin": "e:volcanion",
+   "pide": {
+    "mov": 503
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-koko": {
+   "nombre": "TAPU KOKO",
+   "mapa": "0.2",
+   "x": 16,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 785,
+   "animacion": "marcha",
+   "desde": "e:anime-0-24-25",
+   "fin": "e:tapu-koko",
+   "pide": {
+    "mov": 604
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-lele": {
+   "nombre": "TAPU LELE",
+   "mapa": "0.6",
+   "x": 33,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 786,
+   "animacion": "marcha",
+   "desde": "e:anime-0-24-25",
+   "fin": "e:tapu-lele",
+   "pide": {
+    "mov": 641
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-bulu": {
+   "nombre": "TAPU BULU",
+   "mapa": "0.14",
+   "x": 13,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 787,
+   "animacion": "marcha",
+   "desde": "e:anime-0-24-25",
+   "fin": "e:tapu-bulu",
+   "pide": {
+    "mov": 580
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-fini": {
+   "nombre": "TAPU FINI",
+   "mapa": "0.7",
+   "x": 28,
+   "y": 44,
+   "dir": 1,
+   "eventoRom": 22,
+   "pk": 788,
+   "animacion": "marcha",
+   "desde": "e:anime-0-24-25",
+   "fin": "e:tapu-fini",
+   "pide": {
+    "mov": 581
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true,
+   "releva": "tierra"
+  },
+  "legendario-buzzwole": {
+   "nombre": "BUZZWOLE",
+   "mapa": "0.35",
+   "x": 34,
+   "y": 27,
+   "dir": 1,
+   "eventoRom": 48,
+   "pk": 794,
+   "animacion": "marcha",
+   "fin": "e:buzzwole",
+   "pide": {
+    "tipos": [
+     1,
+     6
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pheromosa": {
+   "nombre": "PHEROMOSA",
+   "mapa": "0.26",
+   "x": 34,
+   "y": 61,
+   "dir": 1,
+   "eventoRom": 50,
+   "pk": 795,
+   "animacion": "marcha",
+   "fin": "e:pheromosa",
+   "pide": {
+    "tipos": [
+     1,
+     6
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-celesteela": {
+   "nombre": "CELESTEELA",
+   "mapa": "0.6",
+   "x": 64,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 797,
+   "animacion": "marcha",
+   "fin": "e:celesteela",
+   "pide": {
+    "tipos": [
+     2,
+     8
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kartana": {
+   "nombre": "KARTANA",
+   "mapa": "0.17",
+   "x": 27,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 798,
+   "animacion": "marcha",
+   "fin": "e:kartana",
+   "pide": {
+    "tipos": [
+     8,
+     12
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-guzzlord": {
+   "nombre": "GUZZLORD",
+   "mapa": "24.54",
+   "x": 10,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 799,
+   "animacion": "marcha",
+   "fin": "e:guzzlord",
+   "pide": {
+    "tipos": [
+     16,
+     17
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-magearna": {
+   "nombre": "MAGEARNA",
+   "mapa": "20.2",
+   "x": 3,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 1183,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:magearna",
+   "pide": {
+    "lista": "klink"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-poipole": {
+   "nombre": "POIPOLE",
+   "mapa": "24.0",
+   "x": 27,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 803,
+   "animacion": "marcha",
+   "fin": "e:poipole",
+   "pide": {
+    "tipos": [
+     3
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-stakataka": {
+   "nombre": "STAKATAKA",
+   "mapa": "24.37",
+   "x": 9,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 805,
+   "animacion": "marcha",
+   "fin": "e:stakataka",
+   "pide": {
+    "tipos": [
+     5,
+     8
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-blacephalon": {
+   "nombre": "BLACEPHALON",
+   "mapa": "24.14",
+   "x": 7,
+   "y": 30,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 806,
+   "animacion": "marcha",
+   "fin": "e:blacephalon",
+   "pide": {
+    "tipos": [
+     7,
+     10
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zeraora": {
+   "nombre": "ZERAORA",
+   "mapa": "0.18",
+   "x": 59,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 23,
+   "pk": 807,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:zeraora",
+   "pide": {
+    "tipos": [
+     13
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-meltan": {
+   "nombre": "MELTAN",
+   "mapa": "24.98",
+   "x": 132,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 808,
+   "animacion": "marcha",
+   "fin": "e:meltan",
+   "pide": {
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kubfu": {
+   "nombre": "KUBFU",
+   "mapa": "0.31",
+   "x": 72,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 29,
+   "pk": 891,
+   "animacion": "marcha",
+   "fin": "e:kubfu",
+   "pide": {
+    "tipos": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zarude": {
+   "nombre": "ZARUDE",
+   "mapa": "24.11",
+   "x": 42,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 15,
+   "pk": 1204,
+   "animacion": "marcha",
+   "fin": "e:zarude",
+   "pide": {
+    "tras": [
+     "celebi"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regieleki-24-6": {
+   "nombre": "REGIELEKI",
+   "mapa": "24.6",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:regieleki",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     13
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regieleki-24-67": {
+   "nombre": "REGIELEKI",
+   "mapa": "24.67",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:regieleki",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     13
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regieleki-24-68": {
+   "nombre": "REGIELEKI",
+   "mapa": "24.68",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:regieleki",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     13
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regidrago-24-6": {
+   "nombre": "REGIDRAGO",
+   "mapa": "24.6",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:regidrago",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     16
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regieleki-24-6"
+  },
+  "legendario-regidrago-24-67": {
+   "nombre": "REGIDRAGO",
+   "mapa": "24.67",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:regidrago",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     16
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regieleki-24-67"
+  },
+  "legendario-regidrago-24-68": {
+   "nombre": "REGIDRAGO",
+   "mapa": "24.68",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:regidrago",
+   "pide": {
+    "tras": [
+     "regirock",
+     "regice",
+     "registeel"
+    ],
+    "delante": [
+     377,
+     378,
+     379
+    ],
+    "tipos": [
+     16
+    ],
+    "puro": true
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regieleki-24-68"
+  },
+  "legendario-glastrier": {
+   "nombre": "GLASTRIER",
+   "mapa": "24.48",
+   "x": 10,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 896,
+   "animacion": "marcha",
+   "fin": "e:glastrier",
+   "pide": {
+    "tipos": [
+     15
+    ],
+    "gen": [
+     810,
+     905
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-spectrier": {
+   "nombre": "SPECTRIER",
+   "mapa": "24.19",
+   "x": 6,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 897,
+   "animacion": "marcha",
+   "fin": "e:spectrier",
+   "pide": {
+    "tipos": [
+     7
+    ],
+    "gen": [
+     810,
+     905
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-calyrex": {
+   "nombre": "CALYREX",
+   "mapa": "0.31",
+   "x": 19,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 30,
+   "pk": 898,
+   "animacion": "marcha",
+   "fin": "e:calyrex",
+   "pide": {
+    "tras": [
+     "glastrier",
+     "spectrier"
+    ],
+    "delante": [
+     896,
+     897
+    ],
+    "tipos": [
+     14
+    ],
+    "gen": [
+     810,
+     905
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-enamorus": {
+   "nombre": "ENAMORUS",
+   "mapa": "16.10",
+   "x": 15,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 1213,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:enamorus",
+   "pide": {
+    "mov": 213
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-wo-chien": {
+   "nombre": "WO-CHIEN",
+   "mapa": "24.11",
+   "x": 13,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 16,
+   "pk": 1330,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:wo-chien",
+   "pide": {
+    "tipos": [
+     12
+    ],
+    "gen": [
+     906,
+     1025
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chien-pao": {
+   "nombre": "CHIEN-PAO",
+   "mapa": "24.47",
+   "x": 3,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 1331,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:chien-pao",
+   "pide": {
+    "tipos": [
+     15
+    ],
+    "gen": [
+     906,
+     1025
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ting-lu": {
+   "nombre": "TING-LU",
+   "mapa": "0.26",
+   "x": 28,
+   "y": 80,
+   "dir": 1,
+   "eventoRom": 51,
+   "pk": 1332,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:ting-lu",
+   "pide": {
+    "tipos": [
+     4
+    ],
+    "gen": [
+     906,
+     1025
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chi-yu": {
+   "nombre": "CHI-YU",
+   "mapa": "24.91",
+   "x": 17,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1333,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:chi-yu",
+   "pide": {
+    "tipos": [
+     10
+    ],
+    "gen": [
+     906,
+     1025
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "mesa": true
+  },
+  "legendario-koraidon": {
+   "nombre": "KORAIDON",
+   "mapa": "0.25",
+   "x": 14,
+   "y": 53,
+   "dir": 1,
+   "eventoRom": 39,
+   "pk": 1336,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:koraidon",
+   "pide": {
+    "delante": [
+     1296
+    ],
+    "lista": "pasado"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-miraidon": {
+   "nombre": "MIRAIDON",
+   "mapa": "0.25",
+   "x": 14,
+   "y": 53,
+   "dir": 1,
+   "eventoRom": 40,
+   "pk": 1337,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:miraidon",
+   "pide": {
+    "delante": [
+     1296
+    ],
+    "lista": "futuro"
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-koraidon"
+  },
+  "legendario-walking-wake": {
+   "nombre": "WALKING WAKE",
+   "mapa": "26.0",
+   "x": 28,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 1338,
+   "animacion": "marcha",
+   "fin": "e:walking-wake",
+   "pide": {
+    "tras": [
+     "suicune"
+    ],
+    "delante": [
+     245
+    ],
+    "lista": "pasado"
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-iron-leaves": {
+   "nombre": "IRON LEAVES",
+   "mapa": "26.13",
+   "x": 16,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 1339,
+   "animacion": "marcha",
+   "fin": "e:iron-leaves",
+   "pide": {
+    "tras": [
+     "virizion"
+    ],
+    "delante": [
+     640
+    ],
+    "lista": "futuro"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-munkidori": {
+   "nombre": "MUNKIDORI",
+   "mapa": "0.19",
+   "x": 32,
+   "y": 47,
+   "dir": 1,
+   "eventoRom": 36,
+   "pk": 1358,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:munkidori",
+   "pide": {
+    "tipos": [
+     3
+    ],
+    "mov": 92
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-okidogi": {
+   "nombre": "OKIDOGI",
+   "mapa": "0.36",
+   "x": 29,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 30,
+   "pk": 1357,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:okidogi",
+   "pide": {
+    "tipos": [
+     3
+    ],
+    "mov": 92
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-fezandipiti": {
+   "nombre": "FEZANDIPITI",
+   "mapa": "0.29",
+   "x": 6,
+   "y": 47,
+   "dir": 1,
+   "eventoRom": 28,
+   "pk": 1359,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:fezandipiti",
+   "pide": {
+    "tipos": [
+     3
+    ],
+    "mov": 92
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ogerpon": {
+   "nombre": "OGERPON",
+   "mapa": "0.18",
+   "x": 5,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 24,
+   "pk": 1360,
+   "animacion": "marcha",
+   "fin": "e:ogerpon",
+   "pide": {
+    "tras": [
+     "okidogi",
+     "munkidori",
+     "fezandipiti"
+    ],
+    "delante": [
+     1357,
+     1358,
+     1359
+    ],
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-terapagos": {
+   "nombre": "TERAPAGOS",
+   "mapa": "24.42",
+   "x": 4,
+   "y": 5,
+   "dir": 3,
+   "eventoRom": 3,
+   "pk": 1377,
+   "animacion": "marcha",
+   "desde": "e:abedul-campeon",
+   "fin": "e:terapagos",
+   "pide": {
+    "mov": 779
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-gouging-fire": {
+   "nombre": "GOUGING FIRE",
+   "mapa": "24.14",
+   "x": 26,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1373,
+   "animacion": "marcha",
+   "fin": "e:gouging-fire",
+   "pide": {
+    "tras": [
+     "entei"
+    ],
+    "delante": [
+     244
+    ],
+    "lista": "pasado"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-raging-bolt": {
+   "nombre": "RAGING BOLT",
+   "mapa": "26.1",
+   "x": 16,
+   "y": 28,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 1374,
+   "animacion": "marcha",
+   "fin": "e:raging-bolt",
+   "pide": {
+    "tras": [
+     "raikou"
+    ],
+    "delante": [
+     243
+    ],
+    "lista": "pasado"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-iron-boulder": {
+   "nombre": "IRON BOULDER",
+   "mapa": "26.12",
+   "x": 10,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1375,
+   "animacion": "marcha",
+   "fin": "e:iron-boulder",
+   "pide": {
+    "tras": [
+     "terrakion"
+    ],
+    "delante": [
+     639
+    ],
+    "lista": "futuro"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-iron-crown": {
+   "nombre": "IRON CROWN",
+   "mapa": "0.29",
+   "x": 7,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 29,
+   "pk": 1376,
+   "animacion": "marcha",
+   "fin": "e:iron-crown",
+   "pide": {
+    "tras": [
+     "cobalion"
+    ],
+    "delante": [
+     638
+    ],
+    "lista": "futuro"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pecharunt": {
+   "nombre": "PECHARUNT",
+   "mapa": "24.21",
+   "x": 9,
+   "y": 9,
+   "dir": 2,
+   "eventoRom": 3,
+   "pk": 1378,
+   "animacion": "marcha",
+   "fin": "e:pecharunt",
+   "pide": {
+    "tras": [
+     "okidogi",
+     "munkidori",
+     "fezandipiti"
+    ],
+    "habilidad": 302,
+    "objetos": [
+     811,
+     812,
+     813,
+     814,
+     815,
+     816,
+     817
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-celebi": {
+   "nombre": "CELEBI",
+   "mapa": "24.11",
+   "x": 16,
+   "y": 26,
+   "dir": 1,
+   "eventoRom": 17,
+   "pk": 251,
+   "animacion": "marcha",
+   "fin": "e:celebi",
+   "pide": {
+    "tras": [
+     "suicune"
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regirock": {
+   "nombre": "REGIROCK",
+   "mapa": "24.6",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:regirock",
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regieleki-24-6",
+    "legendario-regidrago-24-6"
+   ]
+  },
+  "legendario-regice": {
+   "nombre": "REGICE",
+   "mapa": "24.67",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:regice",
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regieleki-24-67",
+    "legendario-regidrago-24-67"
+   ]
+  },
+  "legendario-registeel": {
+   "nombre": "REGISTEEL",
+   "mapa": "24.68",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:registeel",
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regieleki-24-68",
+    "legendario-regidrago-24-68"
+   ]
+  },
+  "trampa-24-53-6": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 25,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 6,
+   "g": 15000,
+   "fin": "e:trampa-24-53-6",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-53-7": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 6,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 7,
+   "g": 15000,
+   "fin": "e:trampa-24-53-7",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-53-8": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 13,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 15000,
+   "fin": "e:trampa-24-53-8",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-53-9": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 16,
+   "y": 22,
+   "dir": 1,
+   "eventoRom": 9,
+   "g": 15000,
+   "fin": "e:trampa-24-53-9",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-53-10": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 17,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 10,
+   "g": 15000,
+   "fin": "e:trampa-24-53-10",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-53-11": {
+   "nombre": "POKé BALL",
+   "mapa": "24.53",
+   "x": 2,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 11,
+   "g": 15000,
+   "fin": "e:trampa-24-53-11",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-24-6": {
+   "nombre": "POKé BALL",
+   "mapa": "24.24",
+   "x": 16,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "g": 15000,
+   "fin": "e:trampa-24-24-6",
+   "charla": [
+    "…"
+   ]
+  },
+  "trampa-24-24-8": {
+   "nombre": "POKé BALL",
+   "mapa": "24.24",
+   "x": 16,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 8,
+   "g": 15000,
+   "fin": "e:trampa-24-24-8",
+   "charla": [
+    "…"
+   ]
+  },
+  "snorlax": {
+   "nombre": "SNORLAX",
+   "mapa": "0.18",
+   "x": 45,
+   "y": 7,
+   "dir": 1,
+   "g": 177,
+   "eventoRom": 22,
+   "barrera": true,
+   "fin": "e:snorlax",
+   "charla": [
+    "¡Un Snorlax dormido bloquea\nel camino!"
    ]
   }
  },
@@ -4603,6 +10717,269 @@
     }
    ],
    "foto": 70
+  },
+  "rival-104": {
+   "nombre": "{RIVAL}",
+   "equipo": [
+    {
+     "especie": "Silcoon",
+     "nivel": 12,
+     "movs": [
+      "Tackle",
+      "String Shot",
+      "Poison Sting",
+      "Harden"
+     ]
+    },
+    {
+     "especie": "Bulbasaur",
+     "nivel": 13,
+     "movs": [
+      "Tackle",
+      "Tail Whip",
+      "Vine Whip",
+      "Leech Seed"
+     ]
+    },
+    {
+     "especie": "Squirtle",
+     "nivel": 13,
+     "movs": [
+      "Tackle",
+      "Tail Whip",
+      "Bubble",
+      "Withdraw"
+     ]
+    },
+    {
+     "especie": "Torchic",
+     "nivel": 14,
+     "movs": [
+      "Scratch",
+      "Growl",
+      "Ember",
+      "Peck"
+     ]
+    }
+   ],
+   "variantes": {
+    "BRUNO": {
+     "Treecko": {
+      "entrenador": 592,
+      "equipo": [
+       {
+        "especie": "Lotad",
+        "nivel": 13
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 15
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 599,
+      "equipo": [
+       {
+        "especie": "Slugma",
+        "nivel": 13
+       },
+       {
+        "especie": "Mudkip",
+        "nivel": 15
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 593,
+      "equipo": [
+       {
+        "especie": "Wingull",
+        "nivel": 13
+       },
+       {
+        "especie": "Treecko",
+        "nivel": 15
+       }
+      ]
+     }
+    },
+    "AURA": {
+     "Treecko": {
+      "entrenador": 768,
+      "equipo": [
+       {
+        "especie": "Silcoon",
+        "nivel": 12,
+        "movs": [
+         "Tackle",
+         "String Shot",
+         "Poison Sting",
+         "Harden"
+        ]
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Vine Whip",
+         "Leech Seed"
+        ]
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Bubble",
+         "Withdraw"
+        ]
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 14,
+        "movs": [
+         "Scratch",
+         "Growl",
+         "Ember",
+         "Peck"
+        ]
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 768,
+      "equipo": [
+       {
+        "especie": "Silcoon",
+        "nivel": 12,
+        "movs": [
+         "Tackle",
+         "String Shot",
+         "Poison Sting",
+         "Harden"
+        ]
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Vine Whip",
+         "Leech Seed"
+        ]
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Bubble",
+         "Withdraw"
+        ]
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 14,
+        "movs": [
+         "Scratch",
+         "Growl",
+         "Ember",
+         "Peck"
+        ]
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 768,
+      "equipo": [
+       {
+        "especie": "Silcoon",
+        "nivel": 12,
+        "movs": [
+         "Tackle",
+         "String Shot",
+         "Poison Sting",
+         "Harden"
+        ]
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Vine Whip",
+         "Leech Seed"
+        ]
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 13,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Bubble",
+         "Withdraw"
+        ]
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 14,
+        "movs": [
+         "Scratch",
+         "Growl",
+         "Ember",
+         "Peck"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "foto": 72,
+   "fotos": {
+    "BRUNO": 71,
+    "AURA": 72
+   }
+  },
+  "soldado-espacial-1": {
+   "nombre": "EQUIPO MAGMA",
+   "entrenador": 588,
+   "equipo": [
+    {
+     "especie": "Darumaka",
+     "nivel": 32
+    }
+   ],
+   "foto": 8
+  },
+  "soldado-espacial-2": {
+   "nombre": "EQUIPO MAGMA",
+   "entrenador": 589,
+   "equipo": [
+    {
+     "especie": "Magmar",
+     "nivel": 32
+    }
+   ],
+   "foto": 8
+  },
+  "soldado-espacial-3": {
+   "nombre": "EQUIPO MAGMA",
+   "entrenador": 590,
+   "equipo": [
+    {
+     "especie": "Torracat",
+     "nivel": 32
+    }
+   ],
+   "foto": 8
   }
  },
  "capitulos": [
@@ -4619,7 +10996,11 @@
       "MAMÁ: Mira, esa es nuestra casa. Los VIGOROTH se encargan de la mudanza. ¡Tienes un cuarto para ti arriba!",
       "MAMÁ: PAPÁ nos ha enviado un reloj. Ponlo en hora y baja a ver la tele."
      ],
-     "escena": "camioneta"
+     "escena": "camioneta",
+     "cine": [
+      "llegada-villa",
+      "casa-nueva"
+     ]
     },
     {
      "id": "reloj",
@@ -4628,7 +11009,13 @@
       "El reloj de PAPÁ ya está en hora. Son las {HORA}.",
       "MAMÁ: ¿Cómo está tu cuarto? ¡Los de la mudanza ya han terminado! Baja a ver la tele."
      ],
-     "interaccion": "reloj"
+     "interaccion": "reloj",
+     "cine": [
+      "reloj"
+     ],
+     "previo": [
+      "El reloj de PAPÁ ya está en hora. Son las {HORA}."
+     ]
     },
     {
      "id": "television",
@@ -4644,12 +11031,15 @@
       2,
       9,
       4
+     ],
+     "cine": [
+      "television"
      ]
     },
     {
      "id": "vecino",
      "objetivo": "Visita la casa del este de VILLA RAÍZ. Mira la POKé BALL en el cuarto de arriba.",
-     "actor": "vecino",
+     "actor": "bola-rival",
      "texto": [
       "{RIVAL}: ¡Eh! ¡Esa POKé BALL es mía! Ah, tú debes de ser {JUGADOR}. Mi padre me ha hablado de ti.",
       "{RIVAL}: ¡Me voy a la RUTA 103 a buscar POKéMON! Si buscas al PROF. ABEDUL, ha salido a estudiar la hierba alta."
@@ -4659,6 +11049,9 @@
       3,
       6,
       5
+     ],
+     "cine": [
+      "vecino"
      ]
     },
     {
@@ -4700,6 +11093,9 @@
       "PROF. ABEDUL: Tu padre me ha hablado mucho de ti. ¡Y mira qué bien te has desenvuelto con tu primer POKéMON! Quiero que te lo quedes.",
       "PROF. ABEDUL: ¡Estupendo! {RIVAL} se alegrará mucho. Dile a {RIVAL} que te enseñe lo que debe hacer todo ENTRENADOR.",
       "PROF. ABEDUL: Busca a {RIVAL} al norte de PUEBLO ESCASO."
+     ],
+     "cine": [
+      "inicial-lab"
      ]
     },
     {
@@ -4716,6 +11112,9 @@
      "textoBruno": [
       "BRUNO: Bien, pues entonces es éste de aquí y el que vive en la RUTA 103…",
       "¡Eh, pero si es {JUGADOR}! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo se entrena POKéMON."
+     ],
+     "cine": [
+      "rival-103"
      ]
     },
     {
@@ -4732,6 +11131,9 @@
        "Poké Ball",
        5
       ]
+     ],
+     "cine": [
+      "pokedex"
      ]
     },
     {
@@ -4750,6 +11152,9 @@
       9,
       11,
       9
+     ],
+     "cine": [
+      "deportivas"
      ]
     }
    ]
@@ -4760,23 +11165,30 @@
    "pasos": [
     {
      "id": "norman",
-     "objetivo": "Ve al oeste por la RUTA 102. PAPÁ te espera ante el GIMNASIO de CIUDAD PETALIA.",
+     "objetivo": "Ve al oeste por la RUTA 102 y visita a PAPÁ en el GIMNASIO de CIUDAD PETALIA.",
      "actor": "norman",
      "texto": [
       "PAPÁ: ¿Eh? ¡Anda, si es mi {JUGADOR}! ¿Ya habéis terminado con la mudanza?",
       "BLASCO: Perdón… Me voy a vivir a VERDEGAL y quería llevarme un POKéMON. Pero yo nunca he atrapado uno…",
       "PAPÁ: Te prestaré mi ZIGZAGOON. {JUGADOR}, acompaña a BLASCO a la RUTA 102."
+     ],
+     "cine": [
+      "norman"
      ]
     },
     {
      "id": "ralts",
-     "objetivo": "Busca a BLASCO en la hierba del extremo oeste de la RUTA 102.",
+     "objetivo": "Acompaña a BLASCO a atrapar su primer POKéMON en la hierba junto a PETALIA.",
      "actor": "ralts",
      "texto": [
       "BLASCO: ¡Ahí hay uno! ¡ZIGZAGOON, usa PLACAJE! Ahora la POKé BALL…",
       "¡Clic! ¡RALTS atrapado!",
       "BLASCO: ¡Lo he conseguido! Gracias, {JUGADOR}. ¡La próxima vez combatiremos tú y yo!",
       "PAPÁ: Consigue cuatro MEDALLAS y vuelve a retarme. Empieza por FÉRRICA, al norte del BOSQUE PETALIA."
+     ],
+     "cine": [
+      "ralts",
+      "ralts-vuelta"
      ]
     },
     {
@@ -4799,6 +11211,9 @@
       23,
       27,
       23
+     ],
+     "cine": [
+      "bosque-petalia"
      ]
     },
     {
@@ -4811,7 +11226,7 @@
     },
     {
      "id": "robo",
-     "objetivo": "Busca al empleado de DEVON al norte de CIUDAD FÉRRICA.",
+     "objetivo": "Acércate al norte de CIUDAD FÉRRICA: algo pasa cerca de DEVON.",
      "actor": "robo",
      "texto": [
       "Ah, eres tú. Tú fuiste quien me ayudó en el BOSQUE PETALIA, ¿a que sí? ¡Ayúdame otra vez! ¡El EQUIPO AQUA me ha robado las PIEZAS DEVON! Si no las recupero…, voy a tener problemas graves.",
@@ -4822,6 +11237,9 @@
       20,
       23,
       24
+     ],
+     "cine": [
+      "robo"
      ]
     },
     {
@@ -4836,6 +11254,9 @@
       9,
       47,
       9
+     ],
+     "cine": [
+      "arenque-116"
      ]
     },
     {
@@ -4855,12 +11276,15 @@
       4,
       9,
       5
+     ],
+     "cine": [
+      "tunel"
      ]
     },
     {
      "id": "carta",
-     "objetivo": "Sube al último piso de DEVON S. A., en CIUDAD FÉRRICA.",
-     "actor": "carta",
+     "objetivo": "Devuelve las PIEZAS DEVON al empleado que espera en CIUDAD FÉRRICA.",
+     "actor": "empleado-ferrica",
      "texto": [
       "Bueno, ¿cómo te fue? ¿Y las PIEZAS DEVON? ¡Lo lograste! ¡Las recuperaste! ¡Eres absolutamente genial! ¡Muchísimas gracias! ¡Toma otra SUPERBALL!",
       "SR. PEÑAS: No sé si lo sabrás, pero soy un gran PRESIDENTE. Nunca me he aprovechado de nadie y siempre devuelvo los favores. ¡Por eso quiero darte esto!",
@@ -4869,7 +11293,26 @@
      ],
      "da": [
       "Great Ball"
+     ],
+     "cine": [
+      "piezas-ferrica",
+      "devon-presidente"
      ]
+    },
+    {
+     "id": "rival-104",
+     "objetivo": "Vuelve por el BOSQUE PETALIA a la RUTA 104. La cabaña del SR. ARENQUE está junto a la playa.",
+     "pelea": "rival-104",
+     "texto": [
+      "{RIVAL}: ¡Oh, hola, {JUGADOR}! ¿Nos echamos un combate rapidito?"
+     ],
+     "gana": [
+      "{RIVAL}: Se ve a la legua que has mejorado mucho en los combates."
+     ],
+     "cine": [
+      "rival-104"
+     ],
+     "actor": "rival-104"
     }
    ]
   },
@@ -4879,14 +11322,15 @@
    "pasos": [
     {
      "id": "azuliza",
-     "objetivo": "En la playa al sur de la RUTA 104, pide al SR. ARENQUE que te lleve a AZULIZA.",
+     "objetivo": "Vuelve por el BOSQUE PETALIA a la RUTA 104 y visita al SR. ARENQUE en su cabaña junto al mar.",
      "texto": [
       "SR. ARENQUE: ¡Levad anclas! ¡PEEKO, bonito, nos vamos!"
      ],
-     "viaje": {
-      "mapa": "0.19",
-      "a": "0.11"
-     }
+     "cine": [
+      "arenque-casa",
+      "barco-ida"
+     ],
+     "actor": "arenque-casa"
     },
     {
      "id": "medalla-2",
@@ -4903,6 +11347,9 @@
      "texto": [
       "Soy MÁXIMO. Soy un aficionado a las rocas extrañas, por eso viajo mucho. ¿Y eso? ¿Es una CARTA para mí?",
       "MÁXIMO: ¡Gracias! Estoy seguro de que tú y yo volveremos a encontrarnos."
+     ],
+     "cine": [
+      "maximo-granito"
      ]
     }
    ]
@@ -4929,19 +11376,27 @@
      "texto": [
       "A ver… Si esto va aquí y aquello va allá… ¿Dónde va esto entonces? ¿Y qué es esta cosa? ¡Aaaaah! ¡No entiendo nada de nada! ¿Eh? Ah, hola, soy MUÉLLEZ. El CAP. BABOR me ha encargado que diseñe un ferry. Oh, eso de ahí… ¿Son las PIEZAS DEVON? Pero… No puede ser… El CAP. BABOR se fue a no sé dónde. Tenía algo que hacer. ¿Podrías ir a buscarlo y entregárselas?",
       "Prueba en el MUSEO OCEÁNICO, al norte de aquí."
+     ],
+     "cine": [
+      "astillero"
      ]
     },
     {
      "id": "recluta-museo",
      "objetivo": "Sube al primer piso del MUSEO OCEÁNICO y protege las PIEZAS DEVON.",
-     "actor": "recluta-museo",
+     "actor": "cap-babor",
      "texto": [
       "Si estás buscando a un tal BABOR, ése soy yo. ¡Anda! Ésas deben de ser las piezas que pedí al SR. PEÑAS de DEVON. ¡Gracias! ¡Qué bien me vienen! Ya puedo preparar la expedición. ¡Je, je, je! ¡Alto ahí! ¡Esas piezas son nuestras! CAP. BABOR: ¿Pe-pero…? ¿Quiénes sois vosotros? ¡Somos el EQUIPO AQUA! ¡Nuestro JEFE quiere esas piezas! ¡Cierra el pico y suéltalas!"
      ],
      "pelea": "recluta-museo",
      "gana": [
       "SOLDADO AQUA: ¡Oye, tú! ¡Échame una mano!"
-     ]
+     ],
+     "cine": [
+      "museo"
+     ],
+     "tras": [],
+     "sigue": true
     },
     {
      "id": "recluta-museo-dos",
@@ -4954,6 +11409,12 @@
      "gana": [
       "AQUILES: ¿Tú también te opones al EQUIPO AQUA? El mar es la cuna de la vida. ¡Al expandirlo, todos los POKéMON tendrán un hogar!",
       "CAP. BABOR: ¡Menuda sorpresa! Con estas piezas podré terminar el submarino. ¡Gracias, {JUGADOR}!"
+     ],
+     "cine": [
+      "museo#1"
+     ],
+     "tras": [
+      "museo#2"
      ]
     },
     {
@@ -4972,6 +11433,9 @@
       56,
       35,
       56
+     ],
+     "cine": [
+      "rival-110"
      ]
     },
     {
@@ -4985,6 +11449,9 @@
      "pelea": "rival-blasco",
      "gana": [
       "BLASCO: Volveré a VERDEGAL. Entrenaré con mis POKéMON y algún día volveré a desafiarte."
+     ],
+     "cine": [
+      "blasco-malvalona"
      ]
     },
     {
@@ -5014,6 +11481,9 @@
       18,
       14,
       18
+     ],
+     "cine": [
+      "cozmo"
      ]
     },
     {
@@ -5027,7 +11497,10 @@
      "gana": [
       "TATIANO: ¡Jefe, cuidado!"
      ],
-     "guia": "auto-viaje-5"
+     "guia": "auto-viaje-5",
+     "cine": [
+      "tatiano"
+     ]
     },
     {
      "id": "jefe-cenizo",
@@ -5041,6 +11514,9 @@
      "gana": [
       "MAGNO: Has ganado esta vez. ¡Pero tenemos otros planes!",
       "Desconectaste la máquina y recuperaste el METEORITO. El DESFILADERO desciende a LAVACALDA."
+     ],
+     "cine": [
+      "magno-cenizo"
      ]
     },
     {
@@ -5084,6 +11560,9 @@
       11,
       45,
       11
+     ],
+     "cine": [
+      "maximo-118"
      ]
     },
     {
@@ -5111,7 +11590,10 @@
       "SILVINA: ¿Qué? ¡Retirada!",
       "CIENTÍFICO: ¡Gracias! CASTFORM cambia de aspecto con el tiempo. Cuídalo bien."
      ],
-     "pokemon": "Castform"
+     "pokemon": "Castform",
+     "cine": [
+      "silvina"
+     ]
     },
     {
      "id": "rival-119",
@@ -5129,6 +11611,9 @@
       31,
       26,
       31
+     ],
+     "cine": [
+      "rival-119"
      ]
     },
     {
@@ -5138,7 +11623,11 @@
      "texto": [
       "MÁXIMO: ¿Mmm? Ah, hola, {JUGADOR}…. ¡Cuánto tiempo…!",
       "MÁXIMO: ¡Mira por el DETECTOR DEVON! Eso que te corta el paso es un POKéMON."
-     ]
+     ],
+     "cine": [
+      "kecleon"
+     ],
+     "sigue": true
     },
     {
      "id": "kecleon",
@@ -5155,6 +11644,9 @@
      },
      "gana": [
       "MÁXIMO: ¡Qué interesante! Quédate con el DETECTOR DEVON. Te servirá en el GIMNASIO de ARBORADA."
+     ],
+     "tras": [
+      "kecleon#1"
      ]
     },
     {
@@ -5181,6 +11673,9 @@
      "pelea": "rival-calagua",
      "gana": [
       "{RIVAL}: ¡Me vuelvo a VILLA RAÍZ a enseñarle la POKéDEX a mi padre! Vi al EQUIPO AQUA hacer SURF en la RUTA 122."
+     ],
+     "cine": [
+      "rival-calagua"
      ]
     },
     {
@@ -5192,16 +11687,19 @@
      ],
      "pelea": "recluta-pirico",
      "gana": [
-      "AQUILES: MAGNO, del EQUIPO MAGMA, se ha adelantado, pero no está todo perdido. La ESFERA ROJA del MONTE PÍRICO… ¡está en nuestras manos! Jua, jua, jua… ¡Por fin podemos hacer realidad nuestro objetivo final! ¡Muy bien, EQUIPO! ¡Retirada!"
+      "¡Aaaah! ¡Los niñatos del EQUIPO MAGMA se han adelantado! ¡Hay que avisar al JEFE!"
      ]
     },
     {
      "id": "signo",
-     "objetivo": "Pregunta a la anciana de la cima del MONTE PÍRICO por las esferas.",
-     "actor": "signo",
+     "objetivo": "Sube a la cima del MONTE PÍRICO, donde se guardan las esferas.",
+     "actor": "aquiles-pirico",
      "texto": [
       "Oh, no… No puede ser verdad… Se han llevado tanto la ESFERA AZUL como la ESFERA ROJA… No se puede separar la una de la otra. Las ESFERAS deben permanecer unidas.",
       "ANCIANA: Uno de ellos dejó caer esto. Es el SIGNO MAGMA. Llévalo al DESFILADERO del MONTE CENIZO."
+     ],
+     "cine": [
+      "pirico-cima"
      ]
     },
     {
@@ -5228,6 +11726,9 @@
      "pelea": "jefe-guarida",
      "gana": [
       "MAGNO: ¿Por qué me ha abandonado GROUDON? ¿Qué me he perdido?"
+     ],
+     "cine": [
+      "guarida-magma"
      ]
     },
     {
@@ -5238,6 +11739,9 @@
       "CAP. BABOR: ¡Hemos descubierto una caverna submarina en la RUTA 128!",
       "AQUILES: Gracias por el aviso, capitán. ¡Nos llevamos el SUBMARINO!",
       "CAP. BABOR: ¡Esa voz sale del megáfono del puerto! ¡Se escapan hacia CALAGUA!"
+     ],
+     "cine": [
+      "submarino"
      ]
     },
     {
@@ -5250,6 +11754,9 @@
      "pelea": "admin-tolo",
      "gana": [
       "TOLO: ¿Oyes eso? ¡El submarino ha zarpado! Si quieres seguirlo, surfea hacia ALGARIA."
+     ],
+     "cine": [
+      "guarida-aqua"
      ]
     },
     {
@@ -5266,6 +11773,58 @@
    "n": 8,
    "titulo": "El fondo del mar",
    "pasos": [
+    {
+     "id": "soldado-espacial-1",
+     "objetivo": "Sube al segundo piso del CENTRO ESPACIAL de ALGARIA.",
+     "pelea": "soldado-espacial-1",
+     "texto": [
+      "¿De qué vas? ¿Te superamos en número y aun así quieres desafiarnos?"
+     ],
+     "gana": [
+      "¡Arg!"
+     ],
+     "cine": [
+      "espacial"
+     ],
+     "tras": [],
+     "sigue": true,
+     "actor": "evento-14-10-5"
+    },
+    {
+     "id": "soldado-espacial-2",
+     "objetivo": "Vence a los tres SOLDADOS MAGMA del CENTRO ESPACIAL.",
+     "pelea": "soldado-espacial-2",
+     "texto": [
+      "¡No te creas que puedes escapar! ¡Ahora voy yo!"
+     ],
+     "gana": [
+      "¡Arg!"
+     ],
+     "cine": [
+      "espacial#1"
+     ],
+     "tras": [],
+     "sigue": true,
+     "actor": "evento-14-10-6"
+    },
+    {
+     "id": "soldado-espacial-3",
+     "objetivo": "Vence a los tres SOLDADOS MAGMA del CENTRO ESPACIAL.",
+     "pelea": "soldado-espacial-3",
+     "texto": [
+      "Darías lo que fuera por descansar un rato, ¿eh? ¡Pues se siente!"
+     ],
+     "gana": [
+      "¡Arg!"
+     ],
+     "cine": [
+      "espacial#2"
+     ],
+     "tras": [
+      "espacial#3"
+     ],
+     "actor": "evento-14-10-7"
+    },
     {
      "id": "jefe-espacial",
      "objetivo": "Sube al segundo piso del CENTRO ESPACIAL de ALGARIA y ayuda a MÁXIMO.",
@@ -5288,12 +11847,15 @@
      "texto": [
       "MÁXIMO: Parece que hay una gruta submarina entre ALGARIA y ARRECÍPOLIS. Sí, ya sabes, la que descubrió el CAP. BABOR con su submarino.",
       "MÁXIMO: Toma la MO BUCEO. Busca al buceador en el islote de la RUTA 128, al sur de ALGARIA. El submarino no puede estar muy lejos."
+     ],
+     "cine": [
+      "maximo-buceo"
      ]
     },
     {
      "id": "jefe-abisal",
      "objetivo": "Usa BUCEO en el islote de la RUTA 128 y detén a AQUILES en la CAVERNA ABISAL.",
-     "actor": "jefe-abisal",
+     "actor": "kyogre",
      "texto": [
       "AQUILES: ¡Aquí está KYOGRE! Con la ESFERA ROJA despertaré al creador del mar. ¡Ni se te ocurra detenerme!"
      ],
@@ -5303,7 +11865,14 @@
       "SOLDADO: ¡Jefe! ¡Llueve a mares! ¡Como siga así, nos ahogaremos todos!",
       "MAGNO: ¡AQUILES! ¿Te das cuenta de lo que hemos hecho? Sal a la superficie. Tienes que verlo."
      ],
-     "guia": "auto-viaje-9"
+     "guia": "auto-viaje-9",
+     "cine": [
+      "kyogre"
+     ],
+     "tras": [
+      "kyogre#1",
+      "ruta-128"
+     ]
     }
    ]
   },
@@ -5319,7 +11888,10 @@
       "MÁXIMO: Esos dos POKéMON… GROUDON… y KYOGRE… Los dos POKéMON antiguos que despertaron de su largo sueño…",
       "MÁXIMO: Hay alguien que debes conocer. Está en la CUEVA ANCESTRAL, al norte de la ciudad."
      ],
-     "guia": "auto-viaje-7"
+     "guia": "auto-viaje-7",
+     "cine": [
+      "maximo-cueva"
+     ]
     },
     {
      "id": "plubio",
@@ -5328,24 +11900,29 @@
      "texto": [
       "Ah, así que eres {JUGADOR}…. He oído hablar mucho de ti. Me llamo PLUBIO. Era el LÍDER del GIMNASIO de ARRECÍPOLIS, pero ocurrió algo. Así que pedí a mi mentor, GALANO, que se ocupara del GIMNASIO.",
       "PLUBIO: {JUGADOR}…, ¿es posible que tú sepas dónde encontrar a RAYQUAZA? Si es así, dímelo, por favor.",
-      "…¿En el PILAR CELESTE? ¡Eso es! ¡Voy a abrir la puerta! Busca al guía de PUEBLO OROMAR, al oeste de la RUTA 131."
+      "…¿En el PILAR CELESTE? ¡Eso es! ¡Voy a abrir la puerta! Está en la RUTA 131, al este de PUEBLO OROMAR."
+     ],
+     "cine": [
+      "plubio"
      ]
     },
     {
      "id": "rayquaza",
-     "objetivo": "Desde PUEBLO OROMAR, al oeste de la RUTA 131, sube con el guía al PILAR CELESTE.",
+     "objetivo": "Surfea al este de PUEBLO OROMAR hasta el PILAR CELESTE, en la RUTA 131, y sube a la cima.",
      "actor": "rayquaza",
      "texto": [
       "RAYQUAZA: ¡Kruaaaaaa!",
       "¡RAYQUAZA ha despertado! Extiende sus anillos y se pierde entre las nubes, rumbo a ARRECÍPOLIS."
      ],
      "quieto": true,
-     "guia": "auto-viaje-11",
      "disparador": [
       14,
       9,
       14,
       9
+     ],
+     "cine": [
+      "rayquaza"
      ]
     },
     {
@@ -5358,8 +11935,7 @@
       "AQUILES: Creía que ampliando el mar ayudaría a los POKéMON…",
       "MAGNO: Devolveremos las ESFERAS al MONTE PÍRICO.",
       "PLUBIO: ¡Gracias, {JUGADOR}! GALANO te espera en el GIMNASIO."
-     ],
-     "guia": "auto-viaje-12"
+     ]
     },
     {
      "id": "medalla-8",
@@ -5391,6 +11967,9 @@
       23,
       3,
       23
+     ],
+     "cine": [
+      "blasco-victoria"
      ]
     }
    ]
@@ -5441,5 +12020,1661 @@
   "24.89": "jefe-guarida",
   "24.90": "jefe-guarida",
   "24.91": "jefe-guarida"
- }
+ },
+ "turnos": {
+  "auto-gim-5": {
+   "desde": "medalla-4"
+  },
+  "auto-viaje-1": {
+   "desde": "azuliza"
+  },
+  "rom-14-9-6": {
+   "desde": "medalla-7",
+   "fin": "jefe-espacial"
+  },
+  "rom-14-9-7": {
+   "desde": "medalla-7",
+   "fin": "jefe-espacial"
+  },
+  "rom-14-9-8": {
+   "desde": "medalla-7",
+   "fin": "jefe-espacial"
+  },
+  "rom-24-12-21": {
+   "desde": "jefe-cenizo"
+  },
+  "rom-24-12-22": {
+   "desde": "jefe-cenizo"
+  },
+  "rom-24-12-23": {
+   "desde": "jefe-cenizo"
+  },
+  "rom-24-12-24": {
+   "desde": "jefe-cenizo"
+  },
+  "rom-24-12-26": {
+   "desde": "jefe-cenizo"
+  },
+  "rom-0-26-13": {
+   "desde": "medalla-3",
+   "fin": "t:rom-0-26-13"
+  },
+  "rom-0-33-5": {
+   "desde": "t:rom-0-26-13",
+   "fin": "t:rom-0-33-5"
+  },
+  "auto-0-35-4": {
+   "desde": "t:rom-0-33-5",
+   "fin": "t:auto-0-35-4"
+  },
+  "rom-0-26-21": {
+   "desde": "t:auto-0-35-4",
+   "fin": "t:rom-0-26-21"
+  },
+  "rom-0-33-8": {
+   "desde": "t:rom-0-26-21",
+   "fin": "t:rom-0-33-8"
+  },
+  "rom-0-35-19": {
+   "desde": "t:rom-0-33-8",
+   "fin": "t:rom-0-35-19"
+  }
+ },
+ "escenas": [
+  {
+   "id": "casa-no-salgas",
+   "desde": "mudanza",
+   "hasta": "reloj",
+   "siempre": true
+  },
+  {
+   "id": "casa-falta-reloj",
+   "desde": "mudanza",
+   "hasta": "reloj",
+   "siempre": true
+  },
+  {
+   "id": "vecina-saluda",
+   "desde": "television",
+   "entrar": true
+  },
+  {
+   "id": "villa-norte",
+   "desde": "television",
+   "hasta": "vecino",
+   "siempre": true
+  },
+  {
+   "id": "villa-auxilio",
+   "desde": "vecino",
+   "hasta": "rescate"
+  },
+  {
+   "id": "abedul-huye",
+   "desde": "vecino",
+   "hasta": "rescate"
+  },
+  {
+   "id": "abedul-no-te-vayas",
+   "desde": "e:abedul-huye",
+   "hasta": "rescate",
+   "siempre": true
+  },
+  {
+   "id": "escaso-tienda",
+   "actor": "dependiente"
+  },
+  {
+   "id": "escaso-huellas",
+   "hasta": "pokedex",
+   "siempre": true
+  },
+  {
+   "id": "escaso-rival",
+   "desde": "rival-103",
+   "hasta": "pokedex"
+  },
+  {
+   "id": "petalia-guia",
+   "desde": "deportivas",
+   "hasta": "norman",
+   "siempre": true
+  },
+  {
+   "id": "petalia-treto",
+   "desde": "ralts"
+  },
+  {
+   "id": "hierba-blanca",
+   "actor": "evento-0-19-22",
+   "desde": "ralts"
+  },
+  {
+   "id": "robo-socorro",
+   "desde": "robo",
+   "hasta": "recluta-tunel"
+  },
+  {
+   "id": "tunel-vienes",
+   "desde": "arenque",
+   "hasta": "recluta-tunel"
+  },
+  {
+   "id": "pokenav",
+   "desde": "carta",
+   "hasta": "azuliza",
+   "entrar": true
+  },
+  {
+   "id": "rival-movil",
+   "desde": "e:pokenav",
+   "hasta": "azuliza"
+  },
+  {
+   "id": "tunel-abierto",
+   "rompe": [
+    [
+     24,
+     4
+    ],
+    [
+     24,
+     5
+    ]
+   ],
+   "desde": "carta"
+  },
+  {
+   "id": "devon-bola",
+   "actor": "evento-0-31-19",
+   "desde": "recluta-museo-dos"
+  },
+  {
+   "id": "museo-entrada",
+   "desde": "astillero",
+   "paga": 50
+  },
+  {
+   "id": "abedul-110",
+   "desde": "recluta-museo-dos"
+  },
+  {
+   "id": "treto-portual",
+   "desde": "recluta-museo-dos"
+  },
+  {
+   "id": "estratos",
+   "npc": 1
+  },
+  {
+   "id": "magma-112",
+   "actor": "evento-0-27-1",
+   "desde": "medalla-3",
+   "hasta": "cozmo"
+  },
+  {
+   "id": "gafas",
+   "desde": "medalla-4",
+   "entrar": true
+  },
+  {
+   "id": "tormenta-arena",
+   "hasta": "e:gafas",
+   "siempre": true
+  },
+  {
+   "id": "calagua-estorbo"
+  },
+  {
+   "id": "wingull-carta",
+   "npc": 2,
+   "desde": "rival-119"
+  },
+  {
+   "id": "wingull-hierba",
+   "actor": "evento-14-2-3",
+   "desde": "e:wingull-carta"
+  },
+  {
+   "id": "wingull-regalo",
+   "npc": 2,
+   "desde": "e:wingull-hierba"
+  },
+  {
+   "id": "padre-blasco",
+   "desde": "medalla-5",
+   "entrar": true
+  },
+  {
+   "id": "kecleon-0-34-35",
+   "actor": "evento-0-34-35",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-34-36",
+   "actor": "evento-0-34-36",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-4-7",
+   "actor": "evento-0-4-7",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-35-37",
+   "actor": "evento-0-35-37",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-35-38",
+   "actor": "evento-0-35-38",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-35-39",
+   "actor": "evento-0-35-39",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-35-40",
+   "actor": "evento-0-35-40",
+   "desde": "detector"
+  },
+  {
+   "id": "kecleon-0-35-41",
+   "actor": "evento-0-35-41",
+   "desde": "detector"
+  },
+  {
+   "id": "malvalanova-cerrada",
+   "hasta": "e:erico-llave",
+   "siempre": true
+  },
+  {
+   "id": "erico-llave",
+   "actor": "evento-0-2-8",
+   "desde": "medalla-5"
+  },
+  {
+   "id": "malvalanova-generador",
+   "desde": "e:erico-llave"
+  },
+  {
+   "id": "erico-rayo",
+   "actor": "evento-0-2-8",
+   "desde": "e:malvalanova-generador"
+  },
+  {
+   "id": "bomba-lodo",
+   "actor": "evento-3-4-9",
+   "desde": "medalla-5"
+  },
+  {
+   "id": "magma-121",
+   "desde": "medalla-6"
+  },
+  {
+   "id": "signo-magma",
+   "desde": "signo",
+   "hasta": "admin-guarida"
+  },
+  {
+   "id": "puerto-aquiles",
+   "desde": "submarino"
+  },
+  {
+   "id": "algaria-magma",
+   "desde": "medalla-7",
+   "hasta": "jefe-espacial"
+  },
+  {
+   "id": "algaria-soldado",
+   "actor": "evento-14-9-9",
+   "desde": "medalla-7"
+  },
+  {
+   "id": "titanes",
+   "desde": "jefe-abisal",
+   "hasta": "lago",
+   "entrar": true
+  },
+  {
+   "id": "pilar-plubio",
+   "desde": "plubio",
+   "hasta": "rayquaza"
+  },
+  {
+   "id": "rayquaza-arrecipolis",
+   "desde": "rayquaza",
+   "entrar": true
+  },
+  {
+   "id": "pirico-esferas",
+   "desde": "paz"
+  },
+  {
+   "id": "salon-fama",
+   "entrar": true,
+   "siempre": true,
+   "liga": true,
+   "va": [
+    "16.10",
+    9,
+    6,
+    1
+   ],
+   "cine": [
+    "plubio-campeon#1",
+    "salon-fama"
+   ]
+  },
+  {
+   "id": "padre-casa",
+   "desde": "liga",
+   "entrar": true
+  },
+  {
+   "id": "villa-campeon",
+   "desde": "e:padre-casa",
+   "entrar": true
+  },
+  {
+   "id": "abedul-campeon",
+   "desde": "e:villa-campeon",
+   "entrar": true
+  },
+  {
+   "id": "johto-cyndaquil",
+   "actor": "evento-1-4-4",
+   "desde": "e:abedul-campeon",
+   "hasta": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita"
+  },
+  {
+   "id": "johto-totodile",
+   "actor": "evento-1-4-5",
+   "desde": "e:abedul-campeon",
+   "hasta": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita"
+  },
+  {
+   "id": "johto-chikorita",
+   "actor": "evento-1-4-6",
+   "desde": "e:abedul-campeon",
+   "hasta": "e:johto-cyndaquil|e:johto-totodile|e:johto-chikorita"
+  },
+  {
+   "id": "maximo-carta",
+   "actor": "evento-14-7-3",
+   "desde": "liga",
+   "siempre": true
+  },
+  {
+   "id": "maximo-beldum",
+   "actor": "evento-14-7-2",
+   "desde": "liga"
+  },
+  {
+   "id": "maximo-meteoro",
+   "npc": 1,
+   "desde": "liga"
+  },
+  {
+   "id": "aquiles-cenizo",
+   "actor": "evento-24-12-1",
+   "siempre": true
+  },
+  {
+   "id": "anime-0-9-9",
+   "actor": "anime-0-9-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-16-7",
+   "actor": "anime-0-16-7",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-18-21",
+   "actor": "anime-0-18-21",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-19-37",
+   "actor": "anime-0-19-37",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-19-39",
+   "actor": "anime-0-19-39",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-3-21",
+   "actor": "anime-0-3-21",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-3-22",
+   "actor": "anime-0-3-22",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-3-23",
+   "actor": "anime-0-3-23",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-32-19",
+   "actor": "anime-0-32-19",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-25-37",
+   "actor": "anime-0-25-37",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-25-41",
+   "actor": "anime-0-25-41",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-25-42",
+   "actor": "anime-0-25-42",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-24-25",
+   "actor": "anime-0-24-25",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-24-26",
+   "actor": "anime-0-24-26",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-35-49",
+   "actor": "anime-0-35-49",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-35-50",
+   "actor": "anime-0-35-50",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-35-51",
+   "actor": "anime-0-35-51",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-26-48",
+   "actor": "anime-0-26-48",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-26-52",
+   "actor": "anime-0-26-52",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-7-27",
+   "actor": "anime-0-7-27",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-11-14",
+   "actor": "anime-24-11-14",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-22-9",
+   "actor": "anime-24-22-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-22-13",
+   "actor": "anime-24-22-13",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-15-4",
+   "actor": "anime-24-15-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-1-5",
+   "actor": "anime-24-1-5",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-1-6",
+   "actor": "anime-24-1-6",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-2-1",
+   "actor": "anime-24-2-1",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-2-4",
+   "actor": "anime-24-2-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-3-2",
+   "actor": "anime-24-3-2",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-42-2",
+   "actor": "anime-24-42-2",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-42-4",
+   "actor": "anime-24-42-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-53-13",
+   "actor": "anime-24-53-13",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-36-8",
+   "actor": "anime-24-36-8",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-36-9",
+   "actor": "anime-24-36-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-58-3",
+   "actor": "anime-24-58-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-14-0-37",
+   "actor": "anime-14-0-37",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-16-10-5",
+   "actor": "anime-16-10-5",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-16-10-7",
+   "actor": "anime-16-10-7",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-1-4-7",
+   "actor": "anime-1-4-7",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-3-6",
+   "actor": "anime-11-3-6",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-4-8",
+   "actor": "anime-11-4-8",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-4-9",
+   "actor": "anime-11-4-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-7-5",
+   "actor": "anime-11-7-5",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-8-1-12",
+   "actor": "anime-8-1-12",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-8-1-13",
+   "actor": "anime-8-1-13",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-15-0-3",
+   "actor": "anime-15-0-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-10-0-8",
+   "actor": "anime-10-0-8",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-10-3-12",
+   "actor": "anime-10-3-12",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-18-1-2",
+   "actor": "anime-18-1-2",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-19-0-3",
+   "actor": "anime-19-0-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-16-9",
+   "actor": "anime-24-16-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-1-8",
+   "actor": "anime-11-1-8",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-11-1-9",
+   "actor": "anime-11-1-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-18-3",
+   "actor": "anime-24-18-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-19-4",
+   "actor": "anime-24-19-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-20-4",
+   "actor": "anime-24-20-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-5-23",
+   "actor": "anime-0-5-23",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-8-1",
+   "actor": "anime-0-8-1",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-8-6",
+   "actor": "anime-0-8-6",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-11-6",
+   "actor": "anime-0-11-6",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-15-3",
+   "actor": "anime-0-15-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-38-46",
+   "actor": "anime-0-38-46",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-39-13",
+   "actor": "anime-0-39-13",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-40-11",
+   "actor": "anime-0-40-11",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-45-6",
+   "actor": "anime-0-45-6",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-45-7",
+   "actor": "anime-0-45-7",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-49-12",
+   "actor": "anime-0-49-12",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-0-51-2",
+   "actor": "anime-0-51-2",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-7-6-1",
+   "actor": "anime-7-6-1",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-2-10",
+   "actor": "anime-13-2-10",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-5-33",
+   "actor": "anime-13-5-33",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-5-34",
+   "actor": "anime-13-5-34",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-5-35",
+   "actor": "anime-13-5-35",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-5-36",
+   "actor": "anime-13-5-36",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-13-21-3",
+   "actor": "anime-13-21-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-12-28",
+   "actor": "anime-24-12-28",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-12-29",
+   "actor": "anime-24-12-29",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-13-8",
+   "actor": "anime-24-13-8",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-24-11",
+   "actor": "anime-24-24-11",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-47-4",
+   "actor": "anime-24-47-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-47-5",
+   "actor": "anime-24-47-5",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-78-2",
+   "actor": "anime-24-78-2",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-80-1",
+   "actor": "anime-24-80-1",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-83-4",
+   "actor": "anime-24-83-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-85-5",
+   "actor": "anime-24-85-5",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-91-9",
+   "actor": "anime-24-91-9",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-91-11",
+   "actor": "anime-24-91-11",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-97-4",
+   "actor": "anime-24-97-4",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-24-98-3",
+   "actor": "anime-24-98-3",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-26-1-10",
+   "actor": "anime-26-1-10",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-26-3-7",
+   "actor": "anime-26-3-7",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "anime-26-12-11",
+   "actor": "anime-26-12-11",
+   "desde": "e:abedul-campeon"
+  },
+  {
+   "id": "rocket-0-0-10",
+   "actor": "rocket-0-0-10",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-0-11",
+   "actor": "rocket-0-0-11",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-0-12",
+   "actor": "rocket-0-0-12",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-0-13",
+   "actor": "rocket-0-0-13",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-9-10",
+   "actor": "rocket-0-9-10",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-9-11",
+   "actor": "rocket-0-9-11",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-9-12",
+   "actor": "rocket-0-9-12",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-9-13",
+   "actor": "rocket-0-9-13",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-10-5",
+   "actor": "rocket-0-10-5",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-10-6",
+   "actor": "rocket-0-10-6",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-10-7",
+   "actor": "rocket-0-10-7",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-10-8",
+   "actor": "rocket-0-10-8",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-3-17",
+   "actor": "rocket-0-3-17",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-3-18",
+   "actor": "rocket-0-3-18",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-3-19",
+   "actor": "rocket-0-3-19",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-3-20",
+   "actor": "rocket-0-3-20",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-14-7",
+   "actor": "rocket-0-14-7",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-14-8",
+   "actor": "rocket-0-14-8",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-14-9",
+   "actor": "rocket-0-14-9",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-14-10",
+   "actor": "rocket-0-14-10",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-2-12",
+   "actor": "rocket-0-2-12",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-2-13",
+   "actor": "rocket-0-2-13",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-2-14",
+   "actor": "rocket-0-2-14",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-2-15",
+   "actor": "rocket-0-2-15",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-1-39",
+   "actor": "rocket-0-1-39",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-1-40",
+   "actor": "rocket-0-1-40",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-1-41",
+   "actor": "rocket-0-1-41",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-1-42",
+   "actor": "rocket-0-1-42",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-4-9",
+   "actor": "rocket-0-4-9",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-4-10",
+   "actor": "rocket-0-4-10",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-4-11",
+   "actor": "rocket-0-4-11",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-4-12",
+   "actor": "rocket-0-4-12",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-12-11",
+   "actor": "rocket-0-12-11",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-12-12",
+   "actor": "rocket-0-12-12",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-12-13",
+   "actor": "rocket-0-12-13",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-12-14",
+   "actor": "rocket-0-12-14",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-13-6",
+   "actor": "rocket-0-13-6",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-13-7",
+   "actor": "rocket-0-13-7",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-13-8",
+   "actor": "rocket-0-13-8",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-13-9",
+   "actor": "rocket-0-13-9",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-7-23",
+   "actor": "rocket-0-7-23",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-7-24",
+   "actor": "rocket-0-7-24",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-7-25",
+   "actor": "rocket-0-7-25",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-7-26",
+   "actor": "rocket-0-7-26",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-5-24",
+   "actor": "rocket-0-5-24",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-5-25",
+   "actor": "rocket-0-5-25",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-5-26",
+   "actor": "rocket-0-5-26",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-5-27",
+   "actor": "rocket-0-5-27",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-6-20",
+   "actor": "rocket-0-6-20",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-6-21",
+   "actor": "rocket-0-6-21",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-6-22",
+   "actor": "rocket-0-6-22",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-6-23",
+   "actor": "rocket-0-6-23",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-8-2",
+   "actor": "rocket-0-8-2",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-8-3",
+   "actor": "rocket-0-8-3",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-8-4",
+   "actor": "rocket-0-8-4",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-8-5",
+   "actor": "rocket-0-8-5",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-11-7",
+   "actor": "rocket-0-11-7",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-11-8",
+   "actor": "rocket-0-11-8",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-11-9",
+   "actor": "rocket-0-11-9",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-11-10",
+   "actor": "rocket-0-11-10",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-15-4",
+   "actor": "rocket-0-15-4",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-15-5",
+   "actor": "rocket-0-15-5",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-15-6",
+   "actor": "rocket-0-15-6",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "rocket-0-15-7",
+   "actor": "rocket-0-15-7",
+   "grupo": "team-rocket"
+  },
+  {
+   "id": "articuno",
+   "actor": "legendario-articuno"
+  },
+  {
+   "id": "zapdos",
+   "actor": "legendario-zapdos"
+  },
+  {
+   "id": "moltres",
+   "actor": "legendario-moltres"
+  },
+  {
+   "id": "mewtwo",
+   "actor": "legendario-mewtwo"
+  },
+  {
+   "id": "entei",
+   "actor": "legendario-entei"
+  },
+  {
+   "id": "raikou",
+   "actor": "legendario-raikou"
+  },
+  {
+   "id": "suicune",
+   "actor": "legendario-suicune"
+  },
+  {
+   "id": "uxie",
+   "actor": "legendario-uxie"
+  },
+  {
+   "id": "mesprit",
+   "actor": "legendario-mesprit"
+  },
+  {
+   "id": "azelf",
+   "actor": "legendario-azelf"
+  },
+  {
+   "id": "legendario-dialga-24-22",
+   "actor": "legendario-dialga-24-22",
+   "grupo": "dialga"
+  },
+  {
+   "id": "legendario-dialga-24-1",
+   "actor": "legendario-dialga-24-1",
+   "grupo": "dialga"
+  },
+  {
+   "id": "legendario-palkia-24-22",
+   "actor": "legendario-palkia-24-22",
+   "grupo": "palkia"
+  },
+  {
+   "id": "legendario-palkia-24-2",
+   "actor": "legendario-palkia-24-2",
+   "grupo": "palkia"
+  },
+  {
+   "id": "heatran",
+   "actor": "legendario-heatran"
+  },
+  {
+   "id": "giratina",
+   "actor": "legendario-giratina"
+  },
+  {
+   "id": "cresselia",
+   "actor": "legendario-cresselia"
+  },
+  {
+   "id": "manaphy",
+   "actor": "legendario-manaphy"
+  },
+  {
+   "id": "shaymin",
+   "actor": "legendario-shaymin"
+  },
+  {
+   "id": "arceus",
+   "actor": "legendario-arceus"
+  },
+  {
+   "id": "type-null",
+   "actor": "legendario-type-null"
+  },
+  {
+   "id": "articuno-galar",
+   "actor": "legendario-articuno-galar"
+  },
+  {
+   "id": "zapdos-galar",
+   "actor": "legendario-zapdos-galar"
+  },
+  {
+   "id": "moltres-galar",
+   "actor": "legendario-moltres-galar"
+  },
+  {
+   "id": "victini",
+   "actor": "legendario-victini"
+  },
+  {
+   "id": "cobalion",
+   "actor": "legendario-cobalion"
+  },
+  {
+   "id": "terrakion",
+   "actor": "legendario-terrakion"
+  },
+  {
+   "id": "virizion",
+   "actor": "legendario-virizion"
+  },
+  {
+   "id": "tornadus",
+   "actor": "legendario-tornadus"
+  },
+  {
+   "id": "thundurus",
+   "actor": "legendario-thundurus"
+  },
+  {
+   "id": "reshiram",
+   "actor": "legendario-reshiram"
+  },
+  {
+   "id": "zekrom",
+   "actor": "legendario-zekrom"
+  },
+  {
+   "id": "landorus",
+   "actor": "legendario-landorus"
+  },
+  {
+   "id": "kyurem",
+   "actor": "legendario-kyurem"
+  },
+  {
+   "id": "keldeo",
+   "actor": "legendario-keldeo"
+  },
+  {
+   "id": "meloetta",
+   "actor": "legendario-meloetta"
+  },
+  {
+   "id": "genesect",
+   "actor": "legendario-genesect"
+  },
+  {
+   "id": "xerneas",
+   "actor": "legendario-xerneas"
+  },
+  {
+   "id": "yveltal",
+   "actor": "legendario-yveltal"
+  },
+  {
+   "id": "diancie",
+   "actor": "legendario-diancie"
+  },
+  {
+   "id": "hoopa",
+   "actor": "legendario-hoopa"
+  },
+  {
+   "id": "volcanion",
+   "actor": "legendario-volcanion"
+  },
+  {
+   "id": "tapu-koko",
+   "actor": "legendario-tapu-koko"
+  },
+  {
+   "id": "tapu-lele",
+   "actor": "legendario-tapu-lele"
+  },
+  {
+   "id": "tapu-bulu",
+   "actor": "legendario-tapu-bulu"
+  },
+  {
+   "id": "tapu-fini",
+   "actor": "legendario-tapu-fini"
+  },
+  {
+   "id": "buzzwole",
+   "actor": "legendario-buzzwole"
+  },
+  {
+   "id": "pheromosa",
+   "actor": "legendario-pheromosa"
+  },
+  {
+   "id": "celesteela",
+   "actor": "legendario-celesteela"
+  },
+  {
+   "id": "kartana",
+   "actor": "legendario-kartana"
+  },
+  {
+   "id": "guzzlord",
+   "actor": "legendario-guzzlord"
+  },
+  {
+   "id": "magearna",
+   "actor": "legendario-magearna"
+  },
+  {
+   "id": "poipole",
+   "actor": "legendario-poipole"
+  },
+  {
+   "id": "stakataka",
+   "actor": "legendario-stakataka"
+  },
+  {
+   "id": "blacephalon",
+   "actor": "legendario-blacephalon"
+  },
+  {
+   "id": "zeraora",
+   "actor": "legendario-zeraora"
+  },
+  {
+   "id": "meltan",
+   "actor": "legendario-meltan"
+  },
+  {
+   "id": "kubfu",
+   "actor": "legendario-kubfu"
+  },
+  {
+   "id": "zarude",
+   "actor": "legendario-zarude"
+  },
+  {
+   "id": "legendario-regieleki-24-6",
+   "actor": "legendario-regieleki-24-6",
+   "grupo": "regieleki"
+  },
+  {
+   "id": "legendario-regieleki-24-67",
+   "actor": "legendario-regieleki-24-67",
+   "grupo": "regieleki"
+  },
+  {
+   "id": "legendario-regieleki-24-68",
+   "actor": "legendario-regieleki-24-68",
+   "grupo": "regieleki"
+  },
+  {
+   "id": "legendario-regidrago-24-6",
+   "actor": "legendario-regidrago-24-6",
+   "grupo": "regidrago"
+  },
+  {
+   "id": "legendario-regidrago-24-67",
+   "actor": "legendario-regidrago-24-67",
+   "grupo": "regidrago"
+  },
+  {
+   "id": "legendario-regidrago-24-68",
+   "actor": "legendario-regidrago-24-68",
+   "grupo": "regidrago"
+  },
+  {
+   "id": "glastrier",
+   "actor": "legendario-glastrier"
+  },
+  {
+   "id": "spectrier",
+   "actor": "legendario-spectrier"
+  },
+  {
+   "id": "calyrex",
+   "actor": "legendario-calyrex"
+  },
+  {
+   "id": "enamorus",
+   "actor": "legendario-enamorus"
+  },
+  {
+   "id": "wo-chien",
+   "actor": "legendario-wo-chien"
+  },
+  {
+   "id": "chien-pao",
+   "actor": "legendario-chien-pao"
+  },
+  {
+   "id": "ting-lu",
+   "actor": "legendario-ting-lu"
+  },
+  {
+   "id": "chi-yu",
+   "actor": "legendario-chi-yu"
+  },
+  {
+   "id": "koraidon",
+   "actor": "legendario-koraidon"
+  },
+  {
+   "id": "miraidon",
+   "actor": "legendario-miraidon"
+  },
+  {
+   "id": "walking-wake",
+   "actor": "legendario-walking-wake"
+  },
+  {
+   "id": "iron-leaves",
+   "actor": "legendario-iron-leaves"
+  },
+  {
+   "id": "munkidori",
+   "actor": "legendario-munkidori"
+  },
+  {
+   "id": "okidogi",
+   "actor": "legendario-okidogi"
+  },
+  {
+   "id": "fezandipiti",
+   "actor": "legendario-fezandipiti"
+  },
+  {
+   "id": "ogerpon",
+   "actor": "legendario-ogerpon"
+  },
+  {
+   "id": "terapagos",
+   "actor": "legendario-terapagos"
+  },
+  {
+   "id": "gouging-fire",
+   "actor": "legendario-gouging-fire"
+  },
+  {
+   "id": "raging-bolt",
+   "actor": "legendario-raging-bolt"
+  },
+  {
+   "id": "iron-boulder",
+   "actor": "legendario-iron-boulder"
+  },
+  {
+   "id": "iron-crown",
+   "actor": "legendario-iron-crown"
+  },
+  {
+   "id": "pecharunt",
+   "actor": "legendario-pecharunt"
+  },
+  {
+   "id": "celebi",
+   "actor": "legendario-celebi"
+  },
+  {
+   "id": "regirock",
+   "actor": "legendario-regirock"
+  },
+  {
+   "id": "regice",
+   "actor": "legendario-regice"
+  },
+  {
+   "id": "registeel",
+   "actor": "legendario-registeel"
+  },
+  {
+   "id": "trampa-24-53-6",
+   "actor": "trampa-24-53-6"
+  },
+  {
+   "id": "trampa-24-53-7",
+   "actor": "trampa-24-53-7"
+  },
+  {
+   "id": "trampa-24-53-8",
+   "actor": "trampa-24-53-8"
+  },
+  {
+   "id": "trampa-24-53-9",
+   "actor": "trampa-24-53-9"
+  },
+  {
+   "id": "trampa-24-53-10",
+   "actor": "trampa-24-53-10"
+  },
+  {
+   "id": "trampa-24-53-11",
+   "actor": "trampa-24-53-11"
+  },
+  {
+   "id": "trampa-24-24-6",
+   "actor": "trampa-24-24-6"
+  },
+  {
+   "id": "trampa-24-24-8",
+   "actor": "trampa-24-24-8"
+  },
+  {
+   "id": "snorlax",
+   "actor": "snorlax",
+   "desde": "e:anime-0-25-37"
+  }
+ ],
+ "viajesCine": {
+  "auto-viaje-1": [
+   "arenque-vuelve",
+   "barco-ida"
+  ],
+  "auto-viaje-2": [
+   "barco-petalia"
+  ],
+  "auto-viaje-3": [
+   "barco-portual"
+  ],
+  "auto-viaje-4": [
+   "barco-azuliza"
+  ],
+  "auto-viaje-5": [
+   "teleferico-sube",
+   "teleferico-arriba"
+  ],
+  "auto-viaje-6": [
+   "teleferico-baja",
+   "teleferico-abajo"
+  ]
+ },
+ "propios": {
+  "24.4#2": {
+   "fin": "e:tunel-abierto"
+  },
+  "24.4#8": {
+   "fin": "e:tunel-abierto"
+  },
+  "12.7#3": {
+   "fin": "e:wingull-carta|e:wingull-hierba"
+  },
+  "0.26#1": {
+   "fin": "e:estratos",
+   "barrera": true
+  },
+  "24.107#1": {
+   "desde": "liga",
+   "fin": "e:maximo-meteoro"
+  },
+  "26.3#4": {
+   "fin": "liga",
+   "barrera": true
+  },
+  "26.3#5": {
+   "fin": "liga",
+   "barrera": true
+  },
+  "11.4#6": {
+   "fin": "e:abedul-campeon"
+  },
+  "13.5#5": {
+   "fin": "e:abedul-campeon"
+  },
+  "14.9#4": {
+   "releva": "turno-rom-14-9-8"
+  }
+ },
+ "graficos": [
+  140,
+  141
+ ]
 }

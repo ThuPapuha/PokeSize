@@ -137,7 +137,11 @@
    "foto": 7,
    "eventoRom": 19,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "auto-0-18-2",
@@ -148,13 +152,8 @@
    "s": 4,
    "dir": 1,
    "mov": "quieto",
-   "dirs": [
-    3,
-    4,
-    1
-   ],
    "vista": 1,
-   "nombre": "GEMELAS ALI-MAR",
+   "nombre": "GEMELAS ALI y MAR",
    "estilo": "entrenador",
    "reto": [
     "MAR: Luchamos juntas, en equipo."
@@ -176,7 +175,22 @@
    ],
    "entrenadorRom": 481,
    "foto": 67,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "doble": true,
+   "faltan": "MAR: Si quieres luchar contra nosotras, necesitas dos POKéMON. ¡Si no, no es justo!",
+   "pareja": {
+    "x": 64,
+    "y": 12,
+    "s": 4,
+    "dir": 1,
+    "reto": [
+     "ALI: Soy ALI. Y ésta es mi hermana pequeña, MAR. ¡Combatimos juntas!"
+    ],
+    "vencido": [
+     "ALI: O-o-oh… Hemos perdido…"
+    ],
+    "eventoRom": 5
+   }
   },
   {
    "clave": "auto-0-19-1",
@@ -252,7 +266,13 @@
    "foto": 53,
    "eventoRom": 28,
    "rx": 5,
-   "ry": 6
+   "ry": 6,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ]
   },
   {
    "clave": "auto-0-19-3",
@@ -287,7 +307,8 @@
     3,
     4
    ],
-   "eventoRom": 25
+   "eventoRom": 25,
+   "vueltas": -1
   },
   {
    "clave": "auto-0-19-4",
@@ -689,7 +710,8 @@
    ],
    "entrenadorRom": 57,
    "foto": 18,
-   "eventoRom": 8
+   "eventoRom": 8,
+   "trote": 32
   },
   {
    "clave": "auto-0-24-2",
@@ -756,7 +778,8 @@
    ],
    "entrenadorRom": 697,
    "foto": 18,
-   "eventoRom": 21
+   "eventoRom": 21,
+   "trote": 32
   },
   {
    "clave": "auto-0-25-1",
@@ -798,7 +821,7 @@
    "x": 21,
    "y": 78,
    "s": 40,
-   "dir": 1,
+   "dir": 3,
    "mov": "pasear",
    "dirs": [
     1,
@@ -836,7 +859,13 @@
    "foto": 56,
    "eventoRom": 27,
    "rx": 7,
-   "ry": 1
+   "ry": 1,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ]
   },
   {
    "clave": "auto-0-25-3",
@@ -845,7 +874,7 @@
    "x": 16,
    "y": 55,
    "s": 40,
-   "dir": 1,
+   "dir": 2,
    "mov": "pasear",
    "vista": 3,
    "nombre": "TRIATLETA BENINO",
@@ -873,7 +902,13 @@
    ],
    "eventoRom": 11,
    "rx": 4,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    2,
+    3,
+    1,
+    4
+   ]
   },
   {
    "clave": "auto-0-25-4",
@@ -951,7 +986,8 @@
    ],
    "entrenadorRom": 512,
    "foto": 5,
-   "eventoRom": 14
+   "eventoRom": 14,
+   "trote": 16
   },
   {
    "clave": "auto-0-25-6",
@@ -1036,7 +1072,7 @@
    "dir": 1,
    "mov": "quieto",
    "vista": 1,
-   "nombre": "ESTUDIANTES ANI-MATI",
+   "nombre": "ESTUDIANTES ANI y MATI",
    "estilo": "entrenador",
    "reto": [
     "MATI: ¡Voy a luchar junto con mi supertutora y te vamos a vencer!"
@@ -1066,7 +1102,22 @@
    ],
    "entrenadorRom": 287,
    "foto": 50,
-   "eventoRom": 14
+   "eventoRom": 14,
+   "doble": true,
+   "faltan": "MATI: ¿Sólo tienes un POKéMON? Pues entonces no podemos luchar. Nosotras hacemos COMBATES DOBLES.",
+   "pareja": {
+    "x": 42,
+    "y": 6,
+    "s": 12,
+    "dir": 1,
+    "reto": [
+     "ANI: Mi pupila está pendiente de mí, así que tengo que quedar bien."
+    ],
+    "vencido": [
+     "ANI: Mi pupila no me quita ojo. ¿Por qué no te dejas ganar?"
+    ],
+    "eventoRom": 15
+   }
   },
   {
    "clave": "auto-0-32-3",
@@ -1184,7 +1235,8 @@
     3,
     4
    ],
-   "eventoRom": 4
+   "eventoRom": 4,
+   "vueltas": -1
   },
   {
    "clave": "auto-0-26-1",
@@ -1413,7 +1465,8 @@
    ],
    "entrenadorRom": 470,
    "foto": 30,
-   "eventoRom": 12
+   "eventoRom": 12,
+   "vueltas": 1
   },
   {
    "clave": "auto-0-27-1",
@@ -1491,7 +1544,8 @@
     3,
     4
    ],
-   "eventoRom": 4
+   "eventoRom": 4,
+   "vueltas": -1
   },
   {
    "clave": "auto-0-28-1",
@@ -1502,12 +1556,8 @@
    "s": 4,
    "dir": 1,
    "mov": "quieto",
-   "dirs": [
-    1,
-    4
-   ],
    "vista": 1,
-   "nombre": "GEMELAS TEA-BEA",
+   "nombre": "GEMELAS TEA y BEA",
    "estilo": "entrenador",
    "reto": [
     "TEA: Nosotras dos recogemos ceniza y además entrenamos POKéMON."
@@ -1529,7 +1579,22 @@
    ],
    "entrenadorRom": 677,
    "foto": 67,
-   "eventoRom": 10
+   "eventoRom": 10,
+   "doble": true,
+   "faltan": "TEA: Queremos un COMBATE DOBLE. Si no, estamos en desventaja.",
+   "pareja": {
+    "x": 46,
+    "y": 6,
+    "s": 4,
+    "dir": 1,
+    "reto": [
+     "BEA: Nosotras dos recogemos ceniza y además entrenamos POKéMON."
+    ],
+    "vencido": [
+     "BEA: Hemos perdido… Qué rollo… Me voy a buscar más ceniza…"
+    ],
+    "eventoRom": 11
+   }
   },
   {
    "clave": "auto-0-28-2",
@@ -1569,7 +1634,11 @@
    ],
    "eventoRom": 15,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "auto-0-28-3",
@@ -1823,7 +1892,8 @@
     3,
     4
    ],
-   "eventoRom": 17
+   "eventoRom": 17,
+   "vueltas": -1
   },
   {
    "clave": "auto-24-13-1",
@@ -1901,7 +1971,11 @@
    ],
    "eventoRom": 8,
    "rx": 5,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ]
   },
   {
    "clave": "auto-0-30-2",
@@ -2010,7 +2084,8 @@
    ],
    "entrenadorRom": 427,
    "foto": 64,
-   "eventoRom": 7
+   "eventoRom": 7,
+   "trote": 16
   },
   {
    "clave": "auto-0-30-5",
@@ -2202,7 +2277,7 @@
    "x": 12,
    "y": 123,
    "s": 11,
-   "dir": 1,
+   "dir": 2,
    "mov": "quieto",
    "dirs": [
     4,
@@ -2232,7 +2307,9 @@
    ],
    "entrenadorRom": 619,
    "foto": 73,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "imita": "igual",
+   "hierba": true
   },
   {
    "clave": "auto-0-34-3",
@@ -2315,7 +2392,8 @@
    ],
    "entrenadorRom": 651,
    "foto": 63,
-   "eventoRom": 34
+   "eventoRom": 34,
+   "disfraz": "arbol"
   },
   {
    "clave": "auto-0-34-5",
@@ -2362,7 +2440,7 @@
    "x": 34,
    "y": 122,
    "s": 11,
-   "dir": 1,
+   "dir": 3,
    "mov": "quieto",
    "dirs": [
     3,
@@ -2392,7 +2470,9 @@
    ],
    "entrenadorRom": 618,
    "foto": 73,
-   "eventoRom": 10
+   "eventoRom": 10,
+   "imita": "izquierda",
+   "hierba": true
   },
   {
    "clave": "auto-0-35-1",
@@ -2441,7 +2521,8 @@
    ],
    "entrenadorRom": 652,
    "foto": 63,
-   "eventoRom": 34
+   "eventoRom": 34,
+   "disfraz": "monte"
   },
   {
    "clave": "auto-0-35-2",
@@ -2515,45 +2596,8 @@
    ],
    "entrenadorRom": 435,
    "foto": 65,
-   "eventoRom": 26
-  },
-  {
-   "clave": "auto-0-35-4",
-   "tipo": "ruta",
-   "mapa": "0.35",
-   "x": 37,
-   "y": 9,
-   "s": 62,
-   "dir": 2,
-   "mov": "mirar",
-   "dirs": [
-    2,
-    3,
-    1
-   ],
-   "vista": 4,
-   "nombre": "PERIODISTAS GABI-TEO",
-   "estilo": "entrenador",
-   "reto": [
-    "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
-   ],
-   "vencido": [
-    "TEO: Sí, lo he grabado todo. Está todo en la cámara."
-   ],
-   "equipo": [
-    {
-     "especie": 479,
-     "nivel": 30,
-     "movs": []
-    },
-    {
-     "especie": 441,
-     "nivel": 30,
-     "movs": []
-    }
-   ],
-   "entrenadorRom": 53,
-   "foto": 17
+   "eventoRom": 26,
+   "vueltas": -1
   },
   {
    "clave": "auto-0-35-5",
@@ -2750,13 +2794,13 @@
    "dir": 1,
    "mov": "quieto",
    "vista": 1,
-   "nombre": "ESTUDIANTES CATI-FELI",
+   "nombre": "ESTUDIANTES CATI y FELI",
    "estilo": "entrenador",
    "reto": [
-    "FELI: ¡Nosotras no tenemos miedo! ¡Pero tú sí que deberías temblar!"
+    "CATI: ¡Nosotras no tenemos miedo! ¡Pero tú sí que deberías temblar!"
    ],
    "vencido": [
-    "FELI: ¡Siento no haberte ayudado más, CATI!"
+    "CATI: He metido la pata hasta el fondo… Y mi pupila ha sido testigo…"
    ],
    "equipo": [
     {
@@ -2782,7 +2826,22 @@
    ],
    "entrenadorRom": 286,
    "foto": 50,
-   "eventoRom": 10
+   "eventoRom": 10,
+   "doble": true,
+   "faltan": "CATI: Si sólo tienes un POKéMON, no podemos luchar contigo. Sería aprovecharnos de ti…",
+   "pareja": {
+    "x": 40,
+    "y": 9,
+    "s": 12,
+    "dir": 1,
+    "reto": [
+     "FELI: ¡Nosotras no tenemos miedo! ¡Pero tú sí que deberías temblar!"
+    ],
+    "vencido": [
+     "FELI: ¡Siento no haberte ayudado más, CATI!"
+    ],
+    "eventoRom": 11
+   }
   },
   {
    "clave": "auto-0-36-4",
@@ -2856,7 +2915,11 @@
    ],
    "eventoRom": 42,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "auto-0-38-2",
@@ -2889,7 +2952,8 @@
    ],
    "entrenadorRom": 504,
    "foto": 63,
-   "eventoRom": 34
+   "eventoRom": 34,
+   "disfraz": "arbol"
   },
   {
    "clave": "auto-0-38-3",
@@ -2939,19 +3003,14 @@
    "s": 4,
    "dir": 1,
    "mov": "quieto",
-   "dirs": [
-    3,
-    1,
-    2
-   ],
    "vista": 1,
-   "nombre": "GEMELAS MARU-YOLA",
+   "nombre": "GEMELAS MARU y YOLA",
    "estilo": "entrenador",
    "reto": [
-    "MARU: Hola. Espero que tú sepas aceptar las derrotas con deportividad, ji, ji…"
+    "YOLA: ¡No hay escapatoria! ¡Vamos a machacarte!"
    ],
    "vencido": [
-    "MARU: O-oh, hemos perdido…"
+    "YOLA: O-oh, hemos perdido…"
    ],
    "equipo": [
     {
@@ -2967,7 +3026,22 @@
    ],
    "entrenadorRom": 484,
    "foto": 67,
-   "eventoRom": 27
+   "eventoRom": 27,
+   "doble": true,
+   "faltan": "YOLA: Nosotras no luchamos si no tienes dos POKéMON, se siente…",
+   "pareja": {
+    "x": 37,
+    "y": 13,
+    "s": 4,
+    "dir": 1,
+    "reto": [
+     "MARU: Hola. Espero que tú sepas aceptar las derrotas con deportividad, ji, ji…"
+    ],
+    "vencido": [
+     "MARU: O-oh, hemos perdido…"
+    ],
+    "eventoRom": 28
+   }
   },
   {
    "clave": "auto-0-40-1",
@@ -2978,13 +3052,8 @@
    "s": 12,
    "dir": 1,
    "mov": "quieto",
-   "dirs": [
-    1,
-    3,
-    4
-   ],
    "vista": 1,
-   "nombre": "ESTUDIANTES BETH-IRIS",
+   "nombre": "ESTUDIANTES BETH y IRIS",
    "estilo": "entrenador",
    "reto": [
     "BETH: En la CUEVA CARDUMEN vive un anciano la mar de raro. Eso me han dicho. ¿Vas a ir a verlo tú también?"
@@ -3016,7 +3085,22 @@
    ],
    "entrenadorRom": 678,
    "foto": 50,
-   "eventoRom": 6
+   "eventoRom": 6,
+   "doble": true,
+   "faltan": "BETH: ¡No, no y no! ¡Necesitas tener dos POKéMON, si no, no vale!",
+   "pareja": {
+    "x": 18,
+    "y": 19,
+    "s": 12,
+    "dir": 1,
+    "reto": [
+     "IRIS: BETH, ¿me vas a decir de una vez adónde quieres ir?"
+    ],
+    "vencido": [
+     "IRIS: Uf, pensé que estaría chupado…"
+    ],
+    "eventoRom": 7
+   }
   },
   {
    "clave": "auto-0-48-1",
@@ -3050,8 +3134,12 @@
    "entrenadorRom": 170,
    "foto": 7,
    "eventoRom": 1,
-   "rx": 0,
-   "ry": 2
+   "rx": 1,
+   "ry": 2,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "auto-24-43-1",
@@ -5724,8 +5812,12 @@
    "entrenadorRom": 336,
    "foto": 55,
    "eventoRom": 6,
-   "rx": 0,
-   "ry": 1
+   "rx": 1,
+   "ry": 1,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-18-12",
@@ -5847,7 +5939,11 @@
    "foto": 66,
    "eventoRom": 18,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-19-23",
@@ -5859,7 +5955,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "GEMELAS GINA-MINI",
+   "nombre": "GEMELAS GINA y MINI",
    "estilo": "entrenador",
    "reto": [
     "GINA: Vale, ¡luchemos con nuestros POKéMON!"
@@ -5881,7 +5977,22 @@
    ],
    "entrenadorRom": 483,
    "foto": 67,
-   "eventoRom": 23
+   "eventoRom": 23,
+   "doble": true,
+   "faltan": "GINA: ¿Cómo? ¿Sólo tienes un POKéMON? Entonces no luchamos contra ti. Combatir con un solo POKéMON es de lo más aburrido. No mola.",
+   "pareja": {
+    "x": 28,
+    "y": 15,
+    "s": 4,
+    "dir": 1,
+    "reto": [
+     "MINI: Somos gemelas, así que entablamos combates POKéMON juntas."
+    ],
+    "vencido": [
+     "MINI: Luchamos juntas, pero eso no nos ha hecho ganar esta vez…"
+    ],
+    "eventoRom": 24
+   }
   },
   {
    "clave": "rom-0-31-6",
@@ -5921,7 +6032,8 @@
    ],
    "entrenadorRom": 617,
    "foto": 73,
-   "eventoRom": 6
+   "eventoRom": 6,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-31-13",
@@ -6152,7 +6264,11 @@
    "foto": 58,
    "eventoRom": 3,
    "rx": 8,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-32-12",
@@ -6162,7 +6278,7 @@
    "y": 13,
    "s": 37,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -6189,7 +6305,13 @@
    "foto": 59,
    "eventoRom": 12,
    "rx": 2,
-   "ry": 2
+   "ry": 2,
+   "recorrido": [
+    2,
+    3,
+    4,
+    1
+   ]
   },
   {
    "clave": "rom-0-32-16",
@@ -6282,7 +6404,11 @@
    "foto": 59,
    "eventoRom": 18,
    "rx": 4,
-   "ry": 1
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-25-8",
@@ -6292,7 +6418,7 @@
    "y": 73,
    "s": 42,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -6329,7 +6455,13 @@
    "foto": 57,
    "eventoRom": 8,
    "rx": 2,
-   "ry": 14
+   "ry": 14,
+   "recorrido": [
+    2,
+    4,
+    1,
+    3
+   ]
   },
   {
    "clave": "rom-0-25-9",
@@ -6339,7 +6471,7 @@
    "y": 31,
    "s": 40,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 3,
    "dirs": [
     1,
     2,
@@ -6371,7 +6503,13 @@
    "foto": 56,
    "eventoRom": 9,
    "rx": 10,
-   "ry": 1
+   "ry": 1,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ]
   },
   {
    "clave": "rom-0-25-10",
@@ -6564,7 +6702,8 @@
    ],
    "entrenadorRom": 700,
    "foto": 27,
-   "eventoRom": 34
+   "eventoRom": 34,
+   "trote": 16
   },
   {
    "clave": "rom-0-24-3",
@@ -6816,7 +6955,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "PAREJA JOVEN MELI-LINO",
+   "nombre": "PAREJA JOVEN MELI y LINO",
    "estilo": "entrenador",
    "reto": [
     "MELI: Estamos loquitos el uno por el otro. Todo HOENN nos envidia."
@@ -6838,7 +6977,22 @@
    ],
    "entrenadorRom": 680,
    "foto": 78,
-   "eventoRom": 17
+   "eventoRom": 17,
+   "doble": true,
+   "faltan": "MELI: Estamos loquitos el uno por el otro. Por eso combatimos juntos.",
+   "pareja": {
+    "x": 9,
+    "y": 41,
+    "s": 30,
+    "dir": 1,
+    "reto": [
+     "LINO: Estábamos tan tranquilos… ¡y tienes que venir tú a fastidiar!"
+    ],
+    "vencido": [
+     "LINO: Vale, me rindo."
+    ],
+    "eventoRom": 18
+   }
   },
   {
    "clave": "rom-0-24-22",
@@ -6872,7 +7026,8 @@
    ],
    "entrenadorRom": 698,
    "foto": 19,
-   "eventoRom": 22
+   "eventoRom": 22,
+   "trote": 32
   },
   {
    "clave": "rom-0-24-24",
@@ -6906,7 +7061,8 @@
    ],
    "entrenadorRom": 742,
    "foto": 4,
-   "eventoRom": 24
+   "eventoRom": 24,
+   "trote": 32
   },
   {
    "clave": "rom-0-33-14",
@@ -7560,7 +7716,11 @@
    "foto": 31,
    "eventoRom": 23,
    "rx": 1,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-36-24",
@@ -7814,7 +7974,13 @@
    "foto": 16,
    "eventoRom": 10,
    "rx": 2,
-   "ry": 2
+   "ry": 2,
+   "recorrido": [
+    1,
+    3,
+    2,
+    4
+   ]
   },
   {
    "clave": "rom-0-26-11",
@@ -7926,7 +8092,11 @@
    "foto": 11,
    "eventoRom": 30,
    "rx": 1,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-26-35",
@@ -8301,7 +8471,8 @@
    ],
    "entrenadorRom": 434,
    "foto": 65,
-   "eventoRom": 5
+   "eventoRom": 5,
+   "vueltas": -1
   },
   {
    "clave": "rom-0-28-14",
@@ -8375,7 +8546,11 @@
    "foto": 4,
    "eventoRom": 16,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-29-4",
@@ -8484,7 +8659,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "ESTUDIANTES TULA-ILDA",
+   "nombre": "ESTUDIANTES TULA y ILDA",
    "estilo": "entrenador",
    "reto": [
     "ILDA: ¿Quién te ha enseñado lo que sabes sobre los POKéMON?"
@@ -8506,7 +8681,22 @@
    ],
    "entrenadorRom": 679,
    "foto": 50,
-   "eventoRom": 22
+   "eventoRom": 22,
+   "doble": true,
+   "faltan": "ILDA: ¿Sólo tienes un POKéMON? Debe de sentirse solísimo…",
+   "pareja": {
+    "x": 23,
+    "y": 44,
+    "s": 12,
+    "dir": 1,
+    "reto": [
+     "TULA: Sí, sí, encantada. Hoy estoy de buen humor. Te voy a enseñar algo sobre POKéMON."
+    ],
+    "vencido": [
+     "TULA: ¡Qué gran estilo de lucha! ¡No te queda gran cosa que aprender!"
+    ],
+    "eventoRom": 23
+   }
   },
   {
    "clave": "rom-0-29-24",
@@ -8744,7 +8934,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "PAREJA MAYOR JULI-NELA",
+   "nombre": "PAREJA MAYOR JULI y NELA",
    "estilo": "entrenador",
    "reto": [
     "JULI: Siempre hemos luchado a dúo. Juntos somos más fuertes."
@@ -8766,7 +8956,22 @@
    ],
    "entrenadorRom": 681,
    "foto": 79,
-   "eventoRom": 2
+   "eventoRom": 2,
+   "doble": true,
+   "faltan": "JULI: ¡Vaya, vaya! ¡Qué joven eres! ¿Quieres desafiarnos? Pues entonces tendrás que volver con más POKéMON.",
+   "pareja": {
+    "x": 7,
+    "y": 12,
+    "s": 24,
+    "dir": 1,
+    "reto": [
+     "NELA: Llevamos cincuenta años casados. El vínculo que nos une como pareja es fuerte como un roble."
+    ],
+    "vencido": [
+     "NELA: Oh… Hemos perdido, querido."
+    ],
+    "eventoRom": 3
+   }
   },
   {
    "clave": "rom-24-43-9",
@@ -9392,7 +9597,11 @@
    "foto": 7,
    "eventoRom": 2,
    "rx": 7,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ]
   },
   {
    "clave": "rom-0-20-3",
@@ -9431,8 +9640,12 @@
    "entrenadorRom": 441,
    "foto": 66,
    "eventoRom": 3,
-   "rx": 0,
-   "ry": 7
+   "rx": 1,
+   "ry": 7,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-20-4",
@@ -9467,7 +9680,8 @@
    ],
    "entrenadorRom": 442,
    "foto": 66,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-20-6",
@@ -9506,8 +9720,12 @@
    "entrenadorRom": 46,
    "foto": 16,
    "eventoRom": 6,
-   "rx": 0,
-   "ry": 7
+   "rx": 1,
+   "ry": 7,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-20-7",
@@ -9615,7 +9833,11 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 4,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ]
   },
   {
    "clave": "rom-0-21-2",
@@ -9734,7 +9956,8 @@
    ],
    "entrenadorRom": 154,
    "foto": 7,
-   "eventoRom": 1
+   "eventoRom": 1,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-22-2",
@@ -9744,7 +9967,7 @@
    "y": 11,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 4,
    "dirs": [
     1,
     2,
@@ -9771,7 +9994,13 @@
    "foto": 7,
    "eventoRom": 2,
    "rx": 6,
-   "ry": 2
+   "ry": 2,
+   "recorrido": [
+    4,
+    1,
+    3,
+    2
+   ]
   },
   {
    "clave": "rom-0-22-3",
@@ -9838,7 +10067,8 @@
    ],
    "entrenadorRom": 445,
    "foto": 66,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "trote": 16
   },
   {
    "clave": "rom-0-22-5",
@@ -9850,7 +10080,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "HERMANOS ROY-LISA",
+   "nombre": "HERMANOS ROY y LISA",
    "estilo": "entrenador",
    "reto": [
     "LISA: ¡Mi hermano y yo te retamos a un combate!"
@@ -9872,7 +10102,22 @@
    ],
    "entrenadorRom": 692,
    "foto": 80,
-   "eventoRom": 5
+   "eventoRom": 5,
+   "doble": true,
+   "faltan": "LISA: Si quieres que luchemos, deberás traer más POKéMON.",
+   "pareja": {
+    "x": 32,
+    "y": 4,
+    "s": 109,
+    "dir": 1,
+    "reto": [
+     "ROY: Mi hermana y yo siempre luchamos con POKéMON. Yo solo siempre pierdo, ¡pero esto es un COMBATE DOBLE!"
+    ],
+    "vencido": [
+     "ROY: ¡Halaaa! ¡Nos has ganado por goleada!"
+    ],
+    "eventoRom": 6
+   }
   },
   {
    "clave": "rom-0-22-7",
@@ -9901,7 +10146,8 @@
    ],
    "entrenadorRom": 739,
    "foto": 60,
-   "eventoRom": 7
+   "eventoRom": 7,
+   "trote": 16
   },
   {
    "clave": "rom-0-23-1",
@@ -9911,7 +10157,7 @@
    "y": 13,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -9938,7 +10184,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 3,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    3,
+    1,
+    4
+   ]
   },
   {
    "clave": "rom-0-23-2",
@@ -10011,7 +10263,8 @@
    ],
    "entrenadorRom": 157,
    "foto": 7,
-   "eventoRom": 3
+   "eventoRom": 3,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-23-4",
@@ -10194,7 +10447,13 @@
    "foto": 59,
    "eventoRom": 17,
    "rx": 3,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ]
   },
   {
    "clave": "rom-0-30-20",
@@ -10307,7 +10566,8 @@
    ],
    "entrenadorRom": 92,
    "foto": 20,
-   "eventoRom": 8
+   "eventoRom": 8,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-38-9",
@@ -10400,7 +10660,8 @@
    ],
    "entrenadorRom": 39,
    "foto": 15,
-   "eventoRom": 26
+   "eventoRom": 26,
+   "vueltas": -1
   },
   {
    "clave": "rom-0-38-29",
@@ -10726,7 +10987,8 @@
    ],
    "entrenadorRom": 160,
    "foto": 7,
-   "eventoRom": 2
+   "eventoRom": 2,
+   "trote": 16
   },
   {
    "clave": "rom-0-39-3",
@@ -10761,7 +11023,8 @@
    ],
    "entrenadorRom": 449,
    "foto": 66,
-   "eventoRom": 3
+   "eventoRom": 3,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-39-4",
@@ -10834,7 +11097,11 @@
    "foto": 7,
    "eventoRom": 5,
    "rx": 7,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-39-9",
@@ -10846,7 +11113,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "HERMANOS SARO-RITA",
+   "nombre": "HERMANOS SARO y RITA",
    "estilo": "entrenador",
    "reto": [
     "RITA: Ay… Aquí estoy, en medio del mar, ¿y con quién? ¡Con el enano de mi hermano! ¡Estoy tan estresada que tengo que combatir con alguien!"
@@ -10868,7 +11135,22 @@
    ],
    "entrenadorRom": 687,
    "foto": 80,
-   "eventoRom": 9
+   "eventoRom": 9,
+   "doble": true,
+   "faltan": "RITA: ¿Quieres luchar con nosotros? ¡Pues entonces necesitas más POKéMON!",
+   "pareja": {
+    "x": 17,
+    "y": 44,
+    "s": 109,
+    "dir": 1,
+    "reto": [
+     "SARO: Mi hermana mayor es la reina de los POKéMON. ¡Ahora verás!"
+    ],
+    "vencido": [
+     "SARO: Ay, ay, ay… Mi hermana dirá que es culpa mía…"
+    ],
+    "eventoRom": 10
+   }
   },
   {
    "clave": "rom-0-39-11",
@@ -10926,7 +11208,8 @@
    ],
    "entrenadorRom": 595,
    "foto": 61,
-   "eventoRom": 12
+   "eventoRom": 12,
+   "trote": 16
   },
   {
    "clave": "rom-0-40-1",
@@ -10960,8 +11243,12 @@
    "entrenadorRom": 161,
    "foto": 7,
    "eventoRom": 1,
-   "rx": 0,
-   "ry": 0
+   "rx": 1,
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-40-2",
@@ -11025,7 +11312,11 @@
    "foto": 66,
    "eventoRom": 3,
    "rx": 6,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-40-4",
@@ -11035,7 +11326,7 @@
    "y": 28,
    "s": 20,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 4,
    "dirs": [
     1,
     2,
@@ -11062,7 +11353,13 @@
    "foto": 66,
    "eventoRom": 4,
    "rx": 9,
-   "ry": 9
+   "ry": 9,
+   "recorrido": [
+    4,
+    1,
+    3,
+    2
+   ]
   },
   {
    "clave": "rom-0-40-5",
@@ -11140,7 +11437,11 @@
    "foto": 4,
    "eventoRom": 8,
    "rx": 2,
-   "ry": 1
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-40-9",
@@ -11180,7 +11481,11 @@
    "foto": 9,
    "eventoRom": 9,
    "rx": 2,
-   "ry": 1
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ]
   },
   {
    "clave": "rom-0-41-1",
@@ -11190,7 +11495,7 @@
    "y": 65,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 3,
    "dirs": [
     1,
     2,
@@ -11217,7 +11522,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 10,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ]
   },
   {
    "clave": "rom-0-41-2",
@@ -11262,7 +11573,11 @@
    "foto": 7,
    "eventoRom": 2,
    "rx": 9,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-41-3",
@@ -11302,7 +11617,8 @@
    ],
    "entrenadorRom": 453,
    "foto": 66,
-   "eventoRom": 3
+   "eventoRom": 3,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-41-4",
@@ -11365,7 +11681,8 @@
    ],
    "entrenadorRom": 459,
    "foto": 66,
-   "eventoRom": 6
+   "eventoRom": 6,
+   "trote": 16
   },
   {
    "clave": "rom-0-41-7",
@@ -11399,7 +11716,8 @@
    ],
    "entrenadorRom": 377,
    "foto": 60,
-   "eventoRom": 7
+   "eventoRom": 7,
+   "trote": 16
   },
   {
    "clave": "rom-0-41-8",
@@ -11428,7 +11746,8 @@
    ],
    "entrenadorRom": 383,
    "foto": 61,
-   "eventoRom": 8
+   "eventoRom": 8,
+   "trote": 16
   },
   {
    "clave": "rom-0-41-9",
@@ -11457,7 +11776,8 @@
    ],
    "entrenadorRom": 576,
    "foto": 7,
-   "eventoRom": 9
+   "eventoRom": 9,
+   "trote": 16
   },
   {
    "clave": "rom-0-42-1",
@@ -11759,7 +12079,7 @@
    "y": 33,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 4,
    "dirs": [
     1,
     2,
@@ -11786,7 +12106,13 @@
    "foto": 60,
    "eventoRom": 1,
    "rx": 5,
-   "ry": 5
+   "ry": 5,
+   "recorrido": [
+    4,
+    2,
+    3,
+    1
+   ]
   },
   {
    "clave": "rom-0-43-2",
@@ -11821,7 +12147,11 @@
    "foto": 61,
    "eventoRom": 2,
    "rx": 5,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-43-6",
@@ -11967,7 +12297,11 @@
    "foto": 66,
    "eventoRom": 9,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-43-10",
@@ -12002,7 +12336,11 @@
    "foto": 7,
    "eventoRom": 10,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-44-1",
@@ -12044,7 +12382,13 @@
    "foto": 60,
    "eventoRom": 1,
    "rx": 3,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    1,
+    3,
+    2,
+    4
+   ]
   },
   {
    "clave": "rom-0-44-2",
@@ -12054,7 +12398,7 @@
    "y": 14,
    "s": 20,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 4,
    "dirs": [
     1,
     2,
@@ -12086,7 +12430,13 @@
    "foto": 61,
    "eventoRom": 2,
    "rx": 5,
-   "ry": 2
+   "ry": 2,
+   "recorrido": [
+    4,
+    1,
+    3,
+    2
+   ]
   },
   {
    "clave": "rom-0-44-3",
@@ -12115,7 +12465,8 @@
    ],
    "entrenadorRom": 676,
    "foto": 66,
-   "eventoRom": 3
+   "eventoRom": 3,
+   "trote": 16
   },
   {
    "clave": "rom-0-44-4",
@@ -12155,7 +12506,8 @@
    ],
    "entrenadorRom": 675,
    "foto": 7,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "vueltas": 1
   },
   {
    "clave": "rom-0-44-5",
@@ -12184,7 +12536,8 @@
    ],
    "entrenadorRom": 580,
    "foto": 7,
-   "eventoRom": 5
+   "eventoRom": 5,
+   "trote": 16
   },
   {
    "clave": "rom-0-45-1",
@@ -12194,7 +12547,7 @@
    "y": 21,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 3,
    "dirs": [
     1,
     2,
@@ -12221,7 +12574,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 3,
-   "ry": 6
+   "ry": 6,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ]
   },
   {
    "clave": "rom-0-45-2",
@@ -12261,7 +12620,11 @@
    "foto": 66,
    "eventoRom": 2,
    "rx": 1,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-45-4",
@@ -12301,7 +12664,11 @@
    "foto": 7,
    "eventoRom": 4,
    "rx": 1,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-46-1",
@@ -12311,7 +12678,7 @@
    "y": 32,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -12338,7 +12705,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 5,
-   "ry": 7
+   "ry": 7,
+   "recorrido": [
+    2,
+    4,
+    3,
+    1
+   ]
   },
   {
    "clave": "rom-0-46-2",
@@ -12421,7 +12794,7 @@
    "y": 25,
    "s": 20,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 3,
    "dirs": [
     1,
     2,
@@ -12448,7 +12821,13 @@
    "foto": 66,
    "eventoRom": 4,
    "rx": 3,
-   "ry": 5
+   "ry": 5,
+   "recorrido": [
+    3,
+    1,
+    4,
+    2
+   ]
   },
   {
    "clave": "rom-0-46-5",
@@ -12460,7 +12839,7 @@
    "mov": "quieto",
    "dir": 1,
    "vista": 1,
-   "nombre": "HERMANOS IGOR-RUTH",
+   "nombre": "HERMANOS IGOR y RUTH",
    "estilo": "entrenador",
    "reto": [
     "RUTH: ¡Como mellizos que somos, luchamos juntos hasta el final!"
@@ -12482,7 +12861,22 @@
    ],
    "entrenadorRom": 686,
    "foto": 80,
-   "eventoRom": 5
+   "eventoRom": 5,
+   "doble": true,
+   "faltan": "RUTH: ¿No tienes dos POKéMON? Pues entonces no podemos luchar…",
+   "pareja": {
+    "x": 8,
+    "y": 16,
+    "s": 109,
+    "dir": 1,
+    "reto": [
+     "IGOR: Mi hermana y yo lo hacemos lo mejor que podemos."
+    ],
+    "vencido": [
+     "IGOR: Lo hicimos lo mejor que pudimos, pero aun así perdimos…"
+    ],
+    "eventoRom": 6
+   }
   },
   {
    "clave": "rom-0-46-7",
@@ -12517,7 +12911,11 @@
    "foto": 7,
    "eventoRom": 7,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-46-8",
@@ -12552,7 +12950,11 @@
    "foto": 61,
    "eventoRom": 8,
    "rx": 1,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-47-1",
@@ -12589,7 +12991,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 3,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ]
   },
   {
    "clave": "rom-0-47-2",
@@ -12599,7 +13007,7 @@
    "y": 6,
    "s": 20,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -12626,7 +13034,13 @@
    "foto": 66,
    "eventoRom": 2,
    "rx": 3,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    3,
+    1,
+    4
+   ]
   },
   {
    "clave": "rom-0-47-4",
@@ -12783,7 +13197,11 @@
    "foto": 20,
    "eventoRom": 7,
    "rx": 1,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-47-8",
@@ -12857,7 +13275,11 @@
    "foto": 3,
    "eventoRom": 9,
    "rx": 1,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-48-2",
@@ -12925,8 +13347,12 @@
    "entrenadorRom": 460,
    "foto": 66,
    "eventoRom": 3,
-   "rx": 0,
-   "ry": 2
+   "rx": 1,
+   "ry": 2,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-48-6",
@@ -13079,7 +13505,7 @@
    "y": 9,
    "s": 21,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -13106,7 +13532,13 @@
    "foto": 7,
    "eventoRom": 1,
    "rx": 3,
-   "ry": 5
+   "ry": 5,
+   "recorrido": [
+    2,
+    4,
+    1,
+    3
+   ]
   },
   {
    "clave": "rom-0-49-2",
@@ -13214,8 +13646,12 @@
    "entrenadorRom": 413,
    "foto": 4,
    "eventoRom": 4,
-   "rx": 0,
-   "ry": 3
+   "rx": 1,
+   "ry": 3,
+   "recorrido": [
+    1,
+    2
+   ]
   },
   {
    "clave": "rom-0-49-5",
@@ -13255,7 +13691,11 @@
    "foto": 11,
    "eventoRom": 5,
    "rx": 6,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ]
   },
   {
    "clave": "rom-0-49-6",
@@ -13323,8 +13763,12 @@
    "entrenadorRom": 507,
    "foto": 68,
    "eventoRom": 7,
-   "rx": 0,
-   "ry": 3
+   "rx": 1,
+   "ry": 3,
+   "recorrido": [
+    2,
+    1
+   ]
   },
   {
    "clave": "rom-0-49-8",
@@ -13364,7 +13808,11 @@
    "foto": 64,
    "eventoRom": 8,
    "rx": 6,
-   "ry": 0
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ]
   },
   {
    "clave": "rom-0-49-9",
@@ -13627,7 +14075,13 @@
    "foto": 1,
    "eventoRom": 3,
    "rx": 13,
-   "ry": 5
+   "ry": 5,
+   "recorrido": [
+    1,
+    3,
+    2,
+    4
+   ]
   },
   {
    "clave": "rom-24-24-1",
@@ -13725,7 +14179,8 @@
    ],
    "entrenadorRom": 27,
    "foto": 6,
-   "eventoRom": 4
+   "eventoRom": 4,
+   "vueltas": -1
   },
   {
    "clave": "rom-24-24-9",
@@ -13769,7 +14224,7 @@
    "y": 10,
    "s": 44,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 2,
    "dirs": [
     1,
     2,
@@ -13796,7 +14251,13 @@
    "foto": 1,
    "eventoRom": 2,
    "rx": 4,
-   "ry": 3
+   "ry": 3,
+   "recorrido": [
+    2,
+    3,
+    1,
+    4
+   ]
   },
   {
    "clave": "rom-24-25-5",
@@ -13922,7 +14383,7 @@
    "y": 19,
    "s": 65,
    "mov": "pasear",
-   "dir": 1,
+   "dir": 3,
    "dirs": [
     1,
     2,
@@ -13954,7 +14415,13 @@
    "foto": 8,
    "eventoRom": 1,
    "rx": 5,
-   "ry": 4
+   "ry": 4,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ]
   },
   {
    "clave": "rom-24-87-2",
@@ -13996,7 +14463,13 @@
    "foto": 8,
    "eventoRom": 2,
    "rx": 7,
-   "ry": 6
+   "ry": 6,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ]
   },
   {
    "clave": "rom-24-87-3",
@@ -14349,6 +14822,931 @@
    "entrenadorRom": 728,
    "foto": 8,
    "eventoRom": 4
+  },
+  {
+   "clave": "rom-0-34-5",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 26,
+   "y": 123,
+   "s": 7,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "BICHOMANÍACO TIRSO",
+   "estilo": "entrenador",
+   "reto": [
+    "Si tú avanzas, nosotros avanzamos. Si retrocedes, nosotros también."
+   ],
+   "vencido": [
+    "Pero, si tú ganas, nosotros perdemos…"
+   ],
+   "equipo": [
+    {
+     "nivel": 27,
+     "especie": 14,
+     "movs": []
+    },
+    {
+     "nivel": 27,
+     "especie": 48,
+     "movs": []
+    },
+    {
+     "nivel": 27,
+     "especie": 742,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 225,
+   "foto": 31,
+   "eventoRom": 5,
+   "imita": "contra",
+   "hierba": true
+  },
+  {
+   "clave": "rom-0-34-6",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 5,
+   "y": 125,
+   "s": 7,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "BICHOMANÍACO DONATO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Por fin nos conocemos! ¡Mis POKéMON de tipo BICHO están encantados!"
+   ],
+   "vencido": [
+    "Ojalá no te hubiera conocido nunca…"
+   ],
+   "equipo": [
+    {
+     "nivel": 24,
+     "especie": 11,
+     "movs": []
+    },
+    {
+     "nivel": 24,
+     "especie": 412,
+     "movs": []
+    },
+    {
+     "nivel": 24,
+     "especie": 665,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 224,
+   "foto": 31,
+   "eventoRom": 6,
+   "imita": "derecha",
+   "hierba": true
+  },
+  {
+   "clave": "rom-0-34-8",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 28,
+   "y": 116,
+   "s": 7,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "BICHOMANÍACO BERNI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Somos el CÍRCULO de IMITADORES! ¡Imitamos todo lo que haces!"
+   ],
+   "vencido": [
+    "¡Mira tú por dónde…! ¡He perdido!"
+   ],
+   "equipo": [
+    {
+     "nivel": 26,
+     "especie": 751,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 223,
+   "foto": 31,
+   "eventoRom": 8,
+   "imita": "contra",
+   "hierba": true
+  },
+  {
+   "clave": "rom-0-34-11",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 17,
+   "y": 128,
+   "s": 11,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 1,
+   "nombre": "CAZABICHOS CASIMIRO",
+   "estilo": "entrenador",
+   "reto": [
+    "El CÍRCULO de IMITADORES lo fundó gente a la que le gusta imitar a los demás. Basta de charlas. ¡A luchar!"
+   ],
+   "vencido": [
+    "¡Me rindo!"
+   ],
+   "equipo": [
+    {
+     "nivel": 25,
+     "especie": 737,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 620,
+   "foto": 73,
+   "eventoRom": 11,
+   "imita": "izquierda",
+   "hierba": true
+  },
+  {
+   "clave": "rom-0-34-12",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 28,
+   "y": 14,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "CHICO NINJA YASU",
+   "estilo": "entrenador",
+   "reto": [
+    "Acechar entre las sombras, vivir en la oscuridad… Ése es mi destino… ¡Y ahora salgo a la luz para retarte!"
+   ],
+   "vencido": [
+    "¡Acepto mi derrota!"
+   ],
+   "equipo": [
+    {
+     "nivel": 26,
+     "especie": 42,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 415,
+   "foto": 63,
+   "eventoRom": 12,
+   "disfraz": "arbol"
+  },
+  {
+   "clave": "rom-0-34-13",
+   "tipo": "ruta",
+   "mapa": "0.34",
+   "x": 19,
+   "y": 49,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 3,
+   "nombre": "CHICO NINJA TAKASHI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Si no estás en guardia, te espera una buena tunda!"
+   ],
+   "vencido": [
+    "¡Me has dejado patidifuso!"
+   ],
+   "equipo": [
+    {
+     "nivel": 25,
+     "especie": 616,
+     "movs": []
+    },
+    {
+     "nivel": 25,
+     "especie": 109,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 416,
+   "foto": 63,
+   "eventoRom": 13,
+   "disfraz": "monte"
+  },
+  {
+   "clave": "rom-0-35-35",
+   "tipo": "ruta",
+   "mapa": "0.35",
+   "x": 19,
+   "y": 28,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 3,
+   "nombre": "CHICO NINJA ROCO",
+   "estilo": "entrenador",
+   "reto": [
+    "Los ninjas nos ocultamos usando una capa de camuflaje. ¿A que no sabías dónde estaba?"
+   ],
+   "vencido": [
+    "¡He perdido! ¿Cómo puedo camuflar esta vergenza?"
+   ],
+   "equipo": [
+    {
+     "nivel": 28,
+     "especie": 291,
+     "movs": []
+    },
+    {
+     "nivel": 28,
+     "especie": 292,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 653,
+   "foto": 63,
+   "eventoRom": 35,
+   "disfraz": "arbol"
+  },
+  {
+   "clave": "rom-0-28-8",
+   "tipo": "ruta",
+   "mapa": "0.28",
+   "x": 29,
+   "y": 6,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "CHICO NINJA LAO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Surjo de entre las cenizas como una sombra! ¡Kiaaaaaaaaa! ¿Aceptas mi desafío?"
+   ],
+   "vencido": [
+    "Acepto mi derrota…"
+   ],
+   "equipo": [
+    {
+     "nivel": 17,
+     "especie": 109,
+     "movs": []
+    },
+    {
+     "nivel": 17,
+     "especie": 290,
+     "movs": []
+    },
+    {
+     "nivel": 17,
+     "especie": 352,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 419,
+   "foto": 63,
+   "eventoRom": 8,
+   "disfraz": "ceniza"
+  },
+  {
+   "clave": "rom-0-28-9",
+   "tipo": "ruta",
+   "mapa": "0.28",
+   "x": 71,
+   "y": 2,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "CHICO NINJA LUNG",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Has sabido encontrarme! ¡Pero ahora debes derrotarme!"
+   ],
+   "vencido": [
+    "Voy a usar el poder del ninjutsu… ¡“REMOLINO DE SOMBRAS VOLCÁNICO”! ¿Que “yatá”? ¿Cómo que “yatá”?"
+   ],
+   "equipo": [
+    {
+     "nivel": 18,
+     "especie": 161,
+     "movs": []
+    },
+    {
+     "nivel": 18,
+     "especie": 827,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 420,
+   "foto": 63,
+   "eventoRom": 9,
+   "disfraz": "ceniza"
+  },
+  {
+   "clave": "rom-0-30-18",
+   "tipo": "ruta",
+   "mapa": "0.30",
+   "x": 11,
+   "y": 12,
+   "s": 67,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 3,
+   "nombre": "CHICO NINJA JAIDEN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Toma ya! ¡Ataque ninja POKéMON en acción!"
+   ],
+   "vencido": [
+    "¡Buaaaaa! ¡Nuestra estrategia ha fallado!"
+   ],
+   "equipo": [
+    {
+     "nivel": 26,
+     "especie": 161,
+     "movs": []
+    },
+    {
+     "nivel": 26,
+     "especie": 616,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 749,
+   "foto": 63,
+   "eventoRom": 18,
+   "disfraz": "arbol"
+  },
+  {
+   "clave": "rom-14-9-6",
+   "tipo": "ruta",
+   "mapa": "14.9",
+   "x": 12,
+   "y": 9,
+   "s": 113,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "EQUIPO MAGMA SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Lo prometido es deuda. ¡Venimos a por el combustible!"
+   ],
+   "vencido": [
+    "Me has dejado seca…"
+   ],
+   "equipo": [
+    {
+     "nivel": 31,
+     "especie": 631,
+     "movs": []
+    },
+    {
+     "nivel": 31,
+     "especie": 776,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 586,
+   "foto": 26,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-14-9-7",
+   "tipo": "ruta",
+   "mapa": "14.9",
+   "x": 11,
+   "y": 6,
+   "s": 65,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "EQUIPO MAGMA SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "¡Mira que te hemos avisado! ¡Que no nos andamos con tretas!"
+   ],
+   "vencido": [
+    "Grrr… Debería haber usado alguna treta…"
+   ],
+   "equipo": [
+    {
+     "nivel": 32,
+     "especie": 58,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 22,
+   "foto": 8,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-14-9-8",
+   "tipo": "ruta",
+   "mapa": "14.9",
+   "x": 10,
+   "y": 2,
+   "s": 65,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "EQUIPO MAGMA SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "El combustible que el CENTRO ESPACIAL tiene almacenado es nuestro objetivo. ¡Nos llevaremos hasta la última gota!"
+   ],
+   "vencido": [
+    "Porfa, ¿podrías darnos un poquito de combustible? ¡Lo que sea!"
+   ],
+   "equipo": [
+    {
+     "nivel": 32,
+     "especie": 228,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 587,
+   "foto": 8,
+   "eventoRom": 8,
+   "releva": [
+    "#4"
+   ]
+  },
+  {
+   "clave": "rom-24-12-21",
+   "tipo": "ruta",
+   "mapa": "24.12",
+   "x": 16,
+   "y": 18,
+   "s": 24,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2
+   ],
+   "vista": 3,
+   "nombre": "POKéABU SERAFINA",
+   "estilo": "entrenador",
+   "reto": [
+    "He estado en las fuentes termales y he descansado mis pobres huesos. ¡Ahora me siento fuerte como un roble!"
+   ],
+   "vencido": [
+    "Vaya, vaya, vaya… Tienes un estilo increíble luchando."
+   ],
+   "equipo": [
+    {
+     "nivel": 21,
+     "especie": 307,
+     "movs": []
+    },
+    {
+     "nivel": 21,
+     "especie": 390,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 313,
+   "foto": 24,
+   "eventoRom": 21
+  },
+  {
+   "clave": "rom-24-12-22",
+   "tipo": "ruta",
+   "mapa": "24.12",
+   "x": 14,
+   "y": 7,
+   "s": 58,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 6,
+   "nombre": "BELLA MELISA",
+   "estilo": "entrenador",
+   "reto": [
+    "Estoy la mar de nerviosa. Tengo que descargar adrenalina. ¡Vamos a luchar!"
+   ],
+   "vencido": [
+    "Me he quedado la mar de tranquila…"
+   ],
+   "equipo": [
+    {
+     "nivel": 21,
+     "especie": 515,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 124,
+   "foto": 22,
+   "eventoRom": 22,
+   "trote": 8
+  },
+  {
+   "clave": "rom-24-12-23",
+   "tipo": "ruta",
+   "mapa": "24.12",
+   "x": 29,
+   "y": 7,
+   "s": 58,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 3,
+   "nombre": "BELLA SOL",
+   "estilo": "entrenador",
+   "reto": [
+    "Por fin he llegado al MONTE CENIZO. ¡Y ahora quiero un combate POKéMON!"
+   ],
+   "vencido": [
+    "Tu manera de luchar… ¡es como una erupción volcánica!"
+   ],
+   "equipo": [
+    {
+     "nivel": 21,
+     "especie": 511,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 125,
+   "foto": 22,
+   "eventoRom": 23
+  },
+  {
+   "clave": "rom-24-12-24",
+   "tipo": "ruta",
+   "mapa": "24.12",
+   "x": 27,
+   "y": 17,
+   "s": 58,
+   "mov": "mirar",
+   "dir": 2,
+   "dirs": [
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "BELLA SILVIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Desde que fui a los baños termales, me siento como nueva. ¡Seguro que te gano!"
+   ],
+   "vencido": [
+    "¡Achís! ¡Creo que he pillado frío!"
+   ],
+   "equipo": [
+    {
+     "nivel": 21,
+     "especie": 513,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 126,
+   "foto": 22,
+   "eventoRom": 24
+  },
+  {
+   "clave": "rom-24-12-26",
+   "tipo": "ruta",
+   "mapa": "24.12",
+   "x": 7,
+   "y": 7,
+   "s": 31,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 6,
+   "nombre": "MONTAÑERO SOREN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Esta montaña está que arde! ¡Está llena de gente impetuosa y apasionada!"
+   ],
+   "vencido": [
+    "¡Me has dejado echando humo!"
+   ],
+   "equipo": [
+    {
+     "nivel": 21,
+     "especie": 304,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 1,
+   "foto": 0,
+   "eventoRom": 26
+  },
+  {
+   "clave": "rom-0-26-13",
+   "tipo": "ruta",
+   "mapa": "0.26",
+   "x": 13,
+   "y": 86,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Precisamente aquí hemos ido a encontrar una estrella como tú! ¡Mira a la cámara! ¡Vamos a hacerte una entrevista de alto voltaje!"
+   ],
+   "vencido": [
+    "GABI: ¡Es que tengo una vista…! ¡Eres una estrella entrenando POKéMON!"
+   ],
+   "equipo": [
+    {
+     "nivel": 17,
+     "especie": 479,
+     "movs": []
+    },
+    {
+     "nivel": 17,
+     "especie": 441,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 51,
+   "foto": 17,
+   "eventoRom": 14,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 14,
+    "y": 86,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! ¡Qué suerte, encontrar una estrella justo aquí! ¡Estoy listo para grabar!"
+    ],
+    "vencido": [
+     "TEO: Sí, sin duda hemos encontrado a una estrella. ¡Vaya notición!"
+    ],
+    "eventoRom": 15
+   }
+  },
+  {
+   "clave": "rom-0-33-5",
+   "tipo": "ruta",
+   "mapa": "0.33",
+   "x": 33,
+   "y": 8,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Anda, si eres tú! ¡Hola! ¿Te acuerdas de nosotros? ¿Me enseñas lo fuerte que te has vuelto? ¡Empezamos a grabar!"
+   ],
+   "vencido": [
+    "GABI: ¡Ha sido un combate tremendo! ¿Lo has grabado todo?"
+   ],
+   "equipo": [
+    {
+     "nivel": 27,
+     "especie": 479,
+     "movs": []
+    },
+    {
+     "nivel": 27,
+     "especie": 441,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 52,
+   "foto": 17,
+   "eventoRom": 5,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 34,
+    "y": 8,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
+    ],
+    "vencido": [
+     "TEO: Sí, lo he grabado todo. Está todo en la cámara."
+    ],
+    "eventoRom": 6
+   }
+  },
+  {
+   "clave": "auto-0-35-4",
+   "tipo": "ruta",
+   "mapa": "0.35",
+   "x": 36,
+   "y": 5,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Anda, si eres tú! ¡Hola! ¿Te acuerdas de nosotros? ¿Me enseñas lo fuerte que te has vuelto? ¡Empezamos a grabar!"
+   ],
+   "vencido": [
+    "GABI: ¡Ha sido un combate tremendo! ¿Lo has grabado todo?"
+   ],
+   "equipo": [
+    {
+     "nivel": 30,
+     "especie": 479,
+     "movs": []
+    },
+    {
+     "nivel": 30,
+     "especie": 441,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 53,
+   "foto": 17,
+   "eventoRom": 18,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 37,
+    "y": 5,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
+    ],
+    "vencido": [
+     "TEO: Sí, lo he grabado todo. Está todo en la cámara."
+    ],
+    "eventoRom": 19
+   }
+  },
+  {
+   "clave": "rom-0-26-21",
+   "tipo": "ruta",
+   "mapa": "0.26",
+   "x": 13,
+   "y": 86,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Anda, si eres tú! ¡Hola! ¿Te acuerdas de nosotros? ¿Me enseñas lo fuerte que te has vuelto? ¡Empezamos a grabar!"
+   ],
+   "vencido": [
+    "GABI: ¡Ha sido un combate tremendo! ¿Lo has grabado todo?"
+   ],
+   "equipo": [
+    {
+     "nivel": 33,
+     "especie": 479,
+     "movs": []
+    },
+    {
+     "nivel": 33,
+     "especie": 441,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 54,
+   "foto": 17,
+   "eventoRom": 21,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 14,
+    "y": 86,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
+    ],
+    "vencido": [
+     "TEO: Sí, lo he grabado todo. Está todo en la cámara."
+    ],
+    "eventoRom": 22
+   },
+   "releva": [
+    "rom-0-26-13"
+   ]
+  },
+  {
+   "clave": "rom-0-33-8",
+   "tipo": "ruta",
+   "mapa": "0.33",
+   "x": 33,
+   "y": 8,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Anda, si eres tú! ¡Hola! ¿Te acuerdas de nosotros? ¿Me enseñas lo fuerte que te has vuelto? ¡Empezamos a grabar!"
+   ],
+   "vencido": [
+    "GABI: ¡Ha sido un combate tremendo! ¿Lo has grabado todo?"
+   ],
+   "equipo": [
+    {
+     "nivel": 36,
+     "especie": 479,
+     "movs": []
+    },
+    {
+     "nivel": 36,
+     "especie": 441,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 55,
+   "foto": 17,
+   "eventoRom": 8,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 34,
+    "y": 8,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
+    ],
+    "vencido": [
+     "TEO: Sí, lo he grabado todo. Está todo en la cámara."
+    ],
+    "eventoRom": 9
+   },
+   "releva": [
+    "rom-0-33-5"
+   ]
+  },
+  {
+   "clave": "rom-0-35-19",
+   "tipo": "ruta",
+   "mapa": "0.35",
+   "x": 36,
+   "y": 5,
+   "s": 63,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PERIODISTAS GABI y TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "GABI: ¡Anda, si eres tú! ¡Hola! ¿Te acuerdas de nosotros? ¿Me enseñas lo fuerte que te has vuelto? ¡Empezamos a grabar!"
+   ],
+   "vencido": [
+    "GABI: ¡Ha sido un combate tremendo! ¿Lo has grabado todo?"
+   ],
+   "equipo": [
+    {
+     "nivel": 39,
+     "especie": 479,
+     "movs": [
+      399,
+      86,
+      506,
+      85
+     ]
+    },
+    {
+     "nivel": 39,
+     "especie": 441,
+     "movs": [
+      257,
+      448,
+      417,
+      586
+     ]
+    }
+   ],
+   "entrenadorRom": 56,
+   "foto": 17,
+   "eventoRom": 19,
+   "doble": true,
+   "faltan": "GABI: ¿Habrá algún ENTRENADOR fuerte por ahí que tenga muchos POKéMON?",
+   "pareja": {
+    "x": 37,
+    "y": 5,
+    "s": 62,
+    "dir": 1,
+    "reto": [
+     "TEO: ¡Eh, mira aquí! Un momento, yo sé quién eres… ¡Voy a grabar nuestro combate para la posteridad!"
+    ],
+    "vencido": [
+     "TEO: Sí, lo he grabado todo. Está todo en la cámara."
+    ],
+    "eventoRom": 20
+   },
+   "releva": [
+    "auto-0-35-4"
+   ]
   }
  ],
  "ocultos": {
@@ -14908,9 +16306,6 @@
   "24.0": [
    0
   ],
-  "24.107": [
-   0
-  ],
   "24.42": [
    0
   ],
@@ -14970,9 +16365,6 @@
    4,
    5,
    6
-  ],
-  "12.7": [
-   2
   ],
   "32.1": [
    0,
@@ -15093,27 +16485,28 @@
   },
   {
    "clave": "auto-viaje-1",
-   "mapa": "0.19",
-   "x": 15,
-   "y": 57,
+   "mapa": "17.0",
+   "x": 5,
+   "y": 3,
    "s": 41,
-   "dir": 4,
+   "dir": 1,
    "nombre": "SR. ARENQUE",
    "requiere": 0,
    "destino": {
     "mapa": "0.11",
-    "x": 12,
+    "x": 11,
     "y": 9,
     "dir": 4
    },
    "textos": [
-    "¿Vamos a PUEBLO AZULIZA? ¡Sube a mi barca!"
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "¿Ponemos rumbo a AZULIZA?"
    ]
   },
   {
    "clave": "auto-viaje-2",
    "mapa": "0.11",
-   "x": 13,
+   "x": 12,
    "y": 9,
    "s": 41,
    "dir": 3,
@@ -15121,50 +16514,55 @@
    "requiere": 0,
    "destino": {
     "mapa": "0.19",
-    "x": 16,
-    "y": 57,
-    "dir": 3
+    "x": 12,
+    "y": 51,
+    "dir": 2
    },
    "textos": [
-    "¿Te llevo de vuelta a la RUTA 104?"
-   ]
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "Venga, ¿adónde vamos?"
+   ],
+   "opcion": "PETALIA"
   },
   {
    "clave": "auto-viaje-3",
    "mapa": "0.11",
-   "x": 16,
-   "y": 10,
-   "s": 89,
-   "dir": 1,
-   "nombre": "PEEKO",
+   "x": 12,
+   "y": 9,
+   "s": 41,
+   "dir": 3,
+   "nombre": "SR. ARENQUE",
    "requiere": 0,
    "destino": {
     "mapa": "0.24",
-    "x": 10,
-    "y": 9,
-    "dir": 3
+    "x": 21,
+    "y": 23,
+    "dir": 1
    },
    "textos": [
-    "¡Pi, pikooo! ¡Rumbo a PORTUAL! El SR. ARENQUE te dejará en la RUTA 109."
-   ]
+    "¡Pues rumbo a CIUDAD PORTUAL!"
+   ],
+   "con": "auto-viaje-2",
+   "opcion": "C. PORTUAL"
   },
   {
    "clave": "auto-viaje-4",
    "mapa": "0.24",
-   "x": 9,
-   "y": 9,
+   "x": 21,
+   "y": 24,
    "s": 41,
-   "dir": 4,
+   "dir": 2,
    "nombre": "SR. ARENQUE",
    "requiere": 0,
    "destino": {
     "mapa": "0.11",
-    "x": 16,
-    "y": 11,
-    "dir": 2
+    "x": 11,
+    "y": 9,
+    "dir": 4
    },
    "textos": [
-    "¿Volvemos a PUEBLO AZULIZA?"
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "¿Quieres volver a AZULIZA?"
    ]
   },
   {
@@ -15183,7 +16581,7 @@
     "dir": 1
    },
    "textos": [
-    "El TELEFÉRICO sube a la cima del MONTE CENIZO. ¡Arriba!"
+    "El TELEFÉRICO está listo para subir. ¿Quieres montarte?"
    ]
   },
   {
@@ -15202,7 +16600,7 @@
     "dir": 1
    },
    "textos": [
-    "¡Bajamos a la RUTA 112!"
+    "El TELEFÉRICO está listo para bajar. ¿Quieres montarte?"
    ]
   },
   {
@@ -15302,44 +16700,6 @@
    },
    "textos": [
     "¿Volvemos a la superficie de la RUTA 128?"
-   ]
-  },
-  {
-   "clave": "auto-viaje-11",
-   "mapa": "0.15",
-   "x": 14,
-   "y": 14,
-   "s": 51,
-   "dir": 1,
-   "nombre": "GUÍA DEL PILAR",
-   "requiere": 7,
-   "destino": {
-    "mapa": "24.85",
-    "x": 15,
-    "y": 12,
-    "dir": 2
-   },
-   "textos": [
-    "PLUBIO ha abierto el PILAR CELESTE. ¿Te acompaño hasta la cima?"
-   ]
-  },
-  {
-   "clave": "auto-viaje-12",
-   "mapa": "24.85",
-   "x": 16,
-   "y": 12,
-   "s": 51,
-   "dir": 1,
-   "nombre": "GUÍA DEL PILAR",
-   "requiere": 7,
-   "destino": {
-    "mapa": "0.15",
-    "x": 14,
-    "y": 13,
-    "dir": 2
-   },
-   "textos": [
-    "¿Volvemos a PUEBLO OROMAR?"
    ]
   }
  ],

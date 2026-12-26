@@ -4,7 +4,7 @@
 // y aquí se limpia cada acción antes de pasársela. Nada de lo que llega se ejecuta.
 import { Batalla } from './combate/motor.mjs';
 import { Azar, validarEquipo, revisarMovimientos, equipoInicial, salvaje, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
-import { esHierba, probEncuentro } from '../publico/reglas.js';
+import { salvajesEn, probEncuentro, pesosDe } from '../publico/reglas.js';
 import { BatallaDoble } from './combate/dobles.mjs';
 import { trucosDe } from './trucos.mjs';
 
@@ -13,11 +13,12 @@ export const NIVEL_INICIAL = 50;
 const TIEMPO_TURNO = 120000; // 2 min para elegir en peleas entre jugadores
 const TIEMPO_RETO = 30000;
 const PASOS_DE_CALMA = 4; // tras una pelea, unos pasos sin encuentros
+export const enPie = (equipo) => (equipo ?? []).filter((s) => s && s.ps !== 0).length; // cuántos pueden pelear
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
-// Tabla de encuentros del mapa: { tasa, ranuras: [[min, max, especie] x 12] }
+// Tabla de encuentros del mapa: { tasa, ranuras: [[min, max, especie] x 12] } (5 en el agua y bajo las rocas)
 function tablaValida(t, datos) {
-  if (!t || !esEntero(t.tasa, 1, 255) || !Array.isArray(t.ranuras) || t.ranuras.length !== 12) return false;
+  if (!t || !esEntero(t.tasa, 1, 255) || !Array.isArray(t.ranuras) || !pesosDe(t)) return false;
   return t.ranuras.every((r) => Array.isArray(r) && esEntero(r[0], 1, 100) && esEntero(r[1], r[0], 100) && datos.especie(r[2]));
 }
 
@@ -62,14 +63,25 @@ export class Peleas {
     this.siguiente = 1;
     this.tiempoTurno = tiempoTurno;
     this.probEncuentro = encuentro; // para pruebas: probabilidad fija por paso en hierba
-    this.tablas = new Map(); // id del mapa -> su tabla de encuentros (o null)
+    this.tablas = new Map(); // tabla de encuentros -> si sirve
   }
 
-  // La tabla de encuentros de un mapa, si es válida
-  tablaDe(mapa) {
-    if (!mapa) return null;
-    if (!this.tablas.has(mapa.id)) this.tablas.set(mapa.id, this.datos && tablaValida(mapa.encuentros, this.datos) ? mapa.encuentros : null);
-    return this.tablas.get(mapa.id);
+  // La tabla con la que salen Pokémon donde está j (la hierba, la cueva o el agua), si es válida
+  tablaDe(j) {
+    const mapa = this.juego.mapaDe(j);
+    return mapa ? this.siSirve(salvajesEn(mapa, j.x, j.y, Boolean(j.surf))?.tabla) : null;
+  }
+
+  siSirve(tabla) {
+    if (!tabla) return null;
+    if (!this.tablas.has(tabla)) this.tablas.set(tabla, Boolean(this.datos && tablaValida(tabla, this.datos)));
+    return this.tablas.get(tabla) ? tabla : null;
+  }
+
+  // Rompió una roca: a veces había un POKéMON debajo (RockSmashWildEncounter)
+  bajoLaRoca(j) {
+    const tabla = this.siSirve(this.juego.mapaDe(j)?.encuentrosRoca);
+    return tabla && !j.pelea && puedePelear(j.equipo) && Math.random() < (this.probEncuentro ?? probEncuentro(tabla.tasa)) ? tabla : null;
   }
 
   get activas() { return Boolean(this.datos); }
@@ -84,7 +96,7 @@ export class Peleas {
 
   infoBienvenida(j) {
     if (!this.datos) return { activo: false };
-    const hierba = [...this.juego.mapas.values()].some((m) => this.tablaDe(m));
+    const hierba = [...this.juego.mapas.values()].some((m) => this.siSirve(m.encuentros));
     return { activo: true, equipo: j.equipo, equipables: this.datos.equipables, hierba, espectadores: MAX_ESPECTADORES };
   }
 
@@ -148,9 +160,8 @@ export class Peleas {
   // Se llama después de cada paso válido
   alPisar(j) {
     const repelente = this.juego.mochila?.repele(j); // cuenta cada paso, como en el juego
-    const mapa = this.juego.mapaDe(j), tabla = this.tablaDe(mapa);
+    const tabla = this.tablaDe(j);
     if (!tabla || j.pelea || !puedePelear(j.equipo)) return;
-    if (!esHierba(mapa, j.x, j.y)) return;
     if (j.calma > 0) { j.calma--; return; }
     if (repelente) return;
     // como en el juego: tasa*16 de 2880 por paso (tasa 20 = 11 %)
@@ -191,7 +202,8 @@ export class Peleas {
     if (j.pelea || !puedePelear(j.equipo)) return;
     const v = validarEquipo(this.datos, r.sets);
     if (v.error) { this.juego.log(`Aviso: el equipo de ${r.nombre} (${paso}) no valió: ${v.error}`); return; }
-    const b = new Batalla({
+    const Motor = r.doble && enPie(j.equipo) >= 2 && v.equipo.length >= 2 ? BatallaDoble : Batalla;
+    const b = new Motor({
       datos: this.datos, azar: new Azar(), tipo: 'entrenador',
       lados: [
         this.ladoDe(j),

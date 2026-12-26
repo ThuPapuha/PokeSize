@@ -29,6 +29,7 @@ import { Cuentas, limpiarApariencia } from './cuentas.mjs';
 import { Historia, cargarHistoria, TIPOS_HISTORIA } from './historia.mjs';
 import { cargarHistoriaRegion, ponerActores, lugarDe } from './historias.mjs';
 import { Mochila, TIPOS_MOCHILA } from './mochila.mjs';
+import { Hallazgos } from './hallazgos.mjs';
 import { Entrenadores } from './entrenadores.mjs';
 import { Mo } from './mo.mjs';
 import { Admin } from './admin.mjs';
@@ -98,7 +99,7 @@ export class Juego {
   // proyectos: varios, uno por región ({ ..., region, nombreRegion, inicio }): al entrar por primera vez se elige la
   // región y no se sale de ella (hasta que haya cómo, después de ganar su liga)
   // admin: { archivo, admins, tasaShiny } (servidor/admin.mjs); sin archivo, solo en memoria
-  constructor({ mapa, mapas = null, clave = '', max = 10, personajes = [PERSONAJE_INICIAL], log = console.log, combate = null, opcionesPelea = {}, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null }) {
+  constructor({ mapa, mapas = null, clave = '', max = 10, personajes = [PERSONAJE_INICIAL], log = console.log, combate = null, opcionesPelea = {}, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null, hallazgos = null }) {
     this.mapas = new Map();
     for (const m of mapas || [mapa]) if (m && ID_MAPA.test(m.id)) this.mapas.set(m.id, prepararMapa(m));
     if (!this.mapas.has(mapa.id)) this.mapas.set(mapa.id, prepararMapa(mapa));
@@ -119,6 +120,7 @@ export class Juego {
     this.social = new Social(this, cuentas, combate);
     this.historia = historia ? new Historia(this, historia, combate) : null;
     this.mochila = new Mochila(this, combate); // la mochila y el dinero (con cuenta, en la historia), tiendas y Centros
+    this.hallazgos = new Hallazgos(this, combate, hallazgos); // las Poké Balls del suelo, lo escondido, las bayas, los regalos y la pesca
     this.mercado = new Mercado(this, cuentas, combate); // el comercio: ofertas entre cuentas (desde la 1.ª medalla)
     // tus entrenadores y líderes, uno por región (no se mezcla con la historia de Mayab)
     this.proyectos = historia ? [] : (proyectos ?? (proyecto ? [proyecto] : [])).filter(Boolean);
@@ -340,7 +342,12 @@ export class Juego {
       if (this.historiaDe(j)?.hoenn?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
-      if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
+      if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
+      return undefined;
+    }
+    if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
+      if (!j.acciones.tomar() || this.historiaDe(j)?.hoenn?.enEscena(j)) return undefined;
+      this.hallazgos.buscar(j);
       return undefined;
     }
     if (m.t === 'agua') { // empujaste contra el agua o una cascada sin poder usarla: por qué
@@ -355,7 +362,7 @@ export class Juego {
     if (TIPOS_HISTORIA.has(m.t)) {
       // en un proyecto sin historia solo hay entrenadores: cerraste lo que dijo uno, empieza la pelea
       const h = this.historiaDe(j);
-      if (!h && this.proyectoDe(j) && m.t === 'historia_seguir') return j.acciones.tomar() ? this.entrenadores.seguir(j) : undefined;
+      if (!h && this.proyectoDe(j) && m.t === 'historia_seguir') return j.acciones.tomar() ? this.entrenadores.seguir(j, m) : undefined;
       if (!h) return this.error(j, 'sin_historia', 'Aquí no hay historia.');
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
       return h.mensaje(j, m);
@@ -492,6 +499,7 @@ export class Juego {
     const historia = this.historiaDe(j);
     historia?.cargar(j);
     this.mochila.cargar(j);
+    this.hallazgos.cargar(j);
     const ap = historia?.aparicion(j);
     if (ap) Object.assign(j, { surf: esAgua(ap.mapa, ap.x, ap.y), mapa: ap.mapa.id, x: ap.x, y: ap.y, dir: ap.dir, elev: celda(ap.mapa, ap.x, ap.y) & 15 });
     this.jugadores.set(j.id, j);
@@ -502,7 +510,7 @@ export class Juego {
       npcsVecinos: this.npcs.vecinos(this.mapaDe(j)),
       apariencia, cuenta: cuenta ? { nombre, pase: modo === 'pase' ? undefined : pase } : null, seguidor: this.seguidorDe(j), sigue: j.sigue,
       historia: historia ? historia.estado(j) : null, caja: historia?.activa(j) ? j.caja : undefined,
-      escena: historia?.escenaDe(j) ?? undefined, mochila: this.mochila.estado(j) ?? undefined,
+      escena: historia?.escenaDe(j) ?? undefined, mochila: this.mochila.estado(j) ?? undefined, hallazgos: this.hallazgos.estado(j) ?? undefined,
       ...(j.surf ? { surf: true } : {}), ...(this.admin.esAdmin(j) ? { admin: true } : {}),
     });
     j.seguidorVisto = JSON.stringify(this.seguidorDe(j)); // (ya lo sabe; desde aquí se avisa si cambia)
@@ -569,6 +577,7 @@ export class Juego {
       ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}),
     }, j);
     if (j.pelea) return; // sin viajes, eventos ni encuentros simultáneos
+    this.npcs.imitar(j, dir);
     // escaleras y demás casillas que te llevan a otro lado con solo pisarlas
     const w = warpEn(mapa, j.x, j.y, j.elev, (v) => v.tipo === 'pisar');
     if (w >= 0) { this.viajar(j, mapa, w); return; }
@@ -654,7 +663,8 @@ export class Juego {
       // no hay ese mapa: te quedas donde estabas (el navegador vuelve a mostrarte)
       return this.enviar(j, { t: 'error', codigo: 'viaje', texto: 'Por ahí todavía no se puede pasar.', x: j.x, y: j.y, dir: j.dir });
     }
-    const historia = this.historiaDe(j);
+    const historia = this.historiaDe(j), llave = historia?.puertaCerrada(j, origen, i);
+    if (llave) return this.enviar(j, { t: 'error', codigo: 'viaje', texto: llave, x: j.x, y: j.y, dir: j.dir });
     if (historia && !historia.puedeEntrar(j, destino)) {
       return this.enviar(j, { t: 'error', codigo: 'viaje', texto: historia.avisoCerrado(destino), x: j.x, y: j.y, dir: j.dir });
     }
@@ -751,7 +761,7 @@ function atender(req, res, juego) {
   if (ruta.startsWith('/datos/')) { raiz = DATOS; resto = ruta.slice('/datos'.length); }
   const archivo = path.resolve(raiz, '.' + resto);
   const ext = path.extname(archivo).toLowerCase();
-  if (!archivo.startsWith(raiz + path.sep) || !TIPOS[ext]) return fin(404);
+  if (!archivo.startsWith(raiz + path.sep) || !TIPOS[ext] || archivo === path.join(DATOS, HALLAZGOS)) return fin(404); // (dónde están los objetos escondidos no se cuenta)
   fs.stat(archivo, (err, st) => {
     if (err || !st.isFile()) return fin(404);
     // el navegador guarda los archivos y pregunta si cambiaron (ETag): el motor de animaciones y rom.bin pesan varios MB
@@ -792,8 +802,13 @@ function leerArchivo(archivo, st, ext, aceptaGzip, listo) {
   });
 }
 
-export function crearServidor({ puerto = 7380, host = '0.0.0.0', mapa, mapas = null, clave = '', max = 10, personajes, log = console.log, combate = null, opcionesPelea, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null }) {
-  const juego = new Juego({ mapa, mapas, clave, max, personajes, log, combate, opcionesPelea, cuentas, historia, proyecto, proyectos, admin, coliseo });
+const HALLAZGOS = 'hallazgos.json'; // de herramientas/hallazgos.mjs
+export function leerHallazgos(carpeta) {
+  try { return JSON.parse(fs.readFileSync(path.join(carpeta, HALLAZGOS), 'utf8')); } catch { return null; } // sin él, no hay objetos en el suelo
+}
+
+export function crearServidor({ puerto = 7380, host = '0.0.0.0', mapa, mapas = null, clave = '', max = 10, personajes, log = console.log, combate = null, opcionesPelea, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null, hallazgos = null }) {
+  const juego = new Juego({ mapa, mapas, clave, max, personajes, log, combate, opcionesPelea, cuentas, historia, proyecto, proyectos, admin, coliseo, hallazgos });
   const servidor = http.createServer((req, res) => atender(req, res, juego));
   servidor.headersTimeout = 10000;
   servidor.requestTimeout = 15000;
@@ -969,7 +984,7 @@ async function main() {
     }
   }
   const archivoColiseo = path.join(path.dirname(archivoCuentas), NOMBRE_COLISEO);
-  const s = crearServidor({ ...op, mapa, mapas, personajes, combate, log, cuentas, historia, proyectos, admin: { archivo: archivoAdmin }, coliseo: { archivo: archivoColiseo } });
+  const s = crearServidor({ ...op, mapa, mapas, personajes, combate, log, cuentas, historia, proyectos, admin: { archivo: archivoAdmin }, coliseo: { archivo: archivoColiseo }, hallazgos: leerHallazgos(DATOS) });
   try {
     await s.escuchar();
   } catch (e) {
@@ -980,7 +995,7 @@ async function main() {
   console.log(`Quetzal Online ${VERSION}: se aparece en ${mapa.nombre} (mapa ${mapa.id}); ${mapas.length} mapas`
     + `${interiores ? ` (${interiores} interiores)` : ''}, hasta ${op.max} jugadores, ${personajes.length} personajes`);
   if (combate) {
-    const conHierba = mapas.filter((m) => s.juego.peleas.tablaDe(s.juego.mapas.get(m.id)));
+    const conHierba = mapas.filter((m) => s.juego.peleas.siSirve(s.juego.mapas.get(m.id).encuentros));
     console.log(`  Peleas: ${combate.especies.filter((e) => e?.sel).length} Pokémon, ${combate.movs.length - 1} movimientos; hierba alta: ${conHierba.length ? conHierba.map((m) => `${m.nombre} (${(m.hierba || []).length} casillas)`).join(', ') : 'no'}`);
   }
   if (historia) {

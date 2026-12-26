@@ -9,6 +9,8 @@ import { mudanza } from './mudanza.mjs';
 //       --solo-gritos rehace los gritos de los Pokémon, nada más.
 //       --solo-mo saca el sprite de SURF y marca las cascadas, bordillos, suelo seco y obstáculos de MO en los mapas de Kanto, Johto y Hoenn que ya están
 //       (se puede correr con el servidor andando).
+//       --solo-cambiados rehace los mapas que la ROM cambia con la historia (CAMBIADOS en mapas.mjs: el PILAR CELESTE) y
+//       los dibujos de los de al lado, sin tocar sus personajes (se puede correr con el servidor andando).
 //       --solo-seguidores saca los POKéMON chiquitos que te siguen al caminar (datos/seguidores; se puede correr con el
 //       servidor andando; usa datos/combate/especies.json).
 //       --solo-shiny saca los POKéMON con sus colores shiny: los de combate (datos/pokemon-shiny) y los que te siguen
@@ -21,11 +23,11 @@ import { fileURLToPath } from 'node:url';
 import { Rom } from './rom.mjs';
 import {
   buscarGrupos, leerMapa, leerConexiones, dibujarMapa, bloqueEn, nombreBonito, comportamiento, metatile,
-  leerWarps, usoWarp, llegadaWarp, buscarTablaPuertas, dibujarPuerta, banderasMapa, MB, MAPA_DINAMICO, CUADROS_PUERTA,
+  leerWarps, usoWarp, llegadaWarp, CAMBIADOS, buscarTablaPuertas, dibujarPuerta, banderasMapa, MB, MAPA_DINAMICO, CUADROS_PUERTA,
 } from './mapas.mjs';
 import { Imagen } from './rom.mjs';
 import {
-  leerMovimientos, leerEspecies, marcarElegibles, leerTablas, leerEncuentros, extraerSprites, extraerSpritesShiny, extraerIconosShiny, extraerIconosObjetos,
+  leerMovimientos, leerEspecies, marcarElegibles, leerTablas, leerEncuentros, leerTablasSalvajes, extraerSprites, extraerSpritesShiny, extraerIconosShiny, extraerIconosObjetos,
 } from './pokemon.mjs';
 import { extraerPersonajes } from './personajes.mjs';
 import { buscarTablaCanciones, buscarModoSonido, leerCancion, Banco } from './musica.mjs';
@@ -48,6 +50,9 @@ import { HojaNpcs, leerNpcs, leerCarteles, OBSTACULOS } from './npcs.mjs';
 import { banderasIniciales } from './guiones.mjs';
 import { generarMayab } from './mayab.mjs';
 import { escribirHabitat } from './habitat.mjs';
+import { detallarMapa, REGION_DETALLES } from './detalles.mjs';
+import { hallarMapas } from './hallazgos.mjs';
+import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { escribirAnimMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { escribirAtlas } from './atlas.mjs';
 import { leerSecciones, catalogoRegiones, nombreLugar } from './regiones.mjs';
@@ -89,7 +94,8 @@ const EFECTOS = {
 // una estadística (SE_M_STAT_DECREASE; el de subir, 239, sí sale). Se hallan con herramientas/probarAnimaciones.mjs.
 // Al atrapar (B_ANIM_BALL_THROW, --especial 3 --ball=1 --caso=4) también: cada sacudida (SE_BALL), el clic
 // (SE_RG_BALL_CLICK), la fanfarria (MUS_RG_CAUGHT_INTRO) y la música de después (MUS_CAUGHT, la pone el texto).
-const SE_DEL_CODIGO = [56, 57, 58, 59, 60, 245, 23, 254, 531, 352, 410];
+// Las fanfarrias de los hallazgos (servidor/hallazgos.mjs): un objeto (370), una MT (372) y una baya (387).
+const SE_DEL_CODIGO = [56, 57, 58, 59, 60, 245, 23, 254, 531, 352, 410, 370, 372, 387];
 // Música de combate (números de Esmeralda): una por clase de rival y su fanfarria al ganar
 const MUSICA_COMBATE = {
   salvaje: 474, // MUS_VS_WILD
@@ -192,6 +198,20 @@ function leerEventos(rom, m, disponibles, crudos = null) {
     return r;
   });
   return { warps, puertas, anims: [...anims.values()] };
+}
+
+// El suelo agrietado del PILAR CELESTE (ver CAMBIADOS en mapas.mjs): al pisarlo se cae al piso de abajo, a la misma
+// casilla. Son warps de más, al final de los de la ROM: uno que lleva y, abajo, uno solo de llegada.
+const MB_GRIETA = 0xD2;
+function agregarCaidas(rom, grupos, m, warps) {
+  const { agujeros, caen } = CAMBIADOS[idDe(m.g, m.n)] ?? {}, otro = agujeros ?? caen;
+  if (!otro) return;
+  const b = leerMapa(rom, grupos, ...otro.split('.').map(Number)), arriba = agujeros ? m : b, base = leerWarps(rom, b).length;
+  let k = 0;
+  for (let y = 0; y < arriba.alto; y++) for (let x = 0; x < arriba.ancho; x++) {
+    if (comportamiento(rom, arriba, x, y) !== MB_GRIETA) continue;
+    warps.push({ x, y, e: bloqueEn(m, x, y) >> 12, a: otro, w: base + k++, ...(agujeros ? { tipo: 'pisar' } : {}) });
+  }
 }
 
 // Casilla de aparición: la pisable más cercana al centro.
@@ -385,6 +405,7 @@ function extraerDiseno(rom, h, disponibles, npcs) {
 // capas dibujadas con lo que lo rodea. encuentros: las tablas de la ROM (cada mapa con la suya). disponibles: los
 // mapas que se sacan (un warp o un borde hacia otro mapa no lleva a ningún lado). npcs: { hoja, banderas }.
 // lugares: { secciones (leerSecciones), region (id -> kanto/johto/hoenn) }.
+let tablasSalvajes = null;
 function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
   const [g, n] = id.split('.').map(Number);
   const m = leerMapa(rom, grupos, g, n);
@@ -393,6 +414,7 @@ function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
   const propia = lugares.region.get(id);
   const abiertos = { has: (a) => disponibles.has(a) && (!propia || !lugares.region.has(a) || lugares.region.get(a) === propia) };
   const { warps, puertas, anims } = leerEventos(rom, m, abiertos);
+  agregarCaidas(rom, grupos, m, warps);
   // casillas de hierba alta (MB_TALL_GRASS), mostradores (para hablar con quien está detrás) y celdas
   const { hierba, mostradores, cascadas, saltos, celdas, secos } = casillas(rom, m);
   // alrededor, los mapas conectados (las rutas vecinas) como en el juego; a los que se sacan se puede pasar
@@ -408,9 +430,10 @@ function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
     npcs: leerNpcs(rom, m, npcs.banderas, npcs.hoja),
     carteles: leerCarteles(rom, m, npcs.banderas),
   });
+  if (datos.region === REGION_DETALLES) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id]);
   datos.inicio = buscarInicio(datos);
   delete datos.puertasSet;
-  delete datos.hierbaSet;
+  for (const k of ['hierbaSet', 'salvajesSet', 'cascadasSet', 'secosSet', 'saltosMap']) delete datos[k];
   escribirMapa(rom, m, id, datos, vecinos, anims);
   const lados = ['', 'sur', 'norte', 'oeste', 'este'];
   const usables = warps.filter((w) => w.tipo).length;
@@ -662,6 +685,25 @@ function soloMo(rom) {
   console.log(`Listo (solo MO): ${mapas} mapas revisados, ${conCascadas} con cascadas, ${conSaltos} con bordillos, ${conSecos} con suelo de elevación 1 que no es agua, ${obstaculos} obstáculos de MO`);
 }
 
+// --solo-cambiados: los mapas de CAMBIADOS (mapas.mjs) y los conectados con ellos (en su orilla se ve el cambiado). Sus
+// personajes quedan como estaban: apuntan a la hoja de NPCs, que no se toca.
+function soloCambiados(rom) {
+  const grupos = buscarGrupos(rom), { lugares } = armarRegiones(rom, grupos);
+  const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8')), disponibles = new Set(Object.keys(indice.mapas));
+  const encuentros = leerEncuentros(rom), npcs = { hoja: new HojaNpcs(rom), banderas: banderasIniciales(rom) };
+  const ids = new Set(Object.keys(CAMBIADOS));
+  for (const id of [...ids]) for (const v of leerConexiones(rom, grupos, leerMapa(rom, grupos, ...id.split('.').map(Number)))) ids.add(idDe(v.mapa.g, v.mapa.n));
+  const lista = [...ids].filter((id) => disponibles.has(id));
+  for (const id of lista) {
+    const archivo = path.join(DATOS, 'mapas', `${id}.json`), antes = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs);
+    const datos = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    datos.npcs = antes.npcs;
+    escribirArchivo(`${id}.json`, JSON.stringify(datos));
+  }
+  console.log(`Listo (solo cambiados): ${lista.join(', ')}`);
+}
+
 // --solo-mapas: vuelve a sacar los mapas (los pedidos, o los de la vez pasada, con sus interiores), los personajes y
 // la música que les falte, sin tocar el combate: así se puede correr con el servidor andando.
 function soloMapas(rom, pedidos) {
@@ -697,6 +739,7 @@ function soloMapas(rom, pedidos) {
   console.log(`Listo: ${lista.length + extra.length} mapas (${extra.length} de Kanto, Johto y Hoenn), ${nuevas.length} canciones nuevas`);
   if (mundo) armarMayab();
   armarHabitat();
+  armarHallazgos(rom);
 }
 
 // Los POKéMON shiny: sus sprites de combate con la paleta shiny (datos/pokemon-shiny). especies: las de la ROM
@@ -717,7 +760,7 @@ function escribirSeguidores(rom) {
 
 function main() {
   const argumentos = process.argv.slice(2);
-  const [rutaRom, ...pedidos] = argumentos.filter((a) => !['--solo-mapas', '--solo-combate', '--solo-gritos', '--solo-mo', '--solo-audio', '--solo-seguidores', '--solo-shiny', '--solo-coliseo'].includes(a));
+  const [rutaRom, ...pedidos] = argumentos.filter((a) => !['--solo-mapas', '--solo-combate', '--solo-gritos', '--solo-mo', '--solo-audio', '--solo-seguidores', '--solo-shiny', '--solo-coliseo', '--solo-cambiados'].includes(a));
   if (!rutaRom) {
     console.error('Uso: node herramientas/extraer.mjs "C:\\ruta\\a\\PokemonQuetzal.gba" [0.0 0.9 ...]');
     process.exit(1);
@@ -728,6 +771,7 @@ function main() {
   if (titulo !== 'PKM QUETZAL') console.warn('Aviso: no parece Pokémon Quetzal; sigo de todos modos.');
   if (argumentos.includes('--solo-mapas')) { soloMapas(rom, pedidos); return; }
   if (argumentos.includes('--solo-mo')) { soloMo(rom); return; }
+  if (argumentos.includes('--solo-cambiados')) { soloCambiados(rom); return; }
   if (argumentos.includes('--solo-coliseo')) { soloIslas(rom); return; }
   if (argumentos.includes('--solo-seguidores')) { escribirSeguidores(rom); console.log('Listo (solo seguidores).'); return; }
   if (argumentos.includes('--solo-shiny')) { // los shiny: sprites de combate y de los que te siguen
@@ -742,7 +786,9 @@ function main() {
     const indice = JSON.parse(fs.readFileSync(rutaIndice, 'utf8'));
     const antes = Array.isArray(indice.audio?.canciones) ? indice.audio.canciones : [];
     if (!antes.length) { console.error('No hay canciones en datos/indice.json: corre el extractor completo.'); process.exit(1); }
-    const ids = [...antes, ...SE_DEL_CODIGO.filter((id) => !antes.includes(id))]; // las nuevas al final
+    let escenas = []; // lo que suena en las cinemáticas (herramientas/cinematicas.mjs)
+    try { escenas = JSON.parse(fs.readFileSync(path.join(DATOS, 'cinematicas.json'), 'utf8')).sonidos ?? []; } catch { /* sin cinemáticas */ }
+    const ids = [...new Set([...antes, ...SE_DEL_CODIGO, ...escenas])]; // las nuevas al final
     const hechas = escribirAudio(rom, ids);
     if (hechas.length !== ids.length) console.warn(`Aviso: salieron ${hechas.length} de ${ids.length} canciones.`);
     indice.audio.canciones = hechas;
@@ -820,6 +866,7 @@ function main() {
   console.log(`Listo: ${DATOS}`);
   if (mundo) armarMayab();
   armarHabitat();
+  armarHallazgos(rom);
 }
 
 // Kanto, Johto y Hoenn completas (herramientas/regiones.mjs): los nombres de sus lugares y qué mapas son de cada una
@@ -859,6 +906,13 @@ function conDisenos(base, disenos) {
 }
 
 // Los mapas de Mayab salen de los que se acaban de sacar (y se escriben en datos/, nunca en publico/)
+// Las Poké Balls del suelo, lo escondido, los árboles de bayas y lo que regala la gente (herramientas/hallazgos.mjs)
+function armarHallazgos(rom) {
+  const datos = cargarDatos(path.join(DATOS, 'combate'));
+  const r = hallarMapas(rom, DATOS, { primeraBaya: datos.idObj('Cheri Berry'), nombre: (t, n) => (t === 'E' ? datos.nombreEspecie(n) : datos.nombreObj(n)) || '???' });
+  console.log(`  hallazgos: ${r.bolas} Poké Balls, ${r.ocultos} escondidos, ${r.arboles} árboles de bayas y ${r.regalos} regalos`);
+}
+
 // Dónde sale cada Pokémon (la Pokédex), con las tablas de todos los mapas ya escritos
 function armarHabitat() {
   try {

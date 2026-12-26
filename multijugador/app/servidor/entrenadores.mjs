@@ -15,6 +15,7 @@ import { expParaNivel, NUM_NATURALEZAS } from '../publico/crecimiento.js';
 import { DIRECCIONES, puedePisar } from '../publico/reglas.js';
 import { movsPorNivel } from './historia.mjs';
 import { TIPOS } from './combate/datos.mjs';
+import { enPie } from './peleas.mjs';
 
 const ESPERA_MS = 120000;
 const QUIETO_MS = 20000; // después de verte no gira ni pasea (mientras llega, habla y empieza la pelea)
@@ -25,6 +26,9 @@ export const VISTA_MAX = 8;
 export const CLAVE_ENTRENADOR = /^[a-z0-9-]{1,40}$/;
 export const ESTILOS_ENTRENADOR = new Set(['entrenador', 'malo', 'gimnasio', 'rival', 'jefe']); // música y premio
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+
+// Lo que dice alguien, con su nombre delante (si el texto de la ROM ya lo trae, como los de las parejas, tal cual)
+const dice = (nombre, t) => (/^[A-ZÁÉÍÓÚÜÑ. ]{2,16}: /.test(t) ? t : `${nombre}: ${t}`);
 
 // Semilla fija para cada entrenador (su equipo no cambia)
 function semilla(texto) {
@@ -109,7 +113,7 @@ export function equipoDe(datos, n, mapa) {
   }
   return {
     nombre: n.nombre ?? 'ENTRENADOR', sets, trucos, estilo: ESTILOS_ENTRENADOR.has(n.estilo) ? n.estilo : 'entrenador',
-    ...(fuerza ? { mochila: mochilaDe(datos, fuerza) } : {}),
+    ...(fuerza ? { mochila: mochilaDe(datos, fuerza) } : {}), ...(n.doble ? { doble: true } : {}),
   };
 }
 
@@ -217,6 +221,7 @@ export class Entrenadores {
 
   // ¿s ve a j? [pasos, hacia dónde tiene que mirar] o [-1]. Los atentos (alerta) también ven por los otros tres lados.
   teVe(mapa, lista, s, j) {
+    if (s.n.doble && enPie(j.equipo) < 2) return [-1]; // las parejas solo retan a quien trae dos
     for (const dir of s.n.alerta ? [s.dir, ...[1, 2, 3, 4].filter((d) => d !== s.dir)] : [s.dir]) {
       const pasos = this.pasosHasta(mapa, lista, { ...s, dir }, j);
       if (pasos >= 0) return [pasos, dir];
@@ -242,7 +247,7 @@ export class Entrenadores {
     const lista = this.juego.npcs.de(mapa);
     for (const j of this.juego.jugadores.values()) {
       // quien está leyendo algo de la historia, comprando o en un intercambio no se interrumpe
-      if (j.mapa !== mapa.id || j.visto || j.trato || j.escena?.mapa === j.mapa || j.historiaEspera?.hasta > Date.now()) continue;
+      if (j.mapa !== mapa.id || j.visto || j.trato || j.escena?.mapa === j.mapa || j.cine?.hasta > Date.now() || j.historiaEspera?.hasta > Date.now()) continue;
       if (!this.libre(j) || !this.pendiente(j, s.n)) continue;
       const [pasos, dir] = this.teVe(mapa, lista, s, j);
       if (pasos >= 0) this.teVio(j, i, s, pasos, dir);
@@ -252,7 +257,7 @@ export class Entrenadores {
   // Te vio: el navegador lo hace caminar `pasos` casillas hacia ti (con el ¡!) y luego sale lo que dice. Si te vio
   // por otro lado (los atentos), primero se voltea hacia ti (y los demás lo ven voltearse)
   teVio(j, i, s, pasos, dir = s.dir) {
-    j.visto = { mapa: j.mapa, hasta: Date.now() + 1200 + pasos * 300 };
+    j.visto = { mapa: j.mapa, hasta: Date.now() + 1200 + pasos * 300 + (s.n.disfraz ? 700 : 0) }; // (el disfraz se cae antes)
     s.pausa = performance.now() + QUIETO_MS;
     if (dir !== s.dir) { s.dir = dir; this.juego.npcs.avisar(this.juego.mapaDe(j), i, s); }
     this.juego.enviar(j, { t: 'te_vio', i, pasos, dir: s.dir });
@@ -260,14 +265,14 @@ export class Entrenadores {
   }
 
   retar(j, i, s) {
-    this.dialogo(j, [`${s.n.nombre ?? 'ENTRENADOR'}: ${(s.n.textos || ['¡A pelear!'])[0]}`, ...(s.n.textos || []).slice(1)], { seguir: true });
+    this.dialogo(j, [dice(s.n.nombre ?? 'ENTRENADOR', (s.n.textos || ['¡A pelear!'])[0]), ...(s.n.textos || []).slice(1)], { seguir: true });
     j.historiaEspera = { tipo: 'ruta', i, clave: s.n.ruta, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
   }
 
   // Le hablas (ya se revisó que está enfrente). true si era un entrenador.
   hablar(j, i) {
     const s = this.juego.npcs.de(this.juego.mapaDe(j))[i], n = s?.n;
-    if (n?.transporte) return this.transporte(j, n);
+    if (n?.transporte) return n.actor && this.juego.historiaDe(j)?.visible(j, n.actor) === false ? true : this.transporte(j, n);
     if (!n?.ruta) return false;
     if (n.actor && this.juego.historiaDe(j)?.visible(j, n.actor) === false) return true;
     const nombre = n.nombre ?? 'ENTRENADOR';
@@ -275,7 +280,7 @@ export class Entrenadores {
     if (j.pelea) return true;
     if (this.vencidos(j).has(n.ruta)) {
       const ya = n.lider && n.medalla ? [`Ya tienes la ${n.medalla}.`] : [];
-      const textos = [...(n.vencido?.length ? n.vencido : ['¡Qué fuerte eres!']).map((t) => `${nombre}: ${t}`), ...ya];
+      const textos = [...(n.vencido?.length ? n.vencido : ['¡Qué fuerte eres!']).map((t) => dice(nombre, t)), ...ya];
       // al del Alto Mando que ya ganaste: te deja pasar a la sala siguiente
       if (n.liga && n.luego) { this.dialogo(j, [...textos, `${nombre}: ¡Adelante!`], { seguir: true }); this.esperarViaje(j, n.luego); return true; }
       this.dialogo(j, textos);
@@ -292,19 +297,30 @@ export class Entrenadores {
       this.dialogo(j, [`${nombre}: Primero tienes que ganarle a los de antes.`]);
       return true;
     }
+    if (n.doble && enPie(j.equipo) < 2) { this.dialogo(j, [dice(nombre, n.faltan ?? '¡Somos dos! Vuelve cuando traigas dos POKéMON.')]); return true; }
     this.retar(j, i, s);
     return true;
   }
 
   // Quien te lleva a otro lado (barquero, teleférico, el guardia de la liga): si tienes las medallas que pide, al
   // cerrar lo que dice te lleva (como el colectivo de la historia)
-  transporte(j, n) {
+  transporte(j, n, elegido = false) {
     const nombre = n.nombre ?? 'GUÍA';
     if (j.pelea) return true;
     const textos = (n.textos?.length ? n.textos : ['¿Te llevo?']).map((t) => `${nombre}: ${t}`);
     if (!this.juego.proyectoDe(j)) { this.dialogo(j, textos); return true; }
+    const h = this.juego.historiaDe(j), mapa = this.juego.mapaDe(j);
+    // con varios destinos (o con su cinemática) primero pregunta, como en el juego; los que la historia cierra no salen
+    if (!elegido && (n.destinos || h?.cine?.conViaje(j, n.clave))) {
+      const abiertos = [n, ...(n.destinos ?? [])].filter((d) => !h?.viajeCerrado(j, mapa.id, d.transporte.mapa));
+      if (abiertos.length) {
+        this.dialogo(j, textos, { seguir: true, opciones: n.destinos ? [...abiertos.map((d) => d.opcion ?? '¡Vamos!'), 'SALIR'] : ['SÍ', 'NO'] });
+        j.historiaEspera = { tipo: 'destino', lista: abiertos, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
+        return true;
+      }
+    }
     // la historia puede cerrarlo hasta cierto paso (el barquero sin sus llaves) o cumplir un paso con él
-    if (this.juego.historiaDe(j)?.antesDeViajar?.(j, this.juego.mapaDe(j), n)) return true;
+    if (h?.antesDeViajar?.(j, mapa, n)) return true;
     const tiene = this.progreso(j).medallas.size, pide = n.requiere ?? 0;
     if (tiene < pide) {
       this.dialogo(j, [`${nombre}: ${n.falta ?? `Vuelve cuando tengas ${pide} ${pide === 1 ? 'medalla' : 'medallas'}.`}`, `(Tienes ${tiene} de ${pide}.)`]);
@@ -313,6 +329,11 @@ export class Entrenadores {
     // el barco a la Isla Coliseo: además de las medallas, hay que haber ganado la liga de tu región
     if (n.soloCampeones && !this.progreso(j).liga) {
       this.dialogo(j, [`${nombre}: ${n.falta ?? 'Solo llevo a los CAMPEONES de la LIGA.'}`, '(Te falta ganarle al CAMPEÓN de la LIGA.)']);
+      return true;
+    }
+    if (elegido) { // ya dijo que sí: zarpa
+      if (h?.cine?.viajar(j, n.clave, n.transporte)) return true;
+      this.juego.teletransportar(j, n.transporte.mapa, n.transporte.x, n.transporte.y, n.transporte.dir);
       return true;
     }
     this.dialogo(j, textos, { seguir: true });
@@ -340,13 +361,20 @@ export class Entrenadores {
   }
 
   // En un proyecto propio no hay historia: cerraste lo que dijo el entrenador, a pelear (lo llama el servidor)
-  seguir(j) {
+  seguir(j, m = {}) {
     const e = j.historiaEspera;
     j.historiaEspera = null;
+    if (e?.tipo === 'destino') { // eligió a dónde ir (o que no)
+      const d = Number.isInteger(m.opcion) ? e.lista[m.opcion] : null;
+      if (d && e.hasta >= Date.now() && e.mapa === j.mapa && !j.pelea) this.transporte(j, d, true);
+      return;
+    }
     if (e?.tipo === 'viaje') { // te llevan a otro lado (un transporte, la sala siguiente de la liga, el vestíbulo)
+      if (e.destino?.liga && e.mapa === j.mapa && !j.pelea && this.juego.historiaDe(j)?.cine?.deLiga(j)) return;
       if (e.hasta >= Date.now() && e.mapa === j.mapa && !j.pelea && e.destino) this.juego.teletransportar(j, e.destino.mapa, e.destino.x, e.destino.y, e.destino.dir);
       return;
     }
+    if (e?.tipo === 'salvaje' && e.hasta >= Date.now() && e.mapa === j.mapa && !j.pelea) return this.juego.peleas.empezarSalvaje(j, e.tabla);
     if (!e || e.tipo !== 'ruta' || e.hasta < Date.now() || e.mapa !== j.mapa || j.pelea) { j.visto = null; return; }
     this.pelear(j, e);
   }
@@ -369,7 +397,7 @@ export class Entrenadores {
       return;
     }
     this.vencidos(j).add(pelea.ruta);
-    const textos = n?.vencido?.length ? n.vencido.map((t) => `${n.nombre ?? 'ENTRENADOR'}: ${t}`) : [];
+    const textos = n?.vencido?.length ? n.vencido.map((t) => dice(n.nombre ?? 'ENTRENADOR', t)) : [];
     if (pr) {
       const p = this.progreso(j), medallas = p.medallas;
       const nueva = Boolean(n?.lider && n.medalla && !medallas.has(n.medalla));
@@ -387,7 +415,7 @@ export class Entrenadores {
       this.juego.mo?.enviar(j); // con más medallas quizá ya puedes usar otra MO
       if (n?.liga && n.luego) { // a la sala siguiente (o, del campeón, al vestíbulo)
         this.dialogo(j, textos.length ? textos : [`${n.nombre}: ¡Adelante!`], { seguir: true });
-        this.esperarViaje(j, n.luego);
+        this.esperarViaje(j, (n.campeon && this.juego.historiaDe(j)?.cine?.trasLiga(j)) || n.luego); // el SALÓN DE LA FAMA
         return;
       }
       this.dialogo(j, textos);

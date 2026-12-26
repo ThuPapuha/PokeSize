@@ -96,6 +96,9 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
    (Gruñido, Rugido, Vozarrón...), con los modos del juego (tono, coro, al revés, cuánto duran). Para rehacer solo
    los gritos, agrega `--solo-gritos`. Para rehacer solo la música y los efectos (las mismas canciones en el mismo
    orden, así `muestras.bin` no cambia, más los efectos que falten), agrega `--solo-audio`.
+   Si ya tenías los datos y solo quieres poner al día Hoenn, corre en este orden: `spritesHistoria.mjs <rom>`,
+   `extraer.mjs <rom> --solo-cambiados`, `cinematicas.mjs <rom>`, `detalles.mjs <rom>`, `hallazgos.mjs <rom>` y
+   `extraer.mjs <rom> --solo-audio` (todos en `herramientas/`).
 
 2. **Enciende el servidor:**
 
@@ -599,6 +602,19 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **Zonas cerradas** hasta un capítulo (`cerrados`), NPCs de la ROM que se esconden porque cuentan la historia
   oficial (`ocultar`), **regalos** por medalla (las MO y los objetos de Mega, Z, Tera y Dinamax), la liga como
   paso (`campeon`) y transportes de la historia (el Vuelo Eón de Latios en Hoenn).
+- **Cinemáticas de la ROM** (`datos/cinematicas.json`): `herramientas/cinematicas.mjs` sigue los guiones originales y
+  guarda quién camina, a dónde, qué dice, qué suena y cuándo empieza la pelea. Qué guion es cada una está en
+  `historia/hoenn-cinematicas.json`; el navegador las repite (`publico/cinematica.js`) y el servidor decide cuándo
+  salen y qué dan (`servidor/cinematicas.mjs`). Un paso usa las suyas con `cine`; las que no son de un paso van en
+  `escenas` (`{ id, actor | npc | cine, desde, hasta, siempre, grupo }`; con `grupo`, verla en un mapa cuenta en todos).
+- **Quién está y cuándo**: `desde` y `fin` aceptan un paso, `e:<escena>`, `t:<entrenador>` y varios con `|`. `propios`
+  hace lo mismo con la gente que la ROM ya puso en el mapa, `turnos` con los entrenadores del proyecto, y `releva` deja
+  que dos compartan casilla sin salir a la vez. `agua`, `mesa`, `fondo` e `invisible` permiten ponerlos donde no se pisa.
+- **Objetos** (`datos/hallazgos.json`, `servidor/hallazgos.mjs`): las POKé BALL del suelo y los objetos escondidos (una
+  vez por jugador), las bayas que crecen, la gente que regala algo y las cañas de pescar.
+- **Lo que Quetzal añade a Hoenn**: los entrenadores del anime (salen cuando ABEDUL te da la POKéDEX NACIONAL, siendo
+  campeón), el TEAM ROCKET en 16 pueblos (se le gana una vez) y los legendarios parados en los mapas. Cada legendario
+  mira tu equipo **al entrar** a su mapa (`pide`, explicado en `servidor/legendarios.mjs`); si huyes, vuelve a salir al entrar otra vez.
 - `herramientas/spritesHistoria.mjs <rom>` agrega al final de `datos/npcs.png` los sprites que piden las
   historias (sin cambiar el orden de los que ya están). `herramientas/npcsKanto.mjs <rom>` pone la gente de los
   **Centros Pokémon y tiendas de Kanto** (sus sprites vienen aparte en la ROM y antes no se sacaban: Kanto no
@@ -641,6 +657,9 @@ app/
 │   ├── efectosCampo.mjs ← los efectos del campo de la ROM: hierba, polvo, huellas, salpicaduras, sombra del salto
 │   ├── seguidores.mjs ← los POKéMON chiquitos que te siguen (formato FFP2 de Quetzal) y cuál le toca a cada especie
 │   ├── spritesHistoria.mjs ← agrega a datos/npcs.png los sprites que piden las historias de las regiones
+│   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
+│   ├── detalles.mjs   ← completa los mapas ya sacados: cuevas con salvajes, SURF, pesca, recorridos fijos, agujeros
+│   ├── hallazgos.mjs  ← objetos del suelo y escondidos, bayas y gente que regala algo (datos/hallazgos.json)
 │   ├── npcsKanto.mjs  ← la gente de los Centros y tiendas de Kanto (sus sprites vienen aparte en la ROM)
 │   └── probarAnimaciones.mjs ← corre todas las animaciones sin navegador y saca hojas de cuadros
 ├── servidor/
@@ -648,6 +667,9 @@ app/
 │   ├── peleas.mjs     ← encuentros, retos, turnos con reloj, espectadores, combates de la historia
 │   ├── historia.mjs   ← la historia de Mayab por cuenta: pasos, diálogos, equipos de los rivales, zonas cerradas, colectivos, caja; el personaje que toca te ve y viene
 │   ├── historias.mjs  ← las historias de Hoenn, Kanto y Johto: lee historia/<región>.json con el mismo motor
+│   ├── cinematicas.mjs ← cuándo sale cada escena, con qué sigue y qué da
+│   ├── hallazgos.mjs  ← recoger objetos, bayas, regalos y pescar
+│   ├── legendarios.mjs ← qué equipo pide cada legendario de los mapas
 │   ├── mercado.mjs    ← el comercio: ofertas de Pokémon, objetos y dinero entre cuentas (desde la 3.ª medalla)
 │   ├── coliseo.mjs    ← la Isla Coliseo: torneos (llave, rings, W.O., anuncios, gradas, salón de campeones)
 │   ├── trucos.mjs     ← qué Mega/Z/Dinamax/Tera puedes usar (objeto clave de la historia o medallas)
@@ -682,6 +704,7 @@ app/
 │   ├── equipo.js      ← la ventana de tu equipo: datos, características, movimientos y caja
 │   ├── sonido.js      ← música de fondo en bucle y efectos
 │   ├── mercado.js     ← el tablón del comercio (C)
+│   ├── cinematica.js  ← repite las escenas de la ROM: pasos, cámara, textos y sonidos
 │   ├── coliseo.js     ← la ventana del torneo (J) y el espectáculo: anuncios, entrada de los finalistas, campeón, gradas
 │   ├── tilesAnimados.js ← las casillas que se mueven (agua, flores...)
 │   ├── efectos.js     ← los efectos del campo (hierba, polvo, huellas, salpicaduras)
@@ -803,7 +826,7 @@ app/
 npm test
 ```
 
-(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 320:
+(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 379:
 
 - 22 del servidor con un mapa inventado (no necesitan la ROM, salvo la de los gritos): contraseña, versión, nombres raros,
   personajes que no existen, pasos tramposos (dos casillas, paredes, agua, puertas, tipos
@@ -878,6 +901,9 @@ npm test
 - 7 de los gritos (`gritos.test.mjs`): la tabla de la ROM desde su primera entrada (antes quedaba corrida 251
   lugares y cada Pokémon sonaba con el grito de otro), qué muestra le toca a cada especie y forma, los de internet
   (nombres de archivo, .wav, juntarlos), los modos del juego y, con tus datos, que nadie use el grito de otro.
+- Hoenn como en la ROM: `cinematicas` y `cinematicasServidor` (la historia entera con sus escenas, el TEAM ROCKET, un
+  entrenador del anime y un legendario que huye y vuelve), `legendarios` (lo que pide cada uno), `hallazgos` (objetos,
+  regalos, bayas y pesca), `movimientos` (los recorridos fijos) y `navegador` (el juego en un navegador sin ventana; tarda un minuto).
 - La campaña de Hoenn (hoenn.test.mjs y cierres.test.mjs) comprueba el acceso a los eventos, los viajes, el inicial, las medallas, la Liga completa por WebSocket y el progreso de partidas anteriores. Véase [la verificación de Hoenn](historia/hoenn.md#comprobación-local).
 - 7 de la historia de Kanto (`kanto.test.mjs`): el guion contra los mapas (con los pájaros como jefes que curan
   el clima de su zona), los Centros y tiendas de Kanto con su gente, y jugarla: el prólogo en Paleta, el Centro y

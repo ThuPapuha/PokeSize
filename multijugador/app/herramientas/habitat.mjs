@@ -1,5 +1,5 @@
 // Dónde sale cada Pokémon salvaje, para la Pokédex: junta las tablas de encuentros de todos los mapas extraídos
-// (datos/mapas/*.json: la hierba alta de cada ruta, de la ROM; los de Mayab, de historia/mayab.json) y escribe
+// (datos/mapas/*.json: la hierba alta, las cuevas, el agua y las rocas de cada lugar, de la ROM; los de Mayab, de historia/mayab.json) y escribe
 // datos/habitat.json:
 //   { lugares: [[nombre, región], ...], especies: { "<especie>": [[lugar, prob %, nivel mín, nivel máx], ...] } }
 // Los mapas con el mismo nombre y región (los pisos de una cueva, las partes de una ruta) cuentan como un lugar:
@@ -18,7 +18,8 @@ export const ORDEN_REGIONES = ['mayab', 'hoenn', 'johto', 'kanto'];
 export function armarHabitat(mapas) {
   const lugares = [], porClave = new Map(), especies = new Map();
   for (const m of mapas) {
-    const lista = resumenSalvajes(m?.encuentros);
+    // caminando, con SURF y bajo las rocas
+    const lista = [m?.encuentros, m?.encuentrosAgua, m?.encuentrosRoca].flatMap((t) => resumenSalvajes(t));
     if (!lista.length) continue;
     const nombre = typeof m.nombre === 'string' && m.nombre.trim() ? m.nombre.trim() : '¿?';
     const region = typeof m.region === 'string' ? m.region : '';

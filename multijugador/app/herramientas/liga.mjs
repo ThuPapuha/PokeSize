@@ -294,7 +294,7 @@ export function armarLiga({ conf, mapas, datos, sprites, clases = {}, ellas = []
       clave: `auto-viaje-${i + 1}`, mapa: m.id, x, y, s: esEntero(t.s, 0, sprites.length - 1) ? t.s : 0, dir: esEntero(dir, 1, 4) ? dir : 1,
       nombre: typeof t.nombre === 'string' ? t.nombre : 'GUÍA', requiere: esEntero(t.requiere, 0, 50) ? t.requiere : 0,
       destino: { mapa: a, x: ax, y: ay, dir: esEntero(adir, 1, 4) ? adir : 1 },
-      textos: lista(t.textos).length ? lista(t.textos) : ['¿Te llevo?'], ...(typeof t.falta === 'string' ? { falta: t.falta } : {}),
+      textos: lista(t.textos).length ? lista(t.textos) : ['¿Te llevo?'], ...(t.con ? { con: t.con } : {}), ...(t.opcion ? { opcion: t.opcion } : {}), ...(typeof t.falta === 'string' ? { falta: t.falta } : {}),
     });
   });
   if (!p.transportes.length) delete p.transportes;

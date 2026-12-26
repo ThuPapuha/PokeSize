@@ -87,7 +87,11 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
     }
     const ocultosAqui = new Set(r.ocultos[m.id] || []);
     const ya = puestos.get(m.id) ?? new Set();
-    const ocupada = (x, y) => ya.has(`${x},${y}`) || m.npcs.some((n, i) => n && !ocultosAqui.has(i) && n.x === x && n.y === y);
+    // releva: comparte casilla con ese otro ("<clave>" o "#<número en la ROM>"), nunca a la vez (turnos en la historia)
+    const releva = [t.releva].flat().filter((k) => typeof k === 'string' && /^(#\d{1,3}|[\w-]{1,64})$/.test(k)).slice(0, 4);
+    const suyos = r.entrenadores.filter((o) => o.mapa === m.id && releva.includes(o.clave));
+    const ocupada = (x, y) => (ya.has(`${x},${y}`) && !suyos.some((o) => [o, o.pareja].some((q) => q?.x === x && q.y === y)))
+      || m.npcs.some((n, i) => n && !ocultosAqui.has(i) && n.x === x && n.y === y && !releva.includes(`#${n.i}`));
     if (!casillaLibre(m, t.x, t.y, ocupada)) { avisos.push(`${enMapa}: ahí no se puede parar nadie (pared, agua, puerta u otro NPC); se quitó.`); continue; }
     const s = esEntero(t.s, 0, sprites.length - 1) ? t.s : null;
     if (s === null) { avisos.push(`${enMapa}: sprite inválido; se quitó.`); continue; }
@@ -128,6 +132,9 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
       clave: t.clave, tipo: lider ? 'lider' : liga ? 'liga' : 'ruta', mapa: m.id, x: t.x, y: t.y, s, dir, mov,
       ...(mov !== 'quieto' ? { dirs: dirs.length >= 2 ? dirs : [1, 2, 3, 4] } : {}),
       ...(mov === 'pasear' ? { rx: esEntero(t.rx,0,15) ? t.rx : 0, ry: esEntero(t.ry,0,15) ? t.ry : 0 } : {}),
+      ...movimientoFijo(t, mov),
+      ...parejaDe(t, m, datos),
+      ...(releva.length ? { releva } : {}),
       ...(t.alerta === true && !lider && !liga ? { alerta: true } : {}), // te ve por cualquier lado y se voltea
       vista: esEntero(t.vista, 0, VISTA_MAX) ? t.vista : lider || liga ? 0 : 4,
       nombre: limpiarTexto(typeof t.nombre === 'string' ? t.nombre : '', LARGO_NOMBRE) || (lider ? 'LÍDER' : liga ? 'ALTO MANDO' : 'ENTRENADOR'),
@@ -191,21 +198,25 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
     const ocultosAqui = new Set(r.ocultos[m.id] || []);
     const ya = puestos.get(m.id) ?? new Set();
     const ocupada = (x, y) => ya.has(`${x},${y}`) || m.npcs.some((n, i) => n && !ocultosAqui.has(i) && n.x === x && n.y === y);
-    if (!casillaLibre(m, t.x, t.y, ocupada)) { avisos.push(`${quien}: ahí no se puede parar nadie; se quitó.`); continue; }
+    // con: es otro destino de ese transporte (el mismo barquero pregunta a dónde); no pone a nadie más en el mapa
+    const con = typeof t.con === 'string' ? (r.transportes ?? []).find((q) => q.clave === t.con && q.mapa === m.id && !q.con) : null;
+    if (t.con !== undefined && !con) { avisos.push(`${quien}: no está el transporte ${t.con}; se quitó.`); continue; }
+    if (!con && !casillaLibre(m, t.x, t.y, ocupada)) { avisos.push(`${quien}: ahí no se puede parar nadie; se quitó.`); continue; }
     if (!esEntero(t.s, 0, sprites.length - 1)) { avisos.push(`${quien}: sprite inválido; se quitó.`); continue; }
     const destino = limpiarLugar(t.destino, mapa);
     if (!destino) { avisos.push(`${quien}: su destino no es suelo de un mapa que exista; se quitó.`); continue; }
-    const k = (porMapa.get(m.id) ?? m.npcs.length) + 1;
+    const k = (porMapa.get(m.id) ?? m.npcs.length) + (con ? 0 : 1);
     if (k > MAX_NPCS) { avisos.push(`${quien}: ya no caben más NPCs en ${m.nombre}; se quitó.`); continue; }
     porMapa.set(m.id, k);
     claves.add(t.clave);
     ya.add(`${t.x},${t.y}`);
     puestos.set(m.id, ya);
     (r.transportes ??= []).push({
-      clave: t.clave, mapa: m.id, x: t.x, y: t.y, s: t.s, dir: esEntero(t.dir, 1, 4) ? t.dir : 1,
+      clave: t.clave, mapa: m.id, x: con ? con.x : t.x, y: con ? con.y : t.y, s: t.s, dir: esEntero(t.dir, 1, 4) ? t.dir : 1,
       nombre: limpiarTexto(typeof t.nombre === 'string' ? t.nombre : '', LARGO_NOMBRE) || 'GUÍA',
       textos: textos(t.textos, ['¿Te llevo?']), destino, requiere: esEntero(t.requiere, 0, 50) ? t.requiere : 0,
       ...(typeof t.falta === 'string' && t.falta.trim() ? { falta: limpiarTexto(t.falta, LARGO_TEXTO) } : {}),
+      ...(con ? { con: con.clave } : {}), ...(typeof t.opcion === 'string' && t.opcion.trim() ? { opcion: limpiarTexto(t.opcion, LARGO_NOMBRE) } : {}),
       ...(t.soloCampeones === true ? { soloCampeones: true } : {}), // (el barco a la Isla Coliseo: solo quien ganó la liga)
     });
   }
@@ -219,6 +230,31 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
   return { proyecto: r, avisos };
 }
 
+// Una pareja que pelea en dobles (trainerbattle_double): los dos retan con el mismo equipo y se les gana a la vez.
+// doble: true, faltan: lo que dicen si no traes dos Pokémon, pareja: { x, y, s, dir, reto, vencido } el otro
+function parejaDe(t, m) {
+  if (t.doble !== true || !Array.isArray(t.equipo) || t.equipo.length < 2) return {};
+  const p = t.pareja, dicen = (v) => (Array.isArray(v) ? v.map((x) => limpiarTexto(String(x), 400)).filter(Boolean).slice(0, 12) : []);
+  const otro = p && esEntero(p.x, 0, m.ancho - 1) && esEntero(p.y, 0, m.alto - 1) && esEntero(p.s, 0, 4095)
+    ? { x: p.x, y: p.y, s: p.s, dir: esEntero(p.dir, 1, 4) ? p.dir : 1, reto: dicen(p.reto), vencido: dicen(p.vencido) } : null;
+  return { doble: true, ...(typeof t.faltan === 'string' && t.faltan ? { faltan: limpiarTexto(t.faltan, 400) } : {}), ...(otro?.reto.length && otro.vencido.length ? { pareja: otro } : {}) };
+}
+
+// Lo que la ROM hace con algunos (ver detalleMovimiento en herramientas/npcs.mjs y servidor/npcs.mjs): recorrido fijo,
+// girar en redondo, copiar tus pasos, trotar en su sitio o esconderse disfrazado
+const FIJOS = ['recorrido', 'vueltas', 'imita', 'hierba', 'trote', 'disfraz'];
+export function movimientoFijo(t, mov) {
+  const r = {};
+  if (mov === 'pasear' && Array.isArray(t.recorrido) && [2, 4].includes(t.recorrido.length) && t.recorrido.every((d) => esEntero(d, 1, 4))) r.recorrido = [...t.recorrido];
+  if (mov === 'mirar' && [1, -1].includes(t.vueltas)) r.vueltas = t.vueltas;
+  if (mov === 'quieto') {
+    if (['igual', 'contra', 'izquierda', 'derecha'].includes(t.imita)) { r.imita = t.imita; if (t.hierba === true) r.hierba = true; }
+    if ([4, 8, 16, 32].includes(t.trote)) r.trote = t.trote;
+    if (['arbol', 'monte', 'ceniza'].includes(t.disfraz)) r.disfraz = t.disfraz;
+  }
+  return r;
+}
+
 // El NPC del mapa para un entrenador del proyecto (lo que usan servidor/npcs.mjs, entrenadores.mjs y el navegador)
 export function npcDe(m, e) {
   const el = celda(m, e.x, e.y) & 15;
@@ -226,10 +262,11 @@ export function npcDe(m, e) {
     x: e.x, y: e.y, e: el === 15 ? 0 : el, s: e.s, mov: e.mov, dir: e.dir, ...(e.dirs ? { dirs: e.dirs } : {}),
     ...(e.mov === 'pasear' ? { rx: e.rx, ry: e.ry } : {}),
     ...(e.alerta ? { alerta: true } : {}),
+    ...Object.fromEntries(FIJOS.filter((k) => e[k] !== undefined).map((k) => [k, e[k]])),
     ...(Number.isInteger(e.foto) ? { foto: e.foto } : {}),
     textos: e.reto, ruta: e.clave, entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido,
     equipo: { sets: e.equipo.map((s) => ({ ...s })) },
-    cuantos: e.equipo.length, proyecto: true,
+    cuantos: e.equipo.length, proyecto: true, ...(e.doble ? { doble: true, ...(e.faltan ? { faltan: e.faltan } : {}) } : {}),
     // qué tan fuerte es (IVs, EVs y mochila): los líderes por su gimnasio, la liga y su campeón más
     ...(e.tipo === 'lider' ? { fuerza: Math.min(8, e.requiere + 1) } : e.tipo === 'liga' ? { fuerza: e.campeon ? 10 : 9 } : {}),
     ...(e.tipo === 'lider' ? { lider: true, medalla: e.medalla, requiere: e.requiere } : {}),
@@ -241,12 +278,13 @@ export function npcDe(m, e) {
 }
 
 // El NPC de quien te lleva a otro lado
-export function npcTransporte(m, t) {
+export function npcTransporte(m, t, otros = []) {
   const el = celda(m, t.x, t.y) & 15;
   return {
     x: t.x, y: t.y, e: el === 15 ? 0 : el, s: t.s, mov: 'quieto', dir: t.dir, textos: t.textos, nombre: t.nombre,
     transporte: t.destino, requiere: t.requiere, ...(t.falta ? { falta: t.falta } : {}), ...(t.soloCampeones ? { soloCampeones: true } : {}),
-    clave: t.clave, proyecto: true,
+    clave: t.clave, proyecto: true, ...(t.opcion ? { opcion: t.opcion } : {}),
+    ...(otros.length ? { destinos: otros.map((o) => npcTransporte(m, o)) } : {}), // a dónde más te lleva (los que dicen `con`)
   };
 }
 
@@ -264,13 +302,14 @@ export function aplicarProyecto(porId, proyecto) {
     if (!m || !e.equipo?.length) continue;
     if (!Array.isArray(m.npcs)) m.npcs = [];
     m.npcs.push(npcDe(m, e));
+    if (e.pareja) m.npcs.push(npcDe(m, { ...e, ...e.pareja }));
     cambiados.add(e.mapa);
   }
   for (const t of proyecto.transportes || []) {
     const m = porId.get(t.mapa);
-    if (!m) continue;
+    if (!m || t.con) continue;
     if (!Array.isArray(m.npcs)) m.npcs = [];
-    m.npcs.push(npcTransporte(m, t));
+    m.npcs.push(npcTransporte(m, t, proyecto.transportes.filter((o) => o.con === t.clave)));
     cambiados.add(t.mapa);
   }
   return cambiados;

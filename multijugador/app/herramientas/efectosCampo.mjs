@@ -1,5 +1,6 @@
 // Efectos del campo de la ROM (los sprites que pone el juego al caminar): la hierba alta que se mueve al pisarla,
-// el polvo al caer de un bordillo y la sombra mientras saltas. Salen de gFieldEffectObjectTemplatePointers (la
+// el polvo al caer de un bordillo, la sombra mientras saltas, la hierba muy alta y la arena que te tapan, la ceniza
+// que se levanta y los disfraces de árbol y de roca de algunos entrenadores (alzar: cómo se caen al verte). Salen de gFieldEffectObjectTemplatePointers (la
 // tabla que encuentra herramientas/surf.mjs): cada SpriteTemplate { tileTag, paletteTag, oam*, anims*, images*,
 // affineAnims*, callback* } trae su tamaño (OamData), sus cuadros (SpriteFrameImage { data*, size }) y su
 // animación (AnimCmd: cuadro + duración en cuadros del juego). La ROM solo se lee.
@@ -15,7 +16,9 @@ import { buscarSurf } from './surf.mjs';
 import { buscarPaletas } from './personajes.mjs';
 
 // FLDEFFOBJ_* de include/constants/field_effects.h
-export const EFECTOS = { sombra: 1, hierba: 4, polvo: 9, saltoHierba: 10, huellas: 11, salpicar: 13, chapoteo: 14 };
+export const EFECTOS = { sombra: 1, hierba: 4, polvo: 9, saltoHierba: 10, huellas: 11, salpicar: 13, chapoteo: 14,
+  ceniza: 6, hierbaLarga: 15, huellasHondas: 23, arbol: 24, monte: 25, monton: 29, termas: 31, cenizaSalta: 32 };
+const DISFRACES = new Set(['arbol', 'monte']); // su segunda animación es la de cuando se descubren
 const TAMANOS = [ // [forma][tamaño] de la OAM -> [ancho, alto]
   [[8, 8], [16, 16], [32, 32], [64, 64]],
   [[16, 8], [32, 8], [32, 16], [64, 32]],
@@ -34,9 +37,9 @@ export function buscarPaletasEfectos(rom) {
   return new Map();
 }
 
-function leerAnim(rom, pAnims) {
+function leerAnim(rom, pAnims, cual = 0) {
   if (!rom.esPtr(pAnims)) return [];
-  const p = rom.u32(pAnims - BASE);
+  const p = rom.u32(pAnims - BASE + cual * 4);
   if (!rom.esPtr(p)) return [];
   const anim = [];
   for (let k = 0; k < 32; k++) {
@@ -48,7 +51,7 @@ function leerAnim(rom, pAnims) {
   return anim;
 }
 
-function leerEfecto(rom, p) {
+function leerEfecto(rom, p, disfraz = false) {
   if (!rom.esPtr(p) || (p & 3)) return null;
   const o = p - BASE;
   if (rom.u16(o) !== 0xFFFF) return null;
@@ -64,7 +67,7 @@ function leerEfecto(rom, p) {
     cuadros.push(d - BASE);
   }
   if (!cuadros.length) return null;
-  return { tag: rom.u16(o + 2), w, h, cuadros, anim: leerAnim(rom, pAnims) };
+  return { tag: rom.u16(o + 2), w, h, cuadros, anim: leerAnim(rom, pAnims), ...(disfraz ? { alzar: leerAnim(rom, pAnims, 1) } : {}) };
 }
 
 export function extraerEfectosCampo(rom) {
@@ -73,7 +76,7 @@ export function extraerEfectosCampo(rom) {
   const paletas = new Map([...buscarPaletas(rom), ...buscarPaletasEfectos(rom)]);
   const efectos = [];
   for (const [nombre, i] of Object.entries(EFECTOS)) {
-    const e = leerEfecto(rom, rom.u32(s.tabla + i * 4));
+    const e = leerEfecto(rom, rom.u32(s.tabla + i * 4), DISFRACES.has(nombre));
     if (!e) continue;
     const tag = paletas.has(e.tag) ? e.tag : PALETA_GENERAL.find((t) => paletas.has(t));
     if (tag === undefined) continue;
@@ -91,7 +94,7 @@ export function extraerEfectosCampo(rom) {
         dibujarTile(img, rom.b, fo + t * 32, e.pal, f * e.w + (t % porFila) * 8, y + Math.floor(t / porFila) * 8, 0, 0);
       }
     });
-    info[e.nombre] = { w: e.w, h: e.h, y, cuadros: e.cuadros.length, anim: e.anim.filter(([c]) => c < e.cuadros.length) };
+    info[e.nombre] = { w: e.w, h: e.h, y, cuadros: e.cuadros.length, anim: e.anim.filter(([c]) => c < e.cuadros.length), ...(e.alzar ? { alzar: e.alzar.filter(([c]) => c < e.cuadros.length) } : {}) };
     y += e.h;
   }
   return { img, info };

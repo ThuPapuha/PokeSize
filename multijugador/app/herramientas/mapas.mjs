@@ -119,14 +119,48 @@ function leerTileset(rom, p) {
   return { tiles, paletas, metatiles: rom.off(rom.u32(o + 12)), atributos: rom.off(rom.u32(o + 16)) };
 }
 
+// Mapas que un guion de la ROM cambia cuando avanza la historia y que aquí se sacan ya cambiados (la historia cierra el
+// paso hasta entonces): el PILAR CELESTE en medio de la RUTA 131, su puerta abierta y sus pisos todavía sin grietas.
+// { disposicion: número de layout } y { tiles: [[x, y, metatile]] } (setmaplayoutindex y setmetatile en sus guiones).
+// agujeros: el suelo agrietado (MB_CRACKED_FLOOR) te tira a ese mapa, a la misma casilla (setholewarp); caen: de cuál se cae.
+export const CAMBIADOS = {
+  '0.46': { disposicion: 319 }, '24.78': { tiles: [[14, 4, 0x2AA], [14, 5, 0x2B2]] },
+  '24.79': { disposicion: 433 }, '24.80': { disposicion: 434 }, '24.81': { disposicion: 435, caen: '24.82' },
+  '24.82': { disposicion: 436, agujeros: '24.81' },
+  '24.84': { disposicion: 437 }, '24.85': { disposicion: 438 },
+  // la CUEVA CAMBIANTE en la RUTA 103 (delante duerme un SNORLAX)
+  '0.18': { tiles: [[45, 5, 0x9F | 0xC00], [45, 6, 0xA7]] },
+  // la cueva de MÁXIMO en la CASCADA METEORO (se abre siendo campeón: la cierra la historia) y las barreras de MALVALANOVA,
+  // que sus interruptores suben y bajan: aquí el mapa es de todos, así que se quedan abajo
+  '24.0': { tiles: [[4, 1, 0xE46], [3, 2, 0xE4D], [4, 2, 0x24E], [5, 2, 0xE4F]] },
+  '24.53': { tiles: [[23, 34], [10, 16], [10, 0], [37, 33], [28, 22], [10, 24], [21, 2]].flatMap(([x, y]) => [617 | 0xC00, 625 | 0xC00, 621, 641].map((t, k) => [x, y + k, t])) },
+};
+const otras = new WeakMap(); // rom -> Map(mapa -> su otra disposición)
+function otraDisposicion(rom, clave, ho, numero) {
+  if (!otras.has(rom)) otras.set(rom, new Map());
+  const memo = otras.get(rom);
+  if (memo.has(clave)) return memo.get(clave);
+  const suya = rom.u32(ho), salto = (numero - rom.u16(ho + 0x12)) * 4;
+  let r = 0;
+  for (let o = 0; o + 4 <= rom.n && !r; o += 4) { // la tabla de layouts: la que tiene la suya en su lugar y otra igual en el pedido
+    if (rom.u32(o) !== suya || o + salto < 0 || o + salto + 4 > rom.n) continue;
+    const p = rom.u32(o + salto);
+    if (p !== suya && esLayout(rom, p) && [0, 4, 16, 20].every((k) => rom.u32(rom.off(p) + k) === rom.u32(rom.off(suya) + k))) r = p;
+  }
+  memo.set(clave, r);
+  return r;
+}
+
 export function leerMapa(rom, grupos, g, n) {
   if (g < 0 || g >= grupos.tablas.length || n < 0 || n >= grupos.tamanos[g]) throw new Error(`no existe el mapa ${g}.${n}`);
   const ho = rom.off(rom.u32(rom.off(grupos.tablas[g]) + n * 4));
-  const lo = rom.off(rom.u32(ho));
+  const cambio = CAMBIADOS[`${g}.${n}`];
+  const lo = rom.off((cambio?.disposicion && otraDisposicion(rom, `${g}.${n}`, ho, cambio.disposicion)) || rom.u32(ho));
   const ancho = rom.u32(lo), alto = rom.u32(lo + 4);
   const pBorde = rom.off(rom.u32(lo + 8)), pDatos = rom.off(rom.u32(lo + 12));
   const bloques = new Uint16Array(ancho * alto);
   for (let i = 0; i < bloques.length; i++) bloques[i] = rom.u16(pDatos + i * 2);
+  for (const [x, y, metatile] of cambio?.tiles ?? []) if (x < ancho && y < alto) bloques[y * ancho + x] = (bloques[y * ancho + x] & 0xF000) | metatile;
   const bordes = [0, 1, 2, 3].map((i) => rom.u16(pBorde + i * 2));
   const prim = leerTileset(rom, rom.u32(lo + 16));
   return {

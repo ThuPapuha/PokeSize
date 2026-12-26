@@ -12,7 +12,7 @@
 //                        r = lo de arriba (solo si ahí también se mueve algo). t: cuarto de la casilla (0-3);
 //                        i: el tile del atlas (si es de la pista p, el del cuadro k es i + k)
 //   celdas: [x, y, bloque, ...]   en casillas del dibujo (con el margen)
-//   suelo: { arena: [i...], charcos: [i...] }   casillas del mapa (y * ancho + x) donde se dejan huellas y donde se
+//   suelo: { arena, charcos, larga?, honda?, ceniza?, termas?: [i...] }   casillas del mapa (y * ancho + x) donde se dejan huellas y donde se
 //                        salpica al pisar (los efectos del campo, ver herramientas/efectosCampo.mjs)
 // datos/mapas/animados.json: la lista de mapas que tienen (el navegador no pide lo que no existe).
 //
@@ -25,18 +25,20 @@ import { buscarGrupos, leerMapa, leerConexiones, metatile, paleta, bloqueVisto, 
 import { programaDe } from './tilesAnim.mjs';
 
 const POR_FILA = 16;
-const MB_ARENA = new Set([0x06, 0x21, 0x25]); // MB_DEEP_SAND, MB_SAND, MB_FOOTPRINTS: dejan huellas
+const MB_ARENA = new Set([0x21, 0x25]); // MB_SAND, MB_FOOTPRINTS: dejan huellas
+const MB_MAS = { larga: 0x03, honda: 0x06, ceniza: 0x24, termas: 0x28 }; // MB_LONG_GRASS, MB_DEEP_SAND, MB_ASHGRASS, MB_HOT_SPRINGS
 const MB_CHARCO = 0x16; // MB_PUDDLE: salpica
 
 // Las casillas de arena y de charcos del mapa (sin el margen)
 export function sueloDe(rom, m) {
-  const arena = [], charcos = [];
+  const arena = [], charcos = [], mas = {};
   for (let y = 0; y < m.alto; y++) for (let x = 0; x < m.ancho; x++) {
     const mb = comportamiento(rom, m, x, y);
     if (MB_ARENA.has(mb)) arena.push(y * m.ancho + x);
     else if (mb === MB_CHARCO) charcos.push(y * m.ancho + x);
+    else for (const [k, v] of Object.entries(MB_MAS)) if (mb === v) (mas[k] ??= []).push(y * m.ancho + x);
   }
-  return arena.length || charcos.length ? { arena, charcos } : null;
+  return arena.length || charcos.length || Object.keys(mas).length ? { arena, charcos, ...mas } : null;
 }
 const memo = new WeakMap(); // rom -> Map("prim,sec" -> programa)
 

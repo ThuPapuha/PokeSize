@@ -555,51 +555,59 @@ export class MenusMMO {
     this.pintar('mapa');
   }
 
-  // ---- Pokémon de la zona (H): los de la hierba alta del mapa donde estás, de los más comunes a los más raros,
-  // con su probabilidad y los niveles a los que te pueden salir (las mismas reglas que el servidor, en reglas.js).
-  // Las marcas reflejan la Pokédex sin ocultar encuentros ni registrar descubrimientos.
+  // ---- Pokémon de la zona (H): los del mapa donde estás (caminando por la hierba o la cueva, con SURF y bajo las rocas),
+  // de los más comunes a los más raros, con su probabilidad y los niveles a los que te pueden salir (las mismas reglas
+  // que el servidor, en reglas.js). Las marcas reflejan la Pokédex sin ocultar encuentros ni registrar descubrimientos.
   pintar_salvajes(c) {
-    const mapa = this.contexto()?.mundo?.mapa, tabla = mapa?.encuentros;
+    const mapa = this.contexto()?.mundo?.mapa;
     const enHistoria = this.historia()?.activa === true;
     const primero = this.equipo()?.[0];
     const guia = enHistoria || !entero(primero?.nivel, 1, 100) ? 0 : primero.nivel; // el servidor usa tu primer Pokémon
-    const lista = resumenSalvajes(tabla, guia);
+    const donde = [mapa?.hierbaSet?.size && 'en la hierba alta', mapa?.salvajes?.length && (mapa.hierbaSet?.size ? 'por el suelo' : 'al caminar')].filter(Boolean).join(' y ');
+    const grupos = [
+      { tabla: mapa?.encuentros, texto: `Salen ${donde || 'en la hierba alta'}`, cada: 'por paso' },
+      { tabla: mapa?.encuentrosAgua, texto: 'Salen en el agua, con SURF', cada: 'por paso' },
+      { tabla: mapa?.encuentrosRoca, texto: 'Salen al romper rocas con GOLPE ROCA', cada: 'por roca' },
+    ].map((q) => ({ ...q, lista: resumenSalvajes(q.tabla, guia) })).filter((q) => q.lista.length);
     c.append(el('h3', 'titulo-seccion', texto(mapa?.nombre, 40) || 'Este lugar'));
-    if (!lista.length) {
+    if (!grupos.length) {
       c.append(el('p', 'vacio', mapa?.hierbaSet?.size
         ? 'La hierba de aquí no tiene Pokémon salvajes.'
-        : 'Aquí no salen Pokémon salvajes. Búscalos en la hierba alta de las rutas.'));
+        : 'Aquí no salen Pokémon salvajes. Búscalos en la hierba alta, las cuevas y el mar.'));
       return;
     }
-    const porPaso = Math.round(probEncuentro(tabla.tasa) * 1000) / 10;
-    c.append(el('p', 'ayuda', `Salen en la hierba alta: ${String(porPaso).replace('.', ',')} % por paso.`));
     const amuleto = this.pm?.amuletoQueda ?? 0;
     if (amuleto) c.append(el('p', 'ayuda amuleto-activo', `✦ Amuleto Iris activo: shiny ×3 (le quedan ${minutosAmuleto(amuleto)}).`));
     const d = this.datos;
-    if (!d) { c.append(el('p', 'cargando', 'Buscando en tu Pokédex...')); return; }
-    const filas = el('div', 'lista-zona');
-    filas.setAttribute('role', 'list');
-    let sinVer = 0;
-    for (const s of lista) {
-      const e = d.especies[s.especie];
-      const formas = (e && d.porNum.get(e.num)) || [s.especie]; // otra forma de la misma especie también cuenta
-      const atrapado = formas.some((i) => this.dex.atrapados.has(i));
-      const visto = atrapado || formas.some((i) => this.dex.vistos.has(i));
-      const nombre = this.nombreEspecie(s.especie);
-      const f = el('div', `fila-zona${atrapado ? ' atrapado' : visto ? ' visto' : ' sin-ver'}`);
-      f.setAttribute('role', 'listitem');
-      const quien = el('span', 'quien');
-      quien.append(el('span', 'nombre', nombre));
-      if (e) quien.append(tiposDe(e.t));
-      if (!visto) sinVer++;
-      const icono = iconoPk(s.especie);
-      f.append(icono, quien, el('span', 'nv', s.min === s.max ? `Nv. ${s.min}` : `Nv. ${s.min}-${s.max}`), el('span', 'prob', `${s.prob} %`), el('span', 'marca'));
-      f.title = `${nombre}: ${s.prob} % de los encuentros · ${atrapado ? 'Atrapado' : visto ? 'Visto' : 'Sin ver'}`;
-      filas.append(f);
+    let sinVer = 0, total = 0;
+    for (const q of grupos) {
+      const por = Math.round(probEncuentro(q.tabla.tasa) * 1000) / 10;
+      c.append(el('p', 'ayuda', `${q.texto}: ${String(por).replace('.', ',')} % ${q.cada}.`));
+      if (!d) { c.append(el('p', 'cargando', 'Buscando en tu Pokédex...')); return; }
+      const filas = el('div', 'lista-zona');
+      filas.setAttribute('role', 'list');
+      for (const s of q.lista) {
+        const e = d.especies[s.especie];
+        const formas = (e && d.porNum.get(e.num)) || [s.especie]; // otra forma de la misma especie también cuenta
+        const atrapado = formas.some((i) => this.dex.atrapados.has(i));
+        const visto = atrapado || formas.some((i) => this.dex.vistos.has(i));
+        const nombre = this.nombreEspecie(s.especie);
+        const f = el('div', `fila-zona${atrapado ? ' atrapado' : visto ? ' visto' : ' sin-ver'}`);
+        f.setAttribute('role', 'listitem');
+        const quien = el('span', 'quien');
+        quien.append(el('span', 'nombre', nombre));
+        if (e) quien.append(tiposDe(e.t));
+        total++;
+        if (!visto) sinVer++;
+        const icono = iconoPk(s.especie);
+        f.append(icono, quien, el('span', 'nv', s.min === s.max ? `Nv. ${s.min}` : `Nv. ${s.min}-${s.max}`), el('span', 'prob', `${s.prob} %`), el('span', 'marca'));
+        f.title = `${nombre}: ${s.prob} % de los encuentros · ${atrapado ? 'Atrapado' : visto ? 'Visto' : 'Sin ver'}`;
+        filas.append(f);
+      }
+      c.append(filas);
     }
-    c.append(filas);
-    if (sinVer) c.append(el('p', 'ayuda', `${sinVer === lista.length ? 'Ninguno te ha salido todavía' : sinVer === 1 ? 'Te falta ver 1' : `Te faltan ver ${sinVer}`}.`));
-    if (guia > Math.min(...tabla.ranuras.map((r) => r[0]))) {
+    if (sinVer) c.append(el('p', 'ayuda', `${sinVer === total ? 'Ninguno te ha salido todavía' : sinVer === 1 ? 'Te falta ver 1' : `Te faltan ver ${sinVer}`}.`));
+    if (guia > Math.min(...grupos.flatMap((q) => q.tabla.ranuras.map((r) => r[0])))) {
       c.append(el('p', 'ayuda', `Fuera de la historia, los de nivel más bajo salen cerca del de tu primer Pokémon (Nv. ${guia}).`));
     }
   }
@@ -719,7 +727,7 @@ export class MenusMMO {
     if (!this.datos.habitat) { ficha.append(el('p', 'vacio', 'Sin datos de dónde vive (corre el extractor).')); return; }
     const lista = lugaresDe(this.datos.habitat, formas);
     if (!lista.length) {
-      ficha.append(el('p', 'vacio', 'No sale en la hierba alta de ningún lugar: se consigue de otra forma (evolucionando, de regalo o intercambiando).'));
+      ficha.append(el('p', 'vacio', 'No sale en ningún lugar: se consigue de otra forma (evolucionando, de regalo o intercambiando).'));
       return;
     }
     const aqui = this.contexto()?.mundo?.mapa;

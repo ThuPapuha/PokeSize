@@ -1,19 +1,23 @@
 import { Batalla } from './motor.mjs';
 import { OBJETIVO } from './datos.mjs';
+import { validarObjeto, usarObjeto } from './objetos.mjs';
 
 const trucos = ['mega','tera','dinamax','z'];
 // Dos puestos por entrenador, con reservas, clima, objetos y mecánicas compartidos.
 // activo apunta al puesto que está tomando una decisión o ejecutando una acción.
+// También contra una pareja de entrenadores (las GEMELAS, GABI y TEO...): el lado con `ia` elige solo (pensar), da
+// experiencia por cada uno que cae y ahí sí se puede usar la mochila.
 export class BatallaDoble extends Batalla {
   constructor(op) {
     super(op);
     for (const l of this.lados) {
-      if (l.equipo.length < 2) throw Error('Faltan Pokémon para dobles');
-      l.puestos = [0,1];
+      l.puestos = l.equipo.flatMap((p,k) => p.ps > 0 ? [k] : []).slice(0,2);
+      if (l.puestos.length < 2) throw Error('Faltan Pokémon para dobles');
     }
   }
 
   pareja(i) { const l = this.lados[i]; return l.puestos.map(k => l.equipo[k]); }
+  enPie(l) { return l.puestos.filter(k => l.equipo[k].ps > 0); }
   enCampo() { return [...this.pareja(0), ...this.pareja(1)]; }
   reservas(l) { return l.equipo.flatMap((p,k) => p.ps && !l.puestos.includes(k) ? [k] : []); }
   situar(i, puesto) {
@@ -28,6 +32,8 @@ export class BatallaDoble extends Batalla {
     super.entrar(i,k);
   }
   iniciar() {
+    const rival = this.lados[1];
+    if (rival.entrenador) { this.t(`¡${rival.nombre} quieren pelear!`); if (rival.intro) this.t(rival.intro); }
     for (const l of this.lados) for (const k of l.puestos) {
       l.activo = k;
       this.entrar(l.i,k);
@@ -80,7 +86,8 @@ export class BatallaDoble extends Batalla {
       this.terminar(1-i,'rendicion');
       return { eventos:this.sacarEventos() };
     }
-    if (!['mov','cambio'].includes(a.tipo)) return { error:'Acción no disponible.' };
+    if (!['mov','cambio'].includes(a.tipo) && !(a.tipo === 'objeto' && this.lados[1-i].entrenador)) return { error:'Acción no disponible.' };
+    if (a.tipo === 'objeto' && l.ordenes.some(x => x.a.tipo === 'objeto' && x.a.obj === a.obj) && l.mochila && l.mochila.get(a.obj) < 2) return { error:'No te queda otro.' };
     if (a.tipo === 'cambio' && !pide.equipo[a.i]?.ok) return { error:'Elige otro Pokémon de reserva.' };
     if (a.objetivo != null && !pide.objetivos[a.objetivo]) return { error:'Ese objetivo ya no está.' };
     if (trucos.some(k => a[k] && l.ordenes.some(x => x.a[k]))) return { error:'Ya elegiste esa mecánica.' };
@@ -90,8 +97,38 @@ export class BatallaDoble extends Batalla {
     if (l.pendientes.length) return { siguiente:true };
     this.espera = this.espera.filter(x => x !== i);
     if (this.espera.length) return { eventos:null };
+    this.pensar();
     this.resolverDobles();
     return { eventos:this.sacarEventos() };
+  }
+  // Las órdenes de quien no es una persona: con cada uno de sus Pokémon, contra el rival al que mejor le pega
+  pensar() {
+    for (const l of this.lados) {
+      if (!l.ia) continue;
+      while (l.pendientes.length) {
+        const puesto = l.pendientes.shift();
+        l.activo = l.puestos[puesto];
+        const p = this.activo(l.i);
+        if (this.fase === 'reemplazo') {
+          const libres = this.reservas(l).filter(k => !l.ordenes.some(x => x.a.i === k));
+          this.situar(1-l.i,0);
+          if (libres.length) l.ordenes.push({ a:{ tipo:'cambio', i:this.mejorReemplazo(l.i,libres) }, p, puesto });
+          continue;
+        }
+        let mejor = null;
+        for (const [k,r] of this.pareja(1-l.i).entries()) {
+          if (!r.ps) continue;
+          this.situar(1-l.i,k);
+          this.decidirIA(l.i);
+          const a = { ...l.eleccion, objetivo:k };
+          for (const truco of trucos) if (a[truco] && l.ordenes.some(x => x.a[truco])) a[truco] = false;
+          const nota = a.tipo === 'mov' ? (a.i >= 0 ? this.notaMov(p,r,a.i) * (r.ps / r.stats.ps <= .3 ? 1.3 : 1) : 0) : 999;
+          if (!mejor || nota > mejor.nota) mejor = { a, nota };
+        }
+        l.ordenes.push({ a:mejor?.a ?? { tipo:'mov', i:-1 }, p, puesto });
+      }
+      l.eleccion = null;
+    }
   }
   // Los movimientos de área gastan PP una vez. Cada objetivo resuelve su propia precisión y protección.
   resolverMovimiento(p,uso) {
@@ -111,6 +148,10 @@ export class BatallaDoble extends Batalla {
   pivotar(p) { this.pivote = p; }
   resolverDobles() {
     const ordenes = this.lados.flatMap(l => l.ordenes);
+    for (const {a,p} of ordenes.filter(x => x.a.tipo === 'objeto')) {
+      this.lado(p).activo = this.lado(p).equipo.indexOf(p);
+      if (!validarObjeto(this,p.lado,a)) usarObjeto(this,p.lado,a);
+    }
     for (const {a,p} of ordenes.filter(x => x.a.tipo === 'cambio')) {
       this.lado(p).activo = this.lado(p).equipo.indexOf(p);
       this.situar(1-p.lado,0);
@@ -161,10 +202,11 @@ export class BatallaDoble extends Batalla {
     for (const l of this.lados) {
       l.ordenes = [];
       l.pendientes = this.pareja(l.i).flatMap((p,k) => p.ps ? [] : [k]).slice(0,this.reservas(l).length);
-      if (l.pendientes.length) this.espera.push(l.i);
+      if (l.pendientes.length && !l.ia) this.espera.push(l.i);
       this.situar(l.i,0);
     }
-    if (this.espera.length) this.fase = 'reemplazo';
-    else this.nuevoTurno();
+    if (!this.lados.some(l => l.pendientes.length)) return this.nuevoTurno();
+    this.fase = 'reemplazo';
+    if (!this.espera.length) { this.pensar(); this.resolverDobles(); } // solo le faltaba a la IA
   }
 }

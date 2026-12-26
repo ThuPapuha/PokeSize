@@ -288,6 +288,7 @@ export class VentanaCombate {
     this.impulso = null;
     this.usaGba = !this.doble && Boolean(this.gba);
     this.rol = m.rol === 'jugador' ? 'jugador' : 'espectador';
+    this.demo = m.demo === true; // la demostración de BLASCO: se mira y se cierra sola
     this.lado = m.lado === 1 ? 1 : 0;
     this.tipo = ['jugadores', 'entrenador'].includes(m.tipo) ? m.tipo : 'salvaje';
     this.estilo = Object.hasOwn(ESTILOS, m.estilo) ? m.estilo : this.tipo === 'salvaje' ? 'salvaje' : 'entrenador';
@@ -1303,6 +1304,7 @@ export class VentanaCombate {
   }
 
   mostrarFin() {
+    if (this.demo) { this.cerrar(); return; }
     const m = this.terminada;
     let t = 'La pelea terminó.';
     if (m.motivo === 'huida') t = '¡Escapaste sin problemas!';

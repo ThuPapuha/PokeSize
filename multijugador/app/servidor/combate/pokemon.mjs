@@ -4,7 +4,7 @@ import { T, esTipo } from './datos.mjs';
 import {
   calcularStats as statsReales, esNaturaleza, ivsValidos, evsValidos, expParaNivel, expValida, curvaValida, NUM_NATURALEZAS,
 } from '../../publico/crecimiento.js';
-import { PESOS_RANURA, nivelSalvaje } from '../../publico/reglas.js';
+import { pesosDe, nivelSalvaje } from '../../publico/reglas.js';
 
 export const MAX_EQUIPO = 6;
 // Problemas de estado que se quedan después de la pelea (la confusión no)
@@ -207,8 +207,9 @@ export function equipoInicial(datos, nivel = 50) {
 // Pokémon salvaje de una tabla de encuentros ({ tasa, ranuras: [[min, max, especie] x 12] }). Las probabilidades
 // y la regla del nivel son las de publico/reglas.js: las mismas que enseña el panel «Pokémon de la zona».
 export function salvaje(datos, tabla, azar, nivelGuia = 0) {
+  const pesos = pesosDe(tabla);
   let r = azar.entero(100), i = 0;
-  while (i < 11 && r >= PESOS_RANURA[i]) { r -= PESOS_RANURA[i]; i++; }
+  while (i < pesos.length - 1 && r >= pesos[i]) { r -= pesos[i]; i++; }
   const [min, max, especie] = tabla.ranuras[i];
   const e = datos.especie(especie);
   if (!e) return null;

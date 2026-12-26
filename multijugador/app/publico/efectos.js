@@ -8,6 +8,8 @@
 // está más abajo).
 const HUELLAS_QUIETAS = 40; // FadeFootprintsTireTracks_Step0: 40 ticks y luego parpadea
 const HUELLAS_FIN = 57; // ... hasta los 56
+const HUELLAS = new Set(['huellas', 'huellasHondas']);
+const TAPAN = { larga: ['hierbaLarga', 0], honda: ['monton', 8], termas: ['termas', 0] }; // lo que tapa a quien está ahí, y cuánto más abajo
 
 export class EfectosCampo {
   constructor() {
@@ -33,7 +35,7 @@ export class EfectosCampo {
   duracion(tipo) {
     const e = this.info?.[tipo];
     if (!e) return 0;
-    if (tipo === 'huellas') return HUELLAS_FIN;
+    if (HUELLAS.has(tipo)) return HUELLAS_FIN;
     const anim = tipo === 'hierba' ? e.anim.slice(0, -1) : e.anim;
     return anim.reduce((s, [, d]) => s + Math.max(1, d), 0);
   }
@@ -58,7 +60,7 @@ export class EfectosCampo {
 
   cuadro(v) {
     const e = this.info[v.tipo];
-    if (v.tipo === 'huellas') return v.dir >= 3 ? 1 : 0;
+    if (HUELLAS.has(v.tipo)) return v.dir >= 3 ? 1 : 0;
     const anim = v.tipo === 'hierba' ? e.anim.slice(0, -1) : e.anim;
     let t = v.t;
     for (const [c, d] of anim) { if (t < Math.max(1, d)) return c; t -= Math.max(1, d); }
@@ -73,7 +75,7 @@ export class EfectosCampo {
     if (x < -e.w || y < -e.h || x > g.canvas.width || y > g.canvas.height) return;
     const c = this.cuadro(v);
     // huellas: hacia abajo van volteadas de arriba abajo, hacia la derecha en espejo (sAnimTable_SandFootprints)
-    const hf = v.tipo === 'huellas' && v.dir === 4, vf = v.tipo === 'huellas' && v.dir === 1;
+    const hf = HUELLAS.has(v.tipo) && v.dir === 4, vf = HUELLAS.has(v.tipo) && v.dir === 1;
     if (hf || vf) {
       g.save();
       g.translate(x + (hf ? e.w : 0), y + (vf ? e.h : 0));
@@ -87,7 +89,7 @@ export class EfectosCampo {
   dibujarSuelo(g, cx, cy) {
     if (!this.listo) return;
     for (const v of this.vivos) {
-      if (v.tipo !== 'huellas') continue;
+      if (!HUELLAS.has(v.tipo)) continue;
       if (v.t > HUELLAS_QUIETAS && (v.t & 1)) continue;
       this.pintar(g, v, cx, cy);
     }
@@ -98,12 +100,28 @@ export class EfectosCampo {
   dibujarHasta(g, cx, cy, vuelta, fila = Infinity) {
     if (!this.listo) return;
     for (const v of this.vivos) {
-      if (v.tipo === 'huellas' || v.vuelta === vuelta) continue;
+      if (HUELLAS.has(v.tipo) || v.vuelta === vuelta) continue;
       const fy = v.sigue ? v.sigue.py : v.y * 16;
       if (fy >= fila) continue;
       v.vuelta = vuelta;
       this.pintar(g, v, cx, cy);
     }
+  }
+
+  // La hierba muy alta, el montón de arena o el agua termal que tapan las piernas de quien está en la casilla (x, y pixeles)
+  tapar(g, suelo, x, y) {
+    const e = this.info?.[TAPAN[suelo]?.[0]];
+    if (e && this.img) g.drawImage(this.img, 0, e.y, e.w, e.h, x + 8 - e.w / 2, y + TAPAN[suelo][1], e.w, e.h);
+  }
+
+  // Alguien disfrazado de árbol o de roca (16x32, con los pies en su casilla). t: -1 quieto; desde 0, cayéndose
+  disfraz(g, tipo, x, y, t) {
+    const e = this.info?.[tipo];
+    if (!e || !this.img) return false;
+    let c = 0, k = t;
+    for (const [q, d] of t >= 0 ? e.alzar ?? [] : []) { c = q; if (k < d) break; k -= d; }
+    g.drawImage(this.img, c * e.w, e.y, e.w, e.h, x + 8 - e.w / 2, y + 16 - e.h, e.w, e.h);
+    return true;
   }
 
   // La sombra en el suelo de quien salta un bordillo: (px, py) es su casilla en pixeles del mapa

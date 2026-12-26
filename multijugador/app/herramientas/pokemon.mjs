@@ -226,7 +226,10 @@ export function leerTablas(rom) {
 }
 
 // Tablas de encuentros en hierba: { "g.n": { tasa, ranuras: [[nivelMin, nivelMax, especie] x 12] } }
-export function leerEncuentros(rom) {
+// Las cuatro de cada mapa, { "<mapa>": { tierra?, agua?, roca?, pesca? } }: caminando (12 ranuras), con SURF (5), al
+// romper una roca (5) y pescando (10); cada una { tasa, ranuras: [[mín, máx, especie]...] }
+const TABLAS_SALVAJES = { tierra: [4, 12], agua: [8, 5], roca: [16, 5], pesca: [20, 10] };
+export function leerTablasSalvajes(rom) {
   const valido = (q) => {
     if (q < 0 || rom.u8(q) === 0xFF || rom.u8(q) > 63) return false;
     for (let k = 4; k < 28; k += 4) { const v = rom.u32(q + k); if (v !== 0 && !rom.esPtr(v)) return false; }
@@ -238,19 +241,19 @@ export function leerEncuentros(rom) {
   const r = {};
   for (; valido(q); q += 28) {
     const id = `${rom.u8(q)}.${rom.u8(q + 1)}`;
-    const tierra = rom.u32(q + 4);
-    if (!tierra || r[id]) continue;
-    const t = o(tierra), lista = rom.u32(t + 4);
-    if (!rom.esPtr(lista)) continue;
-    const ranuras = [];
-    for (let i = 0; i < 12; i++) {
-      const s = o(lista) + i * 4;
-      ranuras.push([rom.u8(s), rom.u8(s + 1), rom.u16(s + 2)]);
+    for (const [tipo, [donde, cuantas]] of Object.entries(TABLAS_SALVAJES)) {
+      const p = rom.u32(q + donde);
+      if (!p || r[id]?.[tipo]) continue;
+      const t = o(p), lista = rom.u32(t + 4);
+      if (!rom.esPtr(lista)) continue;
+      const ranuras = Array.from({ length: cuantas }, (_, i) => { const s = o(lista) + i * 4; return [rom.u8(s), rom.u8(s + 1), rom.u16(s + 2)]; });
+      if (ranuras.every(([a, b, sp]) => a >= 1 && b >= a && b <= 100 && sp > 0 && sp < N_ESPECIES)) (r[id] ??= {})[tipo] = { tasa: rom.u8(t), ranuras };
     }
-    if (ranuras.every(([a, b, sp]) => a >= 1 && b >= a && b <= 100 && sp > 0 && sp < N_ESPECIES)) r[id] = { tasa: rom.u8(t), ranuras };
   }
   return r;
 }
+
+export const leerEncuentros = (rom) => Object.fromEntries(Object.entries(leerTablasSalvajes(rom)).filter(([, t]) => t.tierra).map(([id, t]) => [id, t.tierra]));
 
 export function paletaEspecie(rom, sp, shiny = false) {
   const datos = descomprimir(rom, o(rom.u32(o(shiny ? DIR.paletasShiny : DIR.paletas) + sp * 8)), 32);

@@ -544,78 +544,84 @@
  "transportes": [
   {
    "nombre": "SR. ARENQUE",
-   "mapa": "0.19",
+   "mapa": "17.0",
    "en": [
-    15,
-    57,
-    4
+    5,
+    3,
+    1
    ],
    "s": 41,
    "a": [
     "0.11",
-    12,
+    11,
     9,
     4
    ],
    "textos": [
-    "¿Vamos a PUEBLO AZULIZA? ¡Sube a mi barca!"
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "¿Ponemos rumbo a AZULIZA?"
    ]
   },
   {
    "nombre": "SR. ARENQUE",
    "mapa": "0.11",
    "en": [
-    13,
+    12,
     9,
     3
    ],
    "s": 41,
    "a": [
     "0.19",
-    16,
-    57,
-    3
+    12,
+    51,
+    2
    ],
    "textos": [
-    "¿Te llevo de vuelta a la RUTA 104?"
-   ]
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "Venga, ¿adónde vamos?"
+   ],
+   "opcion": "PETALIA"
   },
   {
-   "nombre": "PEEKO",
+   "nombre": "SR. ARENQUE",
    "mapa": "0.11",
    "en": [
-    16,
-    10,
-    1
-   ],
-   "s": 89,
-   "a": [
-    "0.24",
-    10,
+    12,
     9,
     3
    ],
+   "s": 41,
+   "a": [
+    "0.24",
+    21,
+    23,
+    1
+   ],
    "textos": [
-    "¡Pi, pikooo! ¡Rumbo a PORTUAL! El SR. ARENQUE te dejará en la RUTA 109."
-   ]
+    "¡Pues rumbo a CIUDAD PORTUAL!"
+   ],
+   "con": "auto-viaje-2",
+   "opcion": "C. PORTUAL"
   },
   {
    "nombre": "SR. ARENQUE",
    "mapa": "0.24",
    "en": [
-    9,
-    9,
-    4
+    21,
+    24,
+    2
    ],
    "s": 41,
    "a": [
     "0.11",
-    16,
     11,
-    2
+    9,
+    4
    ],
    "textos": [
-    "¿Volvemos a PUEBLO AZULIZA?"
+    "¡Eh, grumete! ¡Yo levo anclas cuando quieras!",
+    "¿Quieres volver a AZULIZA?"
    ]
   },
   {
@@ -637,7 +643,7 @@
     1
    ],
    "textos": [
-    "El TELEFÉRICO sube a la cima del MONTE CENIZO. ¡Arriba!"
+    "El TELEFÉRICO está listo para subir. ¿Quieres montarte?"
    ]
   },
   {
@@ -659,7 +665,7 @@
     1
    ],
    "textos": [
-    "¡Bajamos a la RUTA 112!"
+    "El TELEFÉRICO está listo para bajar. ¿Quieres montarte?"
    ]
   },
   {
@@ -739,46 +745,6 @@
    ],
    "textos": [
     "¿Volvemos a la superficie de la RUTA 128?"
-   ],
-   "requiere": 7
-  },
-  {
-   "nombre": "GUÍA DEL PILAR",
-   "mapa": "0.15",
-   "en": [
-    14,
-    14,
-    1
-   ],
-   "s": 51,
-   "a": [
-    "24.85",
-    15,
-    12,
-    2
-   ],
-   "textos": [
-    "PLUBIO ha abierto el PILAR CELESTE. ¿Te acompaño hasta la cima?"
-   ],
-   "requiere": 7
-  },
-  {
-   "nombre": "GUÍA DEL PILAR",
-   "mapa": "24.85",
-   "en": [
-    16,
-    12,
-    1
-   ],
-   "s": 51,
-   "a": [
-    "0.15",
-    14,
-    13,
-    2
-   ],
-   "textos": [
-    "¿Volvemos a PUEBLO OROMAR?"
    ],
    "requiere": 7
   }

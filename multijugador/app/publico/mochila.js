@@ -173,9 +173,11 @@ export class PantallaMochila {
     this.paso = 'accion';
   }
 
+  esCana(id) { return /^(Old|Good|Super) Rod$/.test(this.enObj(id)); }
+
   accionesDe(id) {
     const b = this.bolsilloDe(id), r = [];
-    if (USABLES.has(b) || this.esAmuleto(id)) r.push('USAR');
+    if (USABLES.has(b) || this.esAmuleto(id) || this.esCana(id)) r.push('USAR');
     if ((this.equipables() ?? []).includes(id)) r.push('DAR');
     if (b !== 11 && b !== 100) r.push('TIRAR'); // lo importante y las MT no se tiran
     r.push('SALIR');
@@ -190,6 +192,7 @@ export class PantallaMochila {
     this.sonido.efecto('seleccion');
     if (!o || que === 'SALIR') { this.paso = 'lista'; return; }
     if (que === 'TIRAR') { this.cant = { id: o.id, n: 1, max: o.n, tirar: true }; this.paso = 'cantidad'; return; }
+    if (que === 'USAR' && this.esCana(o.id)) { this.enviar({ t: 'mochila', accion: 'usar', obj: o.id }); this.paso = 'lista'; this.alCerrar?.(); return; } // a pescar: se ve en el mapa
     if (que === 'USAR' && (/Repel/.test(this.enObj(o.id)) || this.esAmuleto(o.id))) { this.enviar({ t: 'mochila', accion: 'usar', obj: o.id }); this.paso = 'lista'; return; }
     if (!this.equipo().length) { this.mensaje = 'No tienes POKéMON.'; this.paso = 'lista'; return; }
     this.uso = { id: o.id, accion: que === 'DAR' ? 'dar' : 'usar' };

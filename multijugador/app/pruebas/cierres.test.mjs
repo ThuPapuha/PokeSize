@@ -55,18 +55,38 @@ function porPaso(region, fn) {
     }
     return cache.get(clave);
   };
-  const j = { cuenta: {}, historia: { cap: 0, hechos: new Set(), medallas: [], visitados: new Set() } };
+  const j = { cuenta: {}, historia: { cap: 0, hechos: new Set(), medallas: [], visitados: new Set(), escenas: new Set() } };
+  // un legendario espera a quien lleve el equipo que pide (se prueba en legendarios.test.mjs): aquí, a los que van antes
+  historia.legendarios.esta = (_, actor) => (historia.actores[actor].pide.tras ?? []).every((id) => historia.hecho(j, `e:${id}`));
+  // Las escenas sueltas que ya te tocan y a las que llegas con los suyos todavía ahí: se dan por vistas
+  const verEscenas = (llega) => {
+    const antes = j.historia.escenas.size, nuevas = [];
+    for (const e of historia.cine?.escenas ?? []) {
+      if (!historia.cine.toca(j, e) || vistas.has(e.id)) continue;
+      const d = historia.cine.datos[e.cine[0].split('#')[0]], quien = Number.isInteger(e.npc) ? porId.get(d.mapa).npcs.find((n) => n?.i === e.npc) : null;
+      const a = h.sitios.actores[e.actor] ?? (quien ? { mapa: d.mapa, x: quien.x, y: quien.y } : null);
+      const ya = a ? historia.visible(j, e.actor ?? quien.actor) && junto(porId, llega, a.mapa, a.x, a.y) : d.tipo === 'mapa' ? llega.has(d.mapa)
+        : Object.keys(d.claves).map((c) => c.split('|')[0].split(',').map(Number)).some(([x, y]) => llega.get(d.mapa)?.has(y * porId.get(d.mapa).ancho + x));
+      if (ya) { vistas.add(e.id); if (!e.siempre) nuevas.push(e.id); }
+    }
+    for (const id of nuevas) { j.historia.escenas.add(id); const g = historia.cine.escenas.find((e) => e.id === id).grupo; if (g) j.historia.escenas.add(g); } // todas a la vez: de las tres POKé BALL de Johto se elige una
+    return j.historia.escenas.size > antes;
+  };
   let k = 0;
+  const vistas = new Set();
   for (const c of h.guion.capitulos) {
     j.historia.cap = c.n;
     for (const paso of c.pasos) {
-      const llega = alcance(j, k);
+      let llega = alcance(j, k);
+      while (verEscenas(llega)) llega = alcance(j, k); // las que salen de camino (y dejan pasar)
       const lugares = new Set([...llega.keys()].map((id) => lugarDe(porId.get(id).nombre)));
       fn({ paso, cap: c.n, j, k, llega, lugares, porId, h, r, historia });
       j.historia.hechos.add(paso.id);
       if (paso.gimnasio) k = paso.gimnasio;
     }
   }
+  for (let llega = alcance(j, k); verEscenas(llega); llega = alcance(j, k)); // y siendo campeón
+  return (historia.cine?.escenas ?? []).filter((e) => !vistas.has(e.id) && !e.liga && !(e.grupo && j.historia.escenas.has(e.grupo))).map((e) => e.id);
 }
 
 const junto = (porId, llega, mapa, x, y) => {
@@ -75,7 +95,12 @@ const junto = (porId, llega, mapa, x, y) => {
 };
 
 // a qué hay que llegar en el paso: junto al personaje, al lugar, junto al líder o junto al transporte
-function llegaA({ paso, llega, lugares, porId, h, r }) {
+function llegaA({ paso, llega, lugares, porId, h, r, historia, j }) {
+  const d = historia.cine?.dePaso(paso); // su cinemática empieza al pisar (o llegar a) alguna de estas casillas
+  if (d && d.tipo !== 'npc') {
+    return Object.keys(d.claves).map((c) => c.split('|')[0].split(',').map(Number))
+      .some(([x, y]) => llega.get(d.mapa)?.has(y * porId.get(d.mapa).ancho + x) || junto(porId, llega, d.mapa, x, y));
+  }
   if (paso.interaccion === 'reloj') return llega.get('1.1')?.has(2 * porId.get('1.1').ancho + 5);
   if (paso.actor) {
     const a = h.sitios.actores[paso.actor];
@@ -103,7 +128,7 @@ for (const region of ['kanto', 'johto', 'hoenn']) {
     const crudo = leerJson('historia', `${region}.json`);
     const pasos = new Set(crudo.capitulos.flatMap((c) => c.pasos.map((p) => p.id)));
     for (const [id, c] of Object.entries(crudo.cerrados ?? {})) {
-      assert.equal(indice.mapas[id]?.region, region, `cerrados: ${id} es un mapa de ${region}`);
+      assert.equal(indice.mapas[id.split('#')[0]]?.region, region, `cerrados: ${id} es un mapa de ${region}`);
       if (typeof c === 'object') {
         assert.ok(c.cap !== undefined || c.paso, `cerrados ${id}: tiene capítulo o paso`);
         if (c.paso) assert.ok(pasos.has(c.paso), `cerrados ${id}: el paso ${c.paso} existe`);
@@ -117,10 +142,11 @@ for (const region of ['kanto', 'johto', 'hoenn']) {
   });
 
   test(`${region}: paso por paso, con lo que la historia cierra, se llega a lo que toca`, { skip: sin }, () => {
-    porPaso(region, (e) => {
-      if (e.paso.actor) assert.ok(e.historia.visible(e.j, e.paso.actor), e.paso.id);
+    const sinVer = porPaso(region, (e) => {
+      if (e.paso.actor && !e.historia.cine?.lugar(e.j, e.paso)) assert.ok(e.historia.visible(e.j, e.paso.actor), e.paso.id);
       assert.ok(llegaA(e), `capítulo ${e.cap}, ${e.paso.id} (con ${e.k} medallas): no se llega a lo que toca`);
     });
+    assert.deepEqual(sinVer, [], 'cinemáticas sueltas que nunca se pueden ver');
   });
 }
 

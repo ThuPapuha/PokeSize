@@ -38,7 +38,7 @@ export class EventosHoenn {
   enEscena(j) {
     if (!this.h.activa(j)) return false;
     const espera = j.historiaEspera;
-    return j.escena?.mapa === j.mapa || Boolean(j.pelea?.historia)
+    return j.escena?.mapa === j.mapa || this.h.cine?.activa(j) === true || Boolean(j.pelea?.historia)
       || (espera?.mapa === j.mapa && espera.hasta > Date.now() && espera.tipo === 'pelea');
   }
 
@@ -60,6 +60,7 @@ export class EventosHoenn {
   bloquea(j, x, y) {
     const h = this.h;
     if (!h.activa(j)) return false;
+    if (h.cine?.libre(j) && h.cine.en(j, x, y)) return false; // ahí empieza una escena: que la pise
     if (this.rescate(j)) {
       if (h.hecho(j, 'bolsa') && !j.pelea && puedePelear(j.equipo)) {
         h.empezarPaso(j, h.pasos.get('rescate'));

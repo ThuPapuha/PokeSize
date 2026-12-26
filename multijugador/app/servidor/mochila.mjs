@@ -8,6 +8,7 @@ import { validarEquipo, calcularStats, curvaDe, sinSalud, puedePelear, MAX_EQUIP
 import { expParaNivel, NIVEL_MAX } from '../publico/crecimiento.js';
 import { puedePisar, casillaDeEnfrente, celda } from '../publico/reglas.js';
 import { movsPorNivel } from './historia.mjs';
+import { CANAS } from './hallazgos.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 
 export const DINERO_INICIAL = 3000;
@@ -167,6 +168,14 @@ export class Mochila {
   }
 
   alSalir(j) { clearTimeout(j.relojAmuleto); this.guardar(j); }
+
+  // Lo que se paga en la historia (la entrada del MUSEO): si no te alcanza, lo que traigas
+  cobrar(j, cuanto) {
+    if (!this.activa(j)) return;
+    j.dinero -= Math.min(cuanto, j.dinero);
+    this.guardar(j);
+    this.enviar(j, '');
+  }
 
   // Lo que se le manda al navegador: [[objeto, cantidad]] y el dinero (null de invitado)
   // y los segundos que le quedan al Amuleto Iris (0 si no está activo)
@@ -376,6 +385,7 @@ export class Mochila {
       return this.enviar(j, `¡Usaste ${nombre}! Los POKéMON salvajes no saldrán en ${j.repelente} pasos.`);
     }
     if (en === AMULETO) return this.usarAmuleto(j, id);
+    if (CANAS[en]) { const no = this.juego.hallazgos?.pescar(j, en); if (no) this.juego.enviar(j, { t: 'aviso', texto: no }); return undefined; }
     if (!esEntero(i, 0, j.equipo.length - 1)) return this.enviar(j, 'Elige a qué POKéMON.');
     const s = j.equipo[i], quien = this.datos.nombreEspecie(s.especie);
     if (MEDICINAS[en]) {

@@ -7,7 +7,7 @@ import { leerTexto } from './rom.mjs';
 
 // Bytes de argumentos de cada comando (los de Esmeralda; Quetzal usa los mismos números).
 // null = comando que cambia de tamaño o que no conocemos: ahí se deja de leer.
-const ARGS = [
+export const ARGS = [
   /* 00 */ 0, 0, 0, 0, 4, 4, 5, 5, 1, 1, 2, 2, 0, 0, 1, 5,
   /* 10 */ 2, 5, 5, 5, 2, 8, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5,
   /* 20 */ 8, 4, 4, 4, 4, 2, 4, 0, 2, 2, 2, 2, 4, 0, 0, 2,
@@ -15,7 +15,7 @@ const ARGS = [
   /* 40 */ 7, 7, 4, 0, 4, 4, 4, 4, 2, 4, 4, 2, 2, 2, 2, 6,
   /* 50 */ 8, 2, 4, 2, 4, 2, 4, 6, 4, 4, 0, 3, null, 0, 0, 0,
   /* 60 */ 2, 2, 2, 6, 2, 3, 0, 4, 0, 0, 0, 0, 0, 0, 2, 4,
-  /* 70 */ 5, 5, 0, 4, 4, 4, 0, 1, 4, 15, 2, 4, 2, 3, 1, 3,
+  /* 70 */ 5, 5, 0, 4, 4, 4, 0, 1, 4, 14, 2, 4, 2, 3, 1, 3,
   /* 80 */ 3, 3, 3, 3, 3, 5, 4, 4, 4, 2, 3, 0, 0, 0, 0, 2,
   /* 90 */ 5, 5, 5, 3, 0, 3, 2, 1, 2, 2, 1, 4, 2, 3, 2, 2,
   /* A0 */ 0, 4, 8, 0, 2, 0, 1, 2, 4, 3, 8, 2, 4, 4, 0, 4,
@@ -41,7 +41,7 @@ const VAR_RESULT = 0x800D;
 // tabla de condiciones de goto_if (<, =, >, <=, >=, !=) contra el resultado de la última comparación (0 <, 1 =, 2 >)
 const CONDICION = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]];
 // tamaño de trainerbattle según su tipo (después de tipo, entrenador y número de objeto): de Esmeralda
-const ENTRENADOR = [8, 12, 12, 4, 12, 8, 16, 12, 16, 8, 8, 8, 8];
+export const LARGO_ENTRENADOR = [8, 12, 12, 4, 12, 8, 16, 12, 16, 8, 8, 8, 8];
 
 const MAX_PASOS = 600;
 const MAX_TEXTOS = 6;
@@ -60,7 +60,7 @@ export function recorrer(rom, ptr, banderas = new Set()) {
   const texto = (p) => { if (rom.esPtr(p) && r.textos.length < MAX_TEXTOS) r.textos.push(p); };
   while (pasos++ < MAX_PASOS && rom.esPtr(pc)) {
     const o = rom.off(pc), op = rom.u8(o);
-    const n = op === OP.TRAINERBATTLE ? 5 + (ENTRENADOR[rom.u8(o + 1)] ?? -1000) : ARGS[op];
+    const n = op === OP.TRAINERBATTLE ? 5 + (LARGO_ENTRENADOR[rom.u8(o + 1)] ?? -1000) : ARGS[op];
     if (n === undefined || n === null || n < 0) break; // comando desconocido: hasta aquí se entiende
     if (r.textos.length >= MAX_TEXTOS) break;
     const sig = pc + 1 + n;
@@ -152,9 +152,10 @@ const ESPECIAL = 0xE000;
 const MAX_LETRAS = 600;
 // argumentos de los códigos de control FC xx (text.c, sControlCodeLengths sin contar FC y el código)
 const LARGO_FC = [0, 1, 1, 1, 3, 1, 1, 0, 1, 0, 0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 1, 0, 0, 0, 0];
-const MARCAS = { 0x01: '{JUGADOR}', 0x06: '{RIVAL}' };
+const MARCAS = { 0x01: '{JUGADOR}', 0x05: '', 0x06: '{RIVAL}' }; // 05: {KUN}, que en español no se lee
 
-export function leerMensaje(rom, ptr) {
+
+export function leerMensaje(rom, ptr, huecos = {}) {
   if (!rom.esPtr(ptr)) return '';
   const o = rom.off(ptr);
   let s = '';
@@ -164,7 +165,7 @@ export function leerMensaje(rom, ptr) {
     if (c === 0xFE) { s += '\n'; continue; }
     if (c === 0xFA) { s += '\r'; continue; }
     if (c === 0xFB) { s += '\f'; continue; }
-    if (c === 0xFD) { s += MARCAS[rom.u8(o + i + 1)] ?? '…'; i++; continue; }
+    if (c === 0xFD) { s += huecos[rom.u8(o + i + 1)] ?? MARCAS[rom.u8(o + i + 1)] ?? '…'; i++; continue; }
     if (c === 0xFC) { i += 1 + (LARGO_FC[rom.u8(o + i + 1)] ?? 0); continue; }
     if (c === 0xF8 || c === 0xF9) { i++; continue; } // iconos de botones y símbolos extra
     const letra = leerTexto(rom, o + i, 1);
