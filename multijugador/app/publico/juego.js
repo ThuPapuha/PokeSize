@@ -1,4 +1,5 @@
 import { Ventanas, escribiendo } from './ventanas.js';
+import { instalarMando, pantallaCompleta, completa } from './movil.js';
 import { barraVentana, el } from './piezas.js';
 import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // Quetzal Online: cliente del navegador.
@@ -158,6 +159,7 @@ const menus = new MenusMMO({
     zoom: (d) => cambiarZoom(d),
     zoomActual: () => estado.zoom,
     pantallaCompleta: () => pantallaCompleta(),
+    completa,
     cambioAjustes: () => {},
     abrirEquipo: () => abrirEquipo(),
     ventanas,
@@ -1692,7 +1694,7 @@ const BOTON_A = new Set(['KeyZ', 'Space']);
 const teclas = new Map();
 let orden = 0;
 
-addEventListener('keydown', (e) => {
+function procesarTecla(e) {
   if (estado.fase !== 'jugando' || document.activeElement === entradaChat) return;
   sonido.activar(); // por si el navegador pausó el audio
   if (escribiendo(e.target) && e.code !== 'Escape') return;
@@ -1786,7 +1788,8 @@ addEventListener('keydown', (e) => {
     if (!teclas.has(e.code)) teclas.set(e.code, ++orden);
     if (DIR_TECLA[e.code] && !e.repeat) toque = DIR_TECLA[e.code];
   }
-});
+}
+addEventListener('keydown', procesarTecla);
 addEventListener('focusin', e => {
   if (escribiendo(e.target)) { teclas.clear(); toque = 0; }
 });
@@ -1801,7 +1804,23 @@ function direccionPulsada() {
   for (const [c, o] of teclas) if (DIR_TECLA[c] && o > mayor) { mayor = o; dir = DIR_TECLA[c]; }
   return dir || toque;
 }
-const corriendo = () => [...teclas.keys()].some((c) => CORRER.has(c));
+const corriendo = () => mando.corre() || [...teclas.keys()].some((c) => CORRER.has(c));
+
+const mando = instalarMando({
+  pulsar(code, repeat) {
+    // El combate navega con WASD. Las demás ventanas y los iniciales usan las flechas.
+    const panel = ventanas.activa === ventanas.foco ? ventanas.foco?.dataset.ventana : null;
+    const enMapa = !estado.dialogo && !estado.opciones && !iniciales.abierta;
+    if (enMapa && panel === 'combate' && ventana.rol === 'jugador') {
+      code = ({ ArrowLeft: 'KeyA', ArrowRight: 'KeyD', ArrowUp: 'KeyW', ArrowDown: 'KeyS' })[code] || code;
+    }
+    if (enMapa && code === 'KeyX' && !['combate', 'mochila', 'tienda'].includes(panel)) code = 'Escape';
+    procesarTecla({ code, repeat, target: null, preventDefault() {} });
+    return code;
+  },
+  soltar(code) { teclas.delete(code); },
+  limpiar() { teclas.clear(); toque = 0; },
+});
 
 function abrirChat() {
   teclas.clear();
@@ -1818,14 +1837,20 @@ function cerrarChat() {
   entradaChat.blur();
 }
 
+function enviarChat() {
+  const texto = limpiarTexto(entradaChat.value, CHAT_MAX);
+  if (texto) enviar({ t: 'chat', texto });
+  cerrarChat();
+}
+// Conserva el foco y el teclado hasta enviar, incluso con un teclado virtual sin Enter.
+$('enviar-chat').addEventListener('pointerdown', e => e.preventDefault());
+$('enviar-chat').addEventListener('click', enviarChat);
 entradaChat.addEventListener('keydown', (e) => {
   e.stopPropagation();
   if (e.isComposing) return;
   if (e.key === 'Enter') {
     e.preventDefault();
-    const texto = limpiarTexto(entradaChat.value, CHAT_MAX);
-    if (texto) enviar({ t: 'chat', texto });
-    cerrarChat();
+    enviarChat();
   } else if (e.key === 'Escape') {
     e.preventDefault();
     cerrarChat();
@@ -2533,6 +2558,8 @@ function ajustar() {
   estado.libre = libre;
   $('pantalla').classList.toggle('vista-isla', panorama);
   if (!cambio && S === estado.S && lienzo.width === W && lienzo.height === H) return;
+  // El mando sustituye a la ayuda de teclado. Reserva solo la cabecera en el celular.
+  $('pantalla').style.setProperty('--combate-tactil', Math.max(160, (caja.height * .98 - 52) * ANCHO / ALTO) + 'px');
   estado.S = S;
   lienzo.width = W;
   lienzo.height = H;
@@ -2555,13 +2582,6 @@ function cambiarZoom(d) {
   if (S === estado.S) { avisar(d > 0 ? 'Ya está lo más cerca posible.' : 'Ya se ve todo lo que hay alrededor.'); return; }
   ajustar();
   avisar(`Ves ${Math.floor(estado.cam.VW / 16)} × ${Math.floor(estado.cam.VH / 16)} casillas (+ y − para cambiarlo)`);
-}
-
-function pantallaCompleta() {
-  if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
-  const pedido = document.documentElement.requestFullscreen?.();
-  if (!pedido) { avisar('Este navegador no deja ponerla en pantalla completa (prueba F11).'); return; }
-  pedido.catch(() => avisar('El navegador no dejó ponerla en pantalla completa (prueba F11).'));
 }
 
 // NPC: su sprite de datos/npcs.png, centrado en su casilla y con los pies abajo (los hay de 16x16 hasta 64x64)
@@ -2993,6 +3013,8 @@ function pintarAnimados(capa, M, cx, cy, ahora) {
 }
 
 function dibujar(ahora) {
+  mando.actualizar(estado.fase === 'jugando', ventana.abierta && ventana.rol === 'jugador'
+    && !ventana.terminada && ventanas.foco === $('combate') && ventanas.activa === ventanas.foco);
   ajustar();
   const S = estado.S;
   const yo = estado.yo;

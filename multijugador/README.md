@@ -2,6 +2,16 @@
 
 La página de PokeSize y su CNAME siguen en la raíz. El servidor, el cliente del juego y las pruebas están en `multijugador/app`. Para que los siguientes cambios entren en los PR, trabaja en esta copia de Git. La carpeta anterior `quetzal-multi/app` conserva los recursos locales y las partidas originales. No hay sincronización automática entre carpetas.
 
+## Jugar desde el celular
+
+Abre la web del servidor privado desde el navegador. Para jugar la historia y guardar el progreso, usa tu cuenta del juego. El modo invitado es para explorar. El mando aparece al entrar al mapa y se redistribuye al girar el teléfono.
+
+- Mantén un dedo sobre la cruceta y deslízalo para girar. Toca **Correr** para activar o desactivar la carrera.
+- **A** permite hablar y confirmar. **B** vuelve o cancela. En combate, elige con la cruceta o toca las opciones. **Especial** cambia la acción especial disponible.
+- Con **Menú** abre el equipo, la mochila, el mapa o los ajustes. Arrastra las ventanas por el título. Toca el mapa para recuperar el control del personaje.
+- **Chat** permite escribir y enviar mensajes. **Retar** desafía al jugador más cercano, a un máximo de cuatro casillas. **Pelea** vuelve a tu combate o muestra uno cercano.
+- Toca **Pantalla** para ampliar y **Salir** para volver al navegador. En equipos que no admiten esta función, puedes seguir jugando en la pestaña. En iPhone también puedes agregar el sitio a Inicio desde el menú Compartir de Safari.
+
 ## Antes de publicar
 
 La rama inicial es `preparacion/quetzal-vps`. El repositorio de destino es público. Publicar esta rama haría públicos el código, los guiones y los dibujos personalizados de `app/arte`. Revisa esos archivos antes de autorizar un push. Para mantenerlos privados usa un repo privado. El instalador funciona desde el commit local incluso si todavía no has publicado la rama.

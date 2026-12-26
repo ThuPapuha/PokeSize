@@ -1,0 +1,170 @@
+/* Consola táctil. El lienzo y las ventanas comparten el mismo espacio libre. */
+body {
+  height: 100dvh;
+  position: relative;
+  background: #151d35;
+}
+body.tactil {
+  --izq: env(safe-area-inset-left, 0px);
+  --der: env(safe-area-inset-right, 0px);
+  --arriba: env(safe-area-inset-top, 0px);
+  --abajo: env(safe-area-inset-bottom, 0px);
+  padding: var(--arriba) var(--der) var(--abajo) var(--izq);
+}
+#pantalla { min-width: 0; }
+#mando {
+  position: absolute; inset: 0; z-index: 60; pointer-events: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  font: 700 14px/1 system-ui, sans-serif; color: #fff;
+}
+#mando button {
+  pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  border: 1px solid #687da4; border-radius: 10px; background: linear-gradient(#354461,#263450);
+  box-shadow: inset 0 1px #ffffff26, 0 3px #0a1021;
+  padding: 0; min-width: 0; min-height: 38px;
+}
+#mando button:active, #mando button.pulsado {
+  box-shadow: inset 0 3px 4px #0006;
+  translate: 0 2px;
+}
+#mando button[aria-pressed=true], #ver-menu[aria-expanded=true] {
+  color: #ffdf67; border-color: #edbc48; background: #2b3b5b;
+}
+#cruceta, .acciones-tactiles, .atajos > button { display: none; }
+#ampliar {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  position: absolute; top: 8px; right: 82px; width: 40px;
+}
+#ampliar[aria-pressed=true] path:first-child, #ampliar:not([aria-pressed=true]) path:last-child,
+#ampliar span { display: none; }
+#aviso-pantalla {
+  position: absolute; z-index: 80; top: calc(54px + env(safe-area-inset-top, 0px));
+  left: 50%; transform: translateX(-50%); width: min(92%,420px);
+  padding: 14px; background: #111b32; border: 2px solid #ffcf50; border-radius: 10px;
+  font: 15px/1.4 system-ui, sans-serif; pointer-events: none;
+}
+.tactil:not(.con-mando) #pantalla { margin-top: 48px; }
+.tactil:not(.con-mando) #ampliar { right: calc(var(--der) + 8px); top: calc(3px + var(--arriba)); width: 120px; }
+.tactil #ampliar span { display: inline; }
+.tactil input, .tactil textarea, .tactil select { font-size: max(var(--t),16px); }
+.tactil button, .tactil label { touch-action: manipulation; }
+.tactil .panel { overscroll-behavior: contain; }
+.tactil .panel button { min-height: 36px; }
+.tactil .pestanas button { padding-inline: 2px; font-size: min(var(--t), 5.5vw); }
+.tactil .panel .celda { min-width: 36px; }
+.tactil #rejilla { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.con-mando {
+  --pad: clamp(122px,min(39vw,19dvh),162px);
+  --alto: calc(var(--pad) + 75px);
+  --raíl: clamp(112px, 19vw, 164px);
+  --boton: clamp(52px, 15vw, 68px);
+}
+.con-mando #pantalla { margin-bottom: var(--alto); }
+.con-mando #mando {
+  inset: auto var(--der) var(--abajo) var(--izq); height: var(--alto);
+  background: linear-gradient(165deg,#2e3c5b,#1e2945 54%,#192440);
+  box-shadow: inset 0 2px #8292b2, inset 0 5px #0e1729;
+}
+.con-mando .atajos {
+  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+  width: min(96%,530px); display: flex; gap: 5px;
+}
+.con-mando .atajos > button, .con-mando #ampliar { display: flex; position: static; align-items: center; justify-content: center; flex: 1; font-size: clamp(12px,3.4vw,15px); }
+.con-mando #ampliar { flex: 1.5; }
+.con-mando #ampliar svg { width: 16px; }
+.con-mando #cruceta {
+  pointer-events: auto; touch-action: none;
+  display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+  position: absolute; bottom: 13px; left: max(4%,calc(50% - 230px));
+  width: var(--pad); height: var(--pad); border-radius: 50%;
+  background: radial-gradient(#151f35 38%,#0c152c66 39%,#0c152c44 68%,transparent 69%);
+}
+#cruceta button {
+  touch-action: none; min-height: 0; font: bold 20px/1 system-ui,sans-serif;
+  background: linear-gradient(#43526e,#303d57); color: #edf4ff; border-radius: 8px;
+}
+#cruceta button.pulsado { color: #ffe885; background: #1b2944; }
+#cruceta [data-dir=Up] { grid-area: 1/2; }
+#cruceta [data-dir=Left] { grid-area: 2/1; }
+#cruceta [data-dir=Right] { grid-area: 2/3; }
+#cruceta [data-dir=Down] { grid-area: 3/2; }
+.con-mando .acciones-tactiles {
+  position: absolute; display: block; bottom: 13px; right: max(4%,calc(50% - 230px));
+  width: calc(var(--boton) * 2 + 12px); height: var(--pad);
+}
+.acciones-tactiles button { position: absolute; }
+#mando :is(#pulsar-a,#pulsar-b) {
+  touch-action: none; width: var(--boton); height: var(--boton); border-radius: 50%;
+  font: 900 24px/1 system-ui,sans-serif; text-shadow: 0 2px #0005;
+  border: 2px solid #0c1325; box-shadow: inset 0 3px #ffffff59, inset 0 -5px #0003, 0 4px #0c1325;
+}
+#mando #pulsar-a { top: 0; right: 0; background: #e84a58; }
+#mando #pulsar-b { top: 18%; left: 0; background: #3979d9; }
+#mando :is(#pulsar-a,#pulsar-b):active { box-shadow: inset 0 4px 5px #0005; }
+#mando :is(#correr,#especial) { bottom: 0; right: 0; width: 80%; border-radius: 20px; }
+.con-mando #hud-equipo, .con-mando .tecla-mmo, .con-mando .ayuda-combate { display: none; }
+.con-mando #menu-mmo {
+  display: none; z-index: 39; inset: auto 6px 6px; max-height: calc(100% - 12px);
+  overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px; gap: 6px; background: #162038f7;
+}
+.con-mando .ver-menu #menu-mmo { display: grid; }
+.con-mando #menu-mmo .boton-mmo {
+  display: flex; align-items: center; gap: 6px; padding: 0 6px; width: 100%; height: 48px;
+  transform: none;
+}
+.con-mando #menu-mmo .icono-mmo { flex: none; width: 32px; height: 32px; margin: 0; }
+.con-mando #menu-mmo .etiqueta-mmo {
+  position: static; transform: none; opacity: 1; background: none; border: 0; padding: 0;
+  box-shadow: none; font: bold 13px/1.2 system-ui,sans-serif; white-space: normal;
+}
+.con-mando #zona-mmo .boton-mmo { width: 42px; height: 42px; }
+.con-mando #zona-mmo .icono-mmo { width: 38px; height: 38px; margin: 0; }
+.con-mando .reto { width: min(94%,380px); }
+.con-mando :is(.reto,.solicitud) button { min-height: 40px; }
+.con-mando #pantalla [data-ventana] { max-width: calc(100% - 8px); }
+.con-mando #pantalla [data-ventana] :is(.plegar-ventana,.x) { min-width: 32px; min-height: 32px; }
+.con-mando .v-historia:not([data-mini]) { max-height: min(32%,145px); }
+.con-mando .panel-mmo:not(.centro):not([data-mini]) { top: auto; bottom: 5px; max-height: calc(100% - 10px); }
+.con-mando .panel-mmo.centro:not([data-mini]) { height: calc(100% - 12px); }
+.con-mando .ventana-combate { overflow: auto; }
+.con-mando .ventana-combate:not([data-mini]):not(:has(.gradas-coliseo)) {
+  width: min(96%, var(--combate-tactil), 720px);
+}
+.con-mando .cuerpo-equipo { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+.con-mando .lista-equipo { flex-direction: row; overflow-x: auto; }
+.con-mando .lista-equipo > * { flex: 0 0 min(88%, calc(150 * var(--p))); }
+#enviar-chat { display: none; }
+.con-mando #chat { left: 6px; width: calc(100% - 96px); height: 44px; }
+.con-mando #chat:not([hidden]) + #enviar-chat {
+  position: absolute; right: 6px; bottom: calc(4 * var(--p)); z-index: 40;
+  display: block; width: 78px; height: 44px; background: #20528d;
+  border: 1px solid #a3c4f0; border-radius: 8px; font: bold 15px system-ui,sans-serif;
+}
+@media (orientation: landscape) {
+  .con-mando {
+    --pad: min(calc(var(--raíl) - 8px), 40dvh);
+    --boton: min(calc(var(--raíl) * .43), 16dvh);
+  }
+  .con-mando #pantalla { margin: 0 var(--raíl); }
+  .con-mando #mando { inset: var(--arriba) var(--der) var(--abajo) var(--izq); height: auto; background: none; box-shadow: none; }
+  .con-mando .atajos { display: contents; }
+  .con-mando .atajos > button, .con-mando #ampliar {
+    position: absolute; width: calc(var(--raíl) - 18px); height: min(12dvh,46px); font-size: 14px;
+  }
+  .con-mando #ver-menu { left: 9px; top: 4%; }
+  .con-mando [data-codigo=KeyT] { left: 9px; top: 20%; }
+  .con-mando [data-codigo=KeyR] { left: 9px; bottom: 5%; }
+  .con-mando #ampliar { right: 9px; top: 4%; }
+  .con-mando [data-codigo=KeyV] { right: 9px; top: 20%; }
+  .con-mando #cruceta { left: calc((var(--raíl) - var(--pad)) / 2); bottom: 22%; }
+  .con-mando .acciones-tactiles { right: 4px; width: calc(var(--raíl) - 8px); height: 54%; bottom: 6%; }
+  #mando #pulsar-b { top: 21%; }
+  #mando :is(#correr,#especial) { right: 5%; width: 90%; }
+}
+@media (max-width: 365px) and (orientation: portrait) {
+  .con-mando #ampliar svg { display: none; }
+  .con-mando #ampliar { flex: 1.25; }
+}
+.con-mando:is(.con-teclado,:has(#chat:focus)) #mando { display: none; }
+.con-mando:is(.con-teclado,:has(#chat:focus)) #pantalla { margin: 0; }

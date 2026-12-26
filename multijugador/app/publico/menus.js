@@ -442,7 +442,7 @@ export class MenusMMO {
       { id: 'marco', nombre: 'Marco', valor: () => `TIPO ${a.marco() + 1}`, cambiar: (d) => a.cambiarMarco(d) },
       { id: 'nombres', nombre: 'Nombres', ...siNo(() => this.ajustes.nombres, () => this.cambiarNombres()) },
       { id: 'vista', nombre: 'Vista (+ / −)', valor: () => { const z = a.zoomActual?.() ?? 0; return z > 0 ? `+${z}` : String(z); }, cambiar: (d) => a.zoom(d) },
-      { id: 'completa', nombre: 'Pantalla (F)', siNo: true, textos: ['COMPLETA', 'VENTANA'], valor: () => Boolean(document.fullscreenElement), cambiar: () => a.pantallaCompleta(), poner: (v) => { if (v !== Boolean(document.fullscreenElement)) a.pantallaCompleta(); } },
+      { id: 'completa', nombre: 'Pantalla (F)', siNo: true, textos: ['COMPLETA', 'VENTANA'], valor: a.completa, cambiar: () => a.pantallaCompleta(), poner: (v) => { if (v !== a.completa()) a.pantallaCompleta(); } },
     ];
   }
 
@@ -476,6 +476,15 @@ export class MenusMMO {
       this.pintarOpciones();
     });
     const ayuda = el('div', 'controles');
+    if (document.body.classList.contains('con-mando')) {
+      for (const [tecla, para] of [
+        ['Cruceta', 'Mantén y desliza para caminar o elegir'], ['A', 'Hablar y aceptar'], ['B', 'Volver o cancelar'],
+        ['Correr', 'Activar o desactivar la carrera'], ['Menú', 'Abrir equipo, mochila y otras ventanas'],
+        ['Chat', 'Escribir un mensaje'], ['Retar', 'Desafiar al jugador más cercano'],
+        ['Pelea', 'Ver una pelea cercana o volver a la tuya'], ['Especial', 'Cambiar la acción especial en combate'],
+        ['Pantalla', 'Entrar en pantalla completa'], ['Salir', 'Volver a la vista del navegador'],
+      ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));
+    }
     for (const [tecla, para] of [
       ['WASD', 'Caminar con ventanas abiertas'], ['Flechas', 'Moverse o elegir en la ventana activa'], ['Shift / X', 'Correr'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
       ['E', 'Tu equipo'], ...CON_TECLA.filter((b) => b !== BOTON_ADMIN || this.esAdmin).map((b) => [b.letra, b.nombre]), ['R', 'Retar a quien tienes enfrente'], ['V', 'Mirar una pelea'],

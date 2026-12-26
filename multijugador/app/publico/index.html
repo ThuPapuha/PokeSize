@@ -2,9 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#151d35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Quetzal Online</title>
   <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="movil.css">
 </head>
 <body>
   <main id="pantalla">
@@ -88,7 +92,8 @@
     </form>
 
 
-    <input id="chat" maxlength="120" autocomplete="off" placeholder="Escribe y pulsa Enter (Esc para cancelar)" hidden>
+    <input id="chat" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Escribe un mensaje" aria-label="Chat" hidden>
+    <button type="button" id="enviar-chat">Enviar</button>
     <section id="regiones" class="panel panel-regiones" aria-label="Elige tu región" hidden>
       <div class="columna">
         <h1>¿Dónde empiezas?</h1>
@@ -107,6 +112,34 @@
     <section id="panel-mmo" class="panel-mmo ventana" aria-label="Menú abierto" hidden></section>
     <div id="solicitud" class="solicitud" role="alertdialog" hidden></div>
   </main>
+  <aside id="mando" aria-label="Controles del juego">
+    <div class="atajos">
+      <button id="ver-menu" aria-controls="menu-mmo" aria-expanded="false">Menú</button>
+      <button data-codigo="KeyT">Chat</button>
+      <button data-codigo="KeyR">Retar</button>
+      <button data-codigo="KeyV">Pelea</button>
+      <button id="ampliar" aria-label="Entrar en pantalla completa" title="Entrar en pantalla completa">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+          <path d="M9 3V9H3 M21 9H15V3 M15 21V15H21 M3 15H9V21"/>
+        </svg>
+        <span>Pantalla</span>
+      </button>
+    </div>
+    <div id="cruceta" role="group" aria-label="Dirección">
+      <button data-dir="Up" aria-label="Arriba">▲</button>
+      <button data-dir="Left" aria-label="Izquierda">◀</button>
+      <button data-dir="Right" aria-label="Derecha">▶</button>
+      <button data-dir="Down" aria-label="Abajo">▼</button>
+    </div>
+    <div class="acciones-tactiles">
+      <button id="pulsar-b" data-codigo="KeyX" aria-label="B · Volver o cancelar">B</button>
+      <button id="pulsar-a" data-codigo="KeyZ" aria-label="A · Hablar o aceptar">A</button>
+      <button id="correr" aria-pressed="false">Correr</button>
+      <button id="especial" data-codigo="KeyE" hidden>Especial</button>
+    </div>
+  </aside>
+  <div id="aviso-pantalla" role="status" hidden></div>
   <script type="module" src="juego.js"></script>
 </body>
 </html>
