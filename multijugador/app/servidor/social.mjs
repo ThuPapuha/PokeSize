@@ -55,7 +55,8 @@ export class Social {
       case 'trato_responder': return this.responderTrato(j, m);
       case 'trato_ofrecer': return this.ofrecer(j, m);
       case 'trato_confirmar': return this.confirmar(j);
-      case 'trato_cancelar': return this.cancelarTrato(j.trato, `${j.nombre} canceló el intercambio.`);
+      case 'trato_cancelar': return this.cancelarTrato(m.id == null ? j.trato :
+        [...this.tratos].find(t => t.a === j && t.b.id === m.id && t.estado === 'pedido'), `${j.nombre} canceló el intercambio.`);
       default: return undefined;
     }
   }
@@ -237,12 +238,16 @@ export class Social {
     if (this.juego.enHistoria(j) !== this.juego.enHistoria(o)) {
       return this.juego.error(j, 'trato', 'Los equipos de la historia solo se cambian con otros jugadores con cuenta (y los de invitado entre invitados).');
     }
+    if ([j,o].some(x => this.juego.enHistoria(x) && !this.juego.mercado.abierto(x))) {
+      return this.juego.error(j,'trato','Ambos necesitan la primera medalla para intercambiar.');
+    }
     const ahora = Date.now();
     for (const t of [...this.tratos]) {
       if (t.estado === 'pedido' && t.hasta < ahora) this.tratos.delete(t);
       else if (t.estado === 'pedido' && t.a === j) return this.juego.error(j, 'trato', 'Ya pediste un intercambio; espera la respuesta.');
     }
     this.tratos.add({ a: j, b: o, estado: 'pedido', hasta: ahora + TIEMPO_PEDIDO, oferta: [null, null], ok: [false, false] });
+    this.juego.enviar(j, { t:'pendiente', tipo:'trato', id:o.id, nombre:o.nombre, ms:TIEMPO_PEDIDO });
     this.juego.enviar(o, { t: 'trato_pide', id: j.id, nombre: j.nombre });
     this.juego.enviar(j, { t: 'aviso', texto: `Le pediste un intercambio a ${o.nombre}...` });
     return undefined;
@@ -254,6 +259,7 @@ export class Social {
       if (t) this.tratos.delete(t);
       return this.juego.error(j, 'trato', 'Esa solicitud de intercambio ya no está.');
     }
+    this.finPedido(t);
     if (m.si !== true) {
       this.tratos.delete(t);
       this.juego.enviar(t.a, { t: 'aviso', texto: `${j.nombre} no quiso intercambiar.` });
@@ -336,11 +342,16 @@ export class Social {
     if (t.b.trato === t) t.b.trato = null;
   }
 
+  finPedido(t) {
+    this.juego.enviar(t.a,{ t:'pendiente',tipo:'trato',id:t.b.id,fin:true });
+    this.juego.enviar(t.b,{ t:'trato_retirado',id:t.a.id });
+  }
+
   cancelarTrato(t, texto) {
     if (!t || !this.tratos.has(t)) return;
     const abierto = t.estado === 'abierto';
     this.cerrarTrato(t);
-    if (!abierto) return;
+    if (!abierto) return this.finPedido(t);
     for (const j of [t.a, t.b]) {
       if (this.juego.jugadores.get(j.id) !== j) continue;
       this.juego.enviar(j, { t: 'trato', estado: 'cerrado', texto, ofertas: [null, null], ok: [false, false] });

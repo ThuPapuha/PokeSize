@@ -48,7 +48,7 @@ export function limpiarMercado(m) {
   });
   const r = {
     abierto: m.abierto === true, activo: m.activo === true, medallas: entero(m.medallas, 0, 99) ? m.medallas : 0,
-    necesita: entero(m.necesita, 1, 8) ? m.necesita : 3, limite: entero(m.limite, 1, 99) ? m.limite : 6,
+    necesita: entero(m.necesita, 1, 8) ? m.necesita : 1, limite: entero(m.limite, 1, 99) ? m.limite : 6,
     ofertas: (Array.isArray(m.ofertas) ? m.ofertas : []).slice(0, 1000).map((o) => ({
       id: typeof o?.id === 'string' ? o.id.slice(0, 16) : '', nombre: texto(o?.nombre, 20) || '?', fecha: Number.isFinite(o?.fecha) ? o.fecha : 0,
       da: lado(o?.da, false), pide: lado(o?.pide, true), mia: o?.mia === true,

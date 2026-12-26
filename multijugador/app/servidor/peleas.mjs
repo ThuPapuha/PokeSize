@@ -5,6 +5,7 @@
 import { Batalla } from './combate/motor.mjs';
 import { Azar, validarEquipo, revisarMovimientos, equipoInicial, salvaje, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { esHierba, probEncuentro } from '../publico/reglas.js';
+import { BatallaDoble } from './combate/dobles.mjs';
 import { trucosDe } from './trucos.mjs';
 
 export const MAX_ESPECTADORES = 8;
@@ -25,6 +26,10 @@ export function limpiarAccion(a) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
   if (!['mov', 'cambio', 'huir', 'rendirse', 'objeto'].includes(a.tipo)) return null;
   const r = { tipo: a.tipo };
+  if (a.tipo === 'mov' && a.objetivo !== undefined) {
+    if (!esEntero(a.objetivo,0,1)) return null;
+    r.objetivo = a.objetivo;
+  }
   if (a.tipo === 'mov' || a.tipo === 'cambio') {
     if (!esEntero(a.i, -1, 5)) return null;
     r.i = a.i;
@@ -95,6 +100,11 @@ export class Peleas {
       case 'espectar': return this.espectar(j, m);
       case 'dejar': return this.dejarDeMirar(j, true);
       case 'retar': return this.retar(j, m);
+      case 'reto_cancelar': {
+        const r = this.retos.get(`${m.id}:${j.id}`);
+        if (r?.de === j) this.retirar(r);
+        return;
+      }
       case 'responder': return this.responder(j, m);
       default: return this.juego.error(j, 'tipo_desconocido', 'No conozco ese mensaje.');
     }
@@ -221,6 +231,12 @@ export class Peleas {
 
   // ------------------------------------------------------------ retos entre jugadores
 
+  retirar(r) {
+    this.retos.delete(`${r.a.id}:${r.de.id}`);
+    this.juego.enviar(r.de, { t:'pendiente', tipo:'reto', id:r.a.id, fin:true });
+    this.juego.enviar(r.a, { t:'reto_retirado', id:r.de.id });
+  }
+
   retar(j, m) {
     const o = this.juego.jugadores.get(m.id);
     if (j.pelea) return this.juego.error(j, 'peleando', 'Ya estás peleando.');
@@ -231,20 +247,28 @@ export class Peleas {
     if (o.mapa !== j.mapa) return this.juego.error(j, 'reto_malo', `${o.nombre} no está aquí.`);
     const ahora = Date.now();
     for (const [k, r] of this.retos) if (r.hasta < ahora) this.retos.delete(k);
-    this.retos.set(`${o.id}:${j.id}`, { de: j, a: o, hasta: ahora + TIEMPO_RETO });
-    this.juego.enviar(o, { t: 'reto', id: j.id, nombre: j.nombre });
+    const doble = m.doble === true;
+    if (doble && Math.min(j.equipo.length,o.equipo.length) < 2) return this.juego.error(j,'reto_malo','El combate doble requiere dos Pokémon por jugador.');
+    for (const r of this.retos.values()) if (r.de === j || r.a === o) {
+      return this.juego.error(j,'reto_ocupado','Hay un reto pendiente. Espera la respuesta o cancélalo.');
+    }
+    this.retos.set(`${o.id}:${j.id}`, { de: j, a: o, doble, hasta: ahora + TIEMPO_RETO });
+    this.juego.enviar(j, { t:'pendiente', tipo:'reto', id:o.id, nombre:o.nombre, ms:TIEMPO_RETO });
+    this.juego.enviar(o, { t: 'reto', id: j.id, nombre: j.nombre, doble });
     this.juego.enviar(j, { t: 'aviso', texto: `Retaste a ${o.nombre}. Esperando respuesta...` });
   }
 
   responder(j, m) {
     if (!esEntero(m.id, 1, 2 ** 31)) return this.juego.error(j, 'reto_malo', 'Respuesta inválida.');
     const clave = `${j.id}:${m.id}`, r = this.retos.get(clave);
-    this.retos.delete(clave);
+    if (r) this.retirar(r);
     if (!r || r.hasta < Date.now() || this.juego.jugadores.get(r.de.id) !== r.de) return this.juego.error(j, 'reto_vencido', 'Ese reto ya no está.');
     if (m.si !== true) { this.juego.enviar(r.de, { t: 'aviso', texto: `${j.nombre} no aceptó tu reto.` }); return; }
     if (j.pelea || r.de.pelea) return this.juego.error(j, 'reto_ocupado', 'Alguno de los dos ya está peleando.');
     if (!j.equipo.length || !r.de.equipo.length) return this.juego.error(j, 'reto_malo', 'Los dos necesitan al menos un Pokémon.');
-    const b = new Batalla({
+    if (r.doble && Math.min(j.equipo.length,r.de.equipo.length) < 2) return this.juego.error(j,'reto_malo','Necesitan dos Pokémon por lado.');
+    const Motor = r.doble ? BatallaDoble : Batalla;
+    const b = new Motor({
       datos: this.datos, tipo: 'jugadores',
       lados: [ // como nuevos
         { nombre: r.de.nombre, equipo: sinSalud(r.de.equipo), ...this.trucos(r.de) },
@@ -270,7 +294,7 @@ export class Peleas {
       this.dejarDeMirar(j, false);
       if (j.trato) this.juego.social?.cancelarTrato(j.trato, `${j.nombre} entró a una pelea.`);
       j.pelea = pelea;
-      for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retos.delete(k);
+      for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retirar(r);
       this.juego.enviar(j, { t: 'combate', pelea: pelea.id, rol: 'jugador', caminar: !pelea.torneo, lado, tipo, estilo: pelea.estilo ?? null, npc: pelea.npc ?? null, nombres, estado: b.estado(), eventos, pide: b.peticion(lado), ...(pelea.torneo ? { torneo: pelea.torneo } : {}) });
       this.juego.difundir({ t: 'peleando', id: j.id, pelea: pelea.id });
     });
@@ -293,6 +317,7 @@ export class Peleas {
       return this.cerrar(pelea, 'error');
     }
     if (r.error) return this.juego.enviar(j, { t: 'combate_error', texto: r.error, pide: pelea.b.peticion(lado) });
+    if (r.siguiente) return this.juego.enviar(j,{ t:'combate_pide', pelea:pelea.id, pide:pelea.b.peticion(lado) });
     if (!r.eventos) return this.juego.enviar(j, { t: 'combate_espera', texto: 'Esperando al rival...' });
     this.difundir(pelea, r.eventos);
   }
@@ -322,7 +347,8 @@ export class Peleas {
   tiempoAgotado(pelea) {
     if (this.lista.get(pelea.id) !== pelea) return;
     const b = pelea.b;
-    for (const lado of [...b.espera]) {
+    // En dobles aún puede faltar una segunda orden de este entrenador.
+    for (const lado of [...b.espera]) for (let puesto = 0; puesto < 2 && b.espera.includes(lado); puesto++) {
       const a = accionPorDefecto(b, lado);
       let r;
       try { r = a ? b.elegir(lado, a) : { error: 'nada' }; } catch { r = { error: 'excepción' }; }
@@ -336,6 +362,7 @@ export class Peleas {
         const aviso = { e: 'txt', t: `Se acabó el tiempo: se eligió solo por ${b.lados[lado].nombre}.` };
         return this.difundir(pelea, [aviso, ...r.eventos]);
       }
+      if (!r.siguiente) break;
     }
   }
 
@@ -439,7 +466,7 @@ export class Peleas {
 
   alSalir(j) {
     this.dejarDeMirar(j, false);
-    for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retos.delete(k);
+    for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retirar(r);
     const pelea = j.pelea;
     if (!pelea) return;
     const b = pelea.b, lado = pelea.jugadores.indexOf(j);

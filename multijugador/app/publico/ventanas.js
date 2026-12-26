@@ -82,6 +82,7 @@ export class Ventanas {
   }
 
   plegar(v, mini = !v.hasAttribute('data-mini')) {
+    if (mini && v.hasAttribute('data-en-juego')) return;
     if (!mini) v.removeAttribute('data-apartada');
     v.toggleAttribute('data-mini', mini);
     const boton = v.querySelector('.plegar-ventana');

@@ -470,6 +470,7 @@ export class EditorEquipo {
       const desde = expParaNivel(curva, s.nivel), hasta = expParaNivel(curva, s.nivel + 1);
       exp.append(barra('barra-exp', (s.exp - desde) / Math.max(1, hasta - desde)), el('span', 'suave', `Faltan ${Math.max(0, hasta - s.exp)} para el nivel ${s.nivel + 1}`));
     } else exp.append(el('span', 'suave', 'Nivel máximo'));
+    exp.prepend(el('span', null, s.exp.toLocaleString('es-MX') + ' XP'));
     fila('Exp.', exp);
     // naturaleza
     if (libre) {

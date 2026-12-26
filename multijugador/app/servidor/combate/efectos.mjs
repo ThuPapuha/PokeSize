@@ -93,7 +93,7 @@ function forzarCambio(b, p, r) {
     b.terminar(null, 'huida');
     return true;
   }
-  const opciones = lr.equipo.map((x, i) => (x.ps > 0 && i !== lr.activo ? i : -1)).filter((i) => i >= 0);
+  const opciones = lr.equipo.map((x, i) => (x.ps > 0 && i !== lr.activo && !lr.puestos?.includes(i) ? i : -1)).filter((i) => i >= 0);
   if (!opciones.length) return fallo(b);
   b.salir(r);
   b.ev.push({ e: 'sale', l: lr.i });

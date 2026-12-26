@@ -117,6 +117,7 @@ function pokemonDe(p) {
   if (!entero(p.sp, 1, 4095) || !entero(p.ps, 0, 99999) || !entero(p.max, 1, 99999)) return null;
   return {
     n: texto(p.n, 24) || '???', sp: p.sp, nv: entero(p.nv, 1, 100) ? p.nv : 1, ps: p.ps, max: p.max,
+    genero: ['♀','♂'].includes(p.genero) ? p.genero : '', xp:p.xp, inicioXp:p.inicioXp, siguienteXp:p.siguienteXp,
     est: de(ICONO_ESTADO, p.est) !== undefined ? p.est : null,
     tipos: Array.isArray(p.tipos) ? p.tipos.filter((t) => entero(t, 0, 18)).slice(0, 3) : [],
     tera: entero(p.tera, 0, 18) ? p.tera : null, dmax: p.dmax === true, gmax: p.gmax === true, mega: p.mega === true,
@@ -167,7 +168,7 @@ export class VentanaCombate {
   //   (el chico, la chica, Potter); los demás usan el del chico
   // graficoNpc(s): el graphicsId de la ROM del sprite s de un NPC (para el dibujo de frente de quien te reta)
   // personajeDe(nombre): el personaje del jugador con ese nombre (para verlo de frente si te reta otro jugador)
-  constructor({ raiz, enviar, sonido, alCerrar, alApartar, espalda = null, graficoNpc = null, personajeDe = null }) {
+  constructor({ raiz, enviar, sonido, alCerrar, espalda = null, graficoNpc = null, personajeDe = null }) {
     this.raiz = raiz;
     this.espalda = espalda;
     this.graficoNpc = graficoNpc;
@@ -175,7 +176,6 @@ export class VentanaCombate {
     this.enviar = enviar;
     this.sonido = sonido;
     this.alCerrar = alCerrar;
-    this.alApartar = alApartar;
     this.pelea = 0;
     this.fuente = new Fuente();
     this.anim = new Animador({ sonido, posicion: (p) => this.centroMon(p) });
@@ -214,11 +214,11 @@ export class VentanaCombate {
     this.botonSalir = el('button', 'salir', 'Dejar de mirar (Esc)');
     this.botonSalir.type = 'button';
     this.botonSalir.addEventListener('click', () => {
-      if (this.rol === 'jugador' && !this.terminada) this.alApartar?.();
-      else this.salir();
+      if (this.rol !== 'jugador' || this.terminada) this.salir();
     });
     const cabeza = el('div', 'cabeza');
-    cabeza.append(this.titulo, botonPlegar('Pelea'), this.botonSalir);
+    this.plegar = botonPlegar('Pelea');
+    cabeza.append(this.titulo, this.plegar, this.botonSalir);
     this.lienzo = el('canvas', 'pantalla-combate');
     this.lienzo.width = ANCHO;
     this.lienzo.height = ALTO;
@@ -271,7 +271,10 @@ export class VentanaCombate {
     this.enTorneo = Boolean(m.torneo);
     this.ultimo = false;
     this.raiz.classList.remove('ultimo-pk');
-    this.usaGba = Boolean(this.gba);
+    this.doble = m.estado?.doble === true;
+    this.parejas = [[],[]];
+    this.impulso = null;
+    this.usaGba = !this.doble && Boolean(this.gba);
     this.rol = m.rol === 'jugador' ? 'jugador' : 'espectador';
     this.lado = m.lado === 1 ? 1 : 0;
     this.tipo = ['jugadores', 'entrenador'].includes(m.tipo) ? m.tipo : 'salvaje';
@@ -302,16 +305,22 @@ export class VentanaCombate {
     const mira = this.rol === 'espectador';
     this.botonSalir.className = mira ? 'salir' : 'x';
     this.botonSalir.textContent = mira ? 'Dejar de mirar (Esc)' : '×';
-    this.botonSalir.title = mira ? 'Dejar de mirar' : 'Cerrar la ventana sin abandonar la pelea (V para volver)';
+    this.botonSalir.title = mira ? 'Dejar de mirar' : 'Cerrar';
     this.botonSalir.setAttribute('aria-label', this.botonSalir.title);
-    this.botonSalir.hidden = !mira && !this.alApartar;
+    this.plegar.hidden = !mira;
+    this.raiz.toggleAttribute('data-en-juego', !mira);
+    this.botonSalir.hidden = !mira;
     this.ayuda.hidden = this.rol !== 'jugador';
     this.raiz.hidden = false;
     const eventos = Array.isArray(m.eventos) ? m.eventos : [];
+    if (this.doble) {
+      this.titulo.textContent = 'Dobles · ' + nombres[0] + ' vs. ' + nombres[1];
+      this.sincronizar(m.estado);
+    }
     // al empezar tu pelea, tu personaje de espaldas entra desde la derecha y lanza tu primera Poké Ball
     let quien = 'chico';
     try { const p = this.espalda?.(); if (typeof p === 'string' && p) quien = p; } catch { /* el chico */ }
-    this.entrenador = this.rol === 'jugador' && eventos.some((e) => e?.e === 'entra' && e.l === this.lado)
+    this.entrenador = !this.doble && this.rol === 'jugador' && eventos.some((e) => e?.e === 'entra' && e.l === this.lado)
       ? { quien, k: 0, lanza: null } : null;
     // el entrenador que te reta: entra de frente desde la izquierda y se va por la derecha cuando saca a su Pokémon
     // (contra otro jugador, solo si su personaje tiene dibujo de frente: rivales.json porPersonaje)
@@ -319,7 +328,7 @@ export class VentanaCombate {
     try { g = m.npc && entero(m.npc.s, 0, 4095) ? this.graficoNpc?.(m.npc.s) ?? null : null; } catch { /* sin sprite */ }
     if (this.tipo === 'jugadores') try { personaje = this.personajeDe?.(nombres[1 - this.lado]) ?? null; } catch { /* sin dibujo */ }
     const conFoto = this.tipo === 'entrenador' || (this.tipo === 'jugadores' && tieneFoto(this.rivales?.info, personaje));
-    this.entrenadorRival = conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
+    this.entrenadorRival = !this.doble && conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
       ? { foto: m.npc?.foto, g: entero(g, 0, 65535) ? g : null, personaje: this.tipo === 'jugadores' ? personaje : null, nombre: nombres[1 - this.lado] ?? '', k: 0, sale: null } : null;
     if (eventos.length) this.cola.push(...eventos.slice(0, 500), { e: '_estado', estado: m.estado });
     else {
@@ -436,11 +445,13 @@ export class VentanaCombate {
   eventos(m) {
     if (m.pelea !== this.pelea || !Array.isArray(m.eventos)) return;
     this.esperandoTexto = '';
+    if (this.doble) { this.menu = null; this.pide = null; }
     this.cola.push(...m.eventos.slice(0, 500), { e: '_estado', estado: m.estado });
   }
 
   pedir(m) {
     if (m.pelea !== this.pelea || !m.pide) return;
+    this.esperandoTexto = '';
     this.pide = m.pide;
   }
 
@@ -457,6 +468,8 @@ export class VentanaCombate {
     if (m.pelea !== this.pelea) return;
     if (m.motivo === 'dejar') { this.cerrar(); return; }
     this.terminada = m;
+    this.raiz.removeAttribute('data-en-juego');
+    this.plegar.hidden = false;
     this.botonSalir.hidden = false;
     this.botonSalir.className = 'salir';
     this.botonSalir.title = this.botonSalir.textContent = 'Cerrar';
@@ -496,6 +509,7 @@ export class VentanaCombate {
     if (!e || !Array.isArray(e.lados)) return;
     e.lados.slice(0, 2).forEach((l, i) => {
       const v = this.vista[this.pantallaDe(i)];
+      if (this.doble) this.parejas[this.pantallaDe(i)] = l.pareja.map(pokemonDe);
       const p = pokemonDe(l.activo);
       if (p && !(v.oculto && p.ps === 0)) {
         if (!v.p || v.p.sp !== p.sp) v.ps = p.ps;
@@ -565,6 +579,15 @@ export class VentanaCombate {
 
   aplicar(ev) {
     const vistaDe = (l) => (entero(l, 0, 1) ? this.vista[this.pantallaDe(l)] : null);
+    if (this.doble) {
+      if (ev.e === 'parejas') { this.sincronizar(ev.estado); return; }
+      if (ev.e === 'usa') {
+        this.impulso = { pant:this.pantallaDe(ev.l), puesto:ev.puesto };
+        this.espera = 24;
+        this.sonido.efecto('seleccion');
+      }
+      if (!['txt','fin','_estado'].includes(ev.e)) return;
+    }
     switch (ev.e) {
       case 'txt': {
         const t = texto(ev.t);
@@ -839,7 +862,9 @@ export class VentanaCombate {
     const g = this.g;
     g.imageSmoothingEnabled = false;
     if (!this.listo) { g.fillStyle = '#000'; g.fillRect(0, 0, ANCHO, ALTO); return; }
-    if (this.usaGba) {
+    if (this.doble) {
+      this.pintarDobles(g);
+    } else if (this.usaGba) {
       this.gba.pintar(g); // el clima se ve con su animación al empezar y al final de cada turno, como en el juego
     } else {
       this.pintarFondo(g);
@@ -851,7 +876,7 @@ export class VentanaCombate {
     this.pintarBola(g);
     this.pintarBrillos(g);
     // durante las animaciones el juego esconde las cajas de PS
-    if (!this.usaGba || this.gba.cajasVisibles) {
+    if (!this.doble && (!this.usaGba || this.gba.cajasVisibles)) {
       this.pintarCaja(g, 0);
       this.pintarCaja(g, 1);
     }
@@ -966,13 +991,54 @@ export class VentanaCombate {
     g.restore();
   }
 
+  pintarDobles(g) {
+    g.drawImage(this.img.fondos,0,this.terreno*160,240,160,0,0,240,160);
+    if (this.menu?.modo !== 'movs' && this.parejas[1].length) {
+      g.fillStyle = '#10243e'; g.fillRect(0,50,240,13);
+      const xp = this.parejas[1].map((p,k) => (k+1)+'  XP '+p.xp+' · '+p.ps+'/'+p.max+' PS').join('    ');
+      this.fuente.escribir(g,xp,120,49,{ fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
+    }
+    for (const [pant, pareja] of this.parejas.entries()) pareja.forEach((p,k) => {
+      if (!p?.ps) return;
+      const x = pant ? 132 : 4, y = (pant ? 65 : 3) + k*23;
+      const elegido = pant ? this.menu?.pide?.puesto === k : this.menu?.modo === 'objetivo' && this.menu.cursor === k;
+      g.fillStyle = elegido ? '#f29831' : '#284656'; g.fillRect(x,y,104,22);
+      g.fillStyle = elegido ? '#fff2bc' : '#f9ffe7'; g.fillRect(x+2,y+2,100,18);
+      const opts = { fuente:'pequena', colores:this.colores.menu };
+      const nombre = p.n.replace(/[♀♂]$/, '').slice(0,10);
+      this.fuente.escribir(g, (k+1)+' '+nombre,x+4,y,opts);
+      this.pintarGenero(g,p.genero,x+68,y+4);
+      this.fuente.escribir(g,NV+p.nv,x+100,y,{...opts,alinear:'derecha'});
+      g.fillStyle = '#3a4852'; g.fillRect(x+4,y+14,95,4);
+      g.fillStyle = p.ps*4<=p.max ? '#ee5750' : p.ps*2<=p.max ? '#e5b13b' : '#36bf75';
+      g.fillRect(x+4,y+14,Math.ceil(95*p.ps/p.max),4);
+      const s = spriteDe(p.sp,p.shiny);
+      if (!s.listo) return;
+      const ataca = this.impulso?.pant === pant && this.impulso.puesto === k;
+      const dx = ataca ? Math.round(10*Math.sin(this.espera*Math.PI/24))*(pant ? 1 : -1) : 0;
+      g.drawImage(s.marcos[pant],(pant?4:119)+55*k+dx,(pant?61:0)+k*3,50,50);
+    });
+  }
+
+  pintarGenero(g, sexo, x, y) {
+    if (!sexo) return;
+    const filas = sexo === '♀' ? ['01110','10001','10001','01110','00100','01110','00100']
+      : ['000111','000011','000101','011000','100100','100100','011000'];
+    g.fillStyle = sexo === '♀' ? '#d82456' : '#1768ba';
+    filas.forEach((fila,j) => [...fila].forEach((bit,k) => { if (bit === '1') g.fillRect(x+k,y+j,1,1); }));
+  }
+
   pintarCaja(g, i) {
     const v = this.vista[i];
     const p = v.oculto ? null : v.p;
     if (!p) return;
     const c = CAJA[i], ps = this.img.ps, F = this.fuente, oscuro = this.colores.menu;
     g.drawImage(ps, 0, c.fy, 128, c.h, c.x, c.y, 128, c.h);
-    F.escribir(g, p.n, c.x + c.nombre, c.y + 3, { fuente: 'pequena', colores: oscuro });
+    let nombre = p.n.replace(/[♀♂]$/, '');
+    const espacio = c.nivel - c.nombre - (p.genero ? 9 : 0) - (p.mega || p.dmax || p.tera !== null ? 14 : 0);
+    while (nombre.length && F.ancho(nombre, 'pequena') > espacio) nombre = nombre.slice(0,-1);
+    F.escribir(g, nombre, c.x + c.nombre, c.y + 3, { fuente: 'pequena', colores: oscuro });
+    this.pintarGenero(g, p.genero, c.x + c.nombre + espacio + 1, c.y + 7);
     const nv = String(p.nv);
     const xNv = c.x + c.nivel + 5 * (3 - nv.length);
     F.escribir(g, NV + nv, xNv, c.y + 3, { fuente: 'pequena', colores: oscuro });
@@ -994,6 +1060,13 @@ export class VentanaCombate {
       g.drawImage(ps, 16 + col * 16, 96, 8, 8, bx + 16 + t * 8, by, 8, 8);
       if (k) g.drawImage(ps, 24 + col * 16, 96, k, 8, bx + 16 + t * 8, by, k, 8);
     }
+    if (i === 1 && Number.isFinite(p.xp)) {
+      const fr = p.siguienteXp ? (p.xp - p.inicioXp) / Math.max(1,p.siguienteXp-p.inicioXp) : 1;
+      g.fillStyle = '#10243e'; g.fillRect(0,0,112,13);
+      g.fillStyle = '#334f64'; g.fillRect(61,4,46,5);
+      g.fillStyle = '#42caff'; g.fillRect(61,4,Math.round(46*limitar(fr,0,1)),5);
+      F.escribir(g, 'XP '+p.xp, 4, -1, { fuente:'pequena', colores:this.colores.mensaje });
+    }
     if (i === 1) F.escribir(g, `${Math.ceil(v.ps)}/${p.max}`, bx + 64, c.y + 20, { fuente: 'pequena', colores: oscuro, alinear: 'derecha' });
   }
 
@@ -1003,7 +1076,7 @@ export class VentanaCombate {
 
   pintarTexto(g) {
     const F = this.fuente, modo = this.menu?.modo;
-    if (modo === 'accion' || modo === 'confirmar') return this.pintarAccion(g);
+    if (modo === 'accion' || modo === 'confirmar' || modo === 'objetivo') return this.pintarAccion(g);
     if (modo === 'movs') return this.pintarMovs(g);
     this.tira(g, TIRA.mensaje);
     const m = this.msg;
@@ -1035,15 +1108,18 @@ export class VentanaCombate {
     const F = this.fuente, menu = this.menu, oscuro = this.colores.menu;
     this.tira(g, TIRA.accion);
     let lineas, opciones;
-    if (menu.modo === 'confirmar') {
+    if (menu.modo === 'objetivo') {
+      lineas = ['Elige el','objetivo'];
+      opciones = menu.pide.objetivos.map((n,k) => [(k+1)+' '+n,true]);
+    } else if (menu.modo === 'confirmar') {
       lineas = F.partir(menu.pregunta, 100);
       opciones = [['SÍ', true], ['NO', true]];
     } else {
-      lineas = ['¿Qué hará', `${this.vista[1].p?.n || 'tu POKéMON'}?`];
+      lineas = ['¿Qué hará', `${menu.pide.nombre || this.vista[1].p?.n || 'tu POKéMON'}?`];
       opciones = [['LUCHA', true], ['MOCHILA', this.hayMochila(menu.pide)], ['POKéMON', true], ['HUIR', true]];
     }
     lineas.slice(0, 2).forEach((l, k) => F.escribir(g, l, 12, 121 + k * 16, { colores: this.colores.mensaje }));
-    const pos = menu.modo === 'confirmar' ? [[136, 121], [136, 137]] : POS_ACCION;
+    const pos = menu.modo !== 'accion' ? [[136, 121], [136, 137]] : POS_ACCION;
     opciones.forEach(([n, ok], k) => F.escribir(g, n, pos[k][0], pos[k][1], { colores: ok ? oscuro : GRIS }));
     const [cx, cy] = pos[menu.cursor];
     F.escribir(g, '▶', cx - 8, cy, { colores: oscuro });
@@ -1086,6 +1162,11 @@ export class VentanaCombate {
     F.escribir(g, '▶', cx - 8, cy, { colores: oscuro });
     const m = movs[menu.cursor];
     if (!m) return;
+    const valor = n => n == null ? 'Estado' : n === 0 ? 'Inmune' : (n > 1 ? 'Muy eficaz' : n < 1 ? 'Poco eficaz' : 'Normal') + ' x' + n;
+    const eficacia = m.ambos ? m.ambos.map((n,i) => (i+1) + ' ' + (menu.pide.objetivos[i] ? valor(n) : '-')).join('   ') : valor(m.eficacia);
+    const x = this.doble ? 0 : 112, y = this.doble ? 50 : 0;
+    g.fillStyle = '#10243e'; g.fillRect(x,y,240-x,13);
+    F.escribir(g, eficacia, 120+x/2, y-1, { fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
     const fr = m.max ? m.pp / m.max : 0;
     const colPp = m.pp === 0 ? [[230, 65, 65], [255, 205, 205]] : fr <= 0.25 ? [[230, 130, 50], [255, 222, 189]] : fr <= 0.5 ? [[214, 180, 0], [255, 240, 170]] : oscuro;
     F.escribir(g, 'PP', 168, 121, { colores: oscuro });
@@ -1153,7 +1234,7 @@ export class VentanaCombate {
     if (pide.tipo === 'cambio') { this.menu = { modo: 'equipo', pide, cursor: this.primerLibre(pide), obligado: true }; return; }
     if (pide.forzado) { this.elegir({ tipo: 'mov', i: Math.max(0, pide.movs.findIndex((m) => m.ok)) }); return; }
     this.menu = { modo: 'accion', pide, cursor: 0 };
-    this.registro.textContent = `¿Qué hará ${this.vista[1].p?.n || 'tu Pokémon'}? Lucha, ${this.hayMochila(pide) ? 'mochila, ' : ''}Pokémon o huir.`;
+    this.registro.textContent = `¿Qué hará ${pide.nombre || this.vista[1].p?.n || 'tu Pokémon'}? Lucha, ${this.hayMochila(pide) ? 'mochila, ' : ''}Pokémon o huir.`;
   }
 
   hayMochila(pide) { return Array.isArray(pide?.mochila) && pide.mochila.length > 0; }
@@ -1177,6 +1258,11 @@ export class VentanaCombate {
   }
 
   elegir(a) {
+    const pide = this.menu?.pide;
+    if (this.doble && a.tipo === 'mov' && a.objetivo == null && pide?.movs[a.i]?.dirigido && pide.objetivos.every(Boolean)) {
+      this.menu = { modo:'objetivo', cursor:0, pide, anterior:this.menu, accion:a };
+      return;
+    }
     this.menu = null;
     this.msg = null;
     this.esperandoTexto = this.tipo === 'jugadores' ? 'Esperando al rival...' : '';
@@ -1216,6 +1302,7 @@ export class VentanaCombate {
           else this.menu = { modo: 'confirmar', pide, cursor: 1, pregunta: '¿Seguro que quieres rendirte?', si: () => this.elegir({ tipo: 'rendirse' }) };
         }
         return;
+      case 'objetivo': return this.elegir({...menu.accion, objetivo:menu.cursor});
       case 'confirmar':
         if (menu.cursor === 0) menu.si();
         else this.menu = { modo: 'accion', pide, cursor: 3 };
@@ -1258,6 +1345,7 @@ export class VentanaCombate {
   cancelar() {
     const menu = this.menu;
     if (!menu) { if (this.rol === 'espectador') this.salir(); else this.saltar(); return; }
+    if (menu.modo === 'objetivo') { this.menu = menu.anterior; return; }
     if (menu.modo === 'equipo' && menu.objeto) this.menu = { modo: 'mochila', pide: menu.pide, cursor: menu.cursorMochila || 0, desde: 0 };
     else if (menu.modo === 'mochila') this.menu = { modo: 'accion', pide: menu.pide, cursor: 1 };
     else if (menu.modo === 'movs' || (menu.modo === 'equipo' && !menu.obligado)) this.menu = { modo: 'accion', pide: menu.pide, cursor: menu.modo === 'movs' ? 0 : 2 };
@@ -1274,8 +1362,8 @@ export class VentanaCombate {
       if (dy) c ^= 2;
       if (menu.modo === 'movs' && !menu.pide.movs[c]) return;
       menu.cursor = c;
-    } else if (menu.modo === 'confirmar') {
-      if (dy) menu.cursor ^= 1;
+    } else if (menu.modo === 'confirmar' || menu.modo === 'objetivo') {
+      if (dy || dx) menu.cursor ^= 1;
     } else if (menu.modo === 'mochila') {
       const n = menu.pide.mochila.length;
       if (n) menu.cursor = (menu.cursor + dy + dx * FILAS_MOCHILA + n * 8) % n;
@@ -1305,8 +1393,12 @@ export class VentanaCombate {
     const menu = this.menu;
     const dentro = (x0, y0, w, h) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
     if (!menu || menu.modo === 'fin') { if (menu) this.aceptar(); else this.saltar(); return; }
+    if (menu.modo === 'objetivo') {
+      const k = y < 112 ? (y < 26 ? 0 : 1) : (y < 136 ? 0 : 1);
+      menu.cursor = k; this.aceptar(); return;
+    }
     if (menu.modo === 'accion' || menu.modo === 'confirmar') {
-      const pos = menu.modo === 'confirmar' ? [[136, 121], [136, 137]] : POS_ACCION;
+      const pos = menu.modo !== 'accion' ? [[136, 121], [136, 137]] : POS_ACCION;
       const k = pos.findIndex(([px, py]) => dentro(px - 8, py - 1, 56, 16));
       if (k >= 0) { menu.cursor = k; this.aceptar(); }
       return;

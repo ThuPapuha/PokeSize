@@ -1,4 +1,4 @@
-// Pruebas del comercio (servidor/mercado.mjs) con un juego de mentira: se desbloquea con la 3.ª medalla y no se
+// Pruebas del comercio (servidor/mercado.mjs) con un juego de mentira: se desbloquea con la 1.ª medalla y no se
 // vuelve a cerrar, publicar saca lo ofrecido de tu cuenta, aceptar cambia todo de una vez (y el pago espera al que
 // publicó hasta que entra), retirar devuelve, lo que no cabe espera, las trampas no pasan y todo se guarda con las
 // cuentas. Usan datos/combate (si no están, se saltan).
@@ -64,19 +64,19 @@ function armar(cuentas = null) {
 const ultimo = (j, t) => j.recibidos.filter((m) => m.t === t).at(-1);
 const ultimoError = (j) => ultimo(j, 'error')?.texto ?? '';
 
-test('comercio: se abre con la 3.ª medalla de cualquier región y ya no se cierra', { skip: sin }, () => {
+test('comercio: se abre con la 1.ª medalla de cualquier región y ya no se cierra', { skip: sin }, () => {
   const g = armar();
-  const j = g.entra('Ana', { equipo: [pk('Zigzagoon', 5)], medallas: 2 });
+  const j = g.entra('Ana', { equipo: [pk('Zigzagoon', 5)], medallas: 0 });
   g.mercado.mensaje(j, { t: 'mercado' });
   const m = ultimo(j, 'mercado');
   assert.equal(m.abierto, false);
-  assert.equal(m.medallas, 2);
+  assert.equal(m.medallas, 0);
   assert.equal(m.ofertas, undefined, 'cerrado no se ven las ofertas');
   g.mercado.mensaje(j, { t: 'mercado_publicar', da: { pk: [{ de: 'equipo', i: 0 }] }, pide: { dinero: 100 } });
-  assert.match(ultimoError(j), /3\.ª medalla.*llevas 2/);
+  assert.match(ultimoError(j), /1\.ª medalla.*llevas 0/);
   // Mayab (historia.medallas) o cualquier proyecto cuentan; la mejor región manda
   assert.equal(mejorMedallas({ historia: { medallas: [1, 2, 3] }, proyectos: { kanto: { medallas: ['a'] } } }), 3);
-  j.cuenta.proyectos.johto = { medallas: ['a', 'b', 'c'] };
+  j.cuenta.proyectos.johto = { medallas: ['a'] };
   g.mercado.alGanarMedalla(j);
   assert.equal(j.cuenta.mercado, true);
   assert.match(ultimo(j, 'aviso').texto, /se abrió el COMERCIO/);

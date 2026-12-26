@@ -68,7 +68,13 @@ export class Cuentas {
   }
 
   get cantidad() { return this.lista.size; }
-  existe(nombre) { return this.lista.has(clave(nombre)); }
+  existe(nombre, salvo = null) {
+    const k = clave(nombre);
+    for (const c of this.lista.values()) {
+      if (c !== salvo && (clave(c.nombre) === k || (c.origen && clave(c.origen) === k))) return true;
+    }
+    return false;
+  }
   // La cuenta con ese nombre (ya limpio), o null
   cuenta(nombre) { return typeof nombre === 'string' ? this.lista.get(clave(nombre)) ?? null : null; }
 
@@ -112,7 +118,7 @@ export class Cuentas {
   }
 
   // Entra con nombre y contraseña. Devuelve { cuenta, token } o { codigo, error } (sin decir si el nombre existe)
-  async entrar(nombreCrudo, contrasena, ip) {
+  async verificar(nombreCrudo, contrasena, ip) {
     const nombre = limpiarNombre(nombreCrudo);
     if (!this.limites(ip).intentos.tomar()) return { codigo: 'rapido', error: 'Demasiados intentos; espera un minuto.' };
     const k = nombre ? clave(nombre) : '';
@@ -124,8 +130,57 @@ export class Cuentas {
     if (typeof contrasena !== 'string' || contrasena.length > CONTRASENA_MAX) return malo;
     // sin cuenta igual se calcula una huella, para que no se note en el tiempo de respuesta
     const huella = await this.huella(contrasena, c ? c.sal : '00'.repeat(16));
-    if (!c || c.huella.length !== huella.length || !crypto.timingSafeEqual(Buffer.from(huella, 'hex'), Buffer.from(c.huella, 'hex'))) return malo;
-    return { cuenta: c, token: this.pase(c) };
+    if (!c || this.lista.get(k) !== c || c.huella.length !== huella.length || !crypto.timingSafeEqual(Buffer.from(huella, 'hex'), Buffer.from(c.huella, 'hex'))) return malo;
+    return { cuenta: c, revision: c.huella };
+  }
+
+  async entrar(nombre, contrasena, ip) {
+    const r = await this.verificar(nombre, contrasena, ip);
+    if (r.error) return r;
+    if (r.cuenta.huella !== r.revision || this.cuenta(limpiarNombre(nombre)) !== r.cuenta) return { codigo: 'cuenta', error: 'Vuelve a entrar.' };
+    return { cuenta: r.cuenta, token: this.pase(r.cuenta) };
+  }
+
+  async actualizar(m, ip, ocupado, mercado) {
+    const r = await this.verificar(m.nombre, m.contrasena, ip);
+    if (r.error) return r;
+    const c = r.cuenta, nombre = m.nuevoNombre ? limpiarNombre(m.nuevoNombre) : c.nombre;
+    const nueva = m.nuevaClave ?? '';
+    const fallo = error => ({ codigo: 'cuenta', error });
+    if (!nombre || (m.nuevoNombre && nombre !== m.nuevoNombre)) return fallo('El nuevo nombre no es válido.');
+    if (typeof nueva !== 'string' || (nueva && (nueva.length < CONTRASENA_MIN || nueva.length > CONTRASENA_MAX))) return fallo('Usa de 6 a 64 caracteres para la nueva contraseña.');
+    if (!nueva && nombre === c.nombre) return fallo('Escribe un nombre o una contraseña diferente.');
+    const sal = crypto.randomBytes(16).toString('hex');
+    const huella = await this.huella(nueva || m.contrasena, sal);
+    if (c.huella !== r.revision || ocupado(c, nombre)) return fallo('La cuenta está en uso o cambió. Cierra el juego y vuelve a intentarlo.');
+    if (this.existe(nombre, c)) return fallo('Ese nombre ya está reservado.');
+    // El nombre original identifica permisos, ofertas y entregas. Nunca se reasigna.
+    const anterior = { ...c }, cambios = [], k = clave(c.nombre);
+    const cambiar = (obj, campo, valor) => { cambios.push([obj, campo, obj[campo]]); obj[campo] = valor; };
+    try {
+      if (nombre !== c.nombre) {
+        for (const otra of this.lista.values()) for (const campo of ['amigos', 'solicitudes']) {
+          const lista = otra[campo];
+          if (Array.isArray(lista) && lista.some(n => typeof n === 'string' && clave(n) === k))
+            cambiar(otra, campo, lista.map(n => typeof n === 'string' && clave(n) === k ? nombre : n));
+        }
+        for (const o of mercado.ofertas.values()) if (o.de === clave(c.origen ?? c.nombre)) cambiar(o, 'nombre', nombre);
+        mercado.guardarEnCuentas();
+        c.origen ??= c.nombre;
+        this.lista.delete(k);
+        this.lista.set(clave(nombre), c);
+      }
+      Object.assign(c, { nombre, sal, huella, pases: [] });
+      this.escribir();
+    } catch (e) {
+      this.lista.delete(clave(nombre));
+      if (!anterior.origen) delete c.origen;
+      Object.assign(c, anterior);
+      this.lista.set(k, c);
+      for (const [obj, campo, valor] of cambios) obj[campo] = valor;
+      throw e;
+    }
+    return { nombre };
   }
 
   // Entra con un pase guardado en el navegador

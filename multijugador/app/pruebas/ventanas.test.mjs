@@ -86,3 +86,16 @@ test('volver a una pelea apartada recupera controles sin duplicar la ventana', (
   assert.equal(pelea.hasAttribute('data-apartada'),false);
   assert.equal(v.foco, pelea);
 });
+
+test('el jugador no puede minimizar un combate activo, el espectador sí', () => {
+  const v = escritorio(), pelea = panel();
+  v.registrar(pelea,'combate');
+  pelea.setAttribute('data-en-juego','');
+  v.mostrar(pelea);
+  v.plegar(pelea,true);
+  assert.equal(v.activa,pelea);
+  assert.equal(pelea.hasAttribute('data-mini'),false);
+  pelea.removeAttribute('data-en-juego');
+  v.plegar(pelea,true);
+  assert.equal(pelea.hasAttribute('data-mini'),true);
+});

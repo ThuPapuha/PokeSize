@@ -9,7 +9,8 @@ import {
   TIPOS, T, eficacia, NOMBRE_STAT, BANDERA, OBJETIVO, Z_TIPO, Z_PRIMERO, Z_EXCLUSIVOS, potenciaZ, potenciaMax,
   MAX_POR_TIPO, GIGAMAX, OBJETO_TIPO, BAYA_RESISTE, esTipo,
 } from './datos.mjs';
-import { Azar, crearPokemon, aplicarEspecie } from './pokemon.mjs';
+import { expParaNivel } from '../../publico/crecimiento.js';
+import { Azar, crearPokemon, aplicarEspecie, curvaDe } from './pokemon.mjs';
 import { listaMochila, validarObjeto, usarObjeto, repartirExp, setDe, MEDICINAS } from './objetos.mjs';
 import { efectoDeEstado, efectoTrasGolpe, poderVariable, antesDeGolpear, CURATIVOS, efectoMax, DOS_TURNOS, PROPIO, RIVAL } from './efectos.mjs';
 
@@ -115,8 +116,7 @@ export class Batalla {
     return true;
   }
   climaActivo() {
-    for (const l of this.lados) {
-      const p = this.activo(l.i);
+    for (const p of this.enCampo()) {
       if (p && p.ps > 0 && ['Cloud Nine', 'Air Lock'].includes(this.hab(p))) return null;
     }
     return this.campo.clima;
@@ -142,10 +142,24 @@ export class Batalla {
     return Math.max(1, Math.floor((base * (85 + this.azar.entero(16))) / 100));
   }
 
+  datosVisibles(p) {
+    const especie = this.datos.especie(p.original), curva = curvaDe(especie);
+    // Las partidas antiguas no guardan personalidad. Una tirada estable usa solo rasgos que no cambian al entrenar.
+    const tirada = p.ivs.reduce((n, iv) => (n * 37 + iv) & 255, p.naturaleza);
+    const g = especie.g;
+    const genero = g == null || g === 255 ? '' : g === 254 || tirada < g ? '♀' : '♂';
+    return { genero, xp: p.exp, inicioXp: expParaNivel(curva,p.nivel), siguienteXp: p.nivel < 100 ? expParaNivel(curva,p.nivel+1) : null };
+  }
+
+  eficaciaVista(p, r, d) {
+    if (d.c === 2 || !r) return null;
+    return this.eficaciaContra(p, r, { tipo: this.tipoMov(p,d), base: d });
+  }
+
   publico(p) {
     if (!p) return null;
     return {
-      n: this.datos.nombreEspecie(p.especie), sp: p.especie, nv: p.nivel, ps: p.ps, max: p.stats.ps, est: p.estado,
+      ...this.datosVisibles(p), n: this.datos.nombreEspecie(p.especie), sp: p.especie, nv: p.nivel, ps: p.ps, max: p.stats.ps, est: p.estado,
       tipos: this.tiposDe(p), tera: p.tera ? p.teraTipo : null, dmax: p.dmax > 0, gmax: p.gmax, mega: p.mega,
       ...(p.shiny ? { shiny: true } : {}),
     };
@@ -188,8 +202,7 @@ export class Batalla {
     this.fase = 'elegir';
     for (const l of this.lados) l.eleccion = null;
     this.espera = this.lados.filter((l) => !l.ia).map((l) => l.i);
-    for (const l of this.lados) {
-      const p = this.activo(l.i);
+    for (const p of this.enCampo()) {
       if (p?.v) {
         Object.assign(p.v, { retroceso: false, golpeado: false, danoTurno: null, bajaron: false, protegido: null, protegidoTipo: null, primero: false, enfocado: false, aguante: false });
       }
@@ -201,7 +214,7 @@ export class Batalla {
     const lado = this.lados[li], p = this.activo(li);
     if (!this.espera.includes(li) || !p) return null;
     const equipo = lado.equipo.map((x, i) => ({
-      n: this.datos.nombreEspecie(x.especie), sp: x.especie, nv: x.nivel, ps: x.ps, max: x.stats.ps, est: x.estado,
+      ...this.datosVisibles(x), n: this.datos.nombreEspecie(x.especie), sp: x.especie, nv: x.nivel, ps: x.ps, max: x.stats.ps, est: x.estado,
       activo: i === lado.activo && this.fase !== 'reemplazo', ok: x.ps > 0 && i !== lado.activo,
       objeto: this.datos.nombreObj(x.objeto), hab: this.datos.nombreHab(x.habilidad), tipos: this.tiposDe(x),
       ...(x.shiny ? { shiny: true } : {}),
@@ -211,7 +224,7 @@ export class Batalla {
     const movs = p.movs.map((m, i) => {
       const d = this.datos.mov(m.id);
       return {
-        id: m.id, n: d.n, t: this.tipoMov(p, d), pp: m.pp, max: m.max, c: d.c, p: d.p, a: d.a,
+        id: m.id, n: d.n, eficacia: this.eficaciaVista(p,this.rival(p),d), t: this.tipoMov(p, d), pp: m.pp, max: m.max, c: d.c, p: d.p, a: d.a,
         ok: forzado === null ? this.movUsable(p, i) === null : forzado.i === i,
         z: this.nombreZDe(p, i), dmax: this.nombreMaxDe(p, i),
       };
@@ -1045,7 +1058,7 @@ export class Batalla {
     }
     v.cargando = null;
     v.semi = null;
-    this.ev.push({ e: 'usa', l: p.lado, m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
+    this.ev.push({ e: 'usa', l: p.lado, puesto:this.lado(p).puestos?.indexOf(this.lado(p).activo), m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
     if (!uso.z && !uso.max) { v.ultimoMovAnterior = v.ultimoMov; v.ultimoMov = uso.id; }
     if (['Choice Band', 'Choice Specs', 'Choice Scarf'].includes(this.obj(p)) && !p.dmax) v.eleccion = uso.id;
     if (this.hab(p) === 'Protean' || this.hab(p) === 'Libero') {
@@ -1121,10 +1134,9 @@ export class Batalla {
   }
 
   // Devuelve true si el movimiento "funcionó" (para Puño Furia y Pataleta)
-  resolverMovimiento(p, uso) {
+  resolverMovimiento(p, uso, r = this.rival(p)) {
     const d = uso.base;
     const autoObjetivo = uso.objetivo & OBJETIVO.USUARIO || [0x1, 0x40, 0x80, 0x100].includes(uso.objetivo);
-    const r = this.rival(p);
     if (uso.maxGuardia) {
       p.v.protegido = 'maxibarrera';
       this.t(`¡${this.Nombre(p)} se está protegiendo!`);
@@ -1769,8 +1781,10 @@ export class Batalla {
 
   // ------------------------------------------------------------ fin del turno
 
+  enCampo() { return this.lados.map(l => this.activo(l.i)); }
+
   finDeTurno() {
-    const vivos = () => this.lados.map((l) => this.activo(l.i)).filter((p) => p && p.ps > 0)
+    const vivos = () => this.enCampo().filter((p) => p && p.ps > 0)
       .sort((a, b) => this.velocidad(b) - this.velocidad(a));
     const clima = this.climaActivo();
     // clima

@@ -36,6 +36,7 @@ before(async () => {
 after(() => s?.cerrar());
 const abiertos = new Set();
 afterEach(async () => {
+  cuentas?.porIp.clear(); // Cada caso usa la misma IP local y prueba un flujo independiente.
   for (const c of [...abiertos]) { c.ws.close(); await c.cerrado; }
   await new Promise((ok) => setTimeout(ok, 30));
 });
@@ -189,4 +190,25 @@ test('comercio: si uno se desconecta a media negociación, se cierra', { skip: s
   // y Ana puede volver a cambiar su equipo
   a.enviar({ t: 'equipo', equipo: [set('Pikachu')] });
   assert.equal((await a.hasta('equipo_ok')).equipo.length, 1);
+});
+
+test('intercambio de historia desde una medalla de ambos, cancelable antes de aceptar', {skip:sin}, async t => {
+  const a = await entrar('Ana'), b = await entrar('Beto');
+  const juego = s.juego, anterior = juego.enHistoria;
+  juego.enHistoria = () => true;
+  t.after(() => {
+    juego.enHistoria = anterior;
+    for (const n of ['Ana','Beto']) { delete cuentas.cuenta(n).mercado; delete cuentas.cuenta(n).proyectos; }
+  });
+  cuentas.cuenta('Ana').proyectos = {hoenn:{medallas:[1]}};
+  a.enviar({t:'trato_pedir',id:b.yo.id});
+  assert.match((await a.hasta('error')).texto,/primera medalla/);
+  cuentas.cuenta('Beto').proyectos = {kanto:{medallas:[1]}};
+  a.enviar({t:'trato_pedir',id:b.yo.id});
+  await b.hasta('trato_pide');
+  a.enviar({t:'trato_cancelar',id:b.yo.id});
+  assert.equal((await b.hasta('trato_retirado')).id,a.yo.id);
+  b.enviar({t:'trato_responder',id:a.yo.id,si:true});
+  assert.equal((await b.hasta('error')).codigo,'trato');
+  assert.equal(juego.social.tratos.size,0);
 });

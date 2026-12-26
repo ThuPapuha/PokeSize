@@ -1581,12 +1581,13 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
   #menu-mmo .boton-mmo:first-child .etiqueta-mmo { left: 0; transform: none; }
 }
 
-#volver-pelea, #combate[data-apartada] { display: none; }
-#combate[data-apartada]:not([hidden]) + #volver-pelea {
-  position: absolute;
-  display: block;
-  top: calc(4 * var(--p));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 35;
-}
+#cambios-cuenta { display: grid; gap: 6px; }
+#saldo { position:absolute; top:6px; left:50%; transform:translateX(-50%); padding:5px 9px; border:1px solid #a4873c; border-radius:7px; background:#12223eed; color:#ffe184; font:bold 14px system-ui; pointer-events:none; z-index:4; }
+#pantalla.en-dialogo #saldo, #pantalla:has(#entrar:not([hidden])) #saldo {display:none}
+#pendientes { position:absolute; top:52px; right:8px; z-index:41; display:grid; gap:6px; max-width:90%; }
+#pendientes button { padding:8px; min-height:40px; font: bold 14px system-ui; background:#8e3243; color:white; border:1px solid #ffa9a9; border-radius:8px; }
+
+#entrar[data-modo="actualizar"] .vista {display:none}
+#entrar[data-modo="actualizar"] > .columna-personaje, #entrar[data-modo="actualizar"] .fila-marco {display:none}
+#entrar #error.guardado {color:#77eeaa}
+#entrar[data-modo="actualizar"] {grid-template-columns: minmax(0,1fr); width:min(95%,460px)}

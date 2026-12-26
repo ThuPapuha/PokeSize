@@ -2,7 +2,7 @@
 // (lo que das: hasta 3 Pokémon de tu equipo o tu caja, hasta 4 objetos y dinero) y lo que pides a cambio (hasta 3
 // Pokémon por especie y nivel mínimo, hasta 4 objetos y dinero); cualquiera que lo tenga la acepta, aunque tú no estés
 // conectado.
-// - Se desbloquea con la 3.ª medalla de cualquier región y desde entonces queda abierto para siempre (cuenta.mercado).
+// - Se desbloquea con la 1.ª medalla de cualquier región y desde entonces queda abierto para siempre (cuenta.mercado).
 // - Usa lo que es tuyo de verdad: el equipo, la caja, la mochila y el dinero de la historia (no los de invitado).
 // - Lo que ofreces sale de tu cuenta al publicar (queda guardado en la oferta) y vuelve si la retiras. Lo que te pagan
 //   (y lo que retiras) te espera «por recoger» hasta que te quepa: se entrega solo al entrar o al abrir el comercio.
@@ -14,7 +14,7 @@ import { validarEquipo, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { MAX_CAJA } from './historia.mjs';
 import { MAX_DINERO } from './mochila.mjs';
 
-export const MEDALLAS_MERCADO = 3;
+export const MEDALLAS_MERCADO = 1;
 export const MAX_OFERTAS_CUENTA = 6;
 export const MAX_OFERTAS = 600;
 export const MAX_PK = 3;
@@ -142,7 +142,7 @@ export class Mercado {
     return { pk, obj, dinero: p.dinero || 0 };
   }
 
-  // j puede comerciar: con cuenta, en una historia (lo suyo de verdad) y con la 3.ª medalla alguna vez
+  // j puede comerciar: con cuenta, en una historia (lo suyo de verdad) y con la 1.ª medalla alguna vez
   abierto(j) {
     if (!j.cuenta) return false;
     if (j.cuenta.mercado === true) return true;
@@ -183,7 +183,7 @@ export class Mercado {
 
   // Lo que ve j: si está abierto, las ofertas (las suyas marcadas), lo que tiene para ofrecer y lo que le espera
   mandar(j) {
-    const k = j.cuenta ? clave(j.cuenta.nombre) : null;
+    const k = j.cuenta ? clave(j.cuenta.origen ?? j.cuenta.nombre) : null;
     const abierto = this.abierto(j);
     const msg = {
       t: 'mercado', abierto, activo: abierto && this.activo(j), medallas: j.cuenta ? mejorMedallas(j.cuenta, j) : 0, necesita: MEDALLAS_MERCADO,
@@ -212,7 +212,7 @@ export class Mercado {
 
   // El jugador conectado con esa cuenta (o null)
   conectado(k) {
-    for (const o of this.juego.jugadores.values()) if (o.cuenta && clave(o.cuenta.nombre) === k) return o;
+    for (const o of this.juego.jugadores.values()) if (o.cuenta && clave(o.cuenta.origen ?? o.cuenta.nombre) === k) return o;
     return null;
   }
 
@@ -283,7 +283,7 @@ export class Mercado {
   // Entrega a j lo que le espera (lo que le pagaron o lo que retiró) hasta donde le quepa
   entregar(j, pedido = false) {
     if (!j.cuenta || !this.activo(j)) return;
-    const k = clave(j.cuenta.nombre);
+    const k = clave(j.cuenta.origen ?? j.cuenta.nombre);
     const lista = this.entregas.get(k);
     if (!lista?.length) { if (pedido) this.error(j, 'No tienes nada por recoger.'); return; }
     const recibido = [], queda = [];
@@ -329,7 +329,7 @@ export class Mercado {
   publicar(j, m) {
     const no = this.impedimento(j);
     if (no) return this.error(j, no);
-    const k = clave(j.cuenta.nombre);
+    const k = clave(j.cuenta.origen ?? j.cuenta.nombre);
     if ([...this.ofertas.values()].filter((o) => o.de === k).length >= MAX_OFERTAS_CUENTA) return this.error(j, `Ya tienes ${MAX_OFERTAS_CUENTA} ofertas publicadas: retira alguna primero.`);
     if (this.ofertas.size >= MAX_OFERTAS) return this.error(j, 'El tablón está lleno; prueba más tarde.');
     const da = m.da && typeof m.da === 'object' ? m.da : {};
@@ -374,7 +374,7 @@ export class Mercado {
     if (no) return this.error(j, no);
     const o = typeof m.id === 'string' ? this.ofertas.get(m.id) : null;
     if (!o) { this.mandar(j); return this.error(j, 'Esa oferta ya no está (alguien la aceptó o la retiraron).'); }
-    const k = clave(j.cuenta.nombre);
+    const k = clave(j.cuenta.origen ?? j.cuenta.nombre);
     if (o.de === k) return this.error(j, 'Es tu propia oferta.');
     const pks = this.elegidos(j, m.pk ?? []);
     if (pks.error) return this.error(j, pks.error);
@@ -428,7 +428,7 @@ export class Mercado {
   retirar(j, m) {
     if (!j.cuenta) return this.error(j, 'El comercio es para jugadores con cuenta.');
     const o = typeof m.id === 'string' ? this.ofertas.get(m.id) : null;
-    const k = clave(j.cuenta.nombre);
+    const k = clave(j.cuenta.origen ?? j.cuenta.nombre);
     if (!o || o.de !== k) { this.mandar(j); return this.error(j, 'Esa oferta ya no está.'); }
     this.ofertas.delete(o.id);
     this.anotar(k, 'Retiraste una oferta: lo que ofrecías volvió a ti.');
@@ -442,17 +442,17 @@ export class Mercado {
   alEntrar(j) {
     j.mercadoAbierto = false;
     if (!j.cuenta) return;
-    this.abierto(j); // si ya llegó a la 3.ª medalla, queda abierto para siempre
+    this.abierto(j); // si ya llegó a la 1.ª medalla, queda abierto para siempre
     this.entregar(j);
-    const n = (this.entregas.get(clave(j.cuenta.nombre)) ?? []).length;
+    const n = (this.entregas.get(clave(j.cuenta.origen ?? j.cuenta.nombre)) ?? []).length;
     if (n) this.juego.enviar(j, { t: 'aviso', texto: `Tienes ${n} cosa(s) por recoger en el comercio (no te cupieron).` });
   }
 
   alSalir(j) { j.mercadoAbierto = false; }
 
-  // Ganó una medalla (lo llaman Entrenadores e Historia): si es la 3.ª, se abre el comercio y se le avisa
+  // Ganó una medalla (lo llaman Entrenadores e Historia): si es la 1.ª, se abre el comercio y se le avisa
   alGanarMedalla(j) {
     if (!j.cuenta || j.cuenta.mercado === true) return;
-    if (this.abierto(j)) this.juego.enviar(j, { t: 'aviso', texto: '¡Con tu 3.ª medalla se abrió el COMERCIO (tecla C)! Publica Pokémon, objetos o dinero y pide lo que buscas.' });
+    if (this.abierto(j)) this.juego.enviar(j, { t: 'aviso', texto: '¡Con tu 1.ª medalla se abrió el COMERCIO (tecla C)! Publica Pokémon, objetos o dinero y pide lo que buscas.' });
   }
 }

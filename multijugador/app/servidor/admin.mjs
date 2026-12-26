@@ -66,7 +66,7 @@ export class Admin {
   // Solo una cuenta cuyo nombre esté en la lista (los invitados no pueden usar el nombre de una cuenta)
   esAdmin(j) {
     if (!j?.cuenta || typeof j.cuenta.nombre !== 'string') return false;
-    const n = minus(j.cuenta.nombre);
+    const n = minus(j.cuenta.origen ?? j.cuenta.nombre);
     return this.admins.some((a) => minus(a) === n);
   }
 

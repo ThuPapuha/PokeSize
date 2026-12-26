@@ -274,3 +274,49 @@ test('servidor sin cuentas: solo invitados', async () => {
     solo.cerrar();
   }
 });
+
+test('actualizar cuenta exige contraseña, invalida sesiones y conserva el progreso al reiniciar', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'quetzal-login-'));
+  const archivo = path.join(dir,'prueba.json'), c = nuevas({ archivo });
+  t.after(() => { c.cerrar(); fs.rmSync(dir,{recursive:true,force:true}); });
+  const {cuenta,token} = await c.crear('Ana','secreto1',{},'uno');
+  cuenta.region = 'hoenn';
+  cuenta.proyectos = {hoenn:{medallas:['piedra']}};
+  const otra = (await c.crear('Juan','secreto2',{},'dos')).cuenta;
+  otra.amigos = ['Ana']; otra.solicitudes = ['Ana'];
+  const oferta = { de:'ana', nombre:'Ana' };
+  const mercado = {ofertas:new Map([[1,oferta]]),guardarEnCuentas(){}};
+  const datos = {nombre:'Ana',contrasena:'secreto1',nuevoNombre:'Nina',nuevaClave:'secreto3'};
+  const actualizar = (campos,ocupado=false) => c.actualizar({...datos,...campos},'uno',()=>ocupado,mercado);
+  assert.equal((await actualizar({contrasena:'mala'})).codigo,'contrasena');
+  assert.ok((await actualizar({nuevoNombre:'JUAN'})).error);
+  assert.ok((await actualizar({},true)).error);
+  assert.equal(c.conPase(token,'dos').cuenta,cuenta);
+  assert.equal((await actualizar({})).nombre,'Nina');
+  c.cerrar();
+  const rec = nuevas({archivo});
+  assert.equal(rec.cuenta('Ana'),null);
+  assert.equal(rec.conPase(token,'tres').codigo,'pase');
+  assert.equal((await rec.entrar('Nina','secreto1','tres')).codigo,'contrasena');
+  const nueva = (await rec.entrar('Nina','secreto3','tres')).cuenta;
+  assert.deepEqual(nueva.proyectos,cuenta.proyectos);
+  assert.equal(nueva.region,'hoenn');
+  assert.equal(nueva.origen,'Ana');
+  assert.deepEqual(rec.cuenta('Juan').amigos,['Nina']);
+  assert.deepEqual(rec.cuenta('Juan').solicitudes,['Nina']);
+  assert.equal(oferta.nombre,'Nina');
+  assert.equal((await rec.crear('Ana','secreto4',{},'cuatro')).codigo,'cuenta_existe');
+  rec.cerrar();
+});
+
+test('cambio de usuario o contraseña por separado y reversión al fallar la escritura', async () => {
+  const c = nuevas(), {cuenta} = await c.crear('Luz','secreto1',{},'uno');
+  const mercado = {ofertas:new Map(),guardarEnCuentas(){}};
+  const editar = (n,pass,nuevoNombre,nuevaClave) => c.actualizar({nombre:n,contrasena:pass,nuevoNombre,nuevaClave},'ip',()=>false,mercado);
+  assert.equal((await editar('Luz','secreto1','Sol','')).nombre,'Sol');
+  assert.equal((await editar('Sol','secreto1','','secreto2')).nombre,'Sol');
+  c.escribir = () => { throw Error('disco'); };
+  await assert.rejects(editar('Sol','secreto2','Luna',''),/disco/);
+  assert.equal(c.cuenta('Sol'),cuenta);
+  assert.equal(c.cuenta('Luna'),null);
+});

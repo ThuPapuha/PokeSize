@@ -143,7 +143,7 @@ export class Coliseo {
 
   enIsla(j) { return this.juego.mapaDe(j)?.region === REGION_ISLA; }
 
-  claveDe(j) { return j.cuenta ? `c:${minus(j.cuenta.nombre)}` : `i:${minus(j.nombre)}`; }
+  claveDe(j) { return j.cuenta ? `c:${minus(j.cuenta.origen ?? j.cuenta.nombre)}` : `i:${minus(j.nombre)}`; }
 
   // El jugador conectado de un inscrito (o null)
   vivo(ins) {

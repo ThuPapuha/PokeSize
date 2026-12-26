@@ -12,6 +12,14 @@ Abre la web del servidor privado desde el navegador. Para jugar la historia y gu
 - **Chat** permite escribir y enviar mensajes. **Retar** desafía al jugador más cercano, a un máximo de cuatro casillas. **Pelea** vuelve a tu combate o muestra uno cercano.
 - Toca **Pantalla** para ampliar y **Salir** para volver al navegador. En equipos que no admiten esta función, puedes seguir jugando en la pestaña. En iPhone también puedes agregar el sitio a Inicio desde el menú Compartir de Safari.
 
+## Cuenta, combates y comercio
+
+- En el login, **Cambiar usuario o contraseña** pide los datos actuales. Puedes dejar vacío el campo que quieras conservar. Cierra antes las demás pestañas que estén jugando con tu cuenta. Al guardar, vuelve a entrar en cada dispositivo. El nombre original se reserva para identificar permisos y entregas pendientes.
+- **Retar** o **R** abre la elección entre **Individual** y **Doble**. Para dobles, cada entrenador necesita al menos dos Pokémon. Elige una acción por Pokémon, un objetivo cuando corresponda y un relevo cuando caiga uno. Los movimientos de área alcanzan a varios. Los cambios por movimientos de pivote usan la primera reserva disponible.
+- Tu combate activo se puede mover, pero solo se puede cerrar o minimizar al terminar. Los espectadores pueden dejar de mirar en cualquier momento. Durante la espera puedes retirar un reto o una invitación de intercambio.
+- El equipo y la pantalla de combate muestran la XP. La eficacia indicada es la de los tipos del movimiento normal contra el rival actual. No predice cambios de forma, habilidades de absorción ni la cantidad de daño. El género se deriva de la proporción de cada especie y de los IV y naturaleza del Pokémon. Las especies sin género no llevan símbolo.
+- En la historia, el saldo aparece sobre el mapa. La primera medalla de cualquier región abre el comercio y el intercambio directo entre dos cuentas que hayan alcanzado ese requisito. Los invitados mantienen sus equipos separados.
+
 ## Antes de publicar
 
 La rama inicial es `preparacion/quetzal-vps`. El repositorio de destino es público. Publicar esta rama haría públicos el código, los guiones y los dibujos personalizados de `app/arte`. Revisa esos archivos antes de autorizar un push. Para mantenerlos privados usa un repo privado. El instalador funciona desde el commit local incluso si todavía no has publicado la rama.

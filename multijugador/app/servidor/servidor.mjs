@@ -119,7 +119,7 @@ export class Juego {
     this.social = new Social(this, cuentas, combate);
     this.historia = historia ? new Historia(this, historia, combate) : null;
     this.mochila = new Mochila(this, combate); // la mochila y el dinero (con cuenta, en la historia), tiendas y Centros
-    this.mercado = new Mercado(this, cuentas, combate); // el comercio: ofertas entre cuentas (desde la 3.ª medalla)
+    this.mercado = new Mercado(this, cuentas, combate); // el comercio: ofertas entre cuentas (desde la 1.ª medalla)
     // tus entrenadores y líderes, uno por región (no se mezcla con la historia de Mayab)
     this.proyectos = historia ? [] : (proyectos ?? (proyecto ? [proyecto] : [])).filter(Boolean);
     this.proyecto = this.proyectos[0] ?? null;
@@ -371,7 +371,7 @@ export class Juego {
       return this.revisarSeguidor(j, true);
     }
     if (m.t === 'hola') return this.error(j, 'ya_dentro', 'Ya estás dentro.');
-    if (['equipo', 'accion', 'espectar', 'dejar', 'retar', 'responder'].includes(m.t)) {
+    if (['equipo', 'accion', 'espectar', 'dejar', 'retar', 'responder', 'reto_cancelar'].includes(m.t)) {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
       if (m.t === 'equipo' && j.trato) return this.error(j, 'trato', 'No cambies tu equipo en pleno intercambio.');
       this.peleas.mensaje(j, m);
@@ -410,6 +410,18 @@ export class Juego {
       if (!nombre) return this.rechazar(j, 'nombre', 'Nombre inválido: usa letras y números (máximo 16).');
       if (this.cuentas?.existe(nombre)) return this.rechazar(j, 'nombre_cuenta', 'Ese nombre es de una cuenta: entra con su contraseña.');
       apariencia = pedida ?? inicial;
+    } else if (modo === 'actualizar' && this.cuentas) {
+      j.saludando = true;
+      const ocupado = (c, n) => !this.conexiones.has(j) || [...this.conexiones].some(o =>
+        o.cuenta === c || o.eligiendo?.cuenta === c || (o.nombre ?? o.eligiendo?.nombre)?.toLocaleLowerCase('es') === n.toLocaleLowerCase('es'));
+      try {
+        const r = await this.cuentas.actualizar(m, j.ip, ocupado, this.mercado);
+        if (r.error) return this.rechazar(j, r.codigo, r.error);
+        this.enviar(j, { t: 'actualizada', nombre: r.nombre });
+        for (const o of this.jugadores.values()) if (o.cuenta) this.social.mandarAmigos(o);
+        this.mercado.avisarCambio();
+        return j.con.cerrar(1000, 'actualizada');
+      } catch { return this.rechazar(j, 'cuenta', 'No se pudieron guardar los cambios.'); }
     } else if (modo === 'crear' || modo === 'entrar' || modo === 'pase') {
       if (!this.cuentas) return this.rechazar(j, 'sin_cuentas', 'Este servidor no tiene cuentas: entra como invitado.');
       j.saludando = true;

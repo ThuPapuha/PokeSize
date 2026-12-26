@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cargarDatos, T } from '../servidor/combate/datos.mjs';
+import { BatallaDoble } from '../servidor/combate/dobles.mjs';
 import { Batalla } from '../servidor/combate/motor.mjs';
 import { Azar, validarEquipo, revisarMovimientos, sanearMovimientos, equipoInicial, crearPokemon } from '../servidor/combate/pokemon.mjs';
 import { limpiarAccion, MAX_ESPECTADORES } from '../servidor/peleas.mjs';
@@ -250,11 +251,11 @@ test('nadie elige dos veces ni fuera de turno', { skip: sin }, () => {
   assert.ok(bt.elegir(1, { tipo: 'cambio', i: 0 }).error);
 });
 
-test('mil peleas al azar sin errores', { skip: sin }, () => {
+for (const Motor of [Batalla, BatallaDoble]) test('mil peleas al azar sin errores en ' + Motor.name, { skip: sin }, () => {
   const azar = new Azar(7);
   const elegibles = datos.especies.map((e, i) => (e?.sel && datos.aprendizaje[i]?.length ? i : -1)).filter((i) => i > 0);
   const objetos = datos.equipables;
-  const equipoAzar = () => Array.from({ length: 1 + azar.entero(3) }, () => {
+  const equipoAzar = () => Array.from({ length: Motor === Batalla ? 1 + azar.entero(3) : 2 + azar.entero(5) }, () => {
     const especie = azar.elegir(elegibles);
     const lista = [...datos.aprendizaje[especie]];
     const movimientos = [];
@@ -264,7 +265,7 @@ test('mil peleas al azar sin errores', { skip: sin }, () => {
   for (let n = 0; n < 1000; n++) {
     const valido = () => { for (;;) { const r = validarEquipo(datos, equipoAzar()); if (r.equipo) return r.equipo; } };
     const a = valido(), b = valido();
-    const bt = new Batalla({ datos, azar: new Azar(n), tipo: 'jugadores', lados: [{ nombre: 'A', equipo: a }, { nombre: 'B', equipo: b }] });
+    const bt = new Motor({ datos, azar: new Azar(n), tipo: 'jugadores', lados: [{ nombre: 'A', equipo: a }, { nombre: 'B', equipo: b }] });
     bt.iniciar();
     for (let paso = 0; paso < 600 && bt.fase !== 'fin'; paso++) {
       for (const li of [...bt.espera]) {
@@ -273,7 +274,7 @@ test('mil peleas al azar sin errores', { skip: sin }, () => {
         if (p.tipo === 'cambio') acc = { tipo: 'cambio', i: p.equipo.findIndex((x) => x.ok) };
         else {
           const ok = p.movs.map((m, i) => (m.ok ? i : -1)).filter((i) => i >= 0);
-          acc = { tipo: 'mov', i: ok.length ? azar.elegir(ok) : -1, mega: Boolean(p.mega) && azar.prob(50), tera: Boolean(p.tera !== null) && azar.prob(20) };
+          acc = { tipo: 'mov', i: ok.length ? azar.elegir(ok) : -1, mega: Boolean(p.mega) && azar.prob(50), tera: Number.isInteger(p.tera) && azar.prob(20) };
           if (!acc.mega && !acc.tera && p.dinamax && azar.prob(20)) acc.dinamax = true;
           if (acc.i >= 0 && p.movs[acc.i].z && p.z && azar.prob(40) && !acc.mega && !acc.dinamax) acc.z = true;
         }
@@ -474,4 +475,86 @@ test('mensajes de pelea sin pelea o con basura no rompen el servidor', { skip: s
   await new Promise((ok) => setTimeout(ok, 200));
   a.enviar({ t: 'chat', texto: 'sigo vivo' });
   assert.equal((await a.hasta('chat')).texto, 'sigo vivo');
+});
+
+test('XP, género de la especie, inmunidad, eficacia y movimientos de estado', {skip:sin}, () => {
+  const {bt} = pelea([set('Pikachu',['Thunderbolt','Growl'])],[set('Gyarados',['Tackle'])]);
+  const pk = bt.estado().lados[0].activo;
+  assert.equal(pk.xp,pk.inicioXp);
+  assert.ok(pk.siguienteXp > pk.xp);
+  assert.equal(bt.peticion(0).movs[0].eficacia,4);
+  assert.equal(bt.peticion(0).movs[1].eficacia,null);
+  const otro = pelea([set('Chansey',['Earthquake'])],[set('Ditto',['Transform'])]).bt;
+  assert.equal(otro.estado().lados[0].activo.genero,'♀');
+  assert.equal(otro.estado().lados[1].activo.genero,'');
+  assert.equal(pelea([set('Pikachu',['Thunderbolt'])],[set('Diglett',['Scratch'])]).bt.peticion(0).movs[0].eficacia,0);
+});
+
+function dobles(a,b,n=1) {
+  const bt = new BatallaDoble({datos,tipo:'jugadores',azar:new Azar(n),lados:[{nombre:'Ana',equipo:a},{nombre:'Luis',equipo:b}]});
+  bt.iniciar(); return bt;
+}
+test('dobles: dos órdenes, blanco elegido, reserva única y rendición', {skip:sin}, () => {
+  const eq = ['Pikachu','Chansey','Ditto'].map(n=>set(n,['Tackle','Growl']));
+  const b = dobles(eq,eq);
+  assert.equal(b.estado().lados[0].pareja.length,2);
+  assert.ok(b.elegir(0,{tipo:'cambio',i:1}).error);
+  assert.ok(b.elegir(0,{tipo:'cambio',i:2}).siguiente);
+  assert.ok(b.elegir(0,{tipo:'cambio',i:2}).error);
+  assert.ok(b.elegir(0,{tipo:'mov',i:0,objetivo:1}).eventos === null);
+  b.elegir(1,{tipo:'mov',i:1});
+  const r = b.elegir(1,{tipo:'mov',i:1});
+  assert.ok(r.eventos);
+  assert.equal(b.pareja(1)[0].ps,b.pareja(1)[0].stats.ps);
+  assert.ok(b.pareja(1)[1].ps < b.pareja(1)[1].stats.ps);
+  assert.deepEqual(b.lados[0].puestos,[2,1]);
+  b.elegir(1,{tipo:'rendirse'});
+  assert.equal(b.ganador,0);
+});
+
+test('dobles: área, PP y una pelea completa de seis por lado con relevos', {skip:sin}, () => {
+  const eq = Array.from({length:6},()=>set('Snorlax',['Earthquake','Tackle']));
+  const b = dobles(eq,eq,18);
+  for (let n=0;n<400 && b.fase!=='fin';n++) {
+    const i = b.espera[0], pide = b.peticion(i);
+    const a = pide.tipo==='cambio' ? {tipo:'cambio',i:pide.equipo.findIndex(p=>p.ok)}
+      : {tipo:'mov',i:pide.movs.findIndex(m=>m.ok),objetivo:pide.objetivos.findIndex(Boolean)};
+    const r = b.elegir(i,a);
+    assert.ifError(r.error);
+    if (n===3) {
+      assert.ok(b.enCampo().every(p=>p.ps<p.stats.ps));
+      assert.ok(b.enCampo().every(p=>p.movs[0].pp>=p.movs[0].max-1));
+    }
+    for(const l of b.lados) assert.equal(new Set(l.puestos).size,2);
+  }
+  assert.equal(b.fase,'fin');
+  assert.ok(b.lados.some(l=>l.equipo.every(p=>!p.ps)));
+  assert.ok(b.lados.every(l=>l.participantes.size>2));
+});
+
+test('retirar un reto impide aceptarlo y un nuevo doble espera dos órdenes por lado', {skip:sin}, async () => {
+  const a = await entrar('Ana'), b = await entrar('Beto');
+  const reto = {t:'retar',id:b.yo.id,doble:true};
+  a.enviar(reto);
+  assert.equal((await b.hasta('reto')).doble,true);
+  a.enviar({t:'reto_cancelar',id:b.yo.id});
+  assert.equal((await b.hasta('reto_retirado')).id,a.yo.id);
+  b.enviar({t:'responder',id:a.yo.id,si:true});
+  assert.equal((await b.hasta('error')).codigo,'reto_vencido');
+  a.enviar(reto);
+  await b.hasta('reto');
+  b.enviar({t:'responder',id:a.yo.id,si:true});
+  for (const c of [a,b]) {
+    const m = await c.hasta('combate');
+    assert.equal(m.estado.doble,true);
+    assert.equal(m.pide.puesto,0);
+    c.enviar({t:'accion',a:{tipo:'mov',i:0,objetivo:1}});
+    assert.equal((await c.hasta('combate_pide')).pide.puesto,1);
+    c.enviar({t:'accion',a:{tipo:'mov',i:0,objetivo:0}});
+  }
+  for (const c of [a,b]) {
+    const turno = await c.hasta('combate_ev');
+    assert.equal(turno.estado.lados[0].pareja.length,2);
+    assert.ok(turno.eventos.some(e=>e.e==='usa'));
+  }
 });

@@ -123,11 +123,6 @@ const ventana = new VentanaCombate({
   graficoNpc: (s) => estado.hojaNpcs?.sprites[s]?.g ?? null,
   // el personaje del jugador que te reta (lo ves de frente si tiene dibujo grande)
   personajeDe: (nombre) => [...estado.otros.values()].find((o) => o.nombre === nombre)?.personaje ?? null,
-  alApartar: () => {
-    ventanas.plegar($('combate'), true);
-    $('combate').setAttribute('data-apartada','');
-    avisar('La pelea sigue. Pulsa V para volver.');
-  },
   alCerrar: () => {
     espectaculo.cerrarGradas(); // (las del torneo del Coliseo)
     if (estado.mundo) sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
@@ -147,7 +142,6 @@ objetivo.append(barraVentana('Historia', null, 'Q'), avanceHistoria, pista);
 ventanas.registrar(objetivo, 'historia');
 ventanas.registrar($('equipo'), 'equipo');
 ventanas.registrar($('combate'), 'combate');
-$('volver-pelea').addEventListener('click', () => ventanas.mostrar($('combate')));
 const menus = new MenusMMO({
   barra: $('menu-mmo'), zona: $('zona-mmo'), panel: $('panel-mmo'), solicitud: $('solicitud'), enviar, sonido,
   avisar: (t) => avisar(t),
@@ -931,6 +925,7 @@ function mostrarRegiones(lista, aviso) {
 }
 
 const TEXTOS_MODO = {
+  actualizar: ['Guardar cambios', 'Escribe tu usuario y contraseña actuales. Cambia uno o ambos datos. Al guardar se cerrarán las sesiones anteriores.'],
   entrar: ['Entrar', 'Entra con tu cuenta. Si cambias tu personaje aquí, se guarda en ella.'],
   crear: ['Crear cuenta y entrar', 'Tu nombre queda reservado y tu personaje se guarda en la cuenta.'],
   invitado: ['Entrar como invitado', 'Sin cuenta: tu personaje solo queda en este navegador y otro puede usar tu nombre.'],
@@ -951,7 +946,13 @@ function ponerModo(modo) {
   $('fila-nombre').hidden = modo === 'pase';
   $('nombre').required = modo !== 'pase';
   $('fila-contrasena').hidden = modo !== 'entrar' && modo !== 'crear';
-  $('fila-repetir').hidden = modo !== 'crear';
+  const edita = modo === 'actualizar';
+  $('editar-cuenta').hidden = !conCuentas;
+  $('editar-cuenta').textContent = edita ? 'Volver al inicio de sesión' : 'Cambiar usuario o contraseña';
+  $('cambios-cuenta').hidden = !edita;
+  $('fila-repetir').hidden = modo !== 'crear' && !edita;
+  if (edita) $('fila-contrasena').hidden = false;
+  for (const id of ['nueva-clave','repetir','contrasena','nuevo-nombre']) $(id).value = '';
   $('contrasena').autocomplete = modo === 'crear' ? 'new-password' : 'current-password';
   const [boton, explica] = TEXTOS_MODO[modo];
   $('boton').textContent = boton;
@@ -968,6 +969,11 @@ $('pestanas').addEventListener('click', (e) => {
   (b.dataset.modo === 'entrar' && $('nombre').value ? $('contrasena') : $('nombre')).focus();
 });
 
+$('editar-cuenta').addEventListener('click', () => {
+  $('error').textContent = '';
+  if (estado.sesion) $('nombre').value = estado.sesion.nombre;
+  ponerModo(form.dataset.modo === 'actualizar' ? (estado.sesion ? 'pase' : 'entrar') : 'actualizar');
+});
 $('otra-cuenta').addEventListener('click', () => {
   olvidarSesion();
   ponerModo('entrar');
@@ -1053,6 +1059,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   sonido.activar();
   const modo = form.dataset.modo || 'invitado';
+  $('error').classList.remove('guardado');
   const falla = (texto) => { $('error').textContent = texto; };
   const datos = {
     modo, nombre: '', contrasena: '', pase: '', clave: $('clave').value,
@@ -1071,6 +1078,33 @@ form.addEventListener('submit', (e) => {
   } else {
     datos.nombre = limpiarNombre($('nombre').value);
     if (!datos.nombre) return falla('Usa un nombre con letras o números (máximo 16).');
+  }
+  if (modo === 'actualizar') {
+    const nuevoNombre = $('nuevo-nombre').value.trim(), nuevaClave = $('nueva-clave').value;
+    if (!$('contrasena').value) return falla('Escribe tu contraseña actual.');
+    if (!nuevoNombre && !nuevaClave) return falla('Escribe el nuevo usuario o la nueva contraseña.');
+    if (nuevoNombre && limpiarNombre(nuevoNombre) !== nuevoNombre) return falla('El nuevo usuario no es válido.');
+    if (nuevaClave && nuevaClave.length < CONTRASENA_MIN) return falla('Usa al menos 6 caracteres.');
+    if (nuevaClave !== $('repetir').value) return falla('Las nuevas contraseñas no coinciden.');
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    const solicitud = { t:'hola', v:PROTOCOLO, modo, clave:datos.clave, nombre:datos.nombre, contrasena:$('contrasena').value, nuevoNombre, nuevaClave };
+    $('boton').disabled = true;
+    falla('Guardando…');
+    ws.onopen = () => { ws.send(JSON.stringify(solicitud)); solicitud.contrasena = solicitud.nuevaClave = ''; };
+    let respuesta = false;
+    ws.onmessage = e => {
+      const r = JSON.parse(e.data);
+      respuesta = true;
+      if (r.t !== 'actualizada') return falla(r.texto || r.error || 'No se pudo actualizar tu cuenta.');
+      olvidarSesion();
+      ponerModo('entrar');
+      $('nombre').value = r.nombre;
+      guardarPreferencias();
+      $('error').classList.add('guardado');
+      falla('Cambios guardados. Entra con tus nuevos datos.');
+    };
+    ws.onclose = () => { $('boton').disabled = false; if (!respuesta) falla('Sin respuesta del servidor. Comprueba tus datos antes de reintentar.'); };
+    return;
   }
   if (modo === 'entrar' || modo === 'crear') {
     const c = $('contrasena').value;
@@ -1243,6 +1277,7 @@ async function recibir(m) {
   if (m.t === 'viaje' && ventana.abierta && ventana.rol === 'jugador') { estado.trasPelea = [m]; return; }
   switch (m.t) {
     case 'bienvenida': {
+      $('pendientes').replaceChildren(); cerrarReto();
       try { await cargarMundo(String(m.mapa)); } catch (e) {
         estado.rechazado = true; estado.ws?.close(); mostrarFormulario(e.message); return;
       }
@@ -1299,7 +1334,7 @@ async function recibir(m) {
       editor.ponerSigue(Number.isInteger(m.sigue) ? m.sigue : 0);
       // tu mochila y tu dinero (con cuenta, en la historia); de invitado no hay
       const mochila = m.mochila && typeof m.mochila === 'object' ? m.mochila : { objetos: null, dinero: 0 };
-      menus.recibirMochila(mochila);
+      actualizarSaldo(mochila); menus.recibirMochila(mochila);
       editor.ponerMochila(mochila.objetos);
       const guardado = enHistoria ? null : equipoGuardado();
       if (estado.combate && guardado) { estado.enviandoGuardado = true; enviar({ t: 'equipo', equipo: guardado }); }
@@ -1517,7 +1552,7 @@ async function recibir(m) {
       if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
       else editor.aceptado(m.equipo);
       break;
-    case 'mochila': menus.recibirMochila(m); editor.ponerMochila(m.objetos); break;
+    case 'mochila': actualizarSaldo(m); menus.recibirMochila(m); editor.ponerMochila(m.objetos); break;
     case 'tienda': teclas.clear(); menus.abrirTienda(m); editor.ponerMochila(m.objetos); break;
     case 'curados': sonido.efecto('curar'); break;
     case 'te_vio': { // un entrenador del camino te vio (o un personaje de la historia: trae su camino)
@@ -1577,9 +1612,25 @@ async function recibir(m) {
       editor.rechazado(texto);
       break;
     }
+    case 'pendiente': {
+      const tipo = m.tipo === 'reto' ? 'reto' : 'trato';
+      const anterior = $('cancelar-'+tipo);
+      if (m.fin) { if (anterior?.dataset.id === String(m.id)) anterior.remove(); break; }
+      anterior?.remove();
+      const b = document.createElement('button');
+      b.id = 'cancelar-'+tipo;
+      b.dataset.id = m.id;
+      b.textContent = (tipo === 'reto' ? 'Cancelar reto' : 'Cancelar intercambio') + ' · ' + m.nombre;
+      b.onclick = () => { enviar({ t:tipo+'_cancelar',id:m.id }); b.remove(); };
+      $('pendientes').append(b);
+      setTimeout(() => b.remove(),m.ms);
+      break;
+    }
+    case 'trato_retirado': menus.pedidos.delete(m.id); menus.pintarSolicitud(); break;
+    case 'reto_retirado': if (estado.reto?.id === m.id) cerrarReto(); break;
     case 'reto': {
       const nombre = limpiarNombre(m.nombre);
-      if (nombre && Number.isInteger(m.id)) abrirReto(m.id, nombre);
+      if (nombre && Number.isInteger(m.id)) abrirReto(m.id, nombre, m.doble);
       break;
     }
     case 'aviso': {
@@ -1645,15 +1696,33 @@ function mirarPelea(o) {
   enviar({ t: 'espectar', id: p.id });
 }
 
+function actualizarSaldo(m) {
+  $('saldo').hidden = m.objetos == null || !Number.isFinite(m.dinero);
+  $('saldo').textContent = '₽ ' + Number(m.dinero).toLocaleString('es-MX');
+}
 function retar() {
   if (!estado.combate) return avisar('Este servidor no tiene peleas.');
   const p = cercano((x) => !x.pelea, 4);
   if (!p) return avisar('Acércate a alguien para retarlo (R).');
-  enviar({ t: 'retar', id: p.id });
+  if (estado.reto || $('cancelar-reto')) return avisar('Responde o cancela el reto pendiente.');
+  const titulo = document.createElement('p');
+  titulo.textContent = 'Retar a ' + p.nombre;
+  cajaReto.replaceChildren(titulo);
+  for (const opcion of ['Individual','Doble','Cancelar']) {
+    const b = document.createElement('button');
+    b.textContent = opcion;
+    b.onclick = () => {
+      if (opcion !== 'Cancelar') enviar({ t:'retar', id:p.id, doble:opcion === 'Doble' });
+      cerrarReto();
+    };
+    cajaReto.append(b);
+  }
+  cajaReto.hidden = false;
+  cajaReto.querySelector('button').focus();
 }
 
 const cajaReto = $('reto');
-function abrirReto(id, nombre) {
+function abrirReto(id, nombre, doble) {
   estado.reto = { id, hasta: performance.now() + 30000 };
   const si = document.createElement('button'), no = document.createElement('button');
   si.type = no.type = 'button';
@@ -1662,7 +1731,7 @@ function abrirReto(id, nombre) {
   si.addEventListener('click', () => responderReto(true));
   no.addEventListener('click', () => responderReto(false));
   const p = document.createElement('p');
-  p.textContent = `¡${nombre} te reta a una pelea!`;
+  p.textContent = `¡${nombre} te reta a una pelea${doble ? " doble" : " individual"}!`;
   cajaReto.replaceChildren(p, si, no);
   cajaReto.hidden = false;
   sonido.efecto('ventana');
@@ -1699,6 +1768,15 @@ function procesarTecla(e) {
   sonido.activar(); // por si el navegador pausó el audio
   if (escribiendo(e.target) && e.code !== 'Escape') return;
   if (e.target instanceof HTMLButtonElement && ['Space','Enter','NumpadEnter'].includes(e.code) && e.target.matches(':focus-visible')) return;
+  if (!estado.reto && !cajaReto.hidden) {
+    const opciones = [...cajaReto.querySelectorAll('button')];
+    const i = Math.max(0,opciones.indexOf(document.activeElement));
+    if (DIR_TECLA[e.code]) opciones[(i+([1,4].includes(DIR_TECLA[e.code]) ? 1 : 2)) % 3].focus();
+    else if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyX')) cerrarReto();
+    else if (!e.repeat && (BOTON_A.has(e.code) || e.code === 'Enter')) opciones[i]?.click();
+    e.preventDefault();
+    return;
+  }
   if (estado.reto && !e.repeat && (e.code === 'KeyY' || e.code === 'KeyN') && !(editor.abierto && e.target instanceof HTMLInputElement)) {
     e.preventDefault();
     responderReto(e.code === 'KeyY');
@@ -2196,6 +2274,7 @@ function empezarCombate(m) {
   document.activeElement?.blur();
   cerrarReto();
   teclas.clear();
+  cerrarReto();
   ventana.abrir(m);
   ventanas.mostrar($('combate'));
   toque = 0;

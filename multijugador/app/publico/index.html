@@ -27,6 +27,7 @@
           <p>Hola de nuevo, <strong id="sesion-nombre"></strong>.</p>
           <button type="button" id="otra-cuenta" class="secundario">Usar otra cuenta</button>
         </div>
+        <button type="button" class="secundario" id="editar-cuenta" hidden>Cambiar usuario o contraseña</button>
         <p id="explica" class="explica"></p>
         <label id="fila-nombre">Tu nombre
           <input id="nombre" name="username" maxlength="16" autocomplete="username" required>
@@ -34,6 +35,10 @@
         <label id="fila-contrasena" hidden>Contraseña
           <input id="contrasena" name="password" type="password" maxlength="64" autocomplete="current-password">
         </label>
+        <div id="cambios-cuenta" hidden>
+          <label>Nuevo usuario (opcional)<input id="nuevo-nombre" maxlength="16" autocomplete="off"></label>
+          <label>Nueva contraseña (opcional)<input id="nueva-clave" type="password" maxlength="64" autocomplete="new-password"></label>
+        </div>
         <label id="fila-repetir" hidden>Repite la contraseña
           <input id="repetir" type="password" maxlength="64" autocomplete="new-password">
         </label>
@@ -103,13 +108,14 @@
     </section>
     <section id="historia" class="ventana v-historia" aria-label="Historia" hidden></section>
     <section id="combate" class="ventana-combate" aria-label="Pelea" hidden></section>
-    <button type="button" class="boton" id="volver-pelea" title="Volver a la pelea (V)">Pelea · V</button>
     <section id="equipo" class="editor ventana v-equipo" aria-label="Tu equipo" hidden></section>
     <nav id="hud-equipo" class="hud-equipo" aria-label="Tu equipo" hidden></nav>
     <div id="reto" class="reto" role="alertdialog" hidden></div>
     <nav id="menu-mmo" class="menu-mmo" aria-label="Menú" hidden></nav>
     <nav id="zona-mmo" class="menu-mmo zona-mmo" aria-label="Pokémon de la zona" hidden></nav>
     <section id="panel-mmo" class="panel-mmo ventana" aria-label="Menú abierto" hidden></section>
+    <output id="saldo" hidden></output>
+    <div id="pendientes"></div>
     <div id="solicitud" class="solicitud" role="alertdialog" hidden></div>
   </main>
   <aside id="mando" aria-label="Controles del juego">
