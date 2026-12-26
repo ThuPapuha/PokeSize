@@ -1,0 +1,27 @@
+[Unit]
+Description=Quetzal multijugador
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+User=quetzal
+Group=quetzal
+Environment=NODE_ENV=production
+Environment=QUETZAL_VPS=1
+WorkingDirectory=/srv/quetzal/codigo/actual
+ExecStart=/usr/local/bin/quetzal-node servidor/servidor.mjs --host 127.0.0.1 --puerto 7395 --max 10 --cuentas /srv/quetzal/cuentas/regiones.json --proyecto proyectos/hoenn.json --proyecto proyectos/kanto.json --proyecto proyectos/johto.json
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/quetzal/cuentas
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

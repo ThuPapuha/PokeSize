@@ -1,0 +1,3187 @@
+import { Ventanas, escribiendo } from './ventanas.js';
+import { barraVentana, el } from './piezas.js';
+import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
+// Quetzal Online: cliente del navegador.
+// El mundo llena toda la ventana: se dibuja a pixeles del GBA y se escala a un múltiplo entero (S),
+// así que una pantalla más grande muestra más mapa en vez de estirarlo (+ y - cambian S). Los nombres
+// y el chat se dibujan encima a resolución completa para que se lean nítidos. Todo el texto se pinta
+// en el canvas (nunca se mete HTML que venga del servidor).
+import {
+  DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba,
+  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, MOS,
+} from './reglas.js';
+import { Fuente } from './texto.js';
+import { Marcos } from './marcos.js';
+import { pantallasDe } from './dialogo.js';
+import { PROPIO, CATEGORIAS, NUM_CUADROS, limpiarPropio, dibujarPropio, propioAlAzar, clavePropio } from './vestuario.js';
+import { zonasDe, principal, recolorear, limpiarColores, claveColores, deHex, aHex, hsl, rgb, esColor } from './apariencia.js';
+import { Sonido } from './sonido.js';
+import { VentanaCombate } from './combate.js';
+import { EditorEquipo, equipoGuardado } from './equipo.js';
+import { MenusMMO } from './menus.js';
+import { AmbienteIsla, fuegos } from './isla.js';
+import { Espectaculo } from './coliseo.js';
+import { HudEquipo } from './hud.js';
+import { PantallaIniciales } from './iniciales.js';
+import { TilesAnimados } from './tilesAnimados.js';
+import { EfectosCampo } from './efectos.js';
+import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, distanciaPara } from './seguidores.js';
+import { Clima, climaDe, CLIMAS } from './clima.js';
+
+const PROTOCOLO = 6;
+const ANCHO = 240, ALTO = 160; // pantalla del GBA: la vista nunca es más chica
+const ALTO_IDEAL = 272; // pixeles del juego que se ven de alto sin zoom (unas 17 casillas)
+const CLAVE_ZOOM = 'quetzal-zoom';
+const CLAVE_GUARDADO = 'quetzal-online'; // nombre, contraseña del servidor, personaje y pestaña (nunca la de la cuenta)
+const CLAVE_CUENTA = 'quetzal-cuenta'; // { nombre, pase }: para volver a entrar sin escribir la contraseña
+const PASE = /^[0-9a-f]{64}$/;
+const CONTRASENA_MIN = 6, CONTRASENA_MAX = 64;
+const ID_MAPA = /^\d{1,3}\.\d{1,3}$/;
+// Puertas y salidas, en cuadros de 1/60 s (como el juego): cada cuadro de la puerta dura 4, el fundido 16
+const CUADRO_PUERTA = 4, FUNDIDO = 16, ESPERA_VIAJE = 240;
+const PASO_MS = 1000 / 60;
+const COLORES = ['#7cf29a', '#7cc8ff', '#ffb86b', '#ff8fb1', '#d4a5ff', '#fff27a', '#6ff0e0', '#ff9b8a'];
+const ESPERAS = [1, 2, 4, 8, 10]; // segundos entre reintentos
+
+const $ = (id) => document.getElementById(id);
+const colorDe = (id) => COLORES[(((id - 1) % COLORES.length) + COLORES.length) % COLORES.length];
+function leerZoom() {
+  try {
+    const z = Number(localStorage.getItem(CLAVE_ZOOM));
+    return Number.isInteger(z) ? Math.max(-16, Math.min(16, z)) : 0;
+  } catch { return 0; }
+}
+const lienzo = $('lienzo');
+const ctx = lienzo.getContext('2d');
+const pantalla = document.createElement('canvas');
+pantalla.width = ANCHO;
+pantalla.height = ALTO;
+const g = pantalla.getContext('2d');
+const form = $('entrar'), entradaChat = $('chat');
+
+const estado = {
+  fase: 'inicio', // inicio | conectando | jugando | perdido
+  info: null,
+  mundo: null, // { mapa, abajo, arriba, puertas }
+  mundos: new Map(), // los mapas ya cargados (para no volver a pedirlos al regresar)
+  vecinos: new Map(), // gente de los mapas pegados al tuyo que todavía se están cargando: id -> [[número, x, y, dir]]
+  viaje: null, // pasando por una puerta o salida (ver avanzarViaje)
+  animPuertas: new Map(), // puertas abriéndose o cerrándose: "x,y" -> { x, y, fila, tam, seq, t, quedar }
+  total: 0, // jugadores en todo el servidor
+  atlas: null, // datos/personajes.png: una fila de 32 px por personaje
+  personajes: new Map(), // id -> { fila, cuadros, numero, paleta, zonas }
+  hojaNpcs: null, // datos/npcs.png y sus sprites [{ y, w, h, n }]
+  surf: null, // datos/interfaz/surf.png: el POKéMON que te lleva por el agua (abajo, arriba, izquierda)
+  mo: {}, // las MO que puedes usar ahora (te lo dice el servidor): { corte, golpe, fuerza, surf, cascada }
+  region: null, // la que elegiste al entrar (al reconectar se vuelve a mandar sola)
+  dialogo: null, // cuadro de texto abierto (hablando con un NPC o leyendo un cartel)
+  colaDialogos: [], // lo que dice la historia (llega del servidor): se muestra cuando no viajas ni peleas
+  opciones: null, // menú de opciones al final de un diálogo de la historia: { lista, i }
+  escena: null, // la escena del despertar: [FAMILIA] sube a tu cuarto (ver avanzarEscena)
+  visto: null, // un entrenador del camino te vio: ¡! y camina hacia ti (ver avanzarVisto)
+  regreso: null, // dónde estaba ese entrenador (vuelve a su lugar al empezar la pelea)
+  vuelta: null, // un personaje de la historia vino a hablarte: regresa a su lugar al terminar (ver avanzarVuelta)
+  sorpresa: null, // salió un Pokémon salvaje en la hierba: ¡! sobre tu cabeza y luego la pelea (ver avanzarSorpresa)
+  // lo que llegó desde que el servidor te mandó a otro mapa con la ventana de la pelea todavía abierta (al Centro
+  // Pokémon si perdiste, o a donde te lleve la historia o la liga si ganaste): se hace al cerrarla
+  trasPelea: null,
+  historia: null, // { activa, cap, titulo, objetivo, medallas, total, ocultos: Set }
+  ws: null,
+  yo: null,
+  otros: new Map(),
+  mensajes: [],
+  aviso: null,
+  cartel: null,
+  rechazado: false,
+  intentos: 0,
+  reintento: null,
+  chatAbierto: false,
+  S: 3, // pixeles de la pantalla por pixel del juego
+  U: 3, // tamaño de los textos encima (nombres, chat, avisos)
+  zoom: leerZoom(), // cuánto más cerca (+) o lejos (-) que lo normal
+  marco: 0, // marco de ventana elegido (como en Opciones del juego): carteles, avisos y menús
+  // vista: tamaño en pixeles del juego, dónde queda tu casilla y desfase para centrarla en el lienzo
+  cam: { VW: ANCHO, VH: ALTO, x: 112, y: 72, ox: 0, oy: 0 },
+  // con qué se entra (y se reconecta): modo invitado | entrar | crear | pase
+  datos: { modo: 'invitado', nombre: '', clave: '', contrasena: '', pase: '', apariencia: { base: PERSONAJE_INICIAL, colores: {} }, cambiar: false },
+  modo: 'crear', // pestaña elegida en el menú
+  sesion: null, // { nombre, pase } de la cuenta guardada en este navegador
+  tocado: false, // cambiaste el personaje en el menú (al entrar con cuenta se guarda en ella)
+  delJuego: { base: PERSONAJE_INICIAL, colores: {} }, // lo último elegido en «Del juego»
+  propio: limpiarPropio({}), // y en «Crea el tuyo»
+};
+const sonido = new Sonido();
+const camion = new Image();
+camion.src = '/datos/mudanza.png';
+const isla = new AmbienteIsla();
+// Ventana de combate (peleas propias y las que miras) y editor de equipo
+const ventana = new VentanaCombate({
+  // en la pelea te lanza la Poké Ball tu personaje si tiene dibujo grande (el chico, la chica, Potter, Des y Papuha); si no, el chico
+  raiz: $('combate'), enviar, sonido, espalda: () => estado.yo?.personaje ?? 'chico',
+  // el graphicsId de la ROM del sprite de un NPC (de ahí sale el dibujo de frente del entrenador que te reta)
+  graficoNpc: (s) => estado.hojaNpcs?.sprites[s]?.g ?? null,
+  // el personaje del jugador que te reta (lo ves de frente si tiene dibujo grande)
+  personajeDe: (nombre) => [...estado.otros.values()].find((o) => o.nombre === nombre)?.personaje ?? null,
+  alApartar: () => {
+    ventanas.plegar($('combate'), true);
+    $('combate').setAttribute('data-apartada','');
+    avisar('La pelea sigue. Pulsa V para volver.');
+  },
+  alCerrar: () => {
+    espectaculo.cerrarGradas(); // (las del torneo del Coliseo)
+    if (estado.mundo) sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+    // ahora sí: el viaje que esperaba (con su fundido) y lo que llegó después, en orden
+    const cola = estado.trasPelea;
+    estado.trasPelea = null;
+    if (cola) (async () => { for (const m of cola) await recibir(m); })();
+  },
+});
+const editor = new EditorEquipo({ raiz: $('equipo'), enviar, alCambiar: () => hud.pintar() });
+// Botones de abajo a la derecha: equipo, mochila, Pokédex, mapa, comercio, amigos y ajustes
+const ventanas = new Ventanas($('pantalla'));
+const objetivo = $('historia');
+const pista = el('p', 'texto-objetivo');
+const avanceHistoria = el('p', 'avance-historia');
+objetivo.append(barraVentana('Historia', null, 'Q'), avanceHistoria, pista);
+ventanas.registrar(objetivo, 'historia');
+ventanas.registrar($('equipo'), 'equipo');
+ventanas.registrar($('combate'), 'combate');
+$('volver-pelea').addEventListener('click', () => ventanas.mostrar($('combate')));
+const menus = new MenusMMO({
+  barra: $('menu-mmo'), zona: $('zona-mmo'), panel: $('panel-mmo'), solicitud: $('solicitud'), enviar, sonido,
+  avisar: (t) => avisar(t),
+  acciones: {
+    mudo: () => sonido.mudo,
+    alternarMudo: () => sonido.alternarMudo(),
+    marco: () => estado.marco,
+    cambiarMarco: (d) => cambiarMarco(d),
+    zoom: (d) => cambiarZoom(d),
+    zoomActual: () => estado.zoom,
+    pantallaCompleta: () => pantallaCompleta(),
+    cambioAjustes: () => {},
+    abrirEquipo: () => abrirEquipo(),
+    ventanas,
+  },
+  contexto: () => ({ mundo: estado.mundo, yo: estado.yo, otros: estado.otros }),
+  equipo: () => editor.actual,
+  equipables: () => editor.equipables,
+  historia: () => estado.historia,
+  // las letras y los marcos del juego (se crean más abajo) y tu personaje de frente (para tu cabeza en el mapa)
+  dibujo: {
+    get fuente() { return fuente; },
+    get marcos() { return marcos; },
+    retrato: () => {
+      const yo = estado.yo;
+      if (!yo || !estado.atlas) return null;
+      const [img, sy] = spriteDe(personajeValido(yo.personaje), yo.colores, yo.partes);
+      return img ? { img, sy } : null;
+    },
+    retratoDe: (p) => retratoDe(p), // el de cualquiera (la llave y el salón del Coliseo)
+  },
+});
+// La Isla Coliseo encima del juego: anuncios del torneo, la entrada de los finalistas, el campeón y las gradas
+const espectaculo = new Espectaculo({
+  raiz: $('pantalla'), combate: $('combate'), retrato: (p) => retratoDe(p), nombreEspecie: (sp) => menus.nombreEspecie(sp), sonido, enviar,
+});
+// Tu equipo a la izquierda (icono, nivel y PS de cada uno); con clic se abre su ventana
+const hud = new HudEquipo({ raiz: $('hud-equipo'), equipo: () => editor.actual, especies: () => menus.datos?.especies ?? null, alAbrir: (i) => abrirEquipo(i) });
+const fuente = new Fuente(); // letras del juego para el cuadro de texto
+const marcos = new Marcos(); // marcos de ventana del juego (datos/interfaz/marcos.png)
+// La pantalla para elegir inicial de Quetzal: sale al final del texto del profesor (si el extractor la sacó)
+const iniciales = new PantallaIniciales({
+  fuente, marcos, marco: () => estado.marco, sonido,
+  alElegir: (pagina, bola) => { sonido.efecto('seleccion'); enviar({ t: 'historia_seguir', pagina, bola }); },
+});
+const TINTA = [[98, 98, 98], [208, 208, 200]]; // texto gris con su sombra, como en las ventanas del juego
+const personajeValido = (id) => (id === PROPIO || (esIdPersonaje(id) && estado.personajes.has(id)) ? id : PERSONAJE_INICIAL);
+const cuadrosDe = (id) => (id === PROPIO ? NUM_CUADROS : estado.personajes.get(id)?.cuadros ?? 9);
+// copia limpia de una apariencia (de la ROM con colores por zona, o la propia por capas)
+const aparienciaLimpia = (a) => (a?.base === PROPIO ? limpiarPropio(a) : { base: personajeValido(a?.base), colores: limpiarColores(a?.colores) });
+
+// ---------------------------------------------------------------- personajes
+
+class Personaje {
+  constructor(d) {
+    this.id = d.id;
+    this.nombre = d.nombre;
+    this.personaje = d.personaje;
+    this.colores = d.colores && typeof d.colores === 'object' ? d.colores : {};
+    this.partes = d.partes && typeof d.partes === 'object' ? d.partes : null; // personaje propio
+    this.x = d.x; this.y = d.y; this.dir = d.dir;
+    this.px = d.x * 16; this.py = d.y * 16;
+    this.mov = null;
+    this.pie = 0;
+    this.cola = [];
+    this.color = colorDe(d.id);
+    this.espera = 0;
+    this.enMarcha = false;
+    this.elev = 0;
+    this.pelea = Number.isInteger(d.pelea) && d.pelea > 0 ? d.pelea : 0; // id de la pelea en la que está
+    this.surf = d.surf === true; // va sobre el agua (SURF)
+    this.brinco = 0; // pixeles de alto mientras salta un bordillo
+    this.seguidor = null; // el POKéMON de su equipo que lo sigue (seguidores.js)
+    this.ponerSeguidor(d.seguidor);
+  }
+
+  // s: { especie, shiny? } o null (lo que dice el servidor). Si ya lo seguía uno, el nuevo sigue donde estaba.
+  ponerSeguidor(s) {
+    const especie = Number.isInteger(s?.especie) && s.especie > 0 && s.especie < 4096 ? s.especie : 0;
+    if (!especie) this.seguidor = null;
+    else if (this.seguidor) Object.assign(this.seguidor, { especie, shiny: s.shiny === true });
+    else this.seguidor = new Seguidor(this, especie, s.shiny === true);
+  }
+
+  // (x, y) pasa a ser la casilla de destino; (px, py) se desliza hacia ella. salto: un bordillo (dos casillas)
+  empezar(dx, dy, correr, salto = false) {
+    const n = salto ? 2 : 1;
+    this.mov = { dx: dx * n, dy: dy * n, t: 0, total: salto ? 32 : correr ? 8 : 16, correr: correr && !salto, salto };
+    this.x += dx * n; this.y += dy * n;
+    this.pie ^= 1;
+    alEmpezarPaso(this, this.x - dx * n, this.y - dy * n, dx, dy, salto);
+    if (this.seguidor) {
+      this.seguidor.seguir(this.x - dx * n, this.y - dy * n, this.mov.total);
+      alPasoSeguidor(this.seguidor);
+    }
+  }
+
+  avanzar(veces) {
+    this.seguidor?.avanzar(veces);
+    if (!this.mov) return false;
+    const m = this.mov;
+    m.t = Math.min(m.total, m.t + veces);
+    const falta = 1 - m.t / m.total;
+    this.px = (this.x - m.dx * falta) * 16;
+    this.py = (this.y - m.dy * falta) * 16;
+    this.brinco = m.salto ? Math.round(Math.sin(Math.PI * m.t / m.total) * 12) : 0;
+    if (m.t < m.total) return false;
+    this.mov = null;
+    this.brinco = 0;
+    if (m.salto) alAterrizar(this);
+    return true;
+  }
+
+  colocar(x, y, dir, conSeguidor = false) {
+    if (conSeguidor) this.seguidor?.trasladar(x - this.x, y - this.y);
+    this.x = x; this.y = y; this.dir = dir;
+    this.px = x * 16; this.py = y * 16;
+    this.mov = null;
+    this.brinco = 0;
+    if (!conSeguidor) this.seguidor?.guardar();
+  }
+
+  // 0-8 caminar, 9-17 correr (solo los protagonistas): 0 abajo, 1 arriba, 2 lado; 3-4, 5-6, 7-8 pasos
+  cuadro() {
+    const base = this.mov?.correr && cuadrosDe(this.personaje) >= 18 ? 9 : 0;
+    const quieto = [0, 0, 1, 2, 2][this.dir];
+    if (!this.mov || this.mov.t >= this.mov.total / 2) return base + quieto;
+    return base + [0, 3, 5, 7, 7][this.dir] + this.pie;
+  }
+}
+
+// Gente del mapa (NPCs). Los que pasean los mueve el servidor; los que miran a los lados giran solos aquí.
+const MIRAR_CADA = [90, 240]; // cuadros entre un giro y otro
+class Npc extends Personaje {
+  constructor(n, i) {
+    super({ id: -1 - i, nombre: '', personaje: '', x: n.x, y: n.y, dir: n.dir });
+    this.i = i;
+    this.n = n;
+    this.elev = n.e;
+    this.giro = MIRAR_CADA[0] + Math.floor(Math.random() * MIRAR_CADA[1]);
+    this.quietoHasta = 0; // hablando: no gira
+  }
+
+  cuadro() { return estado.hojaNpcs?.sprites[this.n.s]?.n === 1 ? 0 : super.cuadro(); }
+
+  tick(ahora) {
+    // los entrenadores (n.ruta) giran en el servidor: hacia donde miran es hacia donde te ven
+    if (this.n.mov !== 'mirar' || this.n.ruta || ahora < this.quietoHasta || --this.giro > 0) return;
+    this.giro = MIRAR_CADA[0] + Math.floor(Math.random() * MIRAR_CADA[1]);
+    this.dir = this.n.dirs[Math.floor(Math.random() * this.n.dirs.length)];
+  }
+}
+
+// ---------------------------------------------------------------- carga
+
+function cargarImagen(url) {
+  return new Promise((ok, mal) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => mal(new Error(`no pude cargar ${url}`));
+    i.src = url;
+  });
+}
+
+// Un mapa con sus imágenes y su gente (se guarda: al volver, o al cruzar a una ruta, ya está)
+// ---------------------------------------------------------------- efectos del campo (efectos.js)
+
+const efectos = new EfectosCampo();
+efectos.cargar();
+const clima = new Clima();
+// quien está en tu mapa (los efectos se ponen en casillas de tu mapa)
+const enMiMapa = (p) => p === estado.yo || estado.mundo?.npcs.includes(p) || estado.escena?.npc === p
+  || [...estado.otros.values()].includes(p);
+const enSuelo = (lista, mapa, x, y) => Array.isArray(lista) && x >= 0 && y >= 0 && x < mapa.ancho && y < mapa.alto
+  && lista.includes(y * mapa.ancho + x);
+
+// Un paso que empieza: la hierba alta se mueve al entrar, en la arena quedan huellas donde estabas y en un
+// charco salpica (como DoGroundEffects_OnBeginStep del juego)
+function alEmpezarPaso(p, x0, y0, dx, dy, salto) {
+  if (!efectos.listo || !estado.mundo || !enMiMapa(p)) return;
+  const { mapa, anim } = estado.mundo;
+  const suelo = anim?.suelo;
+  if (salto && p === estado.yo) sonido.efecto('salto');
+  if (!salto && !p.surf && esHierba(mapa, p.x, p.y)) efectos.poner('hierba', p.x, p.y);
+  if (suelo && !p.surf) {
+    if (enSuelo(suelo.arena, mapa, x0, y0)) efectos.poner('huellas', x0, y0, { dir: dy > 0 ? 1 : dy < 0 ? 2 : dx < 0 ? 3 : 4 });
+    if (!salto && enSuelo(suelo.charcos, mapa, p.x, p.y)) efectos.poner('salpicar', p.x, p.y, { sigue: p });
+  }
+}
+
+// El POKéMON que te sigue también mueve la hierba alta al pisarla
+function alPasoSeguidor(s) {
+  if (!efectos.listo || !estado.mundo || !s.mov || !s.visible || !enMiMapa(s.dueno)) return;
+  if (!s.mov.salto && esHierba(estado.mundo.mapa, s.x, s.y)) efectos.poner('hierba', s.x, s.y);
+}
+
+// Cae de un bordillo: polvo (o la hierba que salta, si cae en ella)
+function alAterrizar(p) {
+  if (!efectos.listo || !estado.mundo || !enMiMapa(p)) return;
+  efectos.poner(esHierba(estado.mundo.mapa, p.x, p.y) ? 'saltoHierba' : 'polvo', p.x, p.y);
+}
+
+const cargando = new Map();
+// los mapas con casillas que se mueven (agua, flores...: datos/mapas/<id>-anim.*, ver tilesAnimados.js)
+let animados = null;
+const mapasAnimados = () => (animados ??= fetch('/datos/mapas/animados.json')
+  .then((r) => (r.ok ? r.json() : [])).then((l) => new Set(Array.isArray(l) ? l : [])).catch(() => new Set()));
+async function cargarAnimados(id) {
+  if (!(await mapasAnimados()).has(id)) return null;
+  try {
+    const [datos, atlas] = await Promise.all([
+      fetch(`/datos/mapas/${id}-anim.json`).then((r) => (r.ok ? r.json() : null)),
+      cargarImagen(`/datos/mapas/${id}-anim.png`),
+    ]);
+    if (!datos) return null;
+    const t = new TilesAnimados(datos, atlas);
+    t.suelo = datos.suelo && typeof datos.suelo === 'object' ? datos.suelo : null;
+    return t;
+  } catch { return null; } // sin animaciones el mapa se ve igual, quieto
+}
+function obtenerMundo(id) {
+  if (!ID_MAPA.test(id)) return Promise.reject(new Error('mapa inválido'));
+  if (estado.mundos.has(id)) return Promise.resolve(estado.mundos.get(id));
+  if (!cargando.has(id)) {
+    cargando.set(id, (async () => {
+      const r = await fetch(`/datos/mapas/${id}.json`);
+      if (!r.ok) throw new Error('el servidor no tiene los datos del mapa (¿corriste el extractor?)');
+      const mapa = prepararMapa(await r.json());
+      mapa.warps = (Array.isArray(mapa.warps) ? mapa.warps : []).map(limpiarWarp);
+      mapa.npcs = mapa.npcs.map(limpiarNpc);
+      mapa.carteles = mapa.carteles.map(limpiarCartel).filter(Boolean);
+      mapa.conexiones = mapa.conexiones.filter((c) => c && ID_MAPA.test(String(c.a)) && [1, 2, 3, 4].includes(c.dir));
+      const conPuertas = mapa.warps.some((w) => w?.anim !== undefined);
+      const [abajo, arribaQuieto, puertas, anim] = await Promise.all([
+        cargarImagen(`/datos/mapas/${id}-abajo.png`),
+        cargarImagen(`/datos/mapas/${id}-arriba.png`),
+        conPuertas ? cargarImagen(`/datos/mapas/${id}-puertas.png`).catch(() => null) : null,
+        cargarAnimados(id),
+      ]);
+      const arriba = anim?.conArriba ? anim.arribaSinAnimadas(arribaQuieto) : arribaQuieto;
+      const mundo = { mapa, abajo, arriba, puertas, anim, npcs: mapa.npcs.map((n, i) => (n ? new Npc(n, i) : null)) };
+      estado.mundos.set(id, mundo);
+      const sabido = estado.vecinos.get(id); // lo que el servidor ya dijo de su gente mientras se cargaba
+      if (sabido) { estado.vecinos.delete(id); ponerNpcs(sabido, mundo); }
+      return mundo;
+    })().finally(() => cargando.delete(id)));
+  }
+  return cargando.get(id);
+}
+
+async function cargarMundo(id) {
+  if (estado.mundo?.mapa.id === id) return;
+  ponerMundo(await obtenerMundo(id));
+}
+
+// Pasa a ese mapa (ya cargado) y deja cargando sus vecinos, para cruzar a ellos sin esperar.
+// conservar: al cruzar caminando a la ruta de al lado su gente ya se estaba viendo; se queda donde está.
+function ponerMundo(mundo, conservar = false) {
+  if (mundo.mapa.id === '91.0' && estado.mundo?.mapa.id !== '91.0') isla.entrar();
+  estado.mundo = mundo;
+  estado.animPuertas.clear();
+  efectos.limpiar();
+  if (estado.dialogo?.servidor && !estado.opciones) estado.colaDialogos.unshift(estado.dialogo.servidor); // se vuelve a mostrar allá
+  estado.dialogo = null;
+  estado.opciones = null;
+  estado.escena = null;
+  if (!conservar) for (const n of mundo.npcs) if (n) { n.colocar(n.n.x, n.n.y, n.n.dir); n.cola.length = 0; n.quitado = false; }
+  if (estado.info?.rutas) for (const c of mundo.mapa.conexiones) obtenerMundo(c.a).catch(() => {});
+  menus.cambioDeMapa(); // el panel de los Pokémon de la zona, si está abierto, enseña los de aquí
+}
+
+// Posiciones de los NPCs que manda el servidor: [[número, x, y, dir]] (de tu mapa, o de uno pegado al tuyo); con un
+// 1 al final, un árbol o una roca que alguien quitó con una MO (no se ve ni estorba)
+function ponerNpcs(lista, mundo = estado.mundo) {
+  if (!Array.isArray(lista) || !mundo) return;
+  for (const e of lista) {
+    if (!Array.isArray(e)) continue;
+    const [i, x, y, dir] = e;
+    const n = Number.isInteger(i) ? mundo.npcs[i] : null;
+    if (!n || !entero(x) || !entero(y) || !dirValida(dir)) continue;
+    n.quitado = e[4] === 1;
+    // ya está ahí o va llegando (se le veía desde el mapa de al lado): sigue su paso, sin brincar
+    const fin = n.cola.filter((s) => !s.giro).pop() ?? n;
+    if (fin.x === x && fin.y === y) {
+      if (!n.mov && !n.cola.length && n.n.mov !== 'mirar') n.dir = dir;
+      continue;
+    }
+    n.cola.length = 0;
+    n.colocar(x, y, dir);
+  }
+}
+
+// Dónde anda la gente de los mapas pegados al tuyo (llega con 'bienvenida', 'viaje' y 'cruce'):
+// { mapa: [[número, x, y, dir]] }. Si ese mapa todavía se está cargando, se guarda para cuando esté.
+function ponerVecinos(v) {
+  estado.vecinos.clear();
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+  for (const [id, lista] of Object.entries(v).slice(0, 8)) {
+    if (!ID_MAPA.test(id) || !Array.isArray(lista)) continue;
+    const mundo = estado.mundos.get(id);
+    if (mundo) ponerNpcs(lista, mundo);
+    else estado.vecinos.set(id, lista.slice(0, 256).filter(Array.isArray).map((e) => e.slice(0, 5)));
+  }
+}
+
+// Los mapas pegados al tuyo que ya están cargados y dónde quedan (en pixeles, desde la esquina de tu mapa). Su
+// gente también se dibuja y se mueve: así nadie aparece ni desaparece de golpe al cruzar de una zona a otra,
+// solo cuando sale de la pantalla. La misma cuenta que cruce() en reglas.js.
+function mundosVecinos() {
+  const m = estado.mundo?.mapa, r = [];
+  if (!m) return r;
+  for (const c of m.conexiones) {
+    const mundo = estado.mundos.get(c.a);
+    if (!mundo || mundo === estado.mundo || !Number.isInteger(c.offset) || r.some((v) => v.mundo === mundo)) continue;
+    const { ancho, alto } = mundo.mapa;
+    const [x, y] = c.dir === 1 ? [c.offset, m.alto] : c.dir === 2 ? [c.offset, -alto] : c.dir === 3 ? [-ancho, c.offset] : [m.ancho, c.offset];
+    r.push({ mundo, ox: x * 16, oy: y * 16 });
+  }
+  return r;
+}
+
+// Personajes de la historia que todavía no te tocan (o que ya se fueron) y obstáculos quitados con una MO: ni se ven
+// ni estorban
+// (los que se van de la historia se siguen viendo mientras caminan, pero ya no estorban)
+const oculto = (n) => n?.quitado === true || Boolean(n?.n?.actor && estado.historia?.ocultos.has(n.n.actor) && !n.saliendo);
+// ¿Hay un NPC en (x, y) de ese mundo?
+const npcEn = (mundo, x, y) => mundo.npcs.some((n) => n && n.x === x && n.y === y && !oculto(n) && !n.saliendo);
+
+// Un NPC tal como lo usa el navegador: { x, y, e, s, mov, dir, dirs, textos } (los datos se revisan igual)
+function limpiarNpc(n) {
+  if (!n || !Number.isInteger(n.x) || !Number.isInteger(n.y) || !Number.isInteger(n.s) || n.s < 0) return null;
+  const dirs = Array.isArray(n.dirs) ? n.dirs.filter(dirValida) : [];
+  return {
+    x: n.x, y: n.y, e: Number.isInteger(n.e) ? n.e & 15 : 0, s: n.s,
+    mov: ['quieto', 'mirar', 'pasear'].includes(n.mov) ? n.mov : 'quieto', dir: dirValida(n.dir) ? n.dir : 1,
+    dirs: dirs.length ? dirs : [1, 2, 3, 4], textos: limpiarTextos(n.textos),
+    rival: n.rival === true, actor: typeof n.actor === 'string' && /^[a-z0-9-]{1,48}$/.test(n.actor) ? n.actor : null, // de la historia
+    ruta: typeof n.ruta === 'string' && n.ruta ? n.ruta : null, // entrenador: gira en el servidor, no aquí
+    mo: ['corte', 'golpe', 'fuerza'].includes(n.mo) ? n.mo : null, // árbol o roca: se quita con su MO (el servidor)
+    transporte: Boolean(n.transporte && typeof n.transporte === 'object'), // barquero, teleférico, guardia: el servidor
+    coliseo: ['recepcion', 'arbitro', 'barco'].includes(n.coliseo) ? n.coliseo : null, // los de la Isla Coliseo: el servidor
+    clave: typeof n.clave === 'string' && /^[\w-]{1,64}$/.test(n.clave) ? n.clave : null, // del proyecto (para su marca)
+    animacion: ['salto','dormir','flotar','temblar','destello','volar'].includes(n.animacion) ? n.animacion : null,
+    shiny: n.shiny === true,
+    pk: Number.isInteger(n.pk) && n.pk > 0 && n.pk < 4096 ? n.pk : null, // un Pokémon de la historia: con su icono
+    cadena: n.cadena === true, // encadenado (un legendario con GRILLETE)
+  };
+}
+function limpiarCartel(c) {
+  if (!c || !Number.isInteger(c.x) || !Number.isInteger(c.y)) return null;
+  return { x: c.x, y: c.y, e: Number.isInteger(c.e) ? c.e & 15 : 0, dir: dirValida(c.dir) ? c.dir : 0, textos: limpiarTextos(c.textos) };
+}
+// Los textos del juego traen saltos (salto de línea, sigue abajo y página nueva, ver pantallasDe); se guardan así y
+// se limpia cada línea al mostrarlos
+const limpiarTextos = (l) => (Array.isArray(l) ? l.filter((t) => typeof t === 'string').slice(0, 8).map((t) => t.slice(0, 800)) : []);
+
+// Un warp del mapa tal como lo usa el navegador (los datos vienen del extractor, pero igual se revisan)
+function limpiarWarp(w) {
+  if (!w || !Number.isInteger(w.x) || !Number.isInteger(w.y)) return null;
+  const r = { x: w.x, y: w.y, e: Number.isInteger(w.e) ? w.e : 0 };
+  if (['puerta', 'flecha', 'pisar'].includes(w.tipo)) r.tipo = w.tipo;
+  if (dirValida(w.dir)) r.dir = w.dir;
+  if (w.sale === true) r.sale = true;
+  if (Number.isInteger(w.anim) && w.anim >= 0 && w.anim < 64) { r.anim = w.anim; r.tam = w.tam === 2 ? 2 : 1; }
+  r.son = w.son === 'puertaCorrediza' ? 'puertaCorrediza' : 'puerta';
+  return r;
+}
+
+// Lista de personajes (datos/indice.json) y su atlas; arma la rejilla del selector.
+async function cargarPersonajes(indice) {
+  const lista = Array.isArray(indice.personajes) ? indice.personajes : [];
+  let numero = 0;
+  lista.forEach((p, fila) => {
+    if (!p || !esIdPersonaje(p.id) || !Number.isInteger(p.cuadros) || p.cuadros < 9) return;
+    const paleta = Array.isArray(p.paleta) && p.paleta.length === 16 && p.paleta.every(esColor) ? p.paleta.map(deHex) : null;
+    const nombre = typeof p.nombre === 'string' && /^[\p{L}\p{N} ()'.-]{1,30}$/u.test(p.nombre) ? p.nombre : null;
+    estado.personajes.set(p.id, { fila, cuadros: p.cuadros, numero: ++numero, paleta, zonas: paleta ? zonasDe(paleta) : [], nombre });
+  });
+  if (!estado.personajes.has(PERSONAJE_INICIAL)) throw new Error('faltan los personajes: vuelve a correr el extractor');
+  estado.atlas = await cargarImagen('/datos/personajes.png');
+
+  // en la rejilla van primero los protagonistas (Potter, Des y Papuha), luego los que tienen nombre (Red, Leaf...) y luego el resto
+  const rejilla = $('rejilla');
+  rejilla.replaceChildren();
+  const orden = (id, p) => (['chico', 'chica', 'papu', 'des', 'papuha'].includes(id) ? 0 : p.nombre ? 1 : 2);
+  for (const [id, p] of [...estado.personajes].sort(([a, pa], [b, pb]) => orden(a, pa) - orden(b, pb) || pa.fila - pb.fila)) {
+    const etiqueta = document.createElement('label');
+    etiqueta.className = 'celda';
+    etiqueta.title = nombrePersonaje(id);
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'personaje';
+    radio.value = id;
+    radio.setAttribute('aria-label', nombrePersonaje(id));
+    const lienzoCelda = document.createElement('canvas');
+    lienzoCelda.width = 16;
+    lienzoCelda.height = 32;
+    lienzoCelda.getContext('2d').drawImage(estado.atlas, 0, p.fila * 32, 16, 32, 0, 0, 16, 32);
+    etiqueta.append(radio, lienzoCelda);
+    rejilla.append(etiqueta);
+  }
+  filtrarPersonajes();
+  const a = estado.datos.apariencia;
+  if (a.base === PROPIO) {
+    elegirPersonaje(personajeValido(estado.delJuego.base), false, estado.delJuego.colores);
+    elegirPropio(a, false);
+  } else elegirPersonaje(personajeValido(a.base), false, a.base === personajeValido(a.base) ? a.colores : {});
+}
+
+// Sprites con los colores elegidos: la fila del personaje en el atlas con su paleta cambiada. Se guardan hechos
+// (los últimos 80) para no repintarlos en cada cuadro.
+const hojas = new Map(); // "id|colores" -> canvas
+const filasOriginales = new Map(); // id -> ImageData de su fila en el atlas
+function hojaDe(id, colores) {
+  const p = estado.personajes.get(id);
+  const clave = colores ? claveColores(colores) : '';
+  if (!p?.paleta || !estado.atlas || !clave) return null;
+  const k = `${id}|${clave}`;
+  let hoja = hojas.get(k);
+  if (hoja) return hoja;
+  let datos = filasOriginales.get(id);
+  if (!datos) {
+    const c = document.createElement('canvas');
+    c.width = p.cuadros * 16; c.height = 32;
+    const cc = c.getContext('2d', { willReadFrequently: true });
+    cc.drawImage(estado.atlas, 0, p.fila * 32, c.width, 32, 0, 0, c.width, 32);
+    datos = cc.getImageData(0, 0, c.width, 32);
+    filasOriginales.set(id, datos);
+  }
+  // cada color de la paleta que cambia -> su nuevo color (el 0 es transparente)
+  const nueva = recolorear(p.paleta, p.zonas, colores);
+  const cambio = new Map();
+  p.paleta.forEach(([r, v, a], i) => {
+    if (i && nueva[i].some((x, k2) => x !== p.paleta[i][k2]) && !cambio.has((r << 16) | (v << 8) | a)) cambio.set((r << 16) | (v << 8) | a, nueva[i]);
+  });
+  const px = new ImageData(new Uint8ClampedArray(datos.data), datos.width, datos.height);
+  const d = px.data;
+  for (let o = 0; o < d.length; o += 4) {
+    if (!d[o + 3]) continue;
+    const c = cambio.get((d[o] << 16) | (d[o + 1] << 8) | d[o + 2]);
+    if (c) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
+  }
+  hoja = document.createElement('canvas');
+  hoja.width = datos.width; hoja.height = 32;
+  hoja.getContext('2d').putImageData(px, 0, 0);
+  hojas.set(k, hoja);
+  if (hojas.size > 80) hojas.delete(hojas.keys().next().value);
+  return hoja;
+}
+
+// Hoja del personaje propio (18 cuadros dibujados por vestuario.js), guardada junto con las demás
+function hojaPropia(a) {
+  const limpio = limpiarPropio(a);
+  const k = `${PROPIO}|${clavePropio(limpio)}`;
+  let hoja = hojas.get(k);
+  if (hoja) return hoja;
+  const { ancho, alto, px } = dibujarPropio(limpio);
+  hoja = document.createElement('canvas');
+  hoja.width = ancho; hoja.height = alto;
+  hoja.getContext('2d').putImageData(new ImageData(px, ancho, alto), 0, 0);
+  hojas.set(k, hoja);
+  if (hojas.size > 80) hojas.delete(hojas.keys().next().value);
+  return hoja;
+}
+
+// { img, sy } para dibujar a alguien que manda el servidor (la llave del Coliseo, sus gradas, el campeón); todo revisado
+function retratoDe(p) {
+  if (!p || !estado.atlas) return null;
+  const personaje = personajeValido(p.personaje);
+  const a = personaje === PROPIO ? limpiarPropio({ partes: p.partes, colores: p.colores }) : { colores: personaje === p.personaje ? limpiarColores(p.colores) : {}, partes: null };
+  const [img, sy] = spriteDe(personaje, a.colores, a.partes);
+  const atlas = ventana.rivales;
+  const i = atlas?.info.porPersonaje?.[personaje];
+  const foto = Number.isInteger(i) && i >= 0 && i < atlas.info.cuantos && !Object.keys(a.colores).length
+    ? { img: atlas.img, x: (i % atlas.info.porFila) * 64, y: Math.floor(i / atlas.info.porFila) * 64 } : null;
+  return img ? { img, sy, foto } : null;
+}
+
+// [imagen, y de la fila] para dibujar a alguien
+function spriteDe(id, colores, partes) {
+  if (id === PROPIO) return [hojaPropia({ partes, colores }), 0];
+  const p = estado.personajes.get(id) || estado.personajes.get(PERSONAJE_INICIAL);
+  const hoja = hojaDe(id, colores);
+  return hoja ? [hoja, 0] : [estado.atlas, p.fila * 32];
+}
+
+// Sprites de los NPCs: datos/npcs.png con una fila por sprite ({ y, w, h, n } en indice.json)
+async function cargarHojaNpcs(indice) {
+  const lista = Array.isArray(indice.npcs) ? indice.npcs : [];
+  const tam = (v) => [16, 32, 64].includes(v);
+  const sprites = lista.map((s) => (s && Number.isInteger(s.y) && s.y >= 0 && tam(s.w) && tam(s.h) && Number.isInteger(s.n) && s.n >= 1 && s.n <= 9
+    ? { y: s.y, w: s.w, h: s.h, n: s.n, g: Number.isInteger(s.g) ? s.g : null } : null));
+  if (!sprites.length) return;
+  try { estado.hojaNpcs = { img: await cargarImagen('/datos/npcs.png'), sprites }; } catch { /* sin NPCs */ }
+}
+
+// El POKéMON de SURF (lo saca el extractor de la ROM); sin él se nada sin dibujarlo
+async function cargarSurf(indice) {
+  if (!indice.surf) return;
+  try { estado.surf = await cargarImagen('/datos/interfaz/surf.png'); } catch { /* sin dibujo */ }
+}
+
+function nombrePersonaje(id) {
+  if (id === 'chico') return 'Chico';
+  if (id === 'chica') return 'Chica';
+  const p = estado.personajes.get(id);
+  return p?.nombre || `Personaje ${p?.numero ?? '?'}`;
+}
+
+function elegirPersonaje(id, conSonido = true, colores = {}) {
+  const radio = [...$('rejilla').querySelectorAll('input')].find((r) => r.value === id);
+  if (!radio) return;
+  radio.checked = true;
+  estado.datos.apariencia = { base: id, colores: limpiarColores(colores) };
+  estado.delJuego = estado.datos.apariencia;
+  estado.vista = { desde: performance.now() };
+  const p = estado.personajes.get(id);
+  $('nombre-personaje').textContent = p.cuadros >= 18 ? `${nombrePersonaje(id)} (corre)` : nombrePersonaje(id);
+  armarZonas();
+  ponerTipo('juego');
+  if (conSonido) { sonido.activar(); sonido.efecto('seleccion'); }
+}
+
+// Personaje propio por capas: pelo, ropa y accesorios con su color
+function elegirPropio(a, conSonido = true) {
+  estado.propio = limpiarPropio(a);
+  estado.datos.apariencia = estado.propio;
+  estado.vista = { desde: performance.now() };
+  $('nombre-personaje').textContent = 'Tu diseño (corre)';
+  armarCreador();
+  ponerTipo('propio');
+  if (conSonido) { sonido.activar(); sonido.efecto('seleccion'); }
+}
+
+// Pestaña «Del juego» o «Crea el tuyo»
+function ponerTipo(tipo) {
+  for (const b of $('tipo-personaje').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.tipo === tipo));
+  $('panel-juego').hidden = tipo !== 'juego';
+  $('creador').hidden = tipo !== 'propio';
+}
+
+$('tipo-personaje').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tipo]');
+  if (!b || b.getAttribute('aria-selected') === 'true') return;
+  estado.tocado = true;
+  if (b.dataset.tipo === 'propio') elegirPropio(estado.propio);
+  else elegirPersonaje(personajeValido(estado.delJuego.base), true, estado.delJuego.colores);
+});
+
+// Una fila por parte: nombre, ◀ opción ▶ (si tiene) y su color
+function armarCreador() {
+  const a = estado.propio;
+  const caja = $('partes');
+  caja.replaceChildren();
+  for (const cat of CATEGORIAS) {
+    const fila = document.createElement('div');
+    fila.className = 'parte';
+    const nombre = document.createElement('span');
+    nombre.className = 'parte-nombre';
+    nombre.textContent = cat.nombre;
+    fila.append(nombre);
+    if (cat.opciones) {
+      const boton = (texto, paso) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'secundario';
+        b.textContent = texto;
+        b.dataset.cat = cat.id;
+        b.dataset.paso = String(paso);
+        b.setAttribute('aria-label', `${cat.nombre}: ${paso < 0 ? 'anterior' : 'siguiente'}`);
+        return b;
+      };
+      const valor = document.createElement('output');
+      valor.id = `parte-${cat.id}`;
+      valor.textContent = cat.opciones[a.partes[cat.id]];
+      fila.append(boton('◀', -1), valor, boton('▶', 1));
+    } else {
+      const nada = document.createElement('span');
+      nada.className = 'solo-color';
+      fila.append(nada);
+    }
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.dataset.cat = cat.id;
+    color.value = a.colores[cat.id];
+    color.setAttribute('aria-label', `Color: ${cat.nombre}`);
+    fila.append(color);
+    caja.append(fila);
+  }
+}
+
+$('partes').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-paso]');
+  const cat = b && CATEGORIAS.find((c) => c.id === b.dataset.cat);
+  if (!cat?.opciones) return;
+  const n = cat.opciones.length;
+  const v = (estado.propio.partes[cat.id] + Number(b.dataset.paso) + n) % n;
+  estado.propio.partes[cat.id] = v;
+  $(`parte-${cat.id}`).textContent = cat.opciones[v];
+  estado.tocado = true;
+  sonido.activar();
+  sonido.efecto('seleccion');
+});
+
+$('partes').addEventListener('input', (e) => {
+  const cat = CATEGORIAS.find((c) => c.id === e.target.dataset?.cat);
+  const v = String(e.target.value).toLowerCase();
+  if (!cat || !esColor(v)) return;
+  estado.propio.colores[cat.id] = v;
+  estado.tocado = true;
+});
+
+$('creador-azar').addEventListener('click', () => {
+  estado.tocado = true;
+  elegirPropio(propioAlAzar());
+});
+
+// La piel es la zona de los colores 1-4 cuando su color es de piel
+function esPiel(p, zona) {
+  const [h, sat] = hsl(p.paleta[principal(p.paleta, zona)]);
+  return zona[0] === 1 && h >= 5 && h <= 45 && sat >= 0.2;
+}
+
+// Un selector de color por cada parte del personaje elegido
+function armarZonas() {
+  const { base, colores } = estado.datos.apariencia;
+  const p = estado.personajes.get(base);
+  const caja = $('zonas');
+  caja.replaceChildren();
+  if (!p?.paleta) return;
+  const nombres = base === 'des' ? ['Piel', 'Ropa y pelo', 'Cinturón', 'Mejillas', 'Ojos del gorro', 'Gorro']
+    : base === 'papuha' ? ['Piel', 'Pelo y pantalón', 'Camiseta', 'Mochila', 'Correas'] : [];
+  const hayPiel = p.zonas.length > 0 && esPiel(p, p.zonas[0]);
+  p.zonas.forEach((zona, z) => {
+    const etiqueta = document.createElement('label');
+    const entrada = document.createElement('input');
+    entrada.type = 'color';
+    entrada.dataset.zona = String(z);
+    entrada.value = colores[String(z)] ?? aHex(p.paleta[principal(p.paleta, zona)]);
+    const nombre = nombres[z] ?? (hayPiel && z === 0 ? 'Piel' : `Parte ${hayPiel ? z : z + 1}`);
+    entrada.setAttribute('aria-label', `Color: ${nombre}`);
+    etiqueta.append(entrada, document.createTextNode(nombre));
+    caja.append(etiqueta);
+  });
+}
+
+const textoDeBusqueda = (s) => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const buscarPersonaje = $('buscar-personaje');
+
+function filtrarPersonajes() {
+  const consulta = textoDeBusqueda(buscarPersonaje.value);
+  const numero = /^#?([0-9]+)$/.exec(consulta);
+  const rejilla = $('rejilla');
+  let visibles = 0;
+  for (const celda of rejilla.children) {
+    const id = celda.querySelector('input').value;
+    celda.hidden = numero ? estado.personajes.get(id).numero !== Number(numero[1]) : !textoDeBusqueda(celda.title).includes(consulta);
+    if (!celda.hidden) visibles++;
+  }
+  $('total-personajes').textContent = visibles + ' / ' + rejilla.childElementCount;
+  $('sin-personajes').hidden = visibles !== 0;
+  rejilla.scrollTop = 0;
+}
+
+buscarPersonaje.addEventListener('input', filtrarPersonajes);
+buscarPersonaje.addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    buscarPersonaje.value = '';
+    filtrarPersonajes();
+  } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+    e.preventDefault(); // Buscar en el formulario de entrada nunca debe conectar al jugador.
+    const radio = $('rejilla').querySelector('.celda:not([hidden]) input');
+    if (e.key === 'Enter' && buscarPersonaje.value.trim()) radio?.click();
+    radio?.focus();
+  }
+});
+
+$('rejilla').addEventListener('change', (e) => {
+  if (e.target.name !== 'personaje') return;
+  estado.tocado = true;
+  elegirPersonaje(personajeValido(e.target.value));
+});
+
+$('zonas').addEventListener('input', (e) => {
+  const z = e.target.dataset?.zona;
+  const v = String(e.target.value).toLowerCase();
+  if (z === undefined || !esColor(v)) return;
+  estado.datos.apariencia.colores[z] = v;
+  estado.tocado = true;
+});
+
+$('azar').addEventListener('click', () => {
+  if (estado.datos.apariencia.base === PROPIO) { estado.tocado = true; elegirPropio(propioAlAzar()); return; }
+  const ids = [...$('rejilla').querySelectorAll('.celda:not([hidden]) input')].map((radio) => radio.value);
+  if (!ids.length) return;
+  estado.tocado = true;
+  elegirPersonaje(ids[Math.floor(Math.random() * ids.length)]);
+  $('rejilla').querySelector('input:checked')?.closest('label').scrollIntoView({ block: 'nearest' });
+});
+
+const PIELES = ['#ffd6b5', '#f2c08c', '#d99a6c', '#b0784e', '#7d5236'];
+$('colores-azar').addEventListener('click', () => {
+  const p = estado.personajes.get(estado.datos.apariencia.base);
+  if (!p?.paleta) return;
+  const colores = {};
+  p.zonas.forEach((zona, z) => {
+    const l = hsl(p.paleta[principal(p.paleta, zona)])[2];
+    colores[String(z)] = esPiel(p, zona)
+      ? PIELES[Math.floor(Math.random() * PIELES.length)]
+      : aHex(rgb([Math.random() * 360, 0.45 + Math.random() * 0.45, Math.max(0.25, Math.min(0.7, l))]));
+  });
+  estado.tocado = true;
+  elegirPersonaje(estado.datos.apariencia.base, true, colores);
+});
+
+$('colores-originales').addEventListener('click', () => {
+  estado.tocado = true;
+  elegirPersonaje(estado.datos.apariencia.base, true, {});
+});
+
+// Vista grande del personaje elegido: camina mirando hacia abajo, izquierda, arriba y derecha
+// (los protagonistas también corren).
+function dibujarVista(ahora) {
+  const { base, colores, partes } = estado.datos.apariencia;
+  if (!estado.atlas || (base !== PROPIO && !estado.personajes.has(base))) return;
+  const [img, sy] = spriteDe(base, colores, partes);
+  const t = ahora - (estado.vista?.desde ?? 0);
+  const vuelta = Math.floor(t / 6400);
+  const dir = [1, 3, 2, 4][Math.floor(t / 1600) % 4];
+  const corre = cuadrosDe(base) >= 18 && vuelta % 2 === 1;
+  const paso = Math.floor(t / (corre ? 110 : 180)) % 4; // pie, quieto, otro pie, quieto
+  const quieto = [0, 0, 1, 2, 2][dir];
+  const f = (corre ? 9 : 0) + (paso % 2 ? quieto : [0, 3, 5, 7, 7][dir] + (paso >> 1));
+  const c = $('vista').getContext('2d');
+  c.clearRect(0, 0, 16, 32);
+  c.save();
+  if (dir === 4) { c.scale(-1, 1); c.translate(-16, 0); }
+  c.drawImage(img, f * 16, sy, 16, 32, 0, 0, 16, 32);
+  c.restore();
+}
+
+// ---------------------------------------------------------------- formulario
+
+function mostrarFormulario(error = '') {
+  $('regiones').hidden = true;
+  form.hidden = false;
+  menus.mostrar(false);
+  objetivo.hidden = true;
+  if (editor.abierto) editor.cerrar();
+  hud.mostrar(false);
+  $('boton').disabled = false;
+  $('error').textContent = error;
+  estado.datos.contrasena = '';
+  cerrarChat();
+  sonido.parar();
+}
+
+// La primera vez que entras (o de invitado, cada vez): un botón por región. Al elegir, el servidor te pone en su inicio.
+function mostrarRegiones(lista, aviso) {
+  form.hidden = true;
+  const caja = $('lista-regiones');
+  caja.replaceChildren(...lista.map((r) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'boton primario';
+    b.textContent = limpiarTexto(String(r.nombre ?? r.id), 30) || r.id;
+    b.addEventListener('click', () => {
+      estado.region = r.id;
+      for (const o of caja.querySelectorAll('button')) o.disabled = true;
+      enviar({ t: 'region', region: r.id });
+    });
+    return b;
+  }));
+  // lo que avisa el servidor (o, si no manda nada, lo de siempre)
+  $('aviso-region').textContent = aviso || 'Elige la región de tu aventura. No podrás salir de ella hasta ganar su LIGA.';
+  $('regiones').hidden = false;
+  caja.querySelector('button')?.focus();
+}
+
+const TEXTOS_MODO = {
+  entrar: ['Entrar', 'Entra con tu cuenta. Si cambias tu personaje aquí, se guarda en ella.'],
+  crear: ['Crear cuenta y entrar', 'Tu nombre queda reservado y tu personaje se guarda en la cuenta.'],
+  invitado: ['Entrar como invitado', 'Sin cuenta: tu personaje solo queda en este navegador y otro puede usar tu nombre.'],
+  pase: ['Jugar', 'Si cambias tu personaje aquí, se guarda en tu cuenta.'],
+};
+
+// Pestaña del menú: entrar con cuenta, crear una, invitado, o «Hola de nuevo» con la sesión guardada (pase)
+function ponerModo(modo) {
+  const conCuentas = estado.info?.cuentas === true;
+  if (!conCuentas) modo = 'invitado';
+  else if (modo === 'pase' && !estado.sesion) modo = 'entrar';
+  if (!TEXTOS_MODO[modo]) modo = 'crear';
+  if (modo !== 'pase') estado.modo = modo;
+  $('pestanas').hidden = !conCuentas || modo === 'pase';
+  for (const b of $('pestanas').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.modo === modo));
+  $('sesion').hidden = modo !== 'pase';
+  if (modo === 'pase') $('sesion-nombre').textContent = estado.sesion.nombre;
+  $('fila-nombre').hidden = modo === 'pase';
+  $('nombre').required = modo !== 'pase';
+  $('fila-contrasena').hidden = modo !== 'entrar' && modo !== 'crear';
+  $('fila-repetir').hidden = modo !== 'crear';
+  $('contrasena').autocomplete = modo === 'crear' ? 'new-password' : 'current-password';
+  const [boton, explica] = TEXTOS_MODO[modo];
+  $('boton').textContent = boton;
+  $('explica').textContent = conCuentas ? explica : '';
+  $('titulo-personaje').textContent = modo === 'entrar' || modo === 'pase' ? 'Tu personaje' : 'Elige tu personaje';
+  form.dataset.modo = modo;
+}
+
+$('pestanas').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-modo]');
+  if (!b) return;
+  ponerModo(b.dataset.modo);
+  $('error').textContent = '';
+  (b.dataset.modo === 'entrar' && $('nombre').value ? $('contrasena') : $('nombre')).focus();
+});
+
+$('otra-cuenta').addEventListener('click', () => {
+  olvidarSesion();
+  ponerModo('entrar');
+  $('error').textContent = '';
+  $('nombre').focus();
+});
+
+function leerGuardado() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAVE_GUARDADO) || '{}');
+    if (typeof d.nombre === 'string') $('nombre').value = d.nombre.slice(0, 16);
+    if (typeof d.clave === 'string') $('clave').value = d.clave.slice(0, 200);
+    // el personaje se comprueba al cargar la lista
+    if (d.propio && typeof d.propio === 'object') estado.propio = limpiarPropio(d.propio);
+    if (Number.isInteger(d.marco) && d.marco >= 0 && d.marco < 64) estado.marco = d.marco;
+    if (d.apariencia?.base === PROPIO) estado.datos.apariencia = estado.propio = limpiarPropio(d.apariencia);
+    else if (d.apariencia && esIdPersonaje(d.apariencia.base)) estado.datos.apariencia = { base: d.apariencia.base, colores: limpiarColores(d.apariencia.colores) };
+    else if (esIdPersonaje(d.personaje)) estado.datos.apariencia = { base: d.personaje, colores: {} }; // de la versión anterior
+    // quien ya jugaba de invitado sigue en esa pestaña; quien llega por primera vez, en «Crear cuenta»
+    estado.modo = ['entrar', 'crear', 'invitado'].includes(d.modo) ? d.modo : (typeof d.nombre === 'string' && d.nombre ? 'invitado' : 'crear');
+  } catch { /* nada guardado */ }
+  try {
+    const c = JSON.parse(localStorage.getItem(CLAVE_CUENTA) || 'null');
+    const nombre = limpiarNombre(c?.nombre);
+    if (nombre && typeof c.pase === 'string' && PASE.test(c.pase)) estado.sesion = { nombre, pase: c.pase };
+  } catch { /* sin sesión */ }
+}
+
+function guardarPreferencias() {
+  const d = estado.datos;
+  const guardado = { clave: d.clave, apariencia: d.apariencia, propio: estado.propio, modo: estado.modo, nombre: $('nombre').value.slice(0, 16), marco: estado.marco };
+  try { localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(guardado)); } catch { /* sin almacenamiento */ }
+}
+
+// El marco elegido (como en Opciones del juego) es el de lo que se dibuja en el canvas: carteles, avisos, el
+// cuadro de texto, la mochila y las opciones. Las ventanas de la página tienen su propio estilo (estilo.css).
+function aplicarMarco() {
+  if (marcos.listo) estado.marco = marcos.valido(estado.marco);
+  $('marco-num').textContent = String(estado.marco + 1);
+}
+
+function cambiarMarco(d) {
+  const n = marcos.listo ? marcos.n : 20;
+  estado.marco = (((estado.marco + d) % n) + n) % n;
+  aplicarMarco();
+  guardarPreferencias();
+  sonido.activar();
+  sonido.efecto('seleccion');
+}
+$('marco-ant').addEventListener('click', () => cambiarMarco(-1));
+$('marco-sig').addEventListener('click', () => cambiarMarco(1));
+
+// Las letras del juego para la página (datos/interfaz/letras.ttf y letras-chicas.ttf, del extractor). Con ellas
+// todas las ventanas se escriben como el juego (la clase con-letras de estilo.css); sin ellas, con las del sistema.
+function cargarLetras() {
+  if (!document.fonts?.load) return;
+  Promise.all([document.fonts.load('16px "Quetzal"'), document.fonts.load('16px "Quetzal Chica"')]).then(([a, b]) => {
+    if (!a.length || !b.length) return;
+    estado.letras = true;
+    document.documentElement.classList.add('con-letras');
+  }).catch(() => {});
+}
+
+// La ventana de tu equipo (E, el botón de la barra o un clic en tu equipo de la izquierda)
+function abrirEquipo(i = null) {
+  if (estado.fase !== 'jugando' || iniciales.abierta || estado.dialogo || estado.viaje || estado.escena) return;
+  if (!estado.combate) { avisar('Este servidor no tiene peleas.'); return; }
+  if (editor.abierto && i === null && ventanas.activa === $('equipo')) { editor.cerrar(); return; }
+  if (!editor.abierto || i !== null) editor.abrir(i);
+  ventanas.mostrar($('equipo'));
+}
+
+function guardarSesion() {
+  try { localStorage.setItem(CLAVE_CUENTA, JSON.stringify(estado.sesion)); } catch { /* sin almacenamiento */ }
+}
+
+function olvidarSesion() {
+  estado.sesion = null;
+  try { localStorage.removeItem(CLAVE_CUENTA); } catch { /* sin almacenamiento */ }
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  sonido.activar();
+  const modo = form.dataset.modo || 'invitado';
+  const falla = (texto) => { $('error').textContent = texto; };
+  const datos = {
+    modo, nombre: '', contrasena: '', pase: '', clave: $('clave').value,
+    apariencia: aparienciaLimpia(estado.datos.apariencia), cambiar: estado.tocado,
+  };
+  // Los archivos del selector pueden haberse actualizado mientras el servidor aún usa el catálogo anterior.
+  const catalogo = estado.info?.personajes;
+  const base = datos.apariencia.base;
+  if (base !== PROPIO && (Array.isArray(catalogo) ? !catalogo.includes(base) : ['des', 'papuha'].includes(base))) {
+    return falla('Reinicia el servidor y recarga la página para jugar con ' + nombrePersonaje(base) + '.');
+  }
+  if (modo === 'pase') {
+    if (!estado.sesion) { ponerModo('entrar'); return; }
+    datos.nombre = estado.sesion.nombre;
+    datos.pase = estado.sesion.pase;
+  } else {
+    datos.nombre = limpiarNombre($('nombre').value);
+    if (!datos.nombre) return falla('Usa un nombre con letras o números (máximo 16).');
+  }
+  if (modo === 'entrar' || modo === 'crear') {
+    const c = $('contrasena').value;
+    if (modo === 'crear' && (c.length < CONTRASENA_MIN || c.length > CONTRASENA_MAX)) {
+      return falla(`La contraseña debe tener de ${CONTRASENA_MIN} a ${CONTRASENA_MAX} caracteres.`);
+    }
+    if (modo === 'crear' && c !== $('repetir').value) return falla('Las dos contraseñas no son iguales.');
+    if (modo === 'entrar' && !c) return falla('Escribe tu contraseña.');
+    datos.contrasena = c;
+  }
+  estado.datos = datos;
+  guardarPreferencias();
+  $('boton').disabled = true;
+  $('error').textContent = '';
+  estado.intentos = 0;
+  sonido.efecto('seleccion');
+  conectar();
+});
+
+// ---------------------------------------------------------------- red
+
+function conectar() {
+  clearTimeout(estado.reintento);
+  estado.rechazado = false;
+  if (estado.fase !== 'perdido') estado.fase = 'conectando';
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  estado.ws = ws;
+  ws.onopen = () => {
+    const d = estado.datos;
+    const hola = { t: 'hola', v: PROTOCOLO, modo: d.modo, clave: d.clave, apariencia: d.apariencia, cambiar: d.cambiar === true };
+    if (d.modo === 'pase') hola.pase = d.pase;
+    else hola.nombre = d.nombre;
+    if (d.modo === 'entrar' || d.modo === 'crear') hola.contrasena = d.contrasena;
+    enviar(hola);
+  };
+  ws.onmessage = (e) => {
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    if (m && typeof m === 'object' && typeof m.t === 'string') recibir(m);
+  };
+  ws.onclose = () => {
+    if (estado.ws !== ws) return;
+    estado.ws = null;
+    conexionPerdida();
+  };
+}
+
+function enviar(m) {
+  if (estado.ws?.readyState === WebSocket.OPEN) estado.ws.send(JSON.stringify(m));
+}
+
+function conexionPerdida() {
+  estado.trasPelea = null;
+  if (estado.rechazado) { estado.fase = 'inicio'; return; }
+  if (estado.fase === 'conectando') {
+    estado.fase = 'inicio';
+    mostrarFormulario('No pude conectar con el servidor. ¿Está encendido?');
+    return;
+  }
+  estado.fase = 'perdido';
+  const espera = ESPERAS[Math.min(estado.intentos, ESPERAS.length - 1)];
+  estado.intentos++;
+  estado.reintentoEn = performance.now() + espera * 1000;
+  estado.reintento = setTimeout(conectar, espera * 1000);
+}
+
+const entero = (v) => Number.isInteger(v) && Math.abs(v) < 4096;
+const dirValida = (d) => Number.isInteger(d) && d >= 1 && d <= 4;
+
+function jugadorDe(d) {
+  if (!d || !entero(d.id) || !entero(d.x) || !entero(d.y) || !dirValida(d.dir)) return null;
+  const nombre = limpiarNombre(d.nombre);
+  if (!nombre) return null;
+  const personaje = personajeValido(d.personaje);
+  if (personaje === PROPIO) {
+    const a = limpiarPropio({ partes: d.partes, colores: d.colores });
+    return new Personaje({ ...d, nombre, personaje, colores: a.colores, partes: a.partes });
+  }
+  return new Personaje({ ...d, nombre, personaje, colores: personaje === d.personaje ? limpiarColores(d.colores) : {}, partes: null });
+}
+
+// Estado de la historia (bienvenida y mensaje 'historia'); todo se revisa
+function ponerHistoria(h) {
+  if (!h || typeof h !== 'object') { estado.historia = null; return; }
+  const entero2 = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const antes = estado.historia?.ocultos ?? null;
+  estado.historia = {
+    activa: h.activa === true,
+    cap: entero2(h.cap, 0, 99) ? h.cap : 0,
+    total: entero2(h.total, 0, 99) ? h.total : 0,
+    titulo: limpiarTexto(h.titulo, 80),
+    objetivo: limpiarTexto(h.objetivo, 200),
+    medallas: Array.isArray(h.medallas) ? h.medallas.filter((x) => entero2(x, 1, 8)) : [],
+    ocultos: new Set(Array.isArray(h.ocultos) ? h.ocultos.filter((a) => typeof a === 'string' && /^[a-z0-9-]{1,48}$/.test(a)) : []),
+    // con quién toca hablar o pelear (ver dibujarMarcas)
+    marcados: new Set(Array.isArray(h.actores) ? h.actores.filter((a) => typeof a === 'string' && /^[a-z0-9-]{1,48}$/.test(a)) : []),
+    // y los del proyecto de la región que hacen falta (el líder que toca, el barquero que te lleva)
+    claves: new Set(Array.isArray(h.claves) ? h.claves.filter((c) => typeof c === 'string' && /^[\w-]{1,64}$/.test(c)) : []),
+    // el clima que la historia le pone a algunos mapas ({ mapa: nombre }, ver clima.js)
+    climas: Object.fromEntries(Object.entries(h.climas && typeof h.climas === 'object' ? h.climas : {})
+      .filter(([id, c]) => /^\d{1,3}\.\d{1,3}$/.test(id) && (CLIMAS.includes(c) || c === 'despejado')).slice(0, 400)),
+  };
+  if (antes && estado.mundo?.mapa.id === '0.16' && !ventana.abierta &&
+      antes.has('abedul-campo') !== estado.historia.ocultos.has('abedul-campo')) {
+    sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+  }
+  // los que dejan de verse (terminó su parte) se van caminando
+  if (antes) for (const n of estado.mundo?.npcs ?? []) {
+    if (n?.n?.actor && !antes.has(n.n.actor) && estado.historia.ocultos.has(n.n.actor) && !n.quitado) empezarSalida(n);
+  }
+  const hActual = estado.historia;
+  avanceHistoria.textContent = hActual.cap >= hActual.total ? 'Historia completa'
+    : 'Capítulo ' + hActual.cap + ' · Medallas ' + hActual.medallas.length + '/8';
+  pista.textContent = hActual.objetivo;
+}
+
+// Partir un texto en líneas de n letras (si todavía no cargan las letras del juego)
+function partirLetras(t, n) {
+  const lineas = [];
+  let l = '';
+  for (const p of t.split(' ')) {
+    if (l && [...l].length + 1 + [...p].length > n) { lineas.push(l); l = p; } else l = l ? `${l} ${p}` : p;
+  }
+  if (l) lineas.push(l);
+  return lineas;
+}
+
+// Un diálogo de la historia: sus textos se parten al ancho del cuadro con las letras del juego
+function abrirDialogoServidor(d) {
+  const jugador = estado.yo?.nombre ?? '';
+  const ancho = Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 18;
+  const textos = d.textos.map((t) => {
+    const limpio = t.replaceAll('{JUGADOR}', jugador);
+    return (fuente.listo ? fuente.partir(limpio, ancho) : partirLetras(limpio, 34)).join('\n');
+  });
+  abrirDialogo(textos, null);
+  if (estado.dialogo) estado.dialogo.servidor = d;
+  else {
+    if (d.seguir && !d.opciones.length) enviar({ t: 'historia_seguir' });
+    if (d.panel) menus.abrir(d.panel);
+  }
+}
+
+// ¿Se puede mostrar ya lo que dice la historia? (no en pleno viaje, pelea propia ni chat)
+function libreParaHistoria() {
+  const yo = estado.yo;
+  return yo && !yo.mov && !estado.dialogo && !estado.viaje && !(ventana.abierta && ventana.rol === 'jugador') && !iniciales.abierta && !estado.visto
+    && !estado.sorpresa
+    && !estado.chatAbierto && estado.fase === 'jugando' && !(yo.pelea > 0);
+}
+
+// Elegiste una opción (i) o cancelaste (null) en el menú del final de un diálogo de la historia
+function cerrarOpciones(i) {
+  if (!estado.opciones) return;
+  estado.opciones = null;
+  estado.dialogo = null;
+  if (i !== null) enviar({ t: 'historia_seguir', opcion: i });
+  sonido.efecto('seleccion');
+}
+
+async function recibir(m) {
+  const yo = estado.yo;
+  // con el ¡! en la cabeza la pelea todavía no se abre: lo que llegue de ella espera
+  if (estado.sorpresa && typeof m.t === 'string' && m.t.startsWith('combate_')) { estado.sorpresa.cola.push(m); return; }
+  // con la ventana de tu pelea abierta (p. ej. «Perdiste...»), el viaje al Centro Pokémon y todo lo que venga después
+  // esperan a que la cierres; así no cambia el mapa detrás de la pelea
+  // (lo de la misma pelea sí pasa: sus últimos textos y su fin)
+  const deEsaPelea = m.t.startsWith('combate_') && m.pelea === ventana.pelea && ventana.pelea !== 0;
+  if (estado.trasPelea && m.t !== 'bienvenida' && !deEsaPelea) { estado.trasPelea.push(m); return; }
+  if (m.t === 'viaje' && ventana.abierta && ventana.rol === 'jugador') { estado.trasPelea = [m]; return; }
+  switch (m.t) {
+    case 'bienvenida': {
+      try { await cargarMundo(String(m.mapa)); } catch (e) {
+        estado.rechazado = true; estado.ws?.close(); mostrarFormulario(e.message); return;
+      }
+      // con cuenta: desde ahora se vuelve a entrar con el pase y la contraseña se olvida
+      const d = estado.datos;
+      d.contrasena = '';
+      $('contrasena').value = ''; $('repetir').value = '';
+      if (m.cuenta && typeof m.cuenta === 'object') {
+        const nombre = limpiarNombre(m.cuenta.nombre);
+        const pase = typeof m.cuenta.pase === 'string' && PASE.test(m.cuenta.pase) ? m.cuenta.pase : d.pase;
+        if (nombre && pase) {
+          estado.sesion = { nombre, pase };
+          Object.assign(d, { modo: 'pase', nombre, pase });
+          guardarSesion();
+        }
+      }
+      // cómo te ves según el servidor (el de tu cuenta, o el que elegiste)
+      const ap = m.apariencia && typeof m.apariencia === 'object' && personajeValido(m.apariencia.base) === m.apariencia.base
+        ? aparienciaLimpia(m.apariencia) : d.apariencia;
+      d.apariencia = ap;
+      d.cambiar = false;
+      estado.tocado = false;
+      if (ap.base === PROPIO) elegirPropio(ap, false);
+      else elegirPersonaje(ap.base, false, ap.colores);
+      guardarPreferencias();
+      if (estado.sesion) ponerModo('pase');
+      const nuevo = jugadorDe({ ...m, nombre: d.nombre, personaje: ap.base, colores: ap.colores, partes: ap.partes });
+      if (!nuevo) return;
+      nuevo.elev = celda(estado.mundo.mapa, nuevo.x, nuevo.y) & 15;
+      estado.yo = nuevo;
+      estado.otros.clear();
+      for (const d of Array.isArray(m.jugadores) ? m.jugadores : []) {
+        const o = jugadorDe(d);
+        if (o) estado.otros.set(o.id, o);
+      }
+      const volvio = estado.fase === 'perdido';
+      estado.viaje = null;
+      estado.colaDialogos = [];
+      estado.opciones = null;
+      estado.sorpresa = null;
+      estado.trasPelea = null; // al volver a entrar el servidor dice dónde estás
+      estado.mo = {}; // llega enseguida en su propio mensaje
+      ponerHistoria(m.historia);
+      ponerNpcs(m.npcs);
+      ponerVecinos(m.npcsVecinos);
+      if (Number.isInteger(m.total)) estado.total = m.total;
+      // peleas: equipo guardado en este navegador (el servidor lo revisa)
+      estado.combate = m.combate?.activo === true;
+      if (ventana.abierta) ventana.cerrar();
+      // en la historia el equipo es el del servidor (el que atrapaste); sin ella, el guardado en este navegador
+      const enHistoria = estado.historia?.activa === true;
+      editor.configurar(m.combate, enHistoria ? (Array.isArray(m.combate?.equipo) ? m.combate.equipo : []) : equipoGuardado(),
+        { historia: enHistoria, caja: m.caja });
+      editor.ponerSigue(Number.isInteger(m.sigue) ? m.sigue : 0);
+      // tu mochila y tu dinero (con cuenta, en la historia); de invitado no hay
+      const mochila = m.mochila && typeof m.mochila === 'object' ? m.mochila : { objetos: null, dinero: 0 };
+      menus.recibirMochila(mochila);
+      editor.ponerMochila(mochila.objetos);
+      const guardado = enHistoria ? null : equipoGuardado();
+      if (estado.combate && guardado) { estado.enviandoGuardado = true; enviar({ t: 'equipo', equipo: guardado }); }
+      estado.fase = 'jugando';
+      estado.intentos = 0;
+      iniciales.cerrar();
+      estado.escena = null;
+      if (m.escena && typeof m.escena === 'object' && ['despertar', 'camioneta'].includes(m.escena.id)) empezarEscena(m.escena);
+      form.hidden = true;
+      $('regiones').hidden = true;
+      menus.mostrar(true);
+      menus.ponerAdmin(m.admin === true); // el botón de admin (K) solo si el servidor lo dice
+      hud.mostrar(estado.combate);
+      menus.cargarDatos().then(() => hud.pintar()).catch(() => {}); // los nombres y los PS de tu equipo
+      ponerCartel();
+      sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+      sistema(volvio ? 'Reconectado.' : `Entraste. ${estado.otros.size ? `Hay ${estado.otros.size} más aquí.` : 'Por ahora estás solo.'}`);
+      if (estado.historia && !estado.historia.activa) sistema('Entraste como invitado: paseas libre. Para jugar la historia, crea una cuenta.');
+      break;
+    }
+    case 'historia': { // avanzaste en la historia (o cambió quién se ve)
+      const antes = estado.historia?.cap;
+      ponerHistoria(m);
+      const h = estado.historia;
+      if (m.nuevo === true && h?.activa && h.cap !== antes) {
+        const fin = h.cap >= h.total;
+        estado.colaDialogos.push({ textos: [fin ? `— ${h.titulo} —` : `— Capítulo ${h.cap} —`, ...(fin ? [] : [h.titulo])], opciones: [], seguir: false });
+        sonido.efecto('conexion');
+      }
+      break;
+    }
+    case 'dialogo': { // lo que dice un personaje de la historia (se muestra en cuanto se pueda)
+      const textos = Array.isArray(m.textos) ? m.textos.filter((t) => typeof t === 'string').slice(0, 24).map((t) => t.slice(0, 600)) : [];
+      const opciones = Array.isArray(m.opciones) ? m.opciones.filter((t) => typeof t === 'string').slice(0, 21).map((t) => limpiarTexto(t, 40)).filter(Boolean) : [];
+      const paginas = Array.isArray(m.iniciales) ? m.iniciales.slice(0, 60) : null; // se revisan al abrir la pantalla
+      const panel = m.panel === 'coliseo' ? 'coliseo' : null; // al cerrarlo se abre esa ventana (la RECEPCIONISTA del Coliseo)
+      if (textos.length) estado.colaDialogos.push({ textos, opciones, seguir: m.seguir === true, iniciales: paginas, panel });
+      if (estado.colaDialogos.length > 12) estado.colaDialogos.shift();
+      break;
+    }
+    case 'entra': { // alguien se conectó; si está en otro mapa solo llega el aviso
+      const nombre = limpiarNombre(m.jugador?.nombre);
+      if (!nombre || m.jugador.id === yo?.id) break;
+      if (Number.isInteger(m.total)) estado.total = m.total;
+      const o = enEsteMapa(m.jugador) ? jugadorDe(m.jugador) : null;
+      if (o) estado.otros.set(o.id, o);
+      sistema(`${nombre} entró.`);
+      sonido.efecto('conexion');
+      break;
+    }
+    case 'sale': {
+      const o = estado.otros.get(m.id);
+      const nombre = o?.nombre || limpiarNombre(m.nombre);
+      if (o) estado.otros.delete(m.id);
+      if (Number.isInteger(m.total)) estado.total = m.total;
+      if (nombre) { sistema(`${nombre} salió.`); sonido.efecto('desconexion'); }
+      break;
+    }
+    case 'viaje': // pasas a otro mapa (por una puerta, una salida o una escalera)
+      if (!ID_MAPA.test(String(m.mapa)) || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || !yo) break;
+      if (!estado.viaje) empezarViaje({ tipo: 'pisar' }); // no lo vimos venir: igual se hace el fundido
+      // desde ya llegan los movimientos de los del otro mapa; los de aquí se siguen viendo quietos hasta el negro
+      estado.viaje.viejos = new Map(estado.otros);
+      estado.otros.clear();
+      for (const d of Array.isArray(m.jugadores) ? m.jugadores : []) {
+        const o = jugadorDe(d);
+        if (o && o.id !== yo.id) estado.otros.set(o.id, o);
+      }
+      estado.viaje.datos = { mapa: String(m.mapa), x: m.x, y: m.y, dir: m.dir, warp: Number.isInteger(m.warp) ? m.warp : -1, surf: m.surf === true, npcs: m.npcs, npcsVecinos: m.npcsVecinos };
+      break;
+    case 'cruce': // pasaste por el borde a la ruta de al lado (el navegador ya te puso ahí al dar el paso)
+      if (!ID_MAPA.test(String(m.mapa)) || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || !yo) break;
+      if (estado.mundo?.mapa.id !== m.mapa) { // no lo vimos venir: se carga y ya
+        try { await cargarMundo(String(m.mapa)); } catch { estado.ws?.close(); break; }
+        yo.colocar(m.x, m.y, m.dir);
+        yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
+        yo.surf = m.surf === true;
+        ponerCartel();
+        sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+      }
+      estado.otros.clear();
+      for (const d of Array.isArray(m.jugadores) ? m.jugadores : []) {
+        const o = jugadorDe(d);
+        if (o && o.id !== yo.id) estado.otros.set(o.id, o);
+      }
+      ponerNpcs(m.npcs);
+      ponerVecinos(m.npcsVecinos);
+      break;
+    case 'npc': { // un NPC dio un paso o se giró (en tu mapa, o en uno pegado al tuyo: se ve desde el borde)
+      if (!Number.isInteger(m.i) || m.i < 0 || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || typeof m.mapa !== 'string' || !estado.mundo) break;
+      const aqui = m.mapa === estado.mundo.mapa.id;
+      if (!aqui && !estado.mundo.mapa.conexiones.some((c) => c.a === m.mapa)) break;
+      const mundo = aqui ? estado.mundo : estado.mundos.get(m.mapa);
+      if (!mundo) { // ese mapa todavía se está cargando: se anota para cuando esté
+        const sabido = estado.vecinos.get(m.mapa) ?? [];
+        const e = sabido.find((q) => q[0] === m.i);
+        if (e) e.splice(1, 3, m.x, m.y, m.dir); else if (sabido.length < 256) sabido.push([m.i, m.x, m.y, m.dir]);
+        estado.vecinos.set(m.mapa, sabido);
+        break;
+      }
+      const n = mundo.npcs[m.i];
+      if (!n) break;
+      if (typeof m.quitado === 'boolean') { n.quitado = m.quitado; break; } // un árbol o una roca: se quitó o volvió
+      if (m.x === n.x && m.y === n.y) { n.cola.push({ giro: true, dir: m.dir }); n.quietoHasta = performance.now() + 6000; }
+      else n.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: false });
+      break;
+    }
+    case 'llega': { // alguien llega a tu mapa por una puerta o salida
+      const o = jugadorDe(m.jugador);
+      if (!o || o.id === yo?.id || !enEsteMapa(m.jugador)) break;
+      estado.otros.set(o.id, o);
+      if (m.como === 'borde') { // entra caminando desde el mapa de al lado
+        const [dx, dy] = DIRECCIONES[o.dir], { x, y, dir } = o;
+        o.colocar(x - dx, y - dy, dir);
+        o.cola.push({ x, y, dir, correr: m.correr === true });
+        break;
+      }
+      const wd = Number.isInteger(m.warp) ? estado.mundo?.mapa.warps[m.warp] : null;
+      if (wd?.sale && Math.abs(wd.x - o.x) + Math.abs(wd.y - o.y) === 1) { // sale de la puerta caminando
+        const { x, y, dir } = o;
+        o.colocar(wd.x, wd.y, dir);
+        o.cola.push({ x, y, dir, correr: false });
+        if (wd.anim !== undefined) { animarPuerta(wd, 'abierta'); o.cerrarTras = wd; }
+      }
+      break;
+    }
+    case 'se_va': { // alguien se va de tu mapa: termina sus pasos (y entra por la puerta) y desaparece
+      const o = estado.otros.get(m.id);
+      if (!o) break;
+      if (m.como === 'puerta') {
+        const fin = o.cola.filter((p) => !p.giro).pop() || o;
+        const i = warpEn(estado.mundo.mapa, fin.x, fin.y - 1, 0, (w) => w.tipo === 'puerta');
+        const w = i >= 0 ? estado.mundo.mapa.warps[i] : null;
+        if (w) {
+          o.cola.push({ x: w.x, y: w.y, dir: 2, correr: false });
+          if (w.anim !== undefined) { animarPuerta(w, 'abrir'); o.cerrarTras = w; }
+        }
+      }
+      o.seVa = true;
+      break;
+    }
+    case 'paso': {
+      const o = estado.otros.get(m.id);
+      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true });
+      break;
+    }
+    case 'gira': {
+      const o = estado.otros.get(m.id);
+      if (o && dirValida(m.dir)) o.cola.push({ giro: true, dir: m.dir });
+      break;
+    }
+    case 'corrige':
+      if (estado.viaje && !estado.viaje.datos) cancelarViaje(''); // el paso que llevaba a la escalera no valió
+      if (yo && ID_MAPA.test(String(m.mapa)) && m.mapa !== estado.mundo?.mapa.id) { // el paso al otro mapa no valió
+        try { await cargarMundo(String(m.mapa)); } catch { estado.ws?.close(); break; }
+        ponerCartel();
+        sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+      }
+      if (yo && entero(m.x) && entero(m.y) && dirValida(m.dir)) {
+        yo.colocar(m.x, m.y, m.dir);
+        yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
+        yo.surf = m.surf === true;
+        yo.espera = 0;
+      }
+      break;
+    case 'mo': // las MO que ya puedes usar fuera de las peleas
+      estado.mo = Object.fromEntries(MOS.map((k) => [k, m.puede?.[k] === true]));
+      break;
+    case 'elige_region': { // la primera vez (o de invitado): ¿en qué región juegas?
+      const lista = (Array.isArray(m.regiones) ? m.regiones : []).filter((r) => r && typeof r.id === 'string' && /^[a-z]{1,20}$/.test(r.id)).slice(0, 8);
+      if (!lista.length) break;
+      if (estado.region && lista.some((r) => r.id === estado.region)) { enviar({ t: 'region', region: estado.region }); break; } // al reconectar
+      mostrarRegiones(lista, typeof m.aviso === 'string' ? limpiarTexto(m.aviso, 200) : '');
+      break;
+    }
+    case 'chat': {
+      const texto = limpiarTexto(m.texto, CHAT_MAX), nombre = limpiarNombre(m.nombre);
+      if (!texto || !nombre) break;
+      const color = Number.isInteger(m.id) ? colorDe(m.id) : '#fff';
+      agregarMensaje({ nombre, texto, color });
+      if (m.id !== yo?.id) sonido.efecto('seleccion');
+      break;
+    }
+    case 'peleando': {
+      const p = m.id === yo?.id ? yo : estado.otros.get(m.id);
+      if (p && Number.isInteger(m.pelea) && m.pelea >= 0) p.pelea = m.pelea;
+      break;
+    }
+    case 'combate':
+      // un salvaje en la hierba: primero el ¡! sobre tu cabeza; la pelea se abre al terminar (ver avanzarSorpresa)
+      if (m.tipo === 'salvaje' && m.rol === 'jugador' && yo && estado.mundo && !estado.sorpresa && !estado.viaje && !ventana.abierta
+        && esHierba(estado.mundo.mapa, yo.x, yo.y)) {
+        teclas.clear();
+        estado.sorpresa = { m, t: 0, cola: [] };
+        break;
+      }
+      empezarCombate(m);
+      break;
+    case 'combate_ev': ventana.eventos(m); break;
+    case 'combate_pide': ventana.pedir(m); break;
+    case 'combate_error': ventana.error(m); break;
+    case 'combate_espera': ventana.esperar(m.texto); break;
+    case 'combate_fin':
+      ventana.fin(m);
+      if (ventana.abierta && ventana.terminada && $('combate').hasAttribute('data-mini')) ventanas.mostrar($('combate'));
+      break;
+    case 'seguidor': { // cambió el POKéMON que sigue a alguien (a ti también: con el lugar que elegiste)
+      const p = m.id === yo?.id ? yo : estado.otros.get(m.id);
+      p?.ponerSeguidor(m.seguidor);
+      if (p && p === yo && Number.isInteger(m.sigue)) editor.ponerSigue(m.sigue);
+      break;
+    }
+    case 'equipo_ok':
+      estado.enviandoGuardado = false;
+      if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
+      else editor.aceptado(m.equipo);
+      break;
+    case 'mochila': menus.recibirMochila(m); editor.ponerMochila(m.objetos); break;
+    case 'tienda': teclas.clear(); menus.abrirTienda(m); editor.ponerMochila(m.objetos); break;
+    case 'curados': sonido.efecto('curar'); break;
+    case 'te_vio': { // un entrenador del camino te vio (o un personaje de la historia: trae su camino)
+      const n = estado.mundo?.npcs.find((o) => o?.i === m.i);
+      const ruta = n && m.historia === true ? rutaValida(n, m.ruta) : null;
+      if (ruta) {
+        teclas.clear();
+        sonido.efecto('admiracion');
+        if (ruta.length) n.dir = dirHacia(n, { x: ruta[0][0], y: ruta[0][1] });
+        else if (estado.yo) n.dir = dirHacia(n, estado.yo);
+        estado.vuelta = null;
+        estado.visto = { npc: n, ruta, t: 0, historia: true };
+        estado.regreso = { npc: n, x: n.x, y: n.y, dir: n.dir };
+      } else if (n && Number.isInteger(m.pasos) && m.pasos >= 0 && m.pasos <= 8) {
+        teclas.clear();
+        sonido.efecto('admiracion');
+        if (dirValida(m.dir)) n.cola.push({ giro: true, dir: m.dir }); // hacia donde miraba al verte (lo sabe el servidor)
+        estado.visto = { npc: n, pasos: m.pasos, t: 0 };
+        estado.regreso = { npc: n, x: n.x, y: n.y, dir: dirValida(m.dir) ? m.dir : n.dir };
+      }
+      break;
+    }
+    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo':
+      menus.recibir(m);
+      break;
+    case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)
+      espectaculo.anuncio(m);
+      const texto = limpiarTexto(m.texto, 200);
+      if (texto) sistema(texto);
+      break;
+    }
+    case 'coliseo_inicio':
+      if (!ventana.abierta && estado.mundo?.mapa.id === '91.0') {
+        fuegos($('pantalla'));
+        const tema = ventana.musicas?.victoriaLiga;
+        if (tema) {
+          sonido.musica(tema);
+          setTimeout(() => {
+            if (!ventana.abierta && sonido.idMusica === tema && estado.mundo?.mapa.id === '91.0') sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
+          }, 5100);
+        }
+      }
+      break;
+    case 'coliseo_final': if (!ventana.abierta || espectaculo.tira) espectaculo.final(m); break; // la entrada de los finalistas
+    case 'coliseo_campeon': if (!ventana.abierta || espectaculo.tira) espectaculo.campeon(m); break; // el trofeo
+    case 'coliseo_gradas': espectaculo.gradas(m); break; // quién mira la pelea del torneo
+    case 'equipo_error': {
+      const texto = limpiarTexto(m.texto, 160);
+      if (estado.enviandoGuardado) { // el que tenías guardado en este navegador: se arregla (movimientos que ya no valen) o se deja el inicial
+        estado.enviandoGuardado = false;
+        editor.reparar().then((listo) => sistema(listo
+          ? 'Tu equipo guardado tenía movimientos que tus Pokémon no pueden aprender: se cambiaron por los de su nivel.'
+          : `Tu equipo guardado no sirve aquí (${texto}); usas el inicial.`));
+        break;
+      }
+      if (Array.isArray(m.equipo)) editor.actualizado(m.equipo, 'historia'); // la historia te devuelve tu equipo de verdad
+      editor.rechazado(texto);
+      break;
+    }
+    case 'reto': {
+      const nombre = limpiarNombre(m.nombre);
+      if (nombre && Number.isInteger(m.id)) abrirReto(m.id, nombre);
+      break;
+    }
+    case 'aviso': {
+      const texto = limpiarTexto(m.texto, 160);
+      if (texto) { avisar(texto); sistema(texto); }
+      break;
+    }
+    case 'error': {
+      const texto = limpiarTexto(m.texto, 160) || 'Error del servidor.';
+      menus.recibir(m);
+      if (m.fatal === true) {
+        estado.rechazado = true;
+        estado.yo = null;
+        estado.otros.clear();
+        estado.fase = 'inicio';
+        mostrarFormulario(texto);
+        if (m.codigo === 'pase') { // la sesión guardada ya no sirve: hay que escribir la contraseña
+          $('nombre').value = estado.sesion?.nombre ?? estado.datos.nombre;
+          olvidarSesion();
+          ponerModo('entrar');
+        } else if (m.codigo === 'nombre_cuenta') ponerModo('entrar');
+        else if (m.codigo === 'sin_cuentas') ponerModo('invitado');
+      } else if (m.codigo === 'viaje') {
+        cancelarViaje(texto);
+      } else if (m.codigo === 'reemplazado') {
+        estado.rechazado = true;
+        estado.fase = 'inicio';
+        estado.yo = null;
+        mostrarFormulario(texto);
+      } else avisar(texto);
+      break;
+    }
+    default:
+  }
+}
+
+// ---------------------------------------------------------------- mensajes en pantalla
+
+function agregarMensaje(m) {
+  estado.mensajes.push({ ...m, t: performance.now() });
+  if (estado.mensajes.length > 30) estado.mensajes.shift();
+}
+const sistema = (texto) => agregarMensaje({ nombre: '', texto, color: '#a9b8c2' });
+const avisar = (texto) => { estado.aviso = { texto, hasta: performance.now() + 2500 }; };
+
+// ---------------------------------------------------------------- peleas: retos y mirar
+
+function cercano(filtro, max) {
+  const yo = estado.yo;
+  let mejor = null, d0 = Infinity;
+  for (const o of estado.otros.values()) {
+    if (!filtro(o)) continue;
+    const d = Math.abs(o.x - yo.x) + Math.abs(o.y - yo.y);
+    if (d < d0 && d <= max) { d0 = d; mejor = o; }
+  }
+  return mejor;
+}
+
+function mirarPelea(o) {
+  if (!estado.combate) return avisar('Este servidor no tiene peleas.');
+  const p = o || cercano((x) => x.pelea > 0, 20);
+  if (!p) return avisar('No hay nadie peleando cerca.');
+  enviar({ t: 'espectar', id: p.id });
+}
+
+function retar() {
+  if (!estado.combate) return avisar('Este servidor no tiene peleas.');
+  const p = cercano((x) => !x.pelea, 4);
+  if (!p) return avisar('Acércate a alguien para retarlo (R).');
+  enviar({ t: 'retar', id: p.id });
+}
+
+const cajaReto = $('reto');
+function abrirReto(id, nombre) {
+  estado.reto = { id, hasta: performance.now() + 30000 };
+  const si = document.createElement('button'), no = document.createElement('button');
+  si.type = no.type = 'button';
+  si.textContent = 'Aceptar (Y)';
+  no.textContent = 'Rechazar (N)';
+  si.addEventListener('click', () => responderReto(true));
+  no.addEventListener('click', () => responderReto(false));
+  const p = document.createElement('p');
+  p.textContent = `¡${nombre} te reta a una pelea!`;
+  cajaReto.replaceChildren(p, si, no);
+  cajaReto.hidden = false;
+  sonido.efecto('ventana');
+}
+function responderReto(si) {
+  if (!estado.reto) return;
+  enviar({ t: 'responder', id: estado.reto.id, si });
+  cerrarReto();
+}
+function cerrarReto() { estado.reto = null; cajaReto.hidden = true; }
+
+$('lienzo').addEventListener('click', (e) => {
+  if (estado.fase !== 'jugando' || ventana.abierta) return;
+  const r = lienzo.getBoundingClientRect();
+  const x = ((e.clientX - r.left) * lienzo.width) / r.width, y = ((e.clientY - r.top) * lienzo.height) / r.height;
+  if (iniciales.abierta) { const { ox, oy, VW, VH } = estado.cam; iniciales.clic((x - ox) / estado.S, (y - oy) / estado.S, VW, VH); return; }
+  const z = (estado.zonas || []).find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+  if (z) mirarPelea(estado.otros.get(z.id));
+});
+
+// ---------------------------------------------------------------- teclado
+
+const DIR_TECLA = {
+  ArrowDown: 1, KeyS: 1, ArrowUp: 2, KeyW: 2, ArrowLeft: 3, KeyA: 3, ArrowRight: 4, KeyD: 4,
+};
+// como en el juego (y en las peleas): Z o espacio es el botón A (hablar, leer, seguir), Shift o X el B (correr)
+const CORRER = new Set(['ShiftLeft', 'ShiftRight', 'KeyX']);
+const BOTON_A = new Set(['KeyZ', 'Space']);
+const teclas = new Map();
+let orden = 0;
+
+addEventListener('keydown', (e) => {
+  if (estado.fase !== 'jugando' || document.activeElement === entradaChat) return;
+  sonido.activar(); // por si el navegador pausó el audio
+  if (escribiendo(e.target) && e.code !== 'Escape') return;
+  if (e.target instanceof HTMLButtonElement && ['Space','Enter','NumpadEnter'].includes(e.code) && e.target.matches(':focus-visible')) return;
+  if (estado.reto && !e.repeat && (e.code === 'KeyY' || e.code === 'KeyN') && !(editor.abierto && e.target instanceof HTMLInputElement)) {
+    e.preventDefault();
+    responderReto(e.code === 'KeyY');
+    return;
+  }
+  if (iniciales.abierta) { // la pantalla de iniciales: flechas, A y B como en el juego
+    e.preventDefault();
+    iniciales.tecla({
+      dir: DIR_TECLA[e.code] ?? 0, a: BOTON_A.has(e.code) || e.code === 'Enter' || e.code === 'NumpadEnter',
+      b: e.code === 'KeyX' || e.code === 'Escape' || e.code === 'Backspace', repetida: e.repeat,
+    });
+    return;
+  }
+  if (estado.opciones) { // menú de opciones de la historia: arriba y abajo para elegir, A acepta, B cancela
+    e.preventDefault();
+    const o = estado.opciones, dir = DIR_TECLA[e.code];
+    if (dir === 1 || dir === 2) { o.i = (o.i + (dir === 1 ? 1 : -1) + o.lista.length) % o.lista.length; sonido.efecto('seleccion'); }
+    else if (e.repeat) return;
+    else if (BOTON_A.has(e.code) || e.code === 'Enter' || e.code === 'NumpadEnter') cerrarOpciones(o.i);
+    else if (e.code === 'KeyX' || e.code === 'Escape' || e.code === 'Backspace') cerrarOpciones(null);
+    return;
+  }
+  if (estado.dialogo) { // con el cuadro de texto abierto, A, B o Enter siguen (y nada más)
+    if (BOTON_A.has(e.code) || CORRER.has(e.code) || e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault();
+      if (!e.repeat) seguirDialogo();
+    } else if (DIR_TECLA[e.code]) e.preventDefault();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const activa = ventanas.activa, id = activa?.dataset.ventana;
+  const propia = ventana.abierta && ventana.rol === 'jugador';
+  if (e.code === 'KeyQ' && estado.historia?.activa) {
+    e.preventDefault();
+    if (!e.repeat) ventanas.plegar(objetivo);
+    return;
+  }
+  if (e.code === 'Escape' && activa) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (id === 'historia') ventanas.plegar(objetivo,true);
+    else if (id === 'equipo') editor.tecla(e);
+    else if (id === 'combate') ventana.tecla(e);
+    else menus.cerrar(id);
+    return;
+  }
+  if (e.code === 'KeyV' && ventana.abierta) {
+    e.preventDefault();
+    if (!e.repeat) ventanas.mostrar($('combate'));
+    return;
+  }
+  // WASD controla al personaje salvo cuando el combate tiene foco. Las flechas
+  // y la confirmación se dirigen al panel con foco, nunca a los de detrás.
+  const caminar = /^Key[WASD]$/.test(e.code);
+  if (propia && id === 'combate' && ventanas.foco === activa && ventana.tecla(e)) { e.preventDefault(); return; }
+  if (!caminar && activa && ventanas.foco === activa) {
+    if (id === 'combate' && !propia && !DIR_TECLA[e.code] && ventana.tecla(e)) { e.preventDefault(); return; }
+    if (id === 'equipo' ? editor.tecla(e) : menus.tecla(e,id)) { e.preventDefault(); return; }
+  }
+  if (propia && (BOTON_A.has(e.code) || (!caminarEnPelea() && (DIR_TECLA[e.code] || CORRER.has(e.code))))) {
+    e.preventDefault();
+    return;
+  }
+  if (BOTON_A.has(e.code) && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); hablar(); return; }
+  if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (e.code === 'KeyE') { e.preventDefault(); abrirEquipo(); return; }
+    if (e.code === 'KeyV') { e.preventDefault(); mirarPelea(); return; }
+    if (e.code === 'KeyR') { e.preventDefault(); retar(); return; }
+    if (e.code === 'KeyF') { e.preventDefault(); pantallaCompleta(); return; }
+    if (menus.teclaGlobal(e)) { e.preventDefault(); return; }
+    // + acerca, - aleja (con e.key para que sirva en teclados españoles, ingleses y el numérico)
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); cambiarZoom(1); return; }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); cambiarZoom(-1); return; }
+  }
+  if ((e.code === 'KeyT' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) {
+    e.preventDefault();
+    abrirChat();
+    return;
+  }
+  if (e.code === 'KeyM' && !e.repeat) {
+    estado.aviso = null;
+    avisar(sonido.alternarMudo() ? 'Sonido apagado (M para encenderlo)' : 'Sonido encendido');
+    return;
+  }
+  if (DIR_TECLA[e.code] || CORRER.has(e.code)) {
+    e.preventDefault();
+    if (!teclas.has(e.code)) teclas.set(e.code, ++orden);
+    if (DIR_TECLA[e.code] && !e.repeat) toque = DIR_TECLA[e.code];
+  }
+});
+addEventListener('focusin', e => {
+  if (escribiendo(e.target)) { teclas.clear(); toque = 0; }
+});
+addEventListener('keyup', (e) => teclas.delete(e.code));
+addEventListener('blur', () => { teclas.clear(); toque = 0; });
+
+// Un toque muy rápido (soltar antes del siguiente cuadro) cuenta igual: gira o da un paso.
+let toque = 0;
+
+function direccionPulsada() {
+  let dir = 0, mayor = -1;
+  for (const [c, o] of teclas) if (DIR_TECLA[c] && o > mayor) { mayor = o; dir = DIR_TECLA[c]; }
+  return dir || toque;
+}
+const corriendo = () => [...teclas.keys()].some((c) => CORRER.has(c));
+
+function abrirChat() {
+  teclas.clear();
+  estado.chatAbierto = true;
+  entradaChat.hidden = false;
+  entradaChat.value = '';
+  entradaChat.focus();
+  sonido.efecto('ventana');
+}
+
+function cerrarChat() {
+  estado.chatAbierto = false;
+  entradaChat.hidden = true;
+  entradaChat.blur();
+}
+
+entradaChat.addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.isComposing) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const texto = limpiarTexto(entradaChat.value, CHAT_MAX);
+    if (texto) enviar({ t: 'chat', texto });
+    cerrarChat();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    cerrarChat();
+  }
+});
+entradaChat.addEventListener('blur', () => { if (estado.chatAbierto) cerrarChat(); });
+
+// ---------------------------------------------------------------- puertas y salidas
+
+// El servidor nuevo dice en /info que deja pasar a otros mapas; con uno viejo las puertas siguen cerradas
+const viajesActivos = () => estado.info?.viajes === true;
+const enEsteMapa = (d) => d?.mapa === undefined || d.mapa === estado.mundo?.mapa.id;
+
+function ponerCartel() { // el nombre del lugar al llegar, si el mapa lo muestra (en los interiores no)
+  const mapa = estado.mundo.mapa;
+  const ahora = performance.now();
+  estado.cartel = mapa.mostrarNombre === false ? null : { texto: mapa.nombre, desde: ahora, hasta: ahora + 4000 };
+}
+
+// Puerta abriéndose ('abrir', y se queda abierta), cerrándose ('cerrar') o ya abierta ('abierta'): cuadros de
+// datos/mapas/<id>-puertas.png puestos sobre la puerta y la casilla de arriba (-1 = la puerta cerrada del mapa)
+function animarPuerta(w, modo) {
+  if (w?.anim === undefined || !estado.mundo?.puertas) return;
+  const seq = { abrir: [-1, 0, 1, 2], cerrar: [2, 1, 0, -1], abierta: [2] }[modo];
+  estado.animPuertas.set(`${w.x},${w.y}`, { x: w.x, y: w.y, fila: w.anim, tam: w.tam, seq, t: 0, quedar: modo !== 'cerrar' });
+}
+
+// Fases (en cuadros de 1/60 s), como DoDoorWarp/DoWarp y Task_ExitDoor del juego:
+//   puerta: abriendo (la puerta se abre) -> entrando (caminas adentro) -> cerrando (desapareces, se cierra) ->
+//   todas: saliendo (fundido a negro; el servidor ya mandó a dónde) -> cargando -> llegando (fundido desde negro) ->
+//   si llegas por una puerta o escalera de casa: paso (sales caminando y la puerta se cierra detrás).
+function empezarViaje({ tipo, dir = 0, warp = null }) {
+  const yo = estado.yo;
+  estado.viaje = { tipo, fase: tipo === 'puerta' ? 'abriendo' : 'saliendo', t: 0, datos: null, puerta: warp, antes: { x: yo.x, y: yo.y, dir: yo.dir, elev: yo.elev } };
+  teclas.clear();
+  toque = 0;
+  if (tipo === 'puerta') {
+    yo.dir = 2;
+    sonido.efecto(warp.son);
+    animarPuerta(warp, 'abrir');
+  } else {
+    if (dir) yo.dir = dir;
+    sonido.efecto('salida');
+  }
+  if (tipo !== 'pisar') enviar({ t: 'pasar', dir }); // las escaleras las nota el servidor con el paso
+}
+
+function cancelarViaje(texto) {
+  const v = estado.viaje;
+  if (!v) return;
+  estado.viaje = null;
+  if (!v.datos) {
+    const yo = estado.yo;
+    yo.colocar(v.antes.x, v.antes.y, v.antes.dir);
+    yo.elev = v.antes.elev;
+    if (v.puerta) estado.animPuertas.delete(`${v.puerta.x},${v.puerta.y}`);
+  }
+  if (texto) avisar(texto);
+}
+
+// Una vez por cuadro (60 por segundo)
+function avanzarViaje() {
+  const v = estado.viaje, yo = estado.yo;
+  v.t++;
+  switch (v.fase) {
+    case 'abriendo':
+      if (v.t >= 4 * CUADRO_PUERTA) { yo.empezar(0, -1, false); v.fase = 'entrando'; v.t = 0; }
+      break;
+    case 'entrando':
+      if (!yo.mov) { v.oculto = true; animarPuerta(v.puerta, 'cerrar'); v.fase = 'cerrando'; v.t = 0; }
+      break;
+    case 'cerrando':
+      if (v.t >= 4 * CUADRO_PUERTA) { v.fase = 'saliendo'; v.t = 0; }
+      break;
+    case 'saliendo':
+      if (v.t >= FUNDIDO && v.datos) { v.fase = 'cargando'; llegar(v); }
+      else if (v.t > ESPERA_VIAJE) cancelarViaje('El servidor no respondió; inténtalo otra vez.');
+      break;
+    case 'llegando':
+      if (v.t < FUNDIDO) break;
+      if (v.salida) { v.oculto = false; yo.empezar(v.salida.dx, v.salida.dy, false); v.fase = 'paso'; v.t = 0; } else estado.viaje = null;
+      break;
+    case 'paso':
+      if (!yo.mov) { if (v.salida.puerta) animarPuerta(v.salida.puerta, 'cerrar'); estado.viaje = null; }
+      break;
+    default:
+  }
+}
+
+// Carga el mapa nuevo (ya en negro) y te pone en él
+async function llegar(v) {
+  const d = v.datos, yo = estado.yo;
+  try { await cargarMundo(d.mapa); } catch (e) {
+    // sin el mapa no hay dónde dibujarte: se recarga la conexión (el servidor te pone en el inicio)
+    estado.viaje = null;
+    avisar(`No pude cargar ese lugar (${e.message}).`);
+    estado.ws?.close();
+    return;
+  }
+  if (estado.viaje !== v) return;
+  const mapa = estado.mundo.mapa;
+  const wd = d.warp >= 0 ? mapa.warps[d.warp] : null;
+  yo.elev = celda(mapa, d.x, d.y) & 15;
+  yo.surf = d.surf === true;
+  v.oculto = false;
+  v.salida = null;
+  if (wd?.sale && Math.abs(wd.x - d.x) + Math.abs(wd.y - d.y) === 1) {
+    // por una puerta o escalera de casa: apareces en ella y sales caminando al terminar el fundido
+    yo.colocar(wd.x, wd.y, d.dir);
+    v.salida = { dx: d.x - wd.x, dy: d.y - wd.y, puerta: wd.anim !== undefined ? wd : null };
+    if (v.salida.puerta) { animarPuerta(wd, 'abierta'); v.oculto = true; }
+  } else yo.colocar(d.x, d.y, d.dir);
+  ponerNpcs(d.npcs);
+  ponerVecinos(d.npcsVecinos);
+  ponerCartel();
+  sonido.musica(temaDe(mapa, estado.historia));
+  v.fase = 'llegando';
+  v.t = 0;
+}
+
+// A quiénes se dibuja: mientras entras por la puerta, los del mapa que dejas (quietos); en el negro, a nadie
+function otrosVisibles() {
+  const v = estado.viaje;
+  if (!v || v.fase === 'llegando' || v.fase === 'paso') return estado.otros.values();
+  if (v.fase === 'saliendo' || v.fase === 'cargando') return [];
+  return (v.viejos ?? estado.otros).values();
+}
+
+// Negro del fundido (0 a 1)
+function negrura() {
+  if (estado.escena?.fase === 'espera') return Math.max(0, 1 - estado.escena.t / 40); // despiertas
+  const v = estado.viaje;
+  if (!v) return 0;
+  if (v.fase === 'saliendo') return Math.min(1, v.t / FUNDIDO);
+  if (v.fase === 'cargando') return 1;
+  if (v.fase === 'llegando') return Math.max(0, 1 - v.t / FUNDIDO);
+  return 0;
+}
+
+// ---------------------------------------------------------------- la escena del despertar
+// La primera vez apareces en tu cuarto: se aclara la pantalla, [FAMILIA] sube por la escalera, camina hasta ti y te
+// habla (el servidor manda el texto cuando el navegador avisa que llegó); luego vuelve a bajar. Es solo de este
+// navegador: los demás no la ven (a [FAMILIA] la encuentras después en la cocina, como siempre).
+const dirHacia = (a, b) => {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 4 : 3) : (dy > 0 ? 1 : 2);
+};
+
+// Camino más corto de (sx, sy) a una casilla junto a yo, por donde se puede pisar (o null)
+function rutaHasta(mundo, sx, sy, yo) {
+  const m = mundo.mapa, clave = (x, y) => y * m.ancho + x;
+  const meta = (x, y) => Math.abs(x - yo.x) + Math.abs(y - yo.y) === 1;
+  const previo = new Map([[clave(sx, sy), null]]);
+  const cola = [[sx, sy]];
+  while (cola.length) {
+    const [x, y] = cola.shift();
+    if (meta(x, y)) {
+      const ruta = [];
+      for (let k = clave(x, y); k !== clave(sx, sy); k = previo.get(k)) ruta.unshift([k % m.ancho, Math.floor(k / m.ancho)]);
+      return ruta;
+    }
+    for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+      const nx = x + dx, ny = y + dy, k = clave(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= m.ancho || ny >= m.alto || previo.has(k) || (nx === yo.x && ny === yo.y)) continue;
+      if (!puedePisar(m, nx, ny, 0) || npcEn(mundo, nx, ny)) continue;
+      previo.set(k, clave(x, y));
+      cola.push([nx, ny]);
+    }
+  }
+  return null;
+}
+
+function empezarEscena(e) {
+  const yo = estado.yo, mundo = estado.mundo;
+  const sp = Number.isInteger(e.s) ? estado.hojaNpcs?.sprites[e.s] : null;
+  if (e.id === 'camioneta' && yo && sp && mundo?.mapa.id === '0.9') {
+    const npc = new Npc({ x: 5, y: 9, e: 0, s: e.s, mov: 'quieto', dir: 1, dirs: [1], textos: [], actor: null }, 900);
+    estado.escena = { fase: 'camioneta', camion: true, t: 0, npc, ruta: [[5,10]], camino: [[5,9],[5,10]], vio: false };
+    return;
+  }
+  const esc = mundo?.mapa.warps.find((w) => w?.tipo === 'pisar' || w?.tipo === 'flecha'); // la escalera
+  const ruta = yo && sp && esc ? rutaHasta(mundo, esc.x, esc.y, yo) : null;
+  if (!ruta) { enviar({ t: 'historia_escena' }); return; } // no se puede caminar: que hable de una vez
+  const npc = new Npc({ x: esc.x, y: esc.y, e: 0, s: e.s, mov: 'quieto', dir: 1, dirs: [1], textos: [], actor: null }, 900);
+  estado.escena = { fase: 'espera', t: 0, npc, ruta: [...ruta], camino: [[esc.x, esc.y], ...ruta], vio: false };
+}
+
+function pasoEscena(n, [x, y]) {
+  const dx = x - n.x, dy = y - n.y;
+  n.dir = dy > 0 ? 1 : dy < 0 ? 2 : dx < 0 ? 3 : 4;
+  if (Math.abs(dx) + Math.abs(dy) === 1) n.empezar(dx, dy, false); else n.colocar(x, y, n.dir);
+}
+
+function avanzarEscena() {
+  const s = estado.escena, yo = estado.yo, n = s.npc;
+  if (!yo) { estado.escena = null; return; }
+  if (n.mov) { n.avanzar(1); return; }
+  s.t++;
+  if (s.fase === 'camioneta') {
+    if (s.t === 116) sonido.efecto('puerta');
+    if (s.t >= 177) { s.fase = 'sube'; s.t = -24; }
+  } else if (s.fase === 'espera') { // despiertas: se aclara la pantalla y suben la escalera
+    if (s.t >= 50) { s.fase = 'sube'; s.t = 0; }
+  } else if (s.fase === 'sube') {
+    if (s.t < 4) return; // un respiro en la escalera
+    if (s.ruta.length) { pasoEscena(n, s.ruta.shift()); return; }
+    n.dir = dirHacia(n, yo); // llegó: se miran y habla
+    yo.dir = dirHacia(yo, n);
+    enviar({ t: 'paso', x: yo.x, y: yo.y, dir: yo.dir });
+    enviar({ t: 'historia_escena' });
+    s.fase = 'habla'; s.t = 0;
+  } else if (s.fase === 'habla') { // espera el texto (o un rato) y se va
+    if (estado.dialogo || estado.colaDialogos.length) { s.vio = true; s.t = 0; return; }
+    if ((s.vio && s.t > 20) || s.t > 240) { s.fase = 'baja'; s.ruta = s.camino.slice(0, -1).reverse(); s.t = 0; }
+  } else if (s.ruta.length) pasoEscena(n, s.ruta.shift());
+  else estado.escena = null; // bajó la escalera
+}
+
+// ---------------------------------------------------------------- un entrenador te vio
+// Sale el ¡! sobre su cabeza, camina hasta ti y te mira; luego sale lo que dice (llega del servidor) y la pelea
+function avanzarVisto() {
+  const v = estado.visto, n = v.npc, yo = estado.yo;
+  if (!yo || !estado.mundo?.npcs.includes(n)) { estado.visto = null; return; }
+  if (n.mov || n.cola.length) return; // (sus pasos y giros pendientes los avanza el ciclo de los NPCs)
+  v.t++;
+  if (v.t < 40) return; // el ¡!
+  if (v.ruta) { // un personaje de la historia: sigue su camino hasta quedar junto a ti, te mira y habla
+    if (v.ruta.length) { if (v.t % 2 === 0) pasoEscena(n, v.ruta.shift()); return; }
+    n.dir = dirHacia(n, yo);
+    yo.dir = dirHacia(yo, n);
+    enviar({ t: 'paso', x: yo.x, y: yo.y, dir: yo.dir });
+    const r = estado.regreso;
+    // si no hay pelea, al terminar de hablar vuelve a su lugar (si hay, empezarCombate lo regresa de golpe)
+    if (r?.npc === n && (r.x !== n.x || r.y !== n.y)) estado.vuelta = { npc: n, x: r.x, y: r.y, dir: r.dir, t: 0, hablo: false };
+    estado.visto = null;
+    return;
+  }
+  if (v.pasos > 0 && v.t % 2 === 0) { const [dx, dy] = DIRECCIONES[n.dir]; n.empezar(dx, dy, false); v.pasos--; return; }
+  if (v.pasos > 0) return;
+  yo.dir = OPUESTA[n.dir];
+  enviar({ t: 'paso', x: yo.x, y: yo.y, dir: yo.dir });
+  estado.visto = null;
+}
+
+// El camino que manda el servidor: casillas seguidas desde donde está n (hasta 8)
+function rutaValida(n, ruta) {
+  if (!Array.isArray(ruta) || ruta.length > 8) return null;
+  let x = n.x, y = n.y;
+  for (const p of ruta) {
+    if (!Array.isArray(p) || !entero(p[0]) || !entero(p[1]) || Math.abs(p[0] - x) + Math.abs(p[1] - y) !== 1) return null;
+    [x, y] = p;
+  }
+  return ruta.map(([a, b]) => [a, b]);
+}
+
+// Un personaje de la historia vino a hablarte y no hubo pelea: cuando termina lo que dice, regresa a su lugar
+function avanzarVuelta() {
+  const v = estado.vuelta, n = v.npc;
+  if (!estado.mundo?.npcs.includes(n) || n.saliendo || oculto(n)) { estado.vuelta = null; return; }
+  if (estado.dialogo || estado.colaDialogos.length || estado.opciones || iniciales.abierta || ventana.abierta) { v.hablo = true; v.t = 0; return; }
+  if (++v.t < (v.hablo ? 20 : 90)) return;
+  if (n.mov || n.cola.length) return;
+  if (n.x === v.x && n.y === v.y) { n.dir = v.dir; estado.vuelta = null; return; }
+  v.ruta ??= caminoA(n, v.x, v.y) ?? [];
+  if (!v.ruta.length) { n.colocar(v.x, v.y, v.dir); estado.vuelta = null; return; }
+  if (v.t % 2 === 0) pasoEscena(n, v.ruta.shift());
+}
+
+// ---------------------------------------------------------------- un personaje se va de la historia
+// Cuando alguien deja de verse (terminó su parte) no desaparece de golpe: termina de hablar y se va caminando
+// hasta una salida del mapa (una puerta, la orilla) o lejos de ti, y entonces desaparece.
+function empezarSalida(n) {
+  if (!estado.yo || !estado.mundo || n.saliendo) return;
+  n.saliendo = { ruta: [], t: 0, puerta: false };
+  n.saliendo.ruta = caminoSalida(n) ?? [];
+  if (estado.vuelta?.npc === n) estado.vuelta = null;
+}
+
+function avanzarSalidas() {
+  for (const n of estado.mundo.npcs) {
+    const s = n?.saliendo;
+    if (!s) continue;
+    if (++s.t > 900 || !estado.historia?.ocultos.has(n.n.actor)) { n.saliendo = null; continue; } // por si algo se atora
+    if (estado.dialogo || estado.colaDialogos.length || estado.opciones || ventana.abierta) { s.t = Math.min(s.t, 600); continue; }
+    if (n.mov || n.cola.length) continue;
+    if (s.ruta.length) { if (s.t % 2 === 0) pasoEscena(n, s.ruta.shift()); continue; }
+    if (s.puerta) sonido.efecto('puerta');
+    n.saliendo = null; // ya se fue: ahora sí no se ve
+  }
+}
+
+// Casillas por donde un NPC puede caminar (sin nadie, ni tú), hasta 'max' pasos; meta(x, y, pasos, salida) da una
+// nota a cada casilla (null: no sirve) y se va a la de nota más alta
+function buscarCamino(n, meta, max) {
+  const m = estado.mundo.mapa, yo = estado.yo, clave = (x, y) => y * m.ancho + x;
+  const previo = new Map([[clave(n.x, n.y), null]]);
+  let capa = [[n.x, n.y]], mejor = null;
+  for (let d = 1; d <= max && capa.length; d++) {
+    const sig = [];
+    for (const [x, y] of capa) {
+      for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+        const nx = x + dx, ny = y + dy, k = clave(nx, ny);
+        if (nx < 0 || ny < 0 || nx >= m.ancho || ny >= m.alto || previo.has(k) || (yo && nx === yo.x && ny === yo.y)) continue;
+        const salida = m.warps.some((w) => w && w.x === nx && w.y === ny);
+        if ((!puedePisar(m, nx, ny, n.elev ?? 0) && !salida) || npcEn(estado.mundo, nx, ny)) continue;
+        previo.set(k, clave(x, y));
+        const nota = meta(nx, ny, d, salida);
+        if (nota !== null && (!mejor || nota > mejor.nota)) mejor = { k, nota };
+        if (!salida) sig.push([nx, ny]);
+      }
+    }
+    capa = sig;
+  }
+  if (!mejor) return null;
+  const ruta = [];
+  for (let c = mejor.k; c !== clave(n.x, n.y); c = previo.get(c)) ruta.unshift([c % m.ancho, Math.floor(c / m.ancho)]);
+  return ruta;
+}
+
+const caminoA = (n, x, y) => buscarCamino(n, (a, b, d) => (a === x && b === y ? 100 - d : null), 16);
+
+// Para irse: una puerta o salida cerca (lo mejor), si no la orilla del mapa, si no lo más lejos de ti
+function caminoSalida(n) {
+  const m = estado.mundo.mapa, yo = estado.yo;
+  const ruta = buscarCamino(n, (x, y, d, salida) => {
+    if (salida) return 1000 - d;
+    if (x === 0 || y === 0 || x === m.ancho - 1 || y === m.alto - 1) return 500 - d;
+    return d >= 4 ? Math.abs(x - yo.x) + Math.abs(y - yo.y) : null;
+  }, 14);
+  if (!ruta?.length) return null;
+  const [fx, fy] = ruta.at(-1);
+  n.saliendo.puerta = m.warps.some((w) => w && w.x === fx && w.y === fy);
+  return ruta;
+}
+
+// Empieza una pelea tuya (o una que miras): se cierra lo que haya abierto y sale la ventana de combate
+function empezarCombate(m) {
+  estado.sorpresa = null;
+  if (estado.regreso) { const r = estado.regreso; r.npc.colocar(r.x, r.y, r.dir); estado.regreso = null; }
+  estado.visto = null;
+  estado.vuelta = null;
+  cerrarChat();
+  document.activeElement?.blur();
+  cerrarReto();
+  teclas.clear();
+  ventana.abrir(m);
+  ventanas.mostrar($('combate'));
+  toque = 0;
+  espectaculo.enPelea(m); // si es del torneo del Coliseo: su ronda, su ring y las gradas
+}
+
+// ---------------------------------------------------------------- un Pokémon salvaje en la hierba
+// Terminas el paso, sale el ¡! sobre tu cabeza y entonces empieza la pelea (con lo que haya llegado mientras)
+const SORPRESA = 36; // cuadros que dura el ¡!
+function avanzarSorpresa() {
+  const s = estado.sorpresa;
+  if (estado.yo?.mov) return;
+  if (s.t === 0) sonido.efecto('admiracion');
+  if (++s.t < SORPRESA) return;
+  empezarCombate(s.m);
+  for (const m of s.cola) recibir(m);
+}
+
+// El globo con el ¡! sobre alguien (como el del juego); t: cuadros que lleva (sube al salir)
+function dibujarAdmiracion(p, cx, cy, t) {
+  const x = Math.round(p.px) - cx + 3, y = Math.round(p.py) - cy - 30 + Math.max(0, 6 - t);
+  g.fillStyle = '#202028';
+  g.fillRect(x - 1, y - 1, 12, 14);
+  g.fillStyle = '#f8f8f8';
+  g.fillRect(x, y, 10, 12);
+  g.fillStyle = '#d02828';
+  g.fillRect(x + 4, y + 2, 2, 6);
+  g.fillRect(x + 4, y + 9, 2, 2);
+}
+
+// Con quién toca hablar o pelear en la historia (el servidor lo dice con el objetivo): una ¡! dorada que sube y baja
+// sobre su cabeza (distinta del globo rojo de cuando alguien te ve); si está en este mapa pero fuera de la pantalla,
+// una flecha dorada en el borde que apunta hacia donde está
+function dibujarMarcas(lista, lejos, cx, cy, ahora) {
+  const h = estado.historia;
+  if (!h?.activa || !(h.marcados?.size || h.claves?.size) || estado.viaje || estado.escena || estado.dialogo || estado.opciones) return;
+  const { VW, VH } = estado.cam;
+  const sube = Math.floor(ahora / 400) % 2;
+  const es = (n) => (n.actor && h.marcados.has(n.actor)) || (n.ruta && h.claves.has(n.ruta)) || (n.clave && h.claves.has(n.clave));
+  const toca = (n) => Boolean(n?.n && es(n.n) && !n.quitado && !n.saliendo && n !== estado.visto?.npc);
+  for (const p of lista) {
+    if (!toca(p)) continue;
+    const v = lejos.get(p);
+    const x = Math.round(p.px) - cx + (v ? v.ox : 0), y = Math.round(p.py) - cy + (v ? v.oy : 0);
+    if (x > -16 && y > -16 && x < VW && y < VH + 16) { pintarMarca(x + 5, y - 32 - sube * 2); continue; }
+    if (v) continue; // los de los mapas de al lado solo si se ven
+    // fuera de la pantalla: la flecha en el borde, en la línea entre el centro y él
+    const dx = x + 8 - VW / 2, dy = y + 8 - VH / 2;
+    const horizontal = Math.abs(dx) / (VW / 2) >= Math.abs(dy) / (VH / 2);
+    const k = horizontal ? (VW / 2 - 6) / Math.abs(dx) : (VH / 2 - 6) / Math.abs(dy);
+    const px = Math.round(Math.min(VW - 12, Math.max(12, VW / 2 + dx * k)));
+    const py = Math.round(Math.min(VH - 12, Math.max(12, VH / 2 + dy * k)));
+    const dir = horizontal ? (dx > 0 ? 4 : 3) : (dy > 0 ? 1 : 2);
+    const [ex, ey] = DIRECCIONES[dir];
+    pintarFlecha(horizontal ? (dx > 0 ? VW - 4 : 3) + ex * sube : px, horizontal ? py : (dy > 0 ? VH - 4 : 3) + ey * sube, dir);
+  }
+}
+
+// La ¡! dorada (6x14) con su borde oscuro
+function pintarMarca(x, y) {
+  g.fillStyle = '#202028';
+  g.fillRect(x, y, 6, 9);
+  g.fillRect(x, y + 10, 6, 4);
+  g.fillStyle = '#f8c838';
+  g.fillRect(x + 1, y + 1, 4, 5);
+  g.fillRect(x + 2, y + 6, 2, 2);
+  g.fillRect(x + 1, y + 11, 4, 2);
+  g.fillStyle = '#fff4b0';
+  g.fillRect(x + 1, y + 1, 1, 4);
+}
+
+// Una flecha dorada con borde que apunta hacia dir (1 abajo, 2 arriba, 3 izquierda, 4 derecha); (x, y) es la punta
+function pintarFlecha(x, y, dir) {
+  const capa = (filas, color, atras) => {
+    g.fillStyle = color;
+    for (let i = 0; i < filas; i++) {
+      const ancho = 1 + 2 * i, d = i + atras;
+      if (dir === 1) g.fillRect(x - i, y - d, ancho, 1);
+      else if (dir === 2) g.fillRect(x - i, y + d, ancho, 1);
+      else if (dir === 3) g.fillRect(x + d, y - i, 1, ancho);
+      else g.fillRect(x - d, y - i, 1, ancho);
+    }
+  };
+  capa(8, '#202028', 0);
+  capa(5, '#f8c838', 2);
+}
+
+// ---------------------------------------------------------------- lógica (60 veces por segundo)
+
+function caminarEnPelea() {
+  return ventana.abierta && ventana.rol === 'jugador' && ventana.caminar && !ventana.terminada
+    && (ventanas.foco !== $('combate') || $('combate').hasAttribute('data-mini'));
+}
+
+function intentarPaso(yo, dir) {
+  const enPelea = caminarEnPelea();
+  const mapa = estado.mundo.mapa;
+  const [dx, dy] = DIRECCIONES[dir];
+  const tx = yo.x + dx, ty = yo.y + dy;
+  if (!enPelea && viajesActivos() && !yo.surf) {
+    // como en el juego: primero una salida donde estás parado (alfombra, escalera de lado) que apunte hacia allá,
+    // luego una puerta delante si empujas hacia arriba
+    const flecha = warpEn(mapa, yo.x, yo.y, yo.elev, (w) => w.tipo === 'flecha' && w.dir === dir);
+    if (flecha >= 0) { empezarViaje({ tipo: 'flecha', dir, warp: mapa.warps[flecha] }); return; }
+    const puerta = dir === 2 ? warpEn(mapa, tx, ty, yo.elev, (w) => w.tipo === 'puerta') : -1;
+    if (puerta >= 0) { empezarViaje({ tipo: 'puerta', dir, warp: mapa.warps[puerta] }); return; }
+  }
+  if (!enPelea && celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty)) return;
+  // las mismas reglas que el servidor: SURF y CASCADA (si puedes usarlas) y los bordillos que se saltan
+  const r = pasoPosible(mapa, yo.x, yo.y, tx, ty, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
+  if (enPelea && (celda(mapa,tx,ty) === null || esPuerta(mapa,tx,ty) ||
+      (r && warpEn(mapa, r.x, r.y, r.elev, w => w.tipo === 'pisar') >= 0))) {
+    yo.enMarcha = false;
+    if (!estado.aviso) avisar('Termina la pelea para cambiar de mapa.');
+    return;
+  }
+  if (r && !npcEn(estado.mundo, r.x, r.y)) {
+    const correr = corriendo() && mapa.correr !== false && !r.surf && !r.salto; // dentro de los edificios no se corre
+    yo.dir = dir;
+    yo.elev = r.elev;
+    yo.surf = r.surf;
+    yo.empezar(dx, dy, correr, r.salto);
+    yo.enMarcha = true;
+    enviar({ t: 'paso', x: tx, y: ty, dir, correr, ...(enPelea ? { pelea: ventana.pelea } : {}) });
+    return;
+  }
+  yo.enMarcha = false;
+  if (dir !== yo.dir) { yo.dir = dir; enviar({ t: 'paso', x: yo.x, y: yo.y, dir }); }
+  sonido.efecto('choque'); // se repite mientras sigas empujando, como en el juego
+  // agua o cascada que todavía no puedes usar: el servidor dice qué te falta
+  if ((esAgua(mapa, tx, ty) || esCascada(mapa, tx, ty)) && performance.now() > (estado.avisoAgua ?? 0)) {
+    estado.avisoAgua = performance.now() + 3000;
+    enviar({ t: 'agua' });
+  }
+  if (esPuerta(mapa, tx, ty) && !estado.aviso) {
+    avisar(!viajesActivos() ? 'Este servidor es de una versión vieja: reinícialo para entrar a los edificios.'
+      : dir === 2 ? 'Esta puerta no lleva a ningún lado todavía.' : 'La puerta se abre desde abajo.');
+  }
+}
+
+// Un paso fuera del borde: si ahí sigue la ruta de al lado (ya cargada), pasas a ella sin fundido, como en el juego.
+// El cambio de mapa se hace al empezar el paso: la imagen del otro mapa también tiene dibujado este alrededor.
+function cruzarBorde(yo, dir, tx, ty) {
+  const mapa = estado.mundo.mapa;
+  const c = cruce(mapa, tx, ty);
+  if (!c) return false;
+  const otro = estado.mundos.get(c.a);
+  if (!otro) { obtenerMundo(c.a).catch(() => {}); return false; } // todavía cargando: por ahora es una pared
+  const r = pasoPosible(otro.mapa, c.x, c.y, c.x, c.y, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
+  if (!r || r.salto || npcEn(otro, c.x, c.y)) return false;
+  const [dx, dy] = DIRECCIONES[dir];
+  const correr = corriendo() && mapa.correr !== false && !r.surf;
+  enviar({ t: 'paso', x: tx, y: ty, dir, correr });
+  const antes = mapa;
+  ponerMundo(otro, true); // la gente de los dos lados se sigue viendo (mundosVecinos)
+  estado.otros.clear(); // los de aquí llegan con 'cruce'
+  yo.colocar(c.x - dx, c.y - dy, dir, true); // (tu POKéMON viene detrás, también en el mapa de al lado)
+  const e = celda(otro.mapa, c.x, c.y) & 15;
+  if (r.surf) yo.elev = 1; else if (e !== 0 && e !== 15) yo.elev = e;
+  yo.surf = r.surf;
+  yo.empezar(dx, dy, correr);
+  yo.enMarcha = true;
+  if (otro.mapa.nombre !== antes.nombre) ponerCartel();
+  if (temaDe(otro.mapa, estado.historia) !== temaDe(antes, estado.historia)) sonido.musica(temaDe(otro.mapa, estado.historia));
+  return true;
+}
+
+// ---------------------------------------------------------------- hablar y leer carteles
+
+// Botón A: hablar con quien tienes enfrente (o detrás del mostrador) o leer el cartel que miras
+function hablar() {
+  const yo = estado.yo;
+  if (!yo || !estado.mundo || yo.mov || estado.viaje || estado.chatAbierto || yo.pelea > 0) return;
+  const mapa = estado.mundo.mapa;
+  const [tx, ty] = casillaDeEnfrente(mapa, yo.x, yo.y, yo.dir);
+  const n = estado.mundo.npcs.find((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o));
+  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
+    n.cola.length = 0;
+    n.dir = OPUESTA[yo.dir];
+    n.quietoHasta = performance.now() + 6000;
+    enviar({ t: 'hablar', i: n.i });
+    return;
+  }
+  if (n && n.n.textos.length) {
+    n.cola.length = 0;
+    n.dir = OPUESTA[yo.dir];
+    n.quietoHasta = performance.now() + 6000;
+    enviar({ t: 'hablar', i: n.i });
+    abrirDialogo(n.n.textos, n);
+    return;
+  }
+  const [dx, dy] = DIRECCIONES[yo.dir];
+  const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
+    && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
+  if (c && c.textos.length) abrirDialogo(c.textos, null);
+}
+
+function abrirDialogo(textos, npc) {
+  const pantallas = pantallasDe(textos, { jugador: estado.yo?.nombre ?? '', rival: rivalEsBruno(estado.yo?.personaje) ? 'BRUNO' : 'AURA' });
+  if (!pantallas.length) return;
+  teclas.clear();
+  toque = 0;
+  estado.dialogo = { pantallas, i: 0, letras: pantallas[0].ya, npc };
+}
+
+function seguirDialogo() {
+  const d = estado.dialogo;
+  const p = d.pantallas[d.i];
+  const total = p.lineas.reduce((a, l) => a + [...l].length, 0);
+  if (d.letras < total) { d.letras = total; return; } // A mientras escribe: se ve todo de golpe
+  sonido.efecto('seleccion'); // pasar de texto suena (SE_SELECT, como TextPrinterWait del juego)
+  // al final del texto del profesor: la pantalla de iniciales de Quetzal (sin ella, el menú con los tres de Mayab)
+  if (d.i + 1 >= d.pantallas.length && d.servidor?.iniciales?.length && iniciales.disponible) {
+    menus.cargarDatos().catch(() => {}); // los nombres de los Pokémon
+    if (iniciales.abrir(d.servidor.iniciales, (sp) => (menus.datos ? menus.nombreEspecie(sp) : ''))) { estado.dialogo = null; teclas.clear(); return; }
+  }
+  // al final de un diálogo de la historia con opciones, el texto se queda y sale el menú
+  if (d.i + 1 >= d.pantallas.length && d.servidor?.opciones.length) { estado.opciones = { lista: d.servidor.opciones, i: 0 }; return; }
+  if (++d.i >= d.pantallas.length) {
+    estado.dialogo = null;
+    if (d.npc) d.npc.quietoHasta = performance.now() + 1500;
+    if (d.servidor?.seguir) enviar({ t: 'historia_seguir' }); // cerraste el texto: ahora sí (la pelea, por ejemplo)
+    if (d.servidor?.panel) menus.abrir(d.servidor.panel); // la ventana del torneo (la RECEPCIONISTA del Coliseo)
+    return;
+  }
+  d.letras = d.pantallas[d.i].ya;
+}
+
+function tick() {
+  const yo = estado.yo;
+  if (!yo || !estado.mundo) return;
+
+  efectos.avanzar(1);
+  if (estado.viaje) avanzarViaje();
+  if (estado.escena) avanzarEscena();
+  if (estado.visto) avanzarVisto();
+  if (estado.vuelta) avanzarVuelta();
+  avanzarSalidas();
+  if (estado.sorpresa) avanzarSorpresa();
+  if (estado.colaDialogos.length && libreParaHistoria()) abrirDialogoServidor(estado.colaDialogos.shift());
+  if (yo.mov && yo.avanzar(1) && !estado.viaje && viajesActivos()
+    && warpEn(estado.mundo.mapa, yo.x, yo.y, yo.elev, (w) => w.tipo === 'pisar') >= 0) {
+    empezarViaje({ tipo: 'pisar' }); // terminaste el paso sobre una escalera: el servidor ya te está mandando
+  }
+  if (!yo.mov) {
+    const quieto = estado.viaje || estado.dialogo || estado.chatAbierto || estado.fase !== 'jugando'
+      || ((ventana.abierta && ventana.rol === 'jugador' || yo.pelea > 0) && !caminarEnPelea())
+      || iniciales.abierta || (estado.escena && estado.escena.fase !== 'baja') || estado.visto || estado.sorpresa;
+    const dir = quieto ? 0 : direccionPulsada();
+    if (!dir) { yo.espera = 0; yo.enMarcha = false; }
+    else if (dir !== yo.dir && !yo.enMarcha) {
+      // tocar una dirección solo gira; si la mantienes, empieza a caminar
+      yo.dir = dir;
+      yo.espera = 7;
+      enviar({ t: 'paso', x: yo.x, y: yo.y, dir });
+    } else if (yo.espera > 0 && teclas.size) yo.espera--;
+    else intentarPaso(yo, dir);
+    toque = 0;
+  }
+
+  if (estado.reto && performance.now() > estado.reto.hasta) cerrarReto();
+  for (const o of estado.otros.values()) {
+    if (o.cola.length > 8) { // muy atrasado: saltar al último lugar conocido
+      const ult = o.cola.filter((s) => !s.giro).pop();
+      const dir = o.cola[o.cola.length - 1].dir;
+      o.cola.length = 0;
+      if (ult) o.colocar(ult.x, ult.y, dir); else o.dir = dir;
+    }
+    if (!o.mov && o.cola.length) {
+      const s = o.cola.shift();
+      if (s.giro) o.dir = s.dir;
+      else {
+        const dx = s.x - o.x, dy = s.y - o.y;
+        o.dir = s.dir;
+        o.surf = s.surf === true;
+        if (Math.abs(dx) + Math.abs(dy) === 1) o.empezar(dx, dy, s.correr);
+        else if (s.salto && Math.abs(dx) + Math.abs(dy) === 2 && (!dx || !dy)) o.empezar(Math.sign(dx), Math.sign(dy), false, true);
+        else o.colocar(s.x, s.y, s.dir);
+      }
+    }
+    if (o.mov) o.avanzar(o.cola.length > 1 ? 2 : 1);
+    if (!o.mov && !o.cola.length) {
+      if (o.cerrarTras) { animarPuerta(o.cerrarTras, 'cerrar'); o.cerrarTras = null; }
+      if (o.seVa) estado.otros.delete(o.id); // entró por la puerta o subió la escalera
+    }
+  }
+  for (const [k, a] of estado.animPuertas) if (++a.t >= a.seq.length * CUADRO_PUERTA && !a.quedar) estado.animPuertas.delete(k);
+  const ahora = performance.now();
+  // la gente de tu mapa y la de los mapas pegados (se ve desde el borde)
+  for (const n of [estado.mundo, ...mundosVecinos().map((v) => v.mundo)].flatMap((w) => w.npcs)) {
+    if (!n) continue;
+    if (n.cola.length > 8) { // muy atrasado: saltar al último lugar conocido
+      const ult = n.cola.filter((s) => !s.giro).pop(), dir = n.cola[n.cola.length - 1].dir;
+      n.cola.length = 0;
+      if (ult) n.colocar(ult.x, ult.y, dir); else n.dir = dir;
+    }
+    if (!n.mov && n.cola.length) {
+      const s = n.cola.shift();
+      if (s.giro) n.dir = s.dir;
+      else {
+        const dx = s.x - n.x, dy = s.y - n.y;
+        n.dir = s.dir;
+        if (Math.abs(dx) + Math.abs(dy) === 1) n.empezar(dx, dy, false); else n.colocar(s.x, s.y, s.dir);
+      }
+    }
+    if (n.mov) n.avanzar(n.cola.length > 1 ? 2 : 1);
+    else if (!estado.dialogo || estado.dialogo.npc !== n) n.tick(ahora);
+  }
+  if (estado.dialogo) estado.dialogo.letras += 1; // una letra por cuadro (velocidad rápida del juego)
+  // los botones de abajo a la derecha se esconden mientras hay texto (si no, tapan el cuadro)
+  const tapa = Boolean(estado.dialogo || estado.opciones || iniciales.abierta);
+  if (tapa !== estado.barraTapada) { estado.barraTapada = tapa; $('menu-mmo').classList.toggle('con-dialogo', tapa); }
+}
+
+// ---------------------------------------------------------------- dibujo
+
+// Escalas posibles para un lienzo de W x H pixeles reales:
+// - max: la vista nunca es más chica que la pantalla del GBA;
+// - min: ni más grande que lo dibujado alrededor del mapa (margen de las imágenes), para no ver negro;
+// - base: la de siempre, unas 17 casillas de alto; el zoom guardado se suma a esta.
+function escalas(W, H) {
+  const dibujado = 2 * (estado.mundo?.mapa.margen ?? 8) * 16 + 16;
+  const max = Math.max(1, Math.floor(Math.min(W / ANCHO, H / ALTO)));
+  const min = Math.min(max, Math.max(1, Math.ceil(Math.max(W, H) / dibujado)));
+  const base = Math.max(1, Math.round(H / (estado.mundo?.mapa.id === '91.0' ? 445 : ALTO_IDEAL)));
+  return { min, max, base, S: Math.max(min, Math.min(max, base + estado.zoom)) };
+}
+
+function ajustar() {
+  const dpr = window.devicePixelRatio || 1;
+  const caja = $('pantalla').getBoundingClientRect();
+  const W = Math.max(1, Math.round(caja.width * dpr)), H = Math.max(1, Math.round(caja.height * dpr));
+  estado.U = Math.max(2.5 * dpr, Math.min(W, H * 1.5) / 520);
+  // las ventanas de la página se miden en pixeles del juego: cada uno ocupa K pixeles enteros de la pantalla
+  // (--u en estilo.css son esos K en pixeles de CSS), así las letras del juego no salen borrosas
+  const K = Math.max(Math.ceil(1.5 * dpr), Math.floor(Math.min(caja.width / 640, caja.height / 360) * dpr + 0.01));
+  if (K !== estado.K) {
+    estado.K = K;
+    document.documentElement.style.setProperty('--u', String(K / dpr));
+  }
+  const u = K / dpr;
+  // ventana de combate: la pantalla del juego (240x160) al múltiplo entero más grande que quepa con su
+  // título y su ayuda de dos renglones (unos 56 pixeles del juego) y el borde de la ventana (2)
+  const k = Math.max(1, Math.floor(Math.min(((caja.width * 0.96 - 2 * u) * dpr) / ANCHO, ((caja.height * 0.98 - 56 * u) * dpr) / ALTO)));
+  const anchoCombate = `${((k * ANCHO) / dpr + 2 * u).toFixed(2)}px`;
+  if (anchoCombate !== estado.anchoCombate) {
+    estado.anchoCombate = anchoCombate;
+    $('pantalla').style.setProperty('--ancho-combate', anchoCombate);
+  }
+  const enIsla = estado.mundo?.mapa.id === '91.0' && estado.yo && form.hidden;
+  const torneo = menus.paneles.get('coliseo');
+  const panelIsla = enIsla && torneo && !torneo.hidden && !torneo.hasAttribute('data-mini') && !torneo.style.left && caja.width > 740;
+  if (estado.yo?.mov || menus.abierto || estado.dialogo || ventana.abierta || estado.chatAbierto) isla.inicio = null;
+  const llegada = enIsla && isla.inicio !== null && performance.now() - isla.inicio < 3300;
+  const panorama = Boolean(panelIsla || llegada);
+  const libre = panelIsla ? Math.round((torneo.getBoundingClientRect().left-caja.left)*dpr) : W;
+  const S = panorama ? Math.max(libre/1620, H/1440, Math.min(libre/840,H/736)) : escalas(W,H).S;
+  const cambio = estado.panorama !== panorama || estado.libre !== libre;
+  estado.panorama = panorama;
+  estado.libre = libre;
+  $('pantalla').classList.toggle('vista-isla', panorama);
+  if (!cambio && S === estado.S && lienzo.width === W && lienzo.height === H) return;
+  estado.S = S;
+  lienzo.width = W;
+  lienzo.height = H;
+  // se ve todo lo que cabe; tu casilla queda en el centro, como en el juego (112, 72 en 240x160)
+  const VW = Math.ceil((panorama ? libre : W) / S), VH = Math.ceil(H / S);
+  pantalla.width = VW;
+  pantalla.height = VH;
+  estado.cam = {
+    VW, VH, x: Math.floor((VW - 16) / 2), y: Math.floor((VH - 16) / 2),
+    ox: Math.floor((libre - VW * S) / 2), oy: Math.floor((H - VH * S) / 2),
+  };
+}
+
+function cambiarZoom(d) {
+  const e = escalas(lienzo.width, lienzo.height);
+  const S = Math.max(e.min, Math.min(e.max, estado.S + d));
+  estado.zoom = S - e.base;
+  try { localStorage.setItem(CLAVE_ZOOM, String(estado.zoom)); } catch { /* sin almacenamiento */ }
+  estado.aviso = null;
+  if (S === estado.S) { avisar(d > 0 ? 'Ya está lo más cerca posible.' : 'Ya se ve todo lo que hay alrededor.'); return; }
+  ajustar();
+  avisar(`Ves ${Math.floor(estado.cam.VW / 16)} × ${Math.floor(estado.cam.VH / 16)} casillas (+ y − para cambiarlo)`);
+}
+
+function pantallaCompleta() {
+  if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
+  const pedido = document.documentElement.requestFullscreen?.();
+  if (!pedido) { avisar('Este navegador no deja ponerla en pantalla completa (prueba F11).'); return; }
+  pedido.catch(() => avisar('El navegador no dejó ponerla en pantalla completa (prueba F11).'));
+}
+
+// NPC: su sprite de datos/npcs.png, centrado en su casilla y con los pies abajo (los hay de 16x16 hasta 64x64)
+// Los iconos de los Pokémon (datos/combate/iconos.png, 32 por fila de 32x32): para los Pokémon de la historia que la ROM
+// no trae caminando; se carga la primera vez que hace falta
+const iconosPk = { img: null, pidiendo: false };
+// Los actores regionales usan los cuadros del seguidor, con el icono como reserva.
+function dibujarEvento(n, cx, cy) {
+  const img = hojasSeguidores.imagen(n.n.pk, n.n.shiny);
+  if (!img) return false;
+  const w = Math.floor(img.width / CUADROS_SEGUIDOR), h = img.height;
+  const x = Math.round(n.px) + 8 - cx, y = Math.round(n.py) + 16 - cy;
+  if (x < -w || y < -h || x > estado.cam.VW + w || y > estado.cam.VH + h) return true;
+  const t = performance.now(), a = n.n.animacion, ciclo = t % 1800;
+  let dx = 0, dy = 0;
+  if (a === 'salto') dy = Math.min(0, -9 * Math.sin(ciclo / 900 * Math.PI));
+  if (a === 'flotar' || a === 'volar') dy = (a === 'volar' ? -16 : -6) + 4*Math.sin(t/240);
+  if (a === 'temblar' && ciclo < 650) dx = 2*Math.sin(t/40);
+  if (a === 'dormir') dy = Math.sin(t/330);
+  g.save();
+  g.fillStyle = 'rgba(16,24,40,.28)';
+  g.beginPath();
+  g.ellipse(x,y-2,w/4,3,0,0,Math.PI*2);
+  g.fill();
+  const f = a === 'dormir' ? 0 : Math.floor(t / (a === 'volar' ? 110 : 260)) % 2;
+  g.drawImage(img,f*w,0,w,h,x-w/2+Math.round(dx),y-h+Math.round(dy),w,h);
+  if (a === 'destello' || a === 'volar' || n.n.shiny) {
+    g.fillStyle = '#fff89c';
+    for (let i = 0; i < 3; i++) {
+      const u = ((t + 450*i) % 1350)/1350;
+      const bx = x + Math.round(Math.sin(i*2+1)*14), by = y - Math.round(6 + 28*u - dy);
+      const r = Math.round(2*Math.sin(u*Math.PI));
+      g.fillRect(bx-r,by,2*r+1,1);
+      g.fillRect(bx,by-r,1,2*r+1);
+    }
+  }
+  g.restore();
+  return true;
+}
+
+function dibujarPkNpc(n, cx, cy) {
+  if (n.n.animacion && dibujarEvento(n,cx,cy)) return;
+  if (!iconosPk.img) {
+    if (!iconosPk.pidiendo) { iconosPk.pidiendo = true; cargarImagen('/datos/combate/iconos.png').then((i) => { iconosPk.img = i; }).catch(() => {}); }
+    return;
+  }
+  const ahora = performance.now(), sp = n.n.pk, sx = (sp % 32) * 32, sy = Math.floor(sp / 32) * 32;
+  if (sy + 32 > iconosPk.img.height) return;
+  const flota = Math.round(Math.sin(ahora / 420 + n.i) * 1.5) - (n.n.cadena ? 0 : 1); // respira (los libres flotan un poco)
+  const x = Math.round(n.px) + 8 - 16 - cx, y = Math.round(n.py) + 16 - 32 - cy + flota;
+  if (x < -32 || y < -32 || x > estado.cam.VW || y > estado.cam.VH) return;
+  g.globalAlpha = 0.35;
+  g.fillStyle = '#000';
+  g.beginPath(); g.ellipse(x + 16, Math.round(n.py) + 14 - cy, 7, 2.5, 0, 0, Math.PI * 2); g.fill(); // su sombra
+  g.globalAlpha = 1;
+  if (n.dir === 4) { g.save(); g.scale(-1, 1); g.drawImage(iconosPk.img, sx, sy, 32, 32, -x - 32, y, 32, 32); g.restore(); }
+  else g.drawImage(iconosPk.img, sx, sy, 32, 32, x, y, 32, 32);
+  if (n.n.cadena) dibujarCadena(x + 16, Math.round(n.py) + 15 - cy, ahora);
+}
+// Los grilletes: dos eslabones a los lados que brillan de vez en cuando (el GRILLETE DE RESONANCIA)
+function dibujarCadena(x, y, ahora) {
+  const brillo = (Math.sin(ahora / 260) + 1) / 2;
+  g.fillStyle = '#585868';
+  for (const lado of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const ex = x + lado * (8 + k * 4), ey = y - 1 + (k % 2);
+    g.fillRect(ex - 1, ey - 1, 3, 1); g.fillRect(ex - 1, ey + 1, 3, 1); g.fillRect(ex - 2, ey, 1, 1); g.fillRect(ex + 2, ey, 1, 1);
+  }
+  g.fillStyle = `rgba(120, 255, 220, ${(0.25 + brillo * 0.6).toFixed(2)})`;
+  g.fillRect(x - 13, y - 1, 2, 2); g.fillRect(x + 12, y - 1, 2, 2);
+}
+
+function dibujarNpc(n, cx, cy) {
+  if (n.n.pk) { dibujarPkNpc(n, cx, cy); return; }
+  const hoja = estado.hojaNpcs, sp = hoja?.sprites[n.n.s];
+  if (!sp) return;
+  const corre = (n.n.actor === 'abedul-campo' || n.n.actor === 'rescate') &&
+    rescateActivo(estado.mundo.mapa, estado.historia) && !estado.historia.ocultos.has('bolsa');
+  const pose = corre ? persecucion(n.n.actor, performance.now()) : n;
+  const f = Math.min(corre ? pose.f : n.cuadro(), sp.n - 1);
+  const x = Math.round(pose.px) + 8 - sp.w / 2 - cx, y = Math.round(pose.py) + 16 - sp.h - cy;
+  if (x < -sp.w || y < -sp.h || x > estado.cam.VW || y > estado.cam.VH) return;
+  if (pose.dir === 4 && sp.n > 1) {
+    g.save();
+    g.scale(-1, 1);
+    g.drawImage(hoja.img, f * sp.w, sp.y, sp.w, sp.h, -x - sp.w, y, sp.w, sp.h);
+    g.restore();
+  } else g.drawImage(hoja.img, f * sp.w, sp.y, sp.w, sp.h, x, y, sp.w, sp.h);
+  if (n.n.cadena) dibujarCadena(Math.round(n.px) + 8 - cx, Math.round(n.py) + 15 - cy, performance.now());
+}
+
+// Cuadro de texto del juego abajo de la pantalla (en pixeles del GBA, con las letras de la ROM)
+const DIALOGO = { ancho: 232, alto: 44, colores: [[98, 98, 98], [208, 208, 200]] };
+function dibujarDialogo() {
+  const d = estado.dialogo;
+  if (!d) return;
+  const { VW, VH } = estado.cam;
+  const w = Math.min(DIALOGO.ancho, VW - 4), h = DIALOGO.alto;
+  const x = Math.floor((VW - w) / 2), y = VH - h - 4;
+  // marco: borde oscuro con las esquinas redondeadas, una línea clara por dentro y el fondo blanco
+  g.fillStyle = '#303840';
+  g.fillRect(x + 2, y, w - 4, h);
+  g.fillRect(x, y + 2, w, h - 4);
+  g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = '#a8c0d0';
+  g.fillRect(x + 2, y + 2, w - 4, h - 4);
+  g.fillStyle = '#ffffff';
+  g.fillRect(x + 3, y + 3, w - 6, h - 6);
+  const p = d.pantallas[d.i];
+  let quedan = Math.floor(d.letras);
+  p.lineas.forEach((l, k) => {
+    const n = [...l].length;
+    if (quedan > 0) {
+      if (fuente.listo) fuente.escribir(g, l, x + 8, y + 5 + k * 16, { colores: DIALOGO.colores, limite: quedan });
+      else { g.fillStyle = '#606060'; g.font = '10px sans-serif'; g.textBaseline = 'top'; g.fillText([...l].slice(0, quedan).join(''), x + 8, y + 6 + k * 16); }
+    }
+    quedan -= n;
+  });
+  // flechita de "sigue" cuando ya se escribió todo
+  if (quedan >= 0 && Math.floor(performance.now() / 300) % 2) {
+    g.fillStyle = '#e05038';
+    const ax = x + w - 14, ay = y + h - 12;
+    g.fillRect(ax, ay, 7, 1); g.fillRect(ax + 1, ay + 1, 5, 1); g.fillRect(ax + 2, ay + 2, 3, 1); g.fillRect(ax + 3, ay + 3, 1, 1);
+  }
+}
+
+// El POKéMON que sigue a alguien: centrado en su casilla, con los pies abajo (32x32 o 64x64)
+const hojasSeguidores = new HojasSeguidores(cargarImagen, (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(url)))));
+function dibujarSeguidor(s, cx, cy) {
+  const img = hojasSeguidores.imagen(s.especie, s.shiny);
+  if (!img) return;
+  const w = Math.floor(img.width / CUADROS_SEGUIDOR), h = img.height;
+  s.distancia = distanciaPara(h); // los grandes van a dos casillas
+  const x = Math.round(s.px) + 8 - w / 2 - cx, y = Math.round(s.py) + 16 - h - cy - s.brinco;
+  if (x < -w || y < -h || x > estado.cam.VW || y > estado.cam.VH) return;
+  if (s.mov?.salto && s.brinco) { // su sombra mientras brinca el bordillo (en los saltitos de cada paso, no)
+    g.fillStyle = 'rgba(0, 0, 0, 0.3)';
+    g.fillRect(x + w / 2 - 6, y + h - 3 + s.brinco, 12, 2);
+  }
+  const { f, espejo } = s.cuadro(performance.now());
+  if (espejo) {
+    g.save();
+    g.scale(-1, 1);
+    g.drawImage(img, f * w, 0, w, h, -x - w, y, w, h);
+    g.restore();
+  } else g.drawImage(img, f * w, 0, w, h, x, y, w, h);
+}
+
+function dibujarPersonaje(p, cx, cy) {
+  if (p instanceof Seguidor) { dibujarSeguidor(p, cx, cy); return; }
+  if (p instanceof Npc) {
+    if (!p.n.rival) { dibujarNpc(p, cx, cy); return; }
+    // El mismo actor en el mapa compartido se ve como el rival de cada jugador.
+    p.personaje = rivalEsBruno(estado.yo?.personaje) ? 'chico' : 'chica';
+  }
+  const info = estado.personajes.get(p.personaje) || estado.personajes.get(PERSONAJE_INICIAL);
+  if (!info || !estado.atlas) return;
+  const f = p.cuadro();
+  const x = Math.round(p.px) - cx, y = Math.round(p.py) - cy - 16 - (p.brinco || 0);
+  if (x < -16 || y < -32 || x > estado.cam.VW || y > estado.cam.VH) return;
+  const [img, sy] = spriteDe(personajeValido(p.personaje), p.colores, p.partes);
+  if (p.brinco && !efectos.sombra(g, p.px, p.py, cx, cy)) { // la sombra en el suelo mientras salta un bordillo
+    g.fillStyle = 'rgba(0, 0, 0, 0.3)';
+    g.fillRect(x + 3, y + 29 + p.brinco, 10, 2);
+  }
+  // en el agua: el POKéMON de SURF debajo (sube y baja) y de ti solo se ve de la cintura para arriba
+  let alto = 32, dy = 0;
+  if (p.surf && estado.surf) {
+    const bob = Math.floor(performance.now() / 533) % 2;
+    const fs = [0, 0, 1, 2, 2][p.dir] * 32, bx = x - 8, by = y + 10 + bob;
+    if (p.dir === 4) {
+      g.save();
+      g.scale(-1, 1);
+      g.drawImage(estado.surf, fs, 0, 32, 32, -bx - 32, by, 32, 32);
+      g.restore();
+    } else g.drawImage(estado.surf, fs, 0, 32, 32, bx, by, 32, 32);
+    alto = 22;
+    dy = 2 + bob;
+  } else if (p.surf) { alto = 24; dy = 6; }
+  if (p.dir === 4) {
+    g.save();
+    g.scale(-1, 1);
+    g.drawImage(img, f * 16, sy, 16, alto, -x - 16, y + dy, 16, alto);
+    g.restore();
+  } else g.drawImage(img, f * 16, sy, 16, alto, x, y + dy, 16, alto);
+}
+
+// Cuadro actual de cada puerta que se está abriendo o cerrando (encima del suelo, debajo de los personajes)
+function dibujarPuertas(cx, cy) {
+  const hoja = estado.mundo.puertas;
+  if (!hoja) return;
+  for (const a of estado.animPuertas.values()) {
+    const f = a.seq[Math.min(a.seq.length - 1, Math.floor(a.t / CUADRO_PUERTA))];
+    if (f < 0) continue;
+    const w = 16 * a.tam;
+    g.drawImage(hoja, f * w, a.fila * 32, w, 32, a.x * 16 - cx, (a.y - 1) * 16 - cy, w, 32);
+  }
+}
+
+// La hierba alta tapa los pies de quien está parado en ella (se vuelve a pintar su mitad de abajo)
+// v: el mapa pegado donde está p ({ mundo, ox, oy } de mundosVecinos); la imagen de tu mapa también lo trae
+function taparConHierba(p, cx, cy, v = null) {
+  const { mapa, abajo } = estado.mundo;
+  const tx = Math.round(p.px / 16), ty = Math.round(p.py / 16);
+  if (!esHierba(v ? v.mundo.mapa : mapa, tx, ty)) return;
+  const M = mapa.margen * 16;
+  const x = tx * 16 + (v ? v.ox : 0), y = ty * 16 + (v ? v.oy : 0); // en pixeles de tu mapa
+  g.drawImage(abajo, M + x, M + y + 9, 16, 7, x - cx, y + 9 - cy, 16, 7);
+}
+
+function caja(x, y, w, h, r, fondo) {
+  ctx.fillStyle = fondo;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+
+// La posición sale del mundo (S, pixeles por pixel del juego); el tamaño de los textos, de U.
+function dibujarNombres(lista, cx, cy, ahora) {
+  const { S, U } = estado, { ox, oy } = estado.cam;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  estado.zonas = [];
+  const conNombres = menus.ajustes.nombres;
+  for (const p of lista) {
+    if (p === estado.yo || p instanceof Npc) continue;
+    if (!conNombres && !p.pelea) continue; // sin nombres solo queda la etiqueta de «Peleando»
+    // quien se salió de la pantalla no deja su nombre pegado en el borde
+    const sx = Math.round(p.px) - cx, sy = Math.round(p.py) - cy - 16;
+    if (sx < -16 || sy < -32 || sx > estado.cam.VW || sy > estado.cam.VH) continue;
+    ctx.font = `600 ${Math.round(5.5 * U)}px system-ui, "Segoe UI", sans-serif`;
+    const k = Math.max(1, Math.round(U * 0.55)); // pixeles por pixel de la letra
+    const conFuente = fuente.listo, ancho = conFuente ? fuente.ancho(p.nombre, 'pequena') : 0;
+    const w = conFuente ? (ancho + 5) * k : ctx.measureText(p.nombre).width + 4 * U, h = conFuente ? 13 * k : 8 * U;
+    // sobre la cabeza: el dibujo mide 32 de alto y empieza 16 arriba de su casilla
+    let x = (Math.round(p.px) - cx + 8) * S + ox;
+    let y = (Math.round(p.py) - cy - 16) * S + oy - h / 2 - S;
+    x = Math.max(w / 2 + U, Math.min(lienzo.width - w / 2 - U, x));
+    y = Math.max(h / 2 + 10 * U, Math.min(lienzo.height - h / 2 - U, y));
+    caja(x - w / 2, y - h / 2, w, h, 2 * k, 'rgba(0, 0, 0, 0.55)');
+    if (conFuente) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(x - (ancho * k) / 2), Math.round(y - h / 2));
+      ctx.scale(k, k);
+      fuente.escribir(ctx, p.nombre, 0, 0, { fuente: 'pequena', colores: [deHex(p.color), [16, 16, 24]] });
+      ctx.restore();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.nombre, x, y + U * 0.4);
+    }
+    if (p.pelea) { // "Peleando" encima del nombre; con clic (o V) se mira la pelea
+      ctx.font = `700 ${Math.round(5 * U)}px system-ui, "Segoe UI", sans-serif`;
+      const t = '⚔ Peleando', wp = ctx.measureText(t).width + 5 * U, hp = 7.5 * U, yp = y - h / 2 - hp / 2 - U;
+      const brillo = 0.75 + 0.25 * Math.sin(ahora / 250);
+      caja(x - wp / 2, yp - hp / 2, wp, hp, 2 * U, `rgba(200, 30, 45, ${brillo})`);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(t, x, yp + U * 0.4);
+      estado.zonas.push({ id: p.id, x: x - wp / 2, y: yp - hp / 2, w: wp, h: hp + h + U });
+    }
+  }
+}
+
+function partirLineas(texto, ancho) {
+  const palabras = texto.split(' ');
+  const lineas = [];
+  let actual = '';
+  for (const p of palabras) {
+    const prueba = actual ? `${actual} ${p}` : p;
+    if (ctx.measureText(prueba).width <= ancho || !actual) actual = prueba;
+    else { lineas.push(actual); actual = p; }
+  }
+  if (actual) lineas.push(actual);
+  return lineas;
+}
+
+// El chat, abajo a la izquierda. Con las letras del juego (estado.letras) se escribe con ellas, a K pixeles de la
+// pantalla por pixel de letra (como las ventanas de la página) y con su sombra; sin ellas, con las del sistema.
+function dibujarChat(ahora) {
+  const S = estado.U, pix = estado.letras === true, k = estado.K || 2;
+  const visibles = estado.mensajes.filter((m) => estado.chatAbierto || ahora - m.t < 15000).slice(estado.chatAbierto ? -8 : -5);
+  if (!visibles.length) return;
+  ctx.font = pix ? `${16 * k}px "Quetzal Chica", sans-serif` : `${Math.round(6.5 * S)}px system-ui, "Segoe UI", sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = pix ? 'alphabetic' : 'top';
+  const alto = pix ? 11 * k : 8.5 * S, margen = pix ? 4 * k : 3 * S;
+  // a la derecha está la barra de botones (unos 222 pixeles del juego): el chat llega hasta ella
+  const ancho = pix ? Math.max(150 * k, Math.min(lienzo.width - 232 * k, 300 * k)) : Math.min(lienzo.width * 0.72, 210 * S);
+  const base = pix ? 9 * k : 0; // del tope del renglón a la línea donde se apoyan las letras
+  const filas = [];
+  for (const m of visibles) {
+    const prefijo = m.nombre ? `${m.nombre}: ` : '';
+    partirLineas(prefijo + m.texto, ancho - 3 * margen).forEach((l, i) => filas.push({ m, l, primera: i === 0, prefijo }));
+  }
+  const abajo = lienzo.height - (estado.chatAbierto ? (pix ? 28 * k : 16 * S) : (pix ? 4 * k : 3 * S));
+  let y = Math.round(abajo - filas.length * alto);
+  if (pix) {
+    caja(margen - k, y - 3 * k, ancho + 2 * k, filas.length * alto + 6 * k, 4 * k, 'rgba(9, 12, 22, 0.8)');
+    caja(margen, y - 2 * k, ancho, filas.length * alto + 4 * k, 3 * k, 'rgba(29, 37, 64, 0.82)');
+  } else caja(margen, y - S, ancho, filas.length * alto + 2 * S, 2 * S, 'rgba(0, 0, 0, 0.55)');
+  const escribir = (t, x, color) => {
+    if (pix) { ctx.fillStyle = '#090c16'; ctx.fillText(t, x + k, y + base + k); }
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y + base);
+  };
+  for (const f of filas) {
+    let x = margen * 2;
+    if (f.primera && f.prefijo) {
+      escribir(f.prefijo, x, f.m.color);
+      x += Math.round(ctx.measureText(f.prefijo).width);
+      escribir(f.l.slice(f.prefijo.length), x, '#f8f8f8');
+    } else escribir(f.l, x, f.m.nombre ? '#f8f8f8' : f.m.color);
+    y += alto;
+  }
+}
+
+// Nombre del lugar: baja desde arriba, se queda un rato y vuelve a subir (como el cartel del juego)
+function dibujarCartel(ahora) {
+  const c = estado.cartel;
+  if (!c || ahora >= c.hasta) return;
+  const w = Math.max(80, fuente.ancho(c.texto) + 24), h = 24;
+  const baja = Math.max(0, Math.min(1, (ahora - (c.desde ?? c.hasta - 4000)) / 250, (c.hasta - ahora) / 250));
+  const y = Math.round(-h + (h + 4) * baja);
+  marcos.dibujar(g, estado.marco, 4, y, w, h);
+  fuente.escribir(g, c.texto, 4 + Math.floor(w / 2), y + 5, { colores: TINTA, alinear: 'centro' });
+}
+
+// El objetivo de la historia arriba a la derecha, chiquito (Q lo oculta)
+function mostrarObjetivo() {
+  const h = estado.historia;
+  const ocultar = !h?.activa || !h.objetivo || estado.panorama || estado.escena || estado.dialogo || estado.viaje
+    || iniciales.abierta || (rescateActivo(estado.mundo.mapa,h) && !h.ocultos.has('bolsa'));
+  if (objetivo.hidden !== Boolean(ocultar)) objetivo.hidden = Boolean(ocultar);
+}
+
+// Menú de opciones de la historia (el inicial, a dónde va el colectivo...), a la derecha sobre el cuadro de texto
+function dibujarOpciones() {
+  const o = estado.opciones;
+  if (!o) return;
+  const { VW, VH } = estado.cam;
+  const visibles = Math.min(o.lista.length, Math.max(3, Math.floor((VH - 60) / 16)));
+  const desde = Math.max(0, Math.min(o.i - visibles + 1, o.lista.length - visibles));
+  const anchoTexto = Math.max(...o.lista.map((t) => (fuente.listo ? fuente.ancho(t) : [...t].length * 6)));
+  const w = Math.min(VW - 8, anchoTexto + 30), h = 12 + visibles * 16;
+  const x = VW - w - 4, y = VH - DIALOGO.alto - 8 - h;
+  marcos.dibujar(g, estado.marco, x, y, w, h);
+  for (let k = 0; k < visibles; k++) {
+    const i = desde + k, ty = y + 5 + k * 16;
+    if (i === o.i) { g.fillStyle = '#e05038'; g.fillRect(x + 9, ty + 4, 2, 7); g.fillRect(x + 11, ty + 5, 2, 5); g.fillRect(x + 13, ty + 6, 2, 3); }
+    if (fuente.listo) fuente.escribir(g, o.lista[i], x + 18, ty, { colores: TINTA });
+    else { g.fillStyle = '#404040'; g.font = '10px sans-serif'; g.textBaseline = 'top'; g.fillText(o.lista[i], x + 18, ty + 2); }
+  }
+}
+
+// Avisos cortos arriba al centro, en una ventanita del juego
+function dibujarAviso(ahora) {
+  const a = estado.aviso;
+  if (!a || ahora > a.hasta) return;
+  const { VW } = estado.cam;
+  const lineas = fuente.partir(a.texto, Math.min(216, VW - 32)).slice(0, 3);
+  const w = Math.min(VW - 8, Math.max(...lineas.map((l) => fuente.ancho(l))) + 24), h = 12 + lineas.length * 14;
+  const x = Math.floor((VW - w) / 2), y = 30;
+  marcos.dibujar(g, estado.marco, x, y, w, h);
+  lineas.forEach((l, k) => fuente.escribir(g, l, x + Math.floor(w / 2), y + 5 + k * 14, { colores: TINTA, alinear: 'centro' }));
+}
+
+function dibujarAvisos(ahora) {
+  const S = estado.U;
+  ctx.textBaseline = 'middle';
+  if (!estado.hudJuego && estado.cartel && ahora < estado.cartel.hasta) { // nombre del lugar, como al entrar a un mapa
+    ctx.font = `600 ${Math.round(7 * S)}px system-ui, "Segoe UI", sans-serif`;
+    ctx.textAlign = 'left';
+    const w = ctx.measureText(estado.cartel.texto).width + 10 * S;
+    caja(4 * S, 4 * S, w, 14 * S, 3 * S, 'rgba(10, 30, 20, 0.85)');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(estado.cartel.texto, 9 * S, 11.5 * S);
+  }
+  if (estado.aviso) {
+    if (ahora > estado.aviso.hasta) estado.aviso = null;
+    else if (!estado.hudJuego) {
+      ctx.font = `${Math.round(6.5 * S)}px system-ui, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      const wa = ctx.measureText(estado.aviso.texto).width + 12 * S;
+      caja((lienzo.width - wa) / 2, 24 * S, wa, 13 * S, 3 * S, 'rgba(0, 0, 0, 0.75)');
+      ctx.fillStyle = '#fff27a';
+      ctx.fillText(estado.aviso.texto, lienzo.width / 2, 30.8 * S);
+    }
+  }
+  if (estado.fase === 'perdido') {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+    ctx.font = `600 ${Math.round(8 * S)}px system-ui, "Segoe UI", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    const seg = Math.max(0, Math.ceil((estado.reintentoEn - ahora) / 1000));
+    ctx.fillText('Se perdió la conexión', lienzo.width / 2, lienzo.height / 2 - 6 * S);
+    ctx.font = `${Math.round(6 * S)}px system-ui, "Segoe UI", sans-serif`;
+    ctx.fillText(seg ? `Reintentando en ${seg} s…` : 'Reintentando…', lienzo.width / 2, lienzo.height / 2 + 6 * S);
+  }
+}
+
+// Detrás del menú se ve el lugar donde vas a aparecer, con sus NPCs, paseando la cámara despacio
+function dibujarFondoMenu(ahora) {
+  const { mapa, abajo, arriba } = estado.mundo;
+  const M = mapa.margen * 16;
+  const { VW, VH, ox, oy } = estado.cam, S = estado.S;
+  const [ix, iy] = Array.isArray(mapa.inicio) ? mapa.inicio : [mapa.ancho >> 1, mapa.alto >> 1];
+  const cx = Math.round(ix * 16 + 8 + Math.sin(ahora / 9000) * 56 - VW / 2);
+  const cy = Math.round(iy * 16 + 8 + Math.cos(ahora / 13000) * 28 - VH / 2);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, VW, VH);
+  g.drawImage(abajo, -M - cx, -M - cy);
+  pintarAnimados(0, M, cx, cy, ahora);
+  for (const n of [...estado.mundo.npcs.filter(Boolean)].sort((a, b) => a.py - b.py)) dibujarPersonaje(n, cx, cy);
+  g.drawImage(arriba, -M - cx, -M - cy);
+  pintarAnimados(1, M, cx, cy, ahora);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.drawImage(pantalla, ox, oy, VW * S, VH * S);
+  ctx.fillStyle = 'rgba(6, 14, 10, 0.45)';
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+}
+
+// El agua, las flores... del mapa actual (capa 0 sobre lo de abajo, 1 sobre lo de arriba)
+function pintarAnimados(capa, M, cx, cy, ahora) {
+  const anim = estado.mundo?.anim;
+  if (!anim) return;
+  if (capa === 0) anim.actualizar(ahora);
+  anim.dibujar(g, capa, -M - cx, -M - cy, estado.cam.VW, estado.cam.VH);
+}
+
+function dibujar(ahora) {
+  ajustar();
+  const S = estado.S;
+  const yo = estado.yo;
+  ctx.imageSmoothingEnabled = false;
+  if (!yo || !estado.mundo) {
+    if (estado.mundo && !form.hidden) { dibujarFondoMenu(ahora); return; }
+    ctx.fillStyle = '#0b1a12';
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+    return;
+  }
+  // con el cuadro de texto abierto (alguien habla, eliges algo) se quitan la barra de botones y tu equipo
+  const tapado = Boolean(estado.dialogo || estado.opciones || estado.escena || iniciales.abierta);
+  if (tapado !== estado.tapado) {
+    estado.tapado = tapado;
+    $('pantalla').classList.toggle('en-dialogo',tapado);
+    for (const id of ['menu-mmo', 'hud-equipo', 'zona-mmo']) $(id).classList.toggle('con-dialogo', tapado);
+  }
+  const { mapa, abajo, arriba } = estado.mundo;
+  const M = mapa.margen * 16;
+  const { VW, VH, ox, oy } = estado.cam;
+  const paso = estado.panorama && !menus.abierto ? Math.max(0, Math.min(1, (ahora-isla.inicio-1950)/1350)) : 0;
+  const avance = paso*paso*(3-2*paso);
+  const cx = estado.panorama ? Math.round(472+(yo.px+8-472)*avance) - (VW>>1) : Math.round(yo.px) - estado.cam.x;
+  const cy = estado.panorama ? Math.round(532+(yo.py+8-532)*avance) - (VH>>1) : Math.round(yo.py) - estado.cam.y;
+  const col = menus.coliseo.estado, t = col?.torneo;
+  const final = t?.estado === 'jugando' && t.ronda === t.rondas.length-1;
+  const campeon = col?.salon[0];
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, VW, VH);
+  g.drawImage(abajo, -M - cx, -M - cy);
+  pintarAnimados(0, M, cx, cy, ahora);
+  if (mapa.id === '91.0' && mapa.adornos) isla.dibujar(g,estado,cx,cy,ahora,final,campeon,retratoDe); // gradas y luces de la isla de antes
+  dibujarPuertas(cx, cy);
+  efectos.dibujarSuelo(g, cx, cy);
+  if (estado.escena?.camion && camion.naturalWidth) g.drawImage(camion,80,0,48,48,16-cx,128-cy,48,48);
+  const todos = [...estado.mundo.npcs.filter((n) => n && !oculto(n)), ...(estado.escena ? [estado.escena.npc] : []), ...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].sort((a, b) => a.py - b.py || (a === yo) - (b === yo));
+  // la gente de los mapas pegados que cabe en la pantalla, cada quien en su lugar (ver mundosVecinos)
+  const lejos = new Map();
+  for (const v of mundosVecinos()) {
+    for (const n of v.mundo.npcs) {
+      if (!n || oculto(n)) continue;
+      const x = n.px + v.ox - cx, y = n.py + v.oy - cy;
+      if (x > -64 && y > -64 && x < VW + 64 && y < VH + 64) lejos.set(n, v);
+    }
+  }
+  const fila = (p) => p.py + (lejos.get(p)?.oy ?? 0);
+  // los POKéMON que siguen a alguien (el tuyo y los de los demás)
+  const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => p.seguidor).filter((s) => s?.visible);
+  const enOrden = lejos.size || seguidores.length
+    ? [...todos, ...seguidores, ...lejos.keys()].sort((a, b) => fila(a) - fila(b) || (a === yo) - (b === yo)) : todos;
+  for (const p of enOrden) {
+    efectos.dibujarHasta(g, cx, cy, ahora, fila(p)); // la hierba que se mueve, el polvo... de las filas de arriba
+    const v = lejos.get(p);
+    if (v) { dibujarPersonaje(p, cx - v.ox, cy - v.oy); taparConHierba(p, cx, cy, v); }
+    else { dibujarPersonaje(p, cx, cy); taparConHierba(p, cx, cy); }
+  }
+  efectos.dibujarHasta(g, cx, cy, ahora);
+  g.drawImage(arriba, -M - cx, -M - cy);
+  pintarAnimados(1, M, cx, cy, ahora);
+  if (mapa.id === '91.0' && mapa.adornos) isla.banderas(g,cx,cy);
+  if (mapa.id === '91.0' && campeon) {
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.filter = 'sepia(1) saturate(4) brightness(2.4)';
+    for (const p of todos) if (p.nombre === campeon.nombre) g.drawImage(isla.corona,p.px-cx-1,p.py-cy-23,18,18);
+    g.restore();
+  }
+  // lluvia, niebla... (el del mapa en la ROM o el que le pone la historia)
+  clima.poner(climaDe(mapa, estado.historia?.climas), ahora);
+  clima.dibujar(g, ahora, cx, cy, VW, VH);
+  dibujarMarcas(enOrden, lejos, cx, cy, ahora);
+  estado.hudJuego = marcos.listo && fuente.listo;
+  if (estado.hudJuego && !estado.panorama) { dibujarCartel(ahora); dibujarAviso(ahora); }
+  mostrarObjetivo();
+  if (estado.visto && estado.visto.t < 40) dibujarAdmiracion(estado.visto.npc, cx, cy, estado.visto.t);
+  if (estado.sorpresa && !yo.mov) dibujarAdmiracion(yo, cx, cy, estado.sorpresa.t);
+  dibujarDialogo();
+  dibujarOpciones();
+  iniciales.dibujar(g, VW, VH, ahora);
+  if (estado.escena?.fase === 'camioneta') {
+    interior(g, camion, spriteDe(personajeValido(yo.personaje), yo.colores, yo.partes), estado.escena.t, VW, VH);
+  }
+  ctx.fillStyle = '#000'; // el borde de menos de un pixel del juego que pueda quedar
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  if (estado.panorama && !menus.abierto) {
+    // Travelling desde las gradas hasta la casilla real de desembarco.
+    const escala = S+(escalas(lienzo.width,lienzo.height).S-S)*avance;
+    ctx.drawImage(pantalla,Math.round((lienzo.width-VW*escala)/2),Math.round((lienzo.height-VH*escala)/2),VW*escala,VH*escala);
+  } else ctx.drawImage(pantalla, ox, oy, VW * S, VH * S);
+  if (estado.panorama) {
+    estado.zonas = [];
+    if (!menus.abierto) {
+      const edad = ahora - isla.inicio;
+      ctx.globalAlpha = Math.max(0,Math.min(1,(3100-edad)/600));
+      if (marcos.listo && fuente.listo) {
+        const nombre = 'ISLA COLISEO', w = fuente.ancho(nombre)+32;
+        const zoom = Math.max(1, Math.floor(Math.min(lienzo.width/(w+20), lienzo.height/210)));
+        ctx.save();
+        ctx.translate(Math.round((lienzo.width-w*zoom)/2),Math.round(lienzo.height*.79));
+        ctx.scale(zoom,zoom);
+        marcos.dibujar(ctx, estado.marco, 0, 0, w, 28);
+        fuente.escribir(ctx,nombre,Math.floor(w/2),7,{ colores:TINTA, alinear:'centro' });
+        ctx.restore();
+      }
+      ctx.globalAlpha=1;
+    }
+  } else if (!iniciales.abierta && estado.escena?.fase !== 'camioneta') dibujarNombres(todos, cx, cy, ahora);
+  const negro = negrura();
+  if (negro > 0) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${negro})`;
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  }
+  if (!estado.panorama && !espectaculo.escena && !tapado) dibujarChat(ahora);
+  dibujarAvisos(ahora);
+  ventana.dibujar(ahora);
+}
+
+// El juego avanza a 60 ticks por segundo. Normalmente los da cada cuadro de requestAnimationFrame; con la pestaña
+// escondida (o la ventana minimizada) el navegador ya no da cuadros y frena los temporizadores de la página, así
+// que un trabajador (reloj.js, cuyos temporizadores no se frenan) manda un pulso cada 100 ms y, si hace rato que no
+// hubo cuadro, se avanzan los ticks que faltan sin dibujar. Así los demás, los NPCs, las puertas y la pelea siguen
+// en segundo plano y al volver todo está donde debe, sin repetir de golpe lo que pasó.
+let ultimo = performance.now(), acumulado = 0, ultimoCuadro = performance.now();
+function ponerseAlDia(ahora, tope) {
+  acumulado += Math.min(tope, Math.max(0, ahora - ultimo));
+  ultimo = Math.max(ultimo, ahora);
+  while (acumulado >= PASO_MS) { tick(); acumulado -= PASO_MS; }
+}
+function bucle(ahora) {
+  ultimoCuadro = performance.now();
+  ponerseAlDia(ahora, 250);
+  dibujar(ahora);
+  if (!form.hidden) dibujarVista(ahora);
+  requestAnimationFrame(bucle);
+}
+function pulso() {
+  const ahora = performance.now();
+  if (ahora - ultimoCuadro < 250) return; // hay cuadros: el bucle se encarga
+  ponerseAlDia(ahora, 60000);
+  ventana.avanzar(ahora, false);
+}
+try {
+  new Worker(new URL('./reloj.js', import.meta.url)).onmessage = pulso;
+} catch {
+  setInterval(pulso, 250); // sin trabajadores: el temporizador de la página (en segundo plano, una vez por segundo)
+}
+
+// ---------------------------------------------------------------- inicio
+
+async function iniciar() {
+  leerGuardado();
+  aplicarMarco();
+  ajustar();
+  requestAnimationFrame(bucle);
+  try {
+    const r = await fetch('/info');
+    const info = await r.json();
+    estado.info = info;
+    if (info.protocolo !== PROTOCOLO) {
+      $('info').textContent = 'Esta página es de otra versión que el servidor: recárgala.';
+      return;
+    }
+    const n = Number.isInteger(info.jugadores) ? info.jugadores : 0;
+    const lugar = limpiarTexto(info.lugar, 40);
+    $('info').textContent = `${lugar}: ${n} ${n === 1 ? 'jugador conectado' : 'jugadores conectados'}.`;
+    $('fila-clave').hidden = !info.clave;
+    ponerModo(estado.sesion && info.cuentas ? 'pase' : estado.modo);
+    const ri = await fetch('/datos/indice.json');
+    if (!ri.ok) throw new Error('el servidor no tiene los datos de la ROM (¿corriste el extractor?)');
+    const indice = await ri.json();
+    sonido.configurar(indice.audio);
+    ventana.cargarRecursos();
+    const mus = indice.audio?.combate || {};
+    ventana.musicas = Object.fromEntries(Object.entries(mus).filter(([k, v]) => /^[a-zA-Z]{1,24}$/.test(k) && Number.isInteger(v)));
+    fuente.cargar().catch(() => {}); // sin las letras del juego, se usan las del navegador
+    if (indice.interfaz) cargarLetras();
+    if (indice.interfaz?.marcos) marcos.cargar().then(aplicarMarco).catch(() => {}); // sin marcos, los de la página
+    if (indice.iniciales) iniciales.cargar().catch(() => {}); // sin la pantalla de iniciales, el menú de texto
+    await Promise.all([cargarPersonajes(indice), cargarHojaNpcs(indice), cargarSurf(indice), cargarMundo(String(info.mapa))]);
+  } catch (e) {
+    $('info').textContent = 'No pude hablar con el servidor.';
+    $('error').textContent = e.message;
+  }
+}
+
+// Para probar: con #depurar en la dirección, el estado queda a la vista en la consola, y cuadros(n) avanza el juego
+// n cuadros aunque la pestaña esté escondida (el navegador pausa requestAnimationFrame en segundo plano)
+if (location.hash === '#depurar') {
+  globalThis.quetzal = { estado, cuadros(n = 1) { for (let i = 0; i < n; i++) tick(); dibujar(performance.now()); } };
+}
+
+iniciar();

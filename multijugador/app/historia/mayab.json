@@ -1,0 +1,1895 @@
+{
+  "version": 1,
+  "region": {
+    "id": "mayab",
+    "nombre": "Mayab",
+    "basadaEn": "Península de Yucatán (Mérida y alrededores)",
+    "lema": "La tierra del faisán y del venado, donde el cielo se cayó una vez.",
+    "legendario": "Rayquaza",
+    "nombreLocalLegendario": "Kukulkán del Cielo",
+    "nivelMaximoHistoria": 71
+  },
+  "lugares": [
+    {
+      "id": "las-americas",
+      "nombre": "Las Américas",
+      "tipo": "barrio",
+      "zona": "merida",
+      "descripcion": "Barrio del norte de Mérida donde empieza todo: tu casa y el Gran Museo del Mundo Maya, con el laboratorio de [PROFESOR/A]."
+    },
+    {
+      "id": "centro",
+      "nombre": "Centro · Plaza Grande",
+      "tipo": "barrio",
+      "zona": "merida",
+      "descripcion": "Corazón de la cuadrícula: Catedral, Palacio de Gobierno (oficina de la Liga), Casa de Montejo, el Centro Pokémon principal y la Plaza de Comercio donde se juntan los jugadores."
+    },
+    {
+      "id": "chenku",
+      "nombre": "Chenkú",
+      "tipo": "barrio",
+      "zona": "merida",
+      "gimnasio": 1,
+      "descripcion": "Barrio antiguo de quintas y viveros. El gimnasio es un invernadero de henequén y cactus."
+    },
+    {
+      "id": "montejo",
+      "nombre": "Paseo de Montejo",
+      "tipo": "barrio",
+      "zona": "merida",
+      "gimnasio": 2,
+      "descripcion": "Avenida de casonas afrancesadas, calesas y glorietas. El gimnasio es una pasarela de moda en una casona porfiriana."
+    },
+    {
+      "id": "esperanza",
+      "nombre": "Esperanza",
+      "tipo": "barrio",
+      "zona": "merida",
+      "gimnasio": 3,
+      "descripcion": "Barrio trabajador con mercado, cancha y arena de lucha libre. El gimnasio es la arena."
+    },
+    {
+      "id": "caucel",
+      "nombre": "Caucel",
+      "tipo": "barrio",
+      "zona": "merida",
+      "descripcion": "Fraccionamientos del poniente: casas de jugadores y casas de gremio (MMO)."
+    },
+    {
+      "id": "kanasin",
+      "nombre": "Kanasín",
+      "tipo": "barrio",
+      "zona": "merida",
+      "descripcion": "La cocina de Mayab: panuchos, salbutes y cochinita que dan ventajas temporales."
+    },
+    {
+      "id": "circuito-colonias",
+      "nombre": "Circuito Colonias",
+      "tipo": "ruta",
+      "zona": "merida",
+      "descripcion": "Avenida que une los barrios por dentro; parques con hierba alta."
+    },
+    {
+      "id": "periferico",
+      "nombre": "Periférico",
+      "tipo": "ruta",
+      "zona": "merida",
+      "descripcion": "El anillo exterior de la ciudad; de él salen todos los sacbés."
+    },
+    {
+      "id": "gran-museo",
+      "nombre": "Gran Museo del Mundo Maya",
+      "tipo": "edificio",
+      "zona": "merida",
+      "descripcion": "Museo y laboratorio de [PROFESOR/A]; guarda el fragmento del meteorito de Chicxulub."
+    },
+    {
+      "id": "sacbe-1",
+      "nombre": "Sacbé 1",
+      "tipo": "ruta",
+      "zona": "norte",
+      "descripcion": "Camino blanco de Mérida al norte entre monte bajo y milpas."
+    },
+    {
+      "id": "dzibilchaltun",
+      "nombre": "Dzibilchaltún",
+      "tipo": "liga",
+      "zona": "norte",
+      "descripcion": "Sede de la Liga: el Templo de las Siete Muñecas, por cuya puerta entra el sol del equinoccio, y el Cenote Xlacah."
+    },
+    {
+      "id": "sacbe-2",
+      "nombre": "Sacbé 2",
+      "tipo": "ruta",
+      "zona": "norte",
+      "descripcion": "Del cruce de Dzibilchaltún a la costa; ciénaga y salinas."
+    },
+    {
+      "id": "progreso",
+      "nombre": "Puerto Progreso",
+      "tipo": "ciudad",
+      "zona": "costa",
+      "gimnasio": 4,
+      "descripcion": "Puerto con el muelle más largo del país, malecón y faro. El gimnasio está al final del muelle."
+    },
+    {
+      "id": "sacbe-3",
+      "nombre": "Sacbé 3 (Costera)",
+      "tipo": "ruta",
+      "zona": "costa",
+      "descripcion": "Playa entre Progreso y Chicxulub Puerto; palafitos y dunas."
+    },
+    {
+      "id": "chicxulub",
+      "nombre": "Chicxulub",
+      "tipo": "ciudad",
+      "zona": "costa",
+      "gimnasio": 8,
+      "descripcion": "Pueblo sobre el centro del cráter que dejó el meteorito. El gimnasio es un observatorio de fósiles."
+    },
+    {
+      "id": "crater",
+      "nombre": "Cráter de Chicxulub",
+      "tipo": "cueva",
+      "zona": "costa",
+      "descripcion": "Galerías bajo el pueblo, hacia el borde del impacto; Xtabay perfora aquí."
+    },
+    {
+      "id": "corazon-chicxulub",
+      "nombre": "Corazón de Chicxulub",
+      "tipo": "cueva",
+      "zona": "costa",
+      "descripcion": "La cámara más honda: el núcleo del meteorito, que late como una estrella dormida. Calabozo final."
+    },
+    {
+      "id": "sacbe-4",
+      "nombre": "Sacbé 4",
+      "tipo": "ruta",
+      "zona": "costa",
+      "descripcion": "De Chicxulub Puerto tierra adentro, hacia el pueblo del cráter."
+    },
+    {
+      "id": "sacbe-5",
+      "nombre": "Sacbé 5",
+      "tipo": "ruta",
+      "zona": "poniente",
+      "descripcion": "Del Periférico al poniente, entre plantíos de henequén abandonados."
+    },
+    {
+      "id": "hacienda-yaxche",
+      "nombre": "Hacienda Yaxché",
+      "tipo": "edificio",
+      "zona": "poniente",
+      "descripcion": "Hacienda henequenera restaurada por la Fundación Sac-Nicté. Por fuera, museo y fábrica; por dentro, el centro de contrabando de Xtabay."
+    },
+    {
+      "id": "sacbe-6",
+      "nombre": "Sacbé 6 (Manglar)",
+      "tipo": "ruta",
+      "zona": "poniente",
+      "descripcion": "Pasarelas de madera sobre el manglar; ojos de agua escondidos."
+    },
+    {
+      "id": "celestun",
+      "nombre": "Celestún",
+      "tipo": "ciudad",
+      "zona": "poniente",
+      "gimnasio": 5,
+      "descripcion": "Ría de los flamencos rosas. El gimnasio es una torre de vigilancia sobre el manglar."
+    },
+    {
+      "id": "sacbe-7",
+      "nombre": "Sacbé 7",
+      "tipo": "ruta",
+      "zona": "oriente",
+      "descripcion": "Del Periférico al oriente, pueblos con iglesias de piedra y pozos."
+    },
+    {
+      "id": "izamal",
+      "nombre": "Izamal",
+      "tipo": "ciudad",
+      "zona": "oriente",
+      "gimnasio": 6,
+      "descripcion": "La Ciudad Amarilla: convento, calesas y la pirámide Kinich Kakmó. El gimnasio es la central eléctrica pintada de amarillo."
+    },
+    {
+      "id": "sacbe-8",
+      "nombre": "Sacbé 8",
+      "tipo": "ruta",
+      "zona": "oriente",
+      "descripcion": "Selva baja de Izamal a Chichén Itzá."
+    },
+    {
+      "id": "chichen-itza",
+      "nombre": "Chichén Itzá",
+      "tipo": "ruinas",
+      "zona": "oriente",
+      "descripcion": "El Castillo de Kukulkán, el Caracol, el Juego de Pelota y el Cenote Sagrado. En el equinoccio la sombra de la serpiente baja por la escalera."
+    },
+    {
+      "id": "sacbe-12",
+      "nombre": "Sacbé 12 (Tierra del Impacto)",
+      "tipo": "ruta",
+      "zona": "oriente",
+      "descripcion": "De Chichén Itzá al norte, sobre el borde del cráter; rocas fundidas y cenotes en hilera."
+    },
+    {
+      "id": "sacbe-9",
+      "nombre": "Sacbé 9",
+      "tipo": "ruta",
+      "zona": "sur",
+      "descripcion": "Del Periférico al sur, hacia los cenotes."
+    },
+    {
+      "id": "cuzama",
+      "nombre": "Cuzamá",
+      "tipo": "ciudad",
+      "zona": "sur",
+      "descripcion": "Pueblo de los truckitos: carritos de mula sobre rieles que llevan a tres cenotes. Entrada principal al Anillo de Cenotes."
+    },
+    {
+      "id": "anillo-cenotes",
+      "nombre": "Anillo de Cenotes",
+      "tipo": "cueva",
+      "zona": "subterraneo",
+      "descripcion": "Red de ríos subterráneos que sigue el borde del cráter y conecta casi toda la región. Ruta secreta de Xtabay; cada cenote limpio se vuelve un punto de viaje rápido."
+    },
+    {
+      "id": "sacbe-10",
+      "nombre": "Sacbé 10 (Ruta Puuc)",
+      "tipo": "ruta",
+      "zona": "sur",
+      "descripcion": "Cerros del Puuc entre ruinas menores: Kabah, Sayil y Labná."
+    },
+    {
+      "id": "uxmal",
+      "nombre": "Uxmal",
+      "tipo": "ruinas",
+      "zona": "sur",
+      "gimnasio": 7,
+      "descripcion": "La Pirámide del Adivino y el Cuadrángulo de las Monjas. El gimnasio está en el campamento arqueológico."
+    },
+    {
+      "id": "camino-de-la-luz",
+      "nombre": "Camino de la Luz",
+      "tipo": "cueva",
+      "zona": "norte",
+      "descripcion": "Calle de la Victoria: galerías bajo el Cenote Xlacah que salen al Templo de las Siete Muñecas."
+    },
+    {
+      "id": "alacranes",
+      "nombre": "Arrecife Alacranes",
+      "tipo": "isla",
+      "zona": "mar",
+      "descripcion": "Arrecife con barcos hundidos a medio día de Progreso. Postjuego: el Frente Alacranes."
+    },
+    {
+      "id": "xibalba",
+      "nombre": "Xibalbá",
+      "tipo": "cueva",
+      "zona": "subterraneo",
+      "descripcion": "El inframundo bajo el Cenote Sagrado. Solo se abre en Hanal Pixán (postjuego)."
+    }
+  ],
+  "personajes": [
+    {
+      "id": "PROTAGONISTA",
+      "placeholder": "[PROTAGONISTA]",
+      "rol": "Tú. Vives en Las Américas y empiezas tu viaje el día que roban el museo."
+    },
+    {
+      "id": "FAMILIA",
+      "placeholder": "[FAMILIA]",
+      "rol": "Quien te crió; cocina para el barrio y conoce a todos."
+    },
+    {
+      "id": "RIVAL",
+      "placeholder": "[RIVAL]",
+      "rol": "Tu amistad de la infancia. Quiere ser fuerte a cualquier precio; Xtabay lo tienta y luego lo traiciona.",
+      "arco": "orgullo → tentación → traición → redención"
+    },
+    {
+      "id": "PROFESOR",
+      "placeholder": "[PROFESOR/A]",
+      "rol": "Investiga la Megaevolución y la energía del meteorito en el Gran Museo. Te da tu primer Pokémon y la Pokédex."
+    },
+    {
+      "id": "CAMPEON",
+      "placeholder": "[CAMPEÓN]",
+      "rol": "Campeón/a de Mayab y heredero/a de los Ah Kin, guardianes del sacbé que protegen el secreto de Kukulkán del Cielo. Aparece de incógnito con sombrero de jipi."
+    },
+    {
+      "id": "LIDER_1",
+      "placeholder": "[LÍDER_1]",
+      "rol": "Líder de Chenkú. Botánico/a y viverista; conoce cada hacienda henequenera."
+    },
+    {
+      "id": "LIDER_2",
+      "placeholder": "[LÍDER_2]",
+      "rol": "Líder de Montejo. Diseñador/a de moda y anfitrión/a de la alta sociedad."
+    },
+    {
+      "id": "LIDER_3",
+      "placeholder": "[LÍDER_3]",
+      "rol": "Líder de Esperanza. Luchador/a enmascarado/a y entrenador/a del barrio."
+    },
+    {
+      "id": "LIDER_4",
+      "placeholder": "[LÍDER_4]",
+      "rol": "Líder de Progreso. Pescador/a y capitán/a de la guardia costera."
+    },
+    {
+      "id": "LIDER_5",
+      "placeholder": "[LÍDER_5]",
+      "rol": "Líder de Celestún. Guardabosques de la ría; protege a los flamencos."
+    },
+    {
+      "id": "LIDER_6",
+      "placeholder": "[LÍDER_6]",
+      "rol": "Líder de Izamal. Ingeniero/a de la central y radioaficionado/a."
+    },
+    {
+      "id": "LIDER_7",
+      "placeholder": "[LÍDER_7]",
+      "rol": "Líder de Uxmal. Arqueólogo/a que lee las estelas mayas."
+    },
+    {
+      "id": "LIDER_8",
+      "placeholder": "[LÍDER_8]",
+      "rol": "Líder de Chicxulub. El/la más veterano/a; guardián/a del cráter y mentor/a de [CAMPEÓN]."
+    },
+    {
+      "id": "ALTO_MANDO_1",
+      "placeholder": "[ALTO_MANDO_1]",
+      "rol": "Alto Mando, tipo Bicho. Vive en la selva y habla con los aluxes."
+    },
+    {
+      "id": "ALTO_MANDO_2",
+      "placeholder": "[ALTO_MANDO_2]",
+      "rol": "Alto Mando, tipo Fantasma. Guarda las tradiciones de Hanal Pixán."
+    },
+    {
+      "id": "ALTO_MANDO_3",
+      "placeholder": "[ALTO_MANDO_3]",
+      "rol": "Alto Mando, tipo Fuego. Sacerdote/isa del sol del equinoccio."
+    },
+    {
+      "id": "ALTO_MANDO_4",
+      "placeholder": "[ALTO_MANDO_4]",
+      "rol": "Alto Mando, tipo Psíquico. Astrónomo/a del Caracol; calcula los equinoccios."
+    },
+    {
+      "id": "JEFE_XTABAY",
+      "placeholder": "[JEFE_XTABAY]",
+      "alias": "[MECENAS]",
+      "clave": "Utz-Colel",
+      "rol": "Filántropo/a que preside la Fundación Sac-Nicté y patrocina el museo y la Liga. En secreto dirige Xtabay."
+    },
+    {
+      "id": "ADMIN_1",
+      "placeholder": "[ADMIN_1]",
+      "alias": "El/La Hacendado/a",
+      "rol": "Admin de Xtabay: las haciendas fachada y el acopio de Pokémon."
+    },
+    {
+      "id": "ADMIN_2",
+      "placeholder": "[ADMIN_2]",
+      "alias": "El/La Capitán/a",
+      "rol": "Admin de Xtabay: el barco La Ceiba y los embarques en Progreso."
+    },
+    {
+      "id": "ADMIN_3",
+      "placeholder": "[ADMIN_3]",
+      "alias": "El/La Buzo/a",
+      "rol": "Admin de Xtabay: las rutas por el Anillo de Cenotes."
+    },
+    {
+      "id": "ADMIN_4",
+      "placeholder": "[ADMIN_4]",
+      "alias": "El/La Científico/a",
+      "rol": "Admin de Xtabay: construye el Resonador de Chicxulub."
+    }
+  ],
+  "iniciales": [
+    {
+      "especie": "Treecko",
+      "tipo": "Planta",
+      "porque": "Los geckos están en cada pared de Mérida."
+    },
+    {
+      "especie": "Fuecoco",
+      "tipo": "Fuego",
+      "porque": "Los cocodrilos de la ría de Celestún y del calor del mediodía."
+    },
+    {
+      "especie": "Quaxly",
+      "tipo": "Agua",
+      "porque": "Los patos de los cenotes y del manglar."
+    }
+  ],
+  "inicialRival": {
+    "Treecko": "Fuecoco",
+    "Fuecoco": "Quaxly",
+    "Quaxly": "Treecko"
+  },
+  "xtabay": {
+    "nombre": "Xtabay",
+    "leyenda": "En la leyenda maya, la Xtabay es el espíritu que seduce con belleza junto a la ceiba y pierde a quien la sigue. Nació de Utz-Colel, la mujer que parecía virtuosa pero tenía el corazón frío.",
+    "emblema": "Una flor blanca de xtabentún sobre la silueta de una ceiba.",
+    "tarjeta": "Dejan una flor blanca donde roban.",
+    "fachada": "Fundación Sac-Nicté (beneficencia, restaura haciendas y patrocina el museo y la Liga).",
+    "negocio": "Atrapa, controla y contrabandea Pokémon: los esconde en pacas de henequén, los mueve por el Anillo de Cenotes en truckitos y los embarca en Progreso.",
+    "objetivo": "Despertar el Corazón de Chicxulub (el núcleo del meteorito) para atraer a Rayquaza, forzar su Megaevolución con el Resonador y capturarlo. Con Mega Rayquaza bajo su mando ya no tendrían que esconderse: gobernarían Mayab a la luz del día y se quedarían con el agua de los cenotes.",
+    "rangos": [
+      "Recluta",
+      "Capataz",
+      "Admin",
+      "Utz-Colel"
+    ],
+    "admins": [
+      "ADMIN_1",
+      "ADMIN_2",
+      "ADMIN_3",
+      "ADMIN_4"
+    ],
+    "jefe": "JEFE_XTABAY",
+    "bases": [
+      "hacienda-yaxche",
+      "progreso",
+      "anillo-cenotes",
+      "crater",
+      "corazon-chicxulub"
+    ],
+    "reclutas": [
+      "Poochyena",
+      "Zubat",
+      "Ekans",
+      "Koffing",
+      "Purrloin",
+      "Nickit",
+      "Seviper",
+      "Cacnea",
+      "Murkrow",
+      "Grimer"
+    ]
+  },
+  "gimnasios": [
+    {
+      "n": 1,
+      "lugar": "chenku",
+      "lider": "LIDER_1",
+      "tipo": "Planta",
+      "medalla": "Medalla Henequén",
+      "truco": null,
+      "puzle": "Invernadero con pasillos de henequén que se abren al regar las plantas en orden.",
+      "premio": "MT Hoja Mágica",
+      "obedecen": 20,
+      "equipo": [
+        {
+          "especie": "Hoppip",
+          "nivel": 11
+        },
+        {
+          "especie": "Petilil",
+          "nivel": 11
+        },
+        {
+          "especie": "Maractus",
+          "nivel": 13,
+          "as": true
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "lugar": "montejo",
+      "lider": "LIDER_2",
+      "tipo": "Hada",
+      "medalla": "Medalla Calesa",
+      "truco": null,
+      "puzle": "Pasarela de espejos: solo el reflejo correcto lleva al líder.",
+      "premio": "MT Voz Cautivadora",
+      "obedecen": 30,
+      "equipo": [
+        {
+          "especie": "Spritzee",
+          "nivel": 18
+        },
+        {
+          "especie": "Snubbull",
+          "nivel": 18
+        },
+        {
+          "especie": "Tinkatink",
+          "nivel": 19
+        },
+        {
+          "especie": "Togetic",
+          "nivel": 21,
+          "as": true
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "lugar": "esperanza",
+      "lider": "LIDER_3",
+      "tipo": "Lucha",
+      "medalla": "Medalla Barrio",
+      "truco": null,
+      "puzle": "Torneo de tres caídas en la arena: dos de tres contra los aprendices.",
+      "premio": "MT Demolición",
+      "obedecen": 40,
+      "equipo": [
+        {
+          "especie": "Makuhita",
+          "nivel": 24
+        },
+        {
+          "especie": "Mienfoo",
+          "nivel": 25
+        },
+        {
+          "especie": "Machoke",
+          "nivel": 25
+        },
+        {
+          "especie": "Hawlucha",
+          "nivel": 27,
+          "as": true
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "lugar": "progreso",
+      "lider": "LIDER_4",
+      "tipo": "Agua",
+      "medalla": "Medalla Muelle",
+      "truco": null,
+      "puzle": "Al final del muelle: las mareas suben y bajan y cambian el camino.",
+      "premio": "MT Escaldar",
+      "obedecen": 50,
+      "equipo": [
+        {
+          "especie": "Pelipper",
+          "nivel": 30
+        },
+        {
+          "especie": "Kingler",
+          "nivel": 31
+        },
+        {
+          "especie": "Barraskewda",
+          "nivel": 31
+        },
+        {
+          "especie": "Lanturn",
+          "nivel": 32
+        },
+        {
+          "especie": "Sharpedo",
+          "nivel": 33,
+          "as": true
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "lugar": "celestun",
+      "lider": "LIDER_5",
+      "tipo": "Volador",
+      "medalla": "Medalla Flamenco",
+      "truco": "z",
+      "puzle": "Corrientes de viento en la torre: hay que leer hacia dónde vuelan los flamencos.",
+      "premio": "MT Acróbata y Aerostal Z",
+      "obedecen": 60,
+      "equipo": [
+        {
+          "especie": "Swanna",
+          "nivel": 36
+        },
+        {
+          "especie": "Talonflame",
+          "nivel": 37
+        },
+        {
+          "especie": "Altaria",
+          "nivel": 37
+        },
+        {
+          "especie": "Pelipper",
+          "nivel": 38
+        },
+        {
+          "especie": "Flamigo",
+          "nivel": 39,
+          "as": true,
+          "objeto": "Aerostal Z"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "lugar": "izamal",
+      "lider": "LIDER_6",
+      "tipo": "Eléctrico",
+      "medalla": "Medalla Kinich",
+      "truco": "tera",
+      "puzle": "Circuito de la central: encender los focos amarillos sin que se funda ninguno.",
+      "premio": "MT Voltio Cambio y el Orbe Teracristal",
+      "obedecen": 70,
+      "equipo": [
+        {
+          "especie": "Rotom",
+          "nivel": 42
+        },
+        {
+          "especie": "Bellibolt",
+          "nivel": 43
+        },
+        {
+          "especie": "Kilowattrel",
+          "nivel": 43
+        },
+        {
+          "especie": "Ampharos",
+          "nivel": 44
+        },
+        {
+          "especie": "Luxray",
+          "nivel": 45,
+          "as": true,
+          "tera": "Eléctrico"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "lugar": "uxmal",
+      "lider": "LIDER_7",
+      "tipo": "Roca",
+      "medalla": "Medalla Adivino",
+      "truco": "dinamax",
+      "puzle": "Glifos de la Pirámide del Adivino: armar la frase de la estela empujando bloques.",
+      "premio": "MT Avalancha y la Maximuñequera",
+      "obedecen": 80,
+      "equipo": [
+        {
+          "especie": "Aerodactyl",
+          "nivel": 48
+        },
+        {
+          "especie": "Lycanroc",
+          "nivel": 49
+        },
+        {
+          "especie": "Gigalith",
+          "nivel": 49
+        },
+        {
+          "especie": "Rhyperior",
+          "nivel": 50
+        },
+        {
+          "especie": "Glimmora",
+          "nivel": 50
+        },
+        {
+          "especie": "Coalossal",
+          "nivel": 51,
+          "as": true,
+          "gigamax": true
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "lugar": "chicxulub",
+      "lider": "LIDER_8",
+      "tipo": "Dragón",
+      "medalla": "Medalla Impacto",
+      "truco": "mega",
+      "puzle": "Observatorio de fósiles: ordenar las capas de roca desde el impacto hasta hoy.",
+      "premio": "MT Cometa Draco y el Megaaro",
+      "obedecen": 100,
+      "equipo": [
+        {
+          "especie": "Tyrantrum",
+          "nivel": 54
+        },
+        {
+          "especie": "Dracozolt",
+          "nivel": 54
+        },
+        {
+          "especie": "Kingdra",
+          "nivel": 55
+        },
+        {
+          "especie": "Goodra",
+          "nivel": 55
+        },
+        {
+          "especie": "Haxorus",
+          "nivel": 56
+        },
+        {
+          "especie": "Garchomp",
+          "nivel": 57,
+          "as": true,
+          "objeto": "Garchompita"
+        }
+      ]
+    }
+  ],
+  "liga": {
+    "lugar": "dzibilchaltun",
+    "altoMando": [
+      {
+        "id": "ALTO_MANDO_1",
+        "tipo": "Bicho",
+        "sala": "Sala de la Selva",
+        "equipo": [
+          {
+            "especie": "Scizor",
+            "nivel": 60
+          },
+          {
+            "especie": "Galvantula",
+            "nivel": 60
+          },
+          {
+            "especie": "Kleavor",
+            "nivel": 61
+          },
+          {
+            "especie": "Heracross",
+            "nivel": 61
+          },
+          {
+            "especie": "Golisopod",
+            "nivel": 61
+          },
+          {
+            "especie": "Vikavolt",
+            "nivel": 62,
+            "as": true
+          }
+        ]
+      },
+      {
+        "id": "ALTO_MANDO_2",
+        "tipo": "Fantasma",
+        "sala": "Sala de Hanal Pixán",
+        "equipo": [
+          {
+            "especie": "Cofagrigus",
+            "nivel": 61
+          },
+          {
+            "especie": "Chandelure",
+            "nivel": 61
+          },
+          {
+            "especie": "Dusknoir",
+            "nivel": 62
+          },
+          {
+            "especie": "Mimikyu",
+            "nivel": 62
+          },
+          {
+            "especie": "Ceruledge",
+            "nivel": 62
+          },
+          {
+            "especie": "Gengar",
+            "nivel": 63,
+            "as": true
+          }
+        ]
+      },
+      {
+        "id": "ALTO_MANDO_3",
+        "tipo": "Fuego",
+        "sala": "Sala del Sol",
+        "equipo": [
+          {
+            "especie": "Torkoal",
+            "nivel": 62
+          },
+          {
+            "especie": "Houndoom",
+            "nivel": 62
+          },
+          {
+            "especie": "Armarouge",
+            "nivel": 63
+          },
+          {
+            "especie": "Infernape",
+            "nivel": 63
+          },
+          {
+            "especie": "Arcanine",
+            "nivel": 63
+          },
+          {
+            "especie": "Typhlosion",
+            "nivel": 64,
+            "as": true
+          }
+        ]
+      },
+      {
+        "id": "ALTO_MANDO_4",
+        "tipo": "Psíquico",
+        "sala": "Sala del Caracol",
+        "equipo": [
+          {
+            "especie": "Bronzong",
+            "nivel": 63
+          },
+          {
+            "especie": "Slowking",
+            "nivel": 63
+          },
+          {
+            "especie": "Espathra",
+            "nivel": 64
+          },
+          {
+            "especie": "Gallade",
+            "nivel": 64
+          },
+          {
+            "especie": "Alakazam",
+            "nivel": 64
+          },
+          {
+            "especie": "Metagross",
+            "nivel": 65,
+            "as": true
+          }
+        ]
+      }
+    ],
+    "campeon": {
+      "id": "CAMPEON",
+      "sala": "Templo de las Siete Muñecas",
+      "equipo": [
+        {
+          "especie": "Togekiss",
+          "nivel": 66
+        },
+        {
+          "especie": "Milotic",
+          "nivel": 67
+        },
+        {
+          "especie": "Lucario",
+          "nivel": 67
+        },
+        {
+          "especie": "Tyranitar",
+          "nivel": 68
+        },
+        {
+          "especie": "Dragonite",
+          "nivel": 69
+        },
+        {
+          "especie": "Aerodactyl",
+          "nivel": 70,
+          "as": true,
+          "objeto": "Aerodactylita"
+        }
+      ]
+    }
+  },
+  "combatesClave": [
+    {
+      "id": "rival-1",
+      "capitulo": 0,
+      "contra": "RIVAL",
+      "equipo": [
+        {
+          "especie": "INICIAL_RIVAL",
+          "nivel": 5
+        }
+      ]
+    },
+    {
+      "id": "rival-2",
+      "capitulo": 2,
+      "contra": "RIVAL",
+      "equipo": [
+        {
+          "especie": "Fletchling",
+          "nivel": 16
+        },
+        {
+          "especie": "Shinx",
+          "nivel": 16
+        },
+        {
+          "especie": "INICIAL_RIVAL",
+          "nivel": 18
+        }
+      ]
+    },
+    {
+      "id": "admin1-esperanza",
+      "capitulo": 3,
+      "contra": "ADMIN_1",
+      "equipo": [
+        {
+          "especie": "Arbok",
+          "nivel": 25
+        },
+        {
+          "especie": "Cacturne",
+          "nivel": 27,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "admin2-la-ceiba",
+      "capitulo": 4,
+      "contra": "ADMIN_2",
+      "equipo": [
+        {
+          "especie": "Crawdaunt",
+          "nivel": 31
+        },
+        {
+          "especie": "Dhelmise",
+          "nivel": 32
+        },
+        {
+          "especie": "Sharpedo",
+          "nivel": 32,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "rival-3",
+      "capitulo": 5,
+      "contra": "RIVAL",
+      "equipo": [
+        {
+          "especie": "Fletchinder",
+          "nivel": 33
+        },
+        {
+          "especie": "Luxio",
+          "nivel": 33
+        },
+        {
+          "especie": "Zoroark",
+          "nivel": 34
+        },
+        {
+          "especie": "INICIAL_RIVAL",
+          "nivel": 36
+        }
+      ]
+    },
+    {
+      "id": "admin1-hacienda",
+      "capitulo": 5,
+      "contra": "ADMIN_1",
+      "equipo": [
+        {
+          "especie": "Arbok",
+          "nivel": 34
+        },
+        {
+          "especie": "Skuntank",
+          "nivel": 34
+        },
+        {
+          "especie": "Shiftry",
+          "nivel": 35
+        },
+        {
+          "especie": "Cacturne",
+          "nivel": 36,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "admin3-manglar",
+      "capitulo": 6,
+      "contra": "ADMIN_3",
+      "equipo": [
+        {
+          "especie": "Quagsire",
+          "nivel": 37
+        },
+        {
+          "especie": "Whiscash",
+          "nivel": 38
+        },
+        {
+          "especie": "Seismitoad",
+          "nivel": 39,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "jefe-chichen",
+      "capitulo": 8,
+      "contra": "JEFE_XTABAY",
+      "equipo": [
+        {
+          "especie": "Seviper",
+          "nivel": 46
+        },
+        {
+          "especie": "Salazzle",
+          "nivel": 47
+        },
+        {
+          "especie": "Zoroark",
+          "nivel": 48,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "admin4-cuzama",
+      "capitulo": 9,
+      "contra": "ADMIN_4",
+      "equipo": [
+        {
+          "especie": "Klinklang",
+          "nivel": 49
+        },
+        {
+          "especie": "Probopass",
+          "nivel": 49
+        },
+        {
+          "especie": "Revavroom",
+          "nivel": 50
+        },
+        {
+          "especie": "Porygon-Z",
+          "nivel": 51,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "rival-4",
+      "capitulo": 11,
+      "contra": "RIVAL",
+      "equipo": [
+        {
+          "especie": "Talonflame",
+          "nivel": 57
+        },
+        {
+          "especie": "Luxray",
+          "nivel": 57
+        },
+        {
+          "especie": "Zoroark",
+          "nivel": 58
+        },
+        {
+          "especie": "Lucario",
+          "nivel": 58
+        },
+        {
+          "especie": "Garchomp",
+          "nivel": 59
+        },
+        {
+          "especie": "INICIAL_RIVAL",
+          "nivel": 60,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "admins-nucleo",
+      "capitulo": 13,
+      "contra": "ADMIN_3",
+      "contra2": "ADMIN_4",
+      "aliado": "RIVAL",
+      "doble": true,
+      "equipo": [
+        {
+          "especie": "Seismitoad",
+          "nivel": 64
+        },
+        {
+          "especie": "Porygon-Z",
+          "nivel": 64
+        },
+        {
+          "especie": "Cacturne",
+          "nivel": 64
+        },
+        {
+          "especie": "Sharpedo",
+          "nivel": 64
+        }
+      ]
+    },
+    {
+      "id": "jefe-final",
+      "capitulo": 13,
+      "contra": "JEFE_XTABAY",
+      "equipo": [
+        {
+          "especie": "Seviper",
+          "nivel": 68
+        },
+        {
+          "especie": "Toxapex",
+          "nivel": 68
+        },
+        {
+          "especie": "Salazzle",
+          "nivel": 69
+        },
+        {
+          "especie": "Grimmsnarl",
+          "nivel": 69,
+          "gigamax": true
+        },
+        {
+          "especie": "Kingambit",
+          "nivel": 70
+        },
+        {
+          "especie": "Zoroark",
+          "nivel": 71,
+          "as": true
+        }
+      ]
+    },
+    {
+      "id": "mega-rayquaza",
+      "capitulo": 13,
+      "contra": "Rayquaza",
+      "aliado": "CAMPEON",
+      "doble": true,
+      "equipo": [
+        {
+          "especie": "Rayquaza",
+          "nivel": 70,
+          "as": true,
+          "mega": true
+        }
+      ]
+    }
+  ],
+  "capitulos": [
+    {
+      "n": 0,
+      "titulo": "La Ciudad Blanca",
+      "lugares": [
+        "las-americas",
+        "gran-museo",
+        "periferico"
+      ],
+      "medallas": 0,
+      "objetivos": [
+        "Despertar con la noticia del meteorito donado por la Fundación Sac-Nicté",
+        "Elegir tu primer Pokémon en el Gran Museo",
+        "Primer combate con [RIVAL]",
+        "Recibir la Pokédex y la mochila",
+        "Esa noche: el robo del fragmento del meteorito; una flor blanca en el suelo"
+      ],
+      "personajes": [
+        "FAMILIA",
+        "PROFESOR",
+        "RIVAL"
+      ],
+      "desbloquea": [
+        "pokedex",
+        "mochila",
+        "mapa"
+      ]
+    },
+    {
+      "n": 1,
+      "titulo": "Raíces de henequén",
+      "lugares": [
+        "circuito-colonias",
+        "chenku"
+      ],
+      "medallas": 0,
+      "objetivos": [
+        "Voluntarios de la Fundación se llevan Pokémon de la guardería de Chenkú",
+        "Perseguirlos por los viveros y recuperar los Pokémon",
+        "Vencer a [LÍDER_1]"
+      ],
+      "personajes": [
+        "LIDER_1"
+      ],
+      "gimnasio": 1,
+      "desbloquea": [
+        "comercio"
+      ]
+    },
+    {
+      "n": 2,
+      "titulo": "Noche de gala en Montejo",
+      "lugares": [
+        "centro",
+        "montejo"
+      ],
+      "medallas": 1,
+      "objetivos": [
+        "Conocer a [MECENAS] en la Plaza Grande, aplaudido/a por todos",
+        "Combate con [RIVAL] frente a la Catedral",
+        "Colarte a la gala de la Fundación con ayuda de [LÍDER_2]",
+        "Descubrir la subasta de Pokémon en el sótano",
+        "Un/a viajero/a con sombrero de jipi ([CAMPEÓN]) te ayuda a escapar",
+        "Vencer a [LÍDER_2]"
+      ],
+      "personajes": [
+        "JEFE_XTABAY",
+        "RIVAL",
+        "LIDER_2",
+        "CAMPEON"
+      ],
+      "gimnasio": 2
+    },
+    {
+      "n": 3,
+      "titulo": "El barrio no se vende",
+      "lugares": [
+        "esperanza",
+        "kanasin"
+      ],
+      "medallas": 2,
+      "objetivos": [
+        "Xtabay quiere comprar el mercado de Esperanza para cavar hacia los cenotes",
+        "Defensa del mercado (cooperativo, 1-4 jugadores)",
+        "[ADMIN_1] derrota a [RIVAL]; tú derrotas a [ADMIN_1]",
+        "Vencer a [LÍDER_3]"
+      ],
+      "personajes": [
+        "LIDER_3",
+        "ADMIN_1",
+        "RIVAL"
+      ],
+      "gimnasio": 3,
+      "coop": "defensa-mercado",
+      "desbloquea": [
+        "amigos",
+        "casas-caucel"
+      ]
+    },
+    {
+      "n": 4,
+      "titulo": "El muelle más largo",
+      "lugares": [
+        "sacbe-1",
+        "dzibilchaltun",
+        "sacbe-2",
+        "progreso"
+      ],
+      "medallas": 3,
+      "objetivos": [
+        "Ver la puerta cerrada de la Liga en Dzibilchaltún",
+        "Encontrar Pokémon escondidos en pacas de henequén en el puerto",
+        "Abordar el barco La Ceiba con [LÍDER_4] y la guardia costera",
+        "Vencer a [ADMIN_2] en la cubierta",
+        "Vencer a [LÍDER_4]"
+      ],
+      "personajes": [
+        "LIDER_4",
+        "ADMIN_2"
+      ],
+      "gimnasio": 4
+    },
+    {
+      "n": 5,
+      "titulo": "El oro verde",
+      "lugares": [
+        "sacbe-5",
+        "hacienda-yaxche"
+      ],
+      "medallas": 4,
+      "objetivos": [
+        "Seguir las etiquetas de las pacas hasta la Hacienda Yaxché",
+        "Asalto a la hacienda con [LÍDER_1] (cooperativo)",
+        "[RIVAL] trabaja para Xtabay a cambio de una piedra activadora: combate",
+        "Vencer a [ADMIN_1] y liberar el almacén",
+        "Hallar los planos del Resonador: 'la piedra que llama a la serpiente del cielo'"
+      ],
+      "personajes": [
+        "LIDER_1",
+        "RIVAL",
+        "ADMIN_1"
+      ],
+      "coop": "asalto-hacienda",
+      "desbloquea": [
+        "truckitos"
+      ]
+    },
+    {
+      "n": 6,
+      "titulo": "Alas rosas",
+      "lugares": [
+        "sacbe-6",
+        "celestun"
+      ],
+      "medallas": 4,
+      "objetivos": [
+        "Cazadores furtivos de flamencos en el manglar",
+        "Vencer a [ADMIN_3] junto a un ojo de agua",
+        "Vencer a [LÍDER_5]",
+        "Vuelo de reconocimiento con [LÍDER_5]: el mapa de los truckitos bajo la tierra"
+      ],
+      "personajes": [
+        "LIDER_5",
+        "ADMIN_3"
+      ],
+      "gimnasio": 5
+    },
+    {
+      "n": 7,
+      "titulo": "La Ciudad Amarilla",
+      "lugares": [
+        "sacbe-7",
+        "izamal"
+      ],
+      "medallas": 5,
+      "objetivos": [
+        "Apagón en Izamal: Xtabay roba energía para el Resonador",
+        "Reparar la central con [LÍDER_6]",
+        "Descifrar las transmisiones firmadas 'U.C.' que salen de la Fundación",
+        "Vencer a [LÍDER_6]"
+      ],
+      "personajes": [
+        "LIDER_6"
+      ],
+      "gimnasio": 6
+    },
+    {
+      "n": 8,
+      "titulo": "El descenso de Kukulkán",
+      "lugares": [
+        "sacbe-8",
+        "chichen-itza"
+      ],
+      "medallas": 6,
+      "objetivos": [
+        "Equinoccio de primavera: la sombra de la serpiente baja por El Castillo (evento con todos los jugadores)",
+        "Xtabay enciende un prototipo del Resonador con el fragmento robado",
+        "Rayquaza baja del cielo, ruge y destruye el prototipo",
+        "[MECENAS] se quita la máscara: es [JEFE_XTABAY], Utz-Colel",
+        "Combate contra [JEFE_XTABAY]; escapa por el Cenote Sagrado"
+      ],
+      "personajes": [
+        "JEFE_XTABAY",
+        "CAMPEON",
+        "PROFESOR"
+      ],
+      "evento": "equinoccio-primavera"
+    },
+    {
+      "n": 9,
+      "titulo": "El Adivino",
+      "lugares": [
+        "sacbe-9",
+        "cuzama",
+        "anillo-cenotes",
+        "sacbe-10",
+        "uxmal"
+      ],
+      "medallas": 6,
+      "objetivos": [
+        "Bajar en truckito a los cenotes de Cuzamá",
+        "Recorrer el Anillo de Cenotes y limpiar los puntos de viaje",
+        "Vencer a [ADMIN_4], que se lleva un calco de la estela",
+        "Vencer a [LÍDER_7]",
+        "Leer la Estela del Adivino con [LÍDER_7]: 'cuando la serpiente coma la estrella, su cuerpo arderá'"
+      ],
+      "personajes": [
+        "ADMIN_4",
+        "LIDER_7"
+      ],
+      "gimnasio": 7
+    },
+    {
+      "n": 10,
+      "titulo": "Tierra del impacto",
+      "lugares": [
+        "sacbe-12",
+        "chicxulub",
+        "crater"
+      ],
+      "medallas": 7,
+      "objetivos": [
+        "Cruzar la Tierra del Impacto por el borde del cráter",
+        "Ver las perforadoras de Xtabay en las galerías",
+        "Vencer a [LÍDER_8]",
+        "[CAMPEÓN] rescata en las galerías al inicial que Xtabay le quitó a [RIVAL]",
+        "[CAMPEÓN] cuenta la historia de los Ah Kin y del Corazón de Chicxulub"
+      ],
+      "personajes": [
+        "LIDER_8",
+        "CAMPEON"
+      ],
+      "gimnasio": 8
+    },
+    {
+      "n": 11,
+      "titulo": "Camino de la Luz",
+      "lugares": [
+        "camino-de-la-luz",
+        "dzibilchaltun"
+      ],
+      "medallas": 8,
+      "objetivos": [
+        "Atravesar el Camino de la Luz bajo el Cenote Xlacah",
+        "[RIVAL], traicionado/a por Xtabay, te espera para el combate de su vida",
+        "Vencer al Alto Mando"
+      ],
+      "personajes": [
+        "RIVAL",
+        "ALTO_MANDO_1",
+        "ALTO_MANDO_2",
+        "ALTO_MANDO_3",
+        "ALTO_MANDO_4"
+      ]
+    },
+    {
+      "n": 12,
+      "titulo": "Equinoccio",
+      "lugares": [
+        "dzibilchaltun",
+        "anillo-cenotes",
+        "chenku",
+        "montejo",
+        "esperanza",
+        "progreso",
+        "celestun",
+        "izamal",
+        "uxmal",
+        "chicxulub"
+      ],
+      "medallas": 8,
+      "objetivos": [
+        "Combate contra [CAMPEÓN] al amanecer del equinoccio de otoño",
+        "El sol entra por la puerta del templo y todos los cenotes se iluminan: Xtabay activa el Resonador",
+        "Operación Sacbé: los ocho líderes defienden un cenote cada uno (cooperativo, todos los jugadores)",
+        "Apagar los ocho nodos para tumbar el escudo del cráter"
+      ],
+      "personajes": [
+        "CAMPEON",
+        "LIDER_1",
+        "LIDER_2",
+        "LIDER_3",
+        "LIDER_4",
+        "LIDER_5",
+        "LIDER_6",
+        "LIDER_7",
+        "LIDER_8",
+        "RIVAL",
+        "PROFESOR"
+      ],
+      "coop": "operacion-sacbe"
+    },
+    {
+      "n": 13,
+      "titulo": "El corazón de Chicxulub",
+      "lugares": [
+        "crater",
+        "corazon-chicxulub"
+      ],
+      "medallas": 8,
+      "objetivos": [
+        "Bajar al núcleo con [CAMPEÓN] y [RIVAL]",
+        "Combate doble contra los admins",
+        "Combate final contra [JEFE_XTABAY]",
+        "El Resonador fuerza la Megaevolución: Mega Rayquaza enfurecida (combate doble con [CAMPEÓN])",
+        "Rayquaza devora el núcleo por su voluntad; la caverna se derrumba",
+        "Escapar en truckito por el Anillo de Cenotes"
+      ],
+      "personajes": [
+        "CAMPEON",
+        "RIVAL",
+        "ADMIN_1",
+        "ADMIN_2",
+        "ADMIN_3",
+        "ADMIN_4",
+        "JEFE_XTABAY"
+      ]
+    },
+    {
+      "n": 14,
+      "titulo": "La flor blanca",
+      "lugares": [
+        "dzibilchaltun",
+        "chichen-itza",
+        "las-americas"
+      ],
+      "medallas": 8,
+      "objetivos": [
+        "Al amanecer siguiente: la revancha contra [CAMPEÓN]",
+        "Entrar al Salón de la Fama",
+        "Créditos: Rayquaza vuela sobre El Castillo y la ceiba florece"
+      ],
+      "personajes": [
+        "CAMPEON",
+        "FAMILIA",
+        "PROFESOR",
+        "RIVAL"
+      ],
+      "desbloquea": [
+        "postjuego"
+      ]
+    }
+  ],
+  "postjuego": [
+    {
+      "id": "cielo-de-kukulkan",
+      "titulo": "El Cielo de Kukulkán",
+      "lugar": "chichen-itza",
+      "descripcion": "En la cima de El Castillo, Rayquaza espera a quien lo salvó. Nivel 70; con Ascenso Draco megaevoluciona.",
+      "encuentro": {
+        "especie": "Rayquaza",
+        "nivel": 70
+      }
+    },
+    {
+      "id": "frente-alacranes",
+      "titulo": "Frente Alacranes",
+      "lugar": "alacranes",
+      "descripcion": "Instalación de combate en el arrecife: torre, rondas dobles y buceo en barcos hundidos."
+    },
+    {
+      "id": "hanal-pixan",
+      "titulo": "Hanal Pixán: el camino a Xibalbá",
+      "lugar": "xibalba",
+      "descripcion": "El 1 y 2 de noviembre se abre Xibalbá bajo el Cenote Sagrado. Al fondo, el señor del mundo distorsionado.",
+      "encuentro": {
+        "especie": "Giratina",
+        "nivel": 75
+      }
+    },
+    {
+      "id": "ruinas-puuc",
+      "titulo": "Las cinco piedras del Puuc",
+      "lugar": "sacbe-10",
+      "descripcion": "Glifos en Kabah, Sayil, Labná, Uxmal y el Caracol despiertan a los Regi; juntos llaman a Regigigas.",
+      "encuentros": [
+        "Regirock",
+        "Regice",
+        "Registeel",
+        "Regieleki",
+        "Regidrago",
+        "Regigigas"
+      ]
+    },
+    {
+      "id": "remanentes",
+      "titulo": "Remanentes de Xtabay",
+      "lugar": "anillo-cenotes",
+      "descripcion": "Los admins escaparon. Cada semana uno aparece en un cenote distinto; vencerlos da piezas de su equipo."
+    },
+    {
+      "id": "revanchas",
+      "titulo": "Revanchas",
+      "lugar": "centro",
+      "descripcion": "Líderes a nivel 75+ y Alto Mando a nivel 80+ con equipos nuevos."
+    },
+    {
+      "id": "aluxes",
+      "titulo": "Los aluxes de la milpa",
+      "lugar": "sacbe-1",
+      "descripcion": "Deja ofrendas en las milpas; los aluxes (Impidimp, Morgrem, Grimmsnarl) te devuelven objetos raros o te hacen travesuras."
+    }
+  ],
+  "eventosMMO": [
+    {
+      "id": "merida-en-domingo",
+      "nombre": "Mérida en Domingo",
+      "cuando": "Cada domingo",
+      "lugar": "centro",
+      "descripcion": "Mercado en la Plaza Grande: objetos raros que cambian cada semana y trova en vivo."
+    },
+    {
+      "id": "noche-mexicana",
+      "nombre": "Noche Mexicana",
+      "cuando": "Cada sábado por la noche",
+      "lugar": "montejo",
+      "descripcion": "Concursos de combate dobles y de moda en el Paseo de Montejo."
+    },
+    {
+      "id": "equinoccio-primavera",
+      "nombre": "Descenso de Kukulkán",
+      "cuando": "20-21 de marzo",
+      "lugar": "chichen-itza",
+      "descripcion": "Todos los jugadores en El Castillo; Pokémon dragón y volador más frecuentes en toda la región."
+    },
+    {
+      "id": "equinoccio-otono",
+      "nombre": "Luz de Dzibilchaltún",
+      "cuando": "22-23 de septiembre",
+      "lugar": "dzibilchaltun",
+      "descripcion": "Torneo de la Liga al amanecer con recompensas de temporada."
+    },
+    {
+      "id": "hanal-pixan",
+      "nombre": "Hanal Pixán",
+      "cuando": "31 de octubre al 2 de noviembre",
+      "lugar": "xibalba",
+      "descripcion": "Altares en cada barrio; Pokémon fantasma por todas partes y Xibalbá abierto."
+    },
+    {
+      "id": "nortes",
+      "nombre": "Temporada de nortes",
+      "cuando": "Noviembre a febrero",
+      "lugar": "progreso",
+      "descripcion": "Frentes fríos: Pokémon de hielo en la costa (Spheal, Snom, Cetoddle, Delibird)."
+    },
+    {
+      "id": "huracanes",
+      "nombre": "Temporada de huracanes",
+      "cuando": "Junio a noviembre",
+      "lugar": "progreso",
+      "descripcion": "Tormentas que recorren la región; Tornadus y Thundurus aparecen donde pega el viento."
+    },
+    {
+      "id": "carnaval",
+      "nombre": "Carnaval de Mérida",
+      "cuando": "Febrero",
+      "lugar": "centro",
+      "descripcion": "Desfile de comparsas: trajes para tu personaje y combates de disfraces."
+    },
+    {
+      "id": "incursiones",
+      "nombre": "Incursiones en cenotes",
+      "cuando": "Siempre (rotan cada día)",
+      "lugar": "anillo-cenotes",
+      "descripcion": "Combates Dinamax y Teracristal de 1 a 4 jugadores en los cenotes limpios."
+    }
+  ],
+  "mmo": {
+    "progreso": "La historia avanza por jugador (banderas en su cuenta); los eventos del mundo son compartidos.",
+    "coop": [
+      {
+        "id": "defensa-mercado",
+        "capitulo": 3,
+        "jugadores": [
+          1,
+          4
+        ],
+        "descripcion": "Oleadas de reclutas en los puestos del mercado; si juegas solo te ayudan [LÍDER_3] y los vecinos."
+      },
+      {
+        "id": "asalto-hacienda",
+        "capitulo": 5,
+        "jugadores": [
+          1,
+          4
+        ],
+        "descripcion": "Unos abren las bodegas mientras otros cuidan las salidas; combates dobles con un amigo."
+      },
+      {
+        "id": "operacion-sacbe",
+        "capitulo": 12,
+        "jugadores": [
+          1,
+          8
+        ],
+        "descripcion": "Ocho nodos del Resonador, uno por ciudad de gimnasio. Cada jugador elige el suyo; si no hay suficientes, los líderes cubren los que falten."
+      }
+    ],
+    "lugaresSociales": [
+      "centro",
+      "caucel",
+      "kanasin",
+      "montejo"
+    ],
+    "viajeRapido": "Cada cenote limpio del Anillo es un punto de viaje rápido para quien lo limpió."
+  },
+  "zonasSalvajes": {
+    "periferico": [
+      "Zigzagoon",
+      "Rattata",
+      "Pidgey",
+      "Purrloin",
+      "Yungoos",
+      "Skwovet",
+      "Lechonk",
+      "Tandemaus"
+    ],
+    "circuito-colonias": [
+      "Pidgey",
+      "Starly",
+      "Fletchling",
+      "Pichu",
+      "Hoppip",
+      "Lechonk"
+    ],
+    "sacbe-1": [
+      "Lechonk",
+      "Nymble",
+      "Fletchling",
+      "Hoppip",
+      "Smoliv",
+      "Sewaddle",
+      "Impidimp"
+    ],
+    "dzibilchaltun": [
+      "Wooper",
+      "Zubat",
+      "Woobat",
+      "Barboach",
+      "Goldeen",
+      "Feebas"
+    ],
+    "progreso": [
+      "Wingull",
+      "Wattrel",
+      "Finizen",
+      "Wiglett",
+      "Krabby",
+      "Corphish",
+      "Tentacool",
+      "Mareanie"
+    ],
+    "sacbe-5": [
+      "Cacnea",
+      "Maractus",
+      "Spinarak",
+      "Nincada",
+      "Trapinch",
+      "Sandile"
+    ],
+    "celestun": [
+      "Flamigo",
+      "Lotad",
+      "Surskit",
+      "Croagunk",
+      "Chewtle",
+      "Ducklett"
+    ],
+    "izamal": [
+      "Pawmi",
+      "Shinx",
+      "Mareep",
+      "Electrike",
+      "Togedemaru",
+      "Tynamo"
+    ],
+    "chichen-itza": [
+      "Sigilyph",
+      "Baltoy",
+      "Yamask",
+      "Elgyem",
+      "Golett",
+      "Natu"
+    ],
+    "cuzama": [
+      "Woobat",
+      "Noibat",
+      "Dwebble",
+      "Clauncher",
+      "Relicanth"
+    ],
+    "uxmal": [
+      "Roggenrola",
+      "Nosepass",
+      "Rockruff",
+      "Larvitar",
+      "Onix",
+      "Bonsly",
+      "Klawf"
+    ],
+    "chicxulub": [
+      "Bagon",
+      "Gible",
+      "Axew",
+      "Jangmo-o",
+      "Tyrunt",
+      "Deino",
+      "Dreepy"
+    ],
+    "alacranes": [
+      "Corsola",
+      "Lapras",
+      "Mantine",
+      "Wailmer",
+      "Dhelmise",
+      "Luvdisc"
+    ],
+    "chenku": [
+      "Sunkern",
+      "Budew",
+      "Petilil",
+      "Seedot",
+      "Oddish",
+      "Cottonee"
+    ],
+    "kanasin": [
+      "Skwovet",
+      "Nickit",
+      "Sentret",
+      "Lillipup",
+      "Purrloin",
+      "Wurmple"
+    ],
+    "sacbe-2": [
+      "Wingull",
+      "Sandshrew",
+      "Silicobra",
+      "Hoothoot",
+      "Ekans",
+      "Seedot"
+    ],
+    "sacbe-3": [
+      "Wingull",
+      "Krabby",
+      "Shellos",
+      "Psyduck",
+      "Slowpoke",
+      "Binacle"
+    ],
+    "sacbe-7": [
+      "Pidove",
+      "Rookidee",
+      "Blitzle",
+      "Ponyta",
+      "Mareep",
+      "Skiddo"
+    ],
+    "sacbe-8": [
+      "Aipom",
+      "Tropius",
+      "Pikipek",
+      "Kecleon",
+      "Yanma",
+      "Venonat"
+    ],
+    "sacbe-6": [
+      "Croagunk",
+      "Wooper",
+      "Lotad",
+      "Paras",
+      "Cacnea",
+      "Skrelp"
+    ],
+    "sacbe-9": [
+      "Phanpy",
+      "Hippopotas",
+      "Drilbur",
+      "Diglett",
+      "Geodude",
+      "Cubone"
+    ],
+    "sacbe-10": [
+      "Geodude",
+      "Roggenrola",
+      "Nosepass",
+      "Rolycoly",
+      "Cubone",
+      "Mankey"
+    ],
+    "sacbe-12": [
+      "Solrock",
+      "Lunatone",
+      "Minior",
+      "Beldum",
+      "Clefairy",
+      "Elgyem"
+    ]
+  }
+}

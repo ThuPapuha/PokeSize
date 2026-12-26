@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quetzal Online</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main id="pantalla">
+    <canvas id="lienzo" width="720" height="480"></canvas>
+
+    <form id="entrar" class="panel" autocomplete="on">
+      <div class="columna">
+        <h1>Quetzal Online</h1>
+        <p id="info">Buscando el servidor…</p>
+        <div id="pestanas" class="pestanas" role="tablist" aria-label="Cómo entrar" hidden>
+          <button type="button" role="tab" data-modo="entrar" aria-selected="true">Entrar</button>
+          <button type="button" role="tab" data-modo="crear" aria-selected="false">Crear cuenta</button>
+          <button type="button" role="tab" data-modo="invitado" aria-selected="false">Invitado</button>
+        </div>
+        <div id="sesion" class="sesion" hidden>
+          <p>Hola de nuevo, <strong id="sesion-nombre"></strong>.</p>
+          <button type="button" id="otra-cuenta" class="secundario">Usar otra cuenta</button>
+        </div>
+        <p id="explica" class="explica"></p>
+        <label id="fila-nombre">Tu nombre
+          <input id="nombre" name="username" maxlength="16" autocomplete="username" required>
+        </label>
+        <label id="fila-contrasena" hidden>Contraseña
+          <input id="contrasena" name="password" type="password" maxlength="64" autocomplete="current-password">
+        </label>
+        <label id="fila-repetir" hidden>Repite la contraseña
+          <input id="repetir" type="password" maxlength="64" autocomplete="new-password">
+        </label>
+        <label id="fila-clave" hidden>Contraseña del servidor
+          <input id="clave" name="clave" type="password" autocomplete="off">
+        </label>
+        <div class="vista">
+          <canvas id="vista" width="16" height="32" aria-hidden="true"></canvas>
+          <div>
+            <p id="nombre-personaje">Chico</p>
+            <button type="button" id="azar" class="secundario">Al azar</button>
+          </div>
+        </div>
+        <button id="boton">Entrar</button>
+        <p id="error" role="alert"></p>
+        <div class="fila-marco">
+          <span>Marco de los textos</span>
+          <button type="button" id="marco-ant" class="flecha" aria-label="Marco anterior">▶</button>
+          <output id="marco-num" aria-live="polite">1</output>
+          <button type="button" id="marco-sig" class="flecha" aria-label="Marco siguiente">▶</button>
+        </div>
+      </div>
+      <div class="columna-personaje">
+        <div id="tipo-personaje" class="pestanas" role="tablist" aria-label="Tipo de personaje">
+          <button type="button" role="tab" data-tipo="juego" aria-selected="true">Del juego</button>
+          <button type="button" role="tab" data-tipo="propio" aria-selected="false">Crea el tuyo</button>
+        </div>
+        <div id="panel-juego" class="columna-personaje">
+        <fieldset id="selector">
+          <legend id="titulo-personaje">Elige tu personaje</legend>
+          <div class="busqueda-personajes">
+            <input type="search" id="buscar-personaje" aria-label="Buscar personaje por nombre o número" aria-controls="rejilla"
+                   placeholder="Buscar por nombre o número" maxlength="48" autocomplete="off" spellcheck="false">
+            <output id="total-personajes" for="buscar-personaje" aria-live="polite"></output>
+          </div>
+          <p id="sin-personajes" hidden>Sin coincidencias. Prueba otro nombre o número.</p>
+          <div id="rejilla" role="radiogroup" aria-label="Personajes"></div>
+        </fieldset>
+        <fieldset id="colores">
+          <legend>Colores</legend>
+          <div id="zonas" class="zonas"></div>
+          <div class="botones-colores">
+            <button type="button" id="colores-azar" class="secundario">Colores al azar</button>
+            <button type="button" id="colores-originales" class="secundario">Originales</button>
+          </div>
+        </fieldset>
+        </div>
+        <fieldset id="creador" hidden>
+          <legend>Crea tu personaje</legend>
+          <div id="partes" class="partes"></div>
+          <div class="botones-colores">
+            <button type="button" id="creador-azar" class="secundario">Todo al azar</button>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+
+
+    <input id="chat" maxlength="120" autocomplete="off" placeholder="Escribe y pulsa Enter (Esc para cancelar)" hidden>
+    <section id="regiones" class="panel panel-regiones" aria-label="Elige tu región" hidden>
+      <div class="columna">
+        <h1>¿Dónde empiezas?</h1>
+        <p id="aviso-region" class="explica">Elige la región de tu aventura. No podrás salir de ella hasta ganar su LIGA.</p>
+        <div id="lista-regiones" class="lista-regiones"></div>
+      </div>
+    </section>
+    <section id="historia" class="ventana v-historia" aria-label="Historia" hidden></section>
+    <section id="combate" class="ventana-combate" aria-label="Pelea" hidden></section>
+    <button type="button" class="boton" id="volver-pelea" title="Volver a la pelea (V)">Pelea · V</button>
+    <section id="equipo" class="editor ventana v-equipo" aria-label="Tu equipo" hidden></section>
+    <nav id="hud-equipo" class="hud-equipo" aria-label="Tu equipo" hidden></nav>
+    <div id="reto" class="reto" role="alertdialog" hidden></div>
+    <nav id="menu-mmo" class="menu-mmo" aria-label="Menú" hidden></nav>
+    <nav id="zona-mmo" class="menu-mmo zona-mmo" aria-label="Pokémon de la zona" hidden></nav>
+    <section id="panel-mmo" class="panel-mmo ventana" aria-label="Menú abierto" hidden></section>
+    <div id="solicitud" class="solicitud" role="alertdialog" hidden></div>
+  </main>
+  <script type="module" src="juego.js"></script>
+</body>
+</html>

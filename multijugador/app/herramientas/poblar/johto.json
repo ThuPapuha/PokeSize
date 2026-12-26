@@ -1,0 +1,541 @@
+{
+ "version": 1,
+ "nota": "Entrenadores de ruta automáticos para un proyecto de Johto (herramientas/poblar.mjs). Los niveles siguen a los Pokémon salvajes de cada ruta en Quetzal (las Rutas 26 a 28 y la Calle Victoria son de nivel alto); cámbialos para que sigan el orden de TU historia, y luego: node herramientas/poblar.mjs johto. Los que pones tú en el editor no se tocan. Lo que comparten todas las regiones (clases, textos, nombres) está en comun.json. Guía: EDITOR.md.",
+ "nombre": "Johto",
+ "proyecto": "johto",
+ "region": "johto",
+ "lugares": [
+  {
+   "lugar": "Ruta 29",
+   "niveles": [
+    2,
+    4
+   ],
+   "ambiente": "ruta",
+   "cuantos": 1
+  },
+  {
+   "lugar": "Ruta 46",
+   "niveles": [
+    3,
+    5
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 30",
+   "niveles": [
+    4,
+    6
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 31",
+   "niveles": [
+    5,
+    7
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Cueva Oscura",
+   "niveles": [
+    6,
+    9
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 36",
+   "niveles": [
+    6,
+    8
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruinas Alfa",
+   "mapas": [
+    "35.61"
+   ],
+   "niveles": [
+    6,
+    8
+   ],
+   "ambiente": "ruinas",
+   "cuantos": 2
+  },
+  {
+   "lugar": "Ruta 32",
+   "niveles": [
+    7,
+    9
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Cueva Unión",
+   "niveles": [
+    8,
+    11
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 33",
+   "niveles": [
+    9,
+    11
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Encinar",
+   "niveles": [
+    10,
+    12
+   ],
+   "ambiente": "bosque"
+  },
+  {
+   "lugar": "Ruta 34",
+   "niveles": [
+    12,
+    15
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 35",
+   "niveles": [
+    15,
+    18
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Parque Nacional",
+   "mapas": [
+    "34.121"
+   ],
+   "niveles": [
+    15,
+    18
+   ],
+   "ambiente": "bosque",
+   "cuantos": 4
+  },
+  {
+   "lugar": "Ruta 37",
+   "niveles": [
+    17,
+    19
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 38",
+   "niveles": [
+    20,
+    22
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 39",
+   "niveles": [
+    21,
+    23
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": [
+    "Ruta 40",
+    "Ruta 41"
+   ],
+   "niveles": [
+    22,
+    24
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 42",
+   "niveles": [
+    22,
+    25
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Monte Mortero",
+   "niveles": [
+    23,
+    26
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 43",
+   "niveles": [
+    23,
+    26
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 47",
+   "niveles": [
+    24,
+    27
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 48",
+   "niveles": [
+    25,
+    28
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Cueva Acantilado",
+   "niveles": [
+    25,
+    28
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 44",
+   "niveles": [
+    33,
+    36
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta Helada",
+   "niveles": [
+    34,
+    37
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 45",
+   "niveles": [
+    35,
+    38
+   ],
+   "ambiente": "monte"
+  },
+  {
+   "lugar": "Ruta 27",
+   "niveles": [
+    40,
+    44
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Cataratas Tohjo",
+   "niveles": [
+    41,
+    44
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 26",
+   "niveles": [
+    43,
+    47
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Calle Victoria",
+   "niveles": [
+    46,
+    50
+   ],
+   "ambiente": "final"
+  },
+  {
+   "lugar": "Ruta 28",
+   "niveles": [
+    52,
+    56
+   ],
+   "ambiente": "final"
+  }
+ ],
+ "notaLiga": "El proyecto jugable conserva las fichas de Quetzal Alpha 9 (entrenadorRom), los retratos y la ubicación de cada reto. Genera en otro archivo para probar otras poblaciones.",
+ "mo": {
+  "corte": 2,
+  "golpe": 1,
+  "fuerza": 3,
+  "surf": 4,
+  "cascada": 8
+ },
+ "gimnasios": [
+  {
+   "mapas": [
+    "35.103"
+   ],
+   "ciudad": "Malva",
+   "tipos": [
+    "Volador"
+   ],
+   "niveles": [
+    8,
+    11
+   ],
+   "lider": "LÍDER PEGASO",
+   "entrenador": 4115,
+   "medalla": "MEDALLA CÉFIRO"
+  },
+  {
+   "mapas": [
+    "34.1"
+   ],
+   "ciudad": "Azalea",
+   "tipos": [
+    "Bicho"
+   ],
+   "niveles": [
+    15,
+    16
+   ],
+   "lider": "LÍDER ANTÓN",
+   "entrenador": 4692,
+   "medalla": "MEDALLA COLMENA"
+  },
+  {
+   "mapas": [
+    "34.74"
+   ],
+   "ciudad": "Trigal",
+   "tipos": [
+    "Normal"
+   ],
+   "niveles": [
+    20,
+    21
+   ],
+   "lider": "LÍDER BLANCA",
+   "entrenador": 4700,
+   "medalla": "MEDALLA PLANICIE"
+  },
+  {
+   "mapas": [
+    "34.37"
+   ],
+   "ciudad": "Iris",
+   "tipos": [
+    "Fantasma"
+   ],
+   "niveles": [
+    23,
+    25
+   ],
+   "lider": "LÍDER MORTI",
+   "entrenador": 4704,
+   "medalla": "MEDALLA NIEBLA"
+  },
+  {
+   "mapas": [
+    "34.23"
+   ],
+   "ciudad": "Orquídea",
+   "tipos": [
+    "Lucha"
+   ],
+   "niveles": [
+    29,
+    31
+   ],
+   "lider": "LÍDER ANÍBAL",
+   "entrenador": 4606,
+   "medalla": "MEDALLA TORMENTA"
+  },
+  {
+   "mapas": [
+    "35.5"
+   ],
+   "ciudad": "Olivo",
+   "tipos": [
+    "Acero"
+   ],
+   "niveles": [
+    35,
+    36
+   ],
+   "lider": "LÍDER YASMINA",
+   "entrenador": 4747,
+   "medalla": "MEDALLA MINERAL"
+  },
+  {
+   "mapas": [
+    "34.101"
+   ],
+   "ciudad": "Caoba",
+   "tipos": [
+    "Hielo"
+   ],
+   "niveles": [
+    37,
+    38
+   ],
+   "lider": "LÍDER FREDO",
+   "entrenador": 4803,
+   "medalla": "MEDALLA GLACIAR"
+  },
+  {
+   "mapas": [
+    "34.8"
+   ],
+   "ciudad": "Endrino",
+   "tipos": [
+    "Dragón"
+   ],
+   "niveles": [
+    42,
+    45
+   ],
+   "lider": "LÍDER DÉBORA",
+   "entrenador": 4637,
+   "medalla": "MEDALLA DRAGÓN"
+  }
+ ],
+ "liga": {
+  "vestibulo": "34.96",
+  "salida": [
+   32,
+   5,
+   2
+  ],
+  "guardias": [
+   [
+    32,
+    3,
+    1
+   ]
+  ],
+  "ocultar": [
+   2
+  ],
+  "sprite": 27,
+  "salas": [
+   {
+    "mapa": "35.19",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO MENTO",
+    "entrenador": 4832
+   },
+   {
+    "mapa": "35.18",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO KOGA",
+    "entrenador": 4479
+   },
+   {
+    "mapa": "35.14",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO BRUNO",
+    "entrenador": 4475
+   },
+   {
+    "mapa": "35.17",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO KAREN",
+    "entrenador": 4477
+   },
+   {
+    "mapa": "35.15",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     16
+    ],
+    "campeon": true,
+    "nombre": "CAMPEÓN LANCE",
+    "entrenador": 4345
+   }
+  ],
+  "niveles": [
+   [
+    48,
+    50
+   ],
+   [
+    50,
+    52
+   ],
+   [
+    52,
+    54
+   ],
+   [
+    53,
+    55
+   ],
+   [
+    54,
+    56
+   ]
+  ],
+  "tipos": [
+   [
+    "Psíquico"
+   ],
+   [
+    "Veneno"
+   ],
+   [
+    "Lucha"
+   ],
+   [
+    "Siniestro"
+   ],
+   [
+    "Dragón"
+   ]
+  ]
+ }
+}

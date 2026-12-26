@@ -1,0 +1,141 @@
+/* Editor de entrenadores: ventanas azul marino como las del juego */
+:root {
+  --fondo: #0d1324;
+  --panel: #151d36;
+  --panel2: #1c2647;
+  --borde: #2e3b6b;
+  --texto: #e8ecf8;
+  --suave: #93a0c8;
+  --acento: #ffcb3d;
+  --ruta: #4fd1ff;
+  --lider: #ffcb3d;
+  --malo: #ff6b6b;
+  --ok: #6be38f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--fondo); color: var(--texto);
+  font: 14px/1.35 system-ui, "Segoe UI", sans-serif;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+h1 { font-size: 16px; margin: 0 8px 0 0; color: var(--acento); letter-spacing: .02em; }
+h2 { font-size: 13px; margin: 0 0 6px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+button, input, select, textarea {
+  font: inherit; color: var(--texto); background: var(--panel2);
+  border: 1px solid var(--borde); border-radius: 6px; padding: 4px 8px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--suave); }
+button.activo { background: #2b3a73; border-color: var(--acento); color: var(--acento); }
+button.primario { background: #2f6b3f; border-color: #48a663; }
+button.peligro { background: #6b2f35; border-color: #a6484f; }
+input:invalid, input.malo { border-color: var(--malo); background: #3a1d26; }
+textarea { width: 100%; resize: vertical; min-height: 52px; }
+code { background: var(--panel2); padding: 0 4px; border-radius: 4px; }
+.suave { color: var(--suave); }
+.chico { font-size: 12px; }
+.error { color: var(--malo); min-height: 1em; margin: 4px 0; }
+.relleno { flex: 1; }
+
+#cabeza {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: var(--panel); border-bottom: 2px solid var(--borde);
+}
+.campo-cabeza { display: flex; align-items: center; gap: 6px; }
+#estado.sucio { color: var(--acento); }
+
+#cuerpo { flex: 1; display: grid; grid-template-columns: minmax(170px, 250px) minmax(240px, 1fr) minmax(300px, 400px); min-height: 0; }
+@media (max-width: 1000px) { #cuerpo { grid-template-columns: 170px minmax(200px, 1fr) 300px; } #barra-mapa { gap: 6px; } }
+#izq, #der { background: var(--panel); overflow: auto; min-height: 0; }
+#izq { border-right: 2px solid var(--borde); display: flex; flex-direction: column; }
+#der { border-left: 2px solid var(--borde); padding: 10px; display: flex; flex-direction: column; gap: 14px; }
+
+.filtros { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-bottom: 1px solid var(--borde); }
+.lista-mapas { list-style: none; margin: 0; padding: 4px 0; overflow: auto; flex: 1; }
+.lista-mapas li { padding: 4px 10px; cursor: pointer; display: flex; gap: 6px; align-items: baseline; }
+.lista-mapas li:hover { background: var(--panel2); }
+.lista-mapas li.actual { background: #2b3a73; }
+.lista-mapas li.titulo { cursor: default; color: var(--acento); font-weight: 600; background: none; padding-top: 10px; }
+.lista-mapas .id { color: var(--suave); font-size: 11px; margin-left: auto; }
+.cuenta { font-size: 11px; border-radius: 8px; padding: 0 6px; background: #20446b; color: var(--ruta); }
+.cuenta.lider { background: #5a4818; color: var(--lider); }
+
+#centro { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#barra-mapa {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 10px;
+  background: var(--panel); border-bottom: 1px solid var(--borde);
+}
+.grupo { display: inline-flex; align-items: center; gap: 6px; }
+#lienzo-caja { flex: 1; overflow: auto; background: #070a14; min-height: 0; }
+#lienzo { display: block; image-rendering: pixelated; cursor: crosshair; }
+#lienzo.poniendo { cursor: copy; }
+#pista { padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--borde); min-height: 30px; }
+
+.lista-ents { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lista-ents li {
+  display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px;
+  background: var(--panel2); border: 1px solid transparent; cursor: pointer;
+}
+.lista-ents li.sel { border-color: var(--acento); }
+.lista-ents .marca { width: 10px; height: 10px; border-radius: 2px; background: var(--ruta); flex: none; }
+.lista-ents .marca.lider { background: var(--lider); }
+.lista-ents .marca.incompleto { background: var(--malo); }
+.lista-ents .resumen { font-size: 12px; color: var(--suave); margin-left: auto; text-align: right; }
+
+#ficha { display: flex; flex-direction: column; gap: 8px; }
+.fila { display: grid; grid-template-columns: 112px 1fr; gap: 8px; align-items: center; }
+.fila > span:first-child { color: var(--suave); font-size: 12px; }
+.fila.arriba { align-items: start; }
+.botones { display: flex; gap: 6px; flex-wrap: wrap; }
+.dirs button { width: 34px; padding: 4px 0; }
+.sprite-boton { display: inline-flex; align-items: center; gap: 8px; }
+.sprite-boton canvas, .rejilla-sprites canvas { image-rendering: pixelated; background: #2a3560; border-radius: 4px; }
+.equipo { display: flex; flex-direction: column; gap: 6px; }
+.pk {
+  display: grid; grid-template-columns: 32px 1fr 56px 26px; gap: 4px 6px; align-items: center;
+  padding: 6px; border-radius: 6px; background: var(--panel2);
+}
+.pk canvas { image-rendering: pixelated; }
+.pk .movs { grid-column: 2 / 5; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.pk .movs input { font-size: 12px; padding: 3px 6px; }
+.pk input[type=number] { width: 56px; }
+.ayuda { font-size: 12px; color: var(--suave); background: var(--panel2); padding: 8px 10px; border-radius: 6px; }
+.ayuda ol { margin: 4px 0 0; padding-left: 18px; }
+
+.avisos { list-style: none; margin: 0; padding: 0; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.avisos li { padding: 4px 6px; border-left: 3px solid var(--acento); background: var(--panel2); }
+.avisos li.ok { border-left-color: var(--ok); color: var(--ok); }
+
+dialog { background: var(--panel); color: var(--texto); border: 2px solid var(--borde); border-radius: 10px; padding: 0; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.dlg { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 340px; }
+.dlg label { display: flex; flex-direction: column; gap: 4px; }
+.dlg menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
+.rejilla-sprites {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px;
+  max-height: 60vh; overflow: auto; width: min(720px, 80vw);
+}
+.rejilla-sprites button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; font-size: 11px; }
+.rejilla-sprites button.sel { border-color: var(--acento); }
+
+/* Pintar la Isla Coliseo (/isla) */
+a.enlace { color: var(--ruta); text-decoration: none; font-size: 13px; }
+a.enlace:hover { text-decoration: underline; }
+#estado.ok { color: var(--ok); }
+#estado.error { color: var(--malo); margin: 0; }
+button:disabled { opacity: .45; cursor: default; }
+body.pintar #cuerpo { grid-template-columns: minmax(250px, 300px) minmax(260px, 1fr) minmax(260px, 330px); }
+.sin-margen { margin: 0; }
+.elegida { display: flex; align-items: center; gap: 10px; }
+.elegida canvas { width: 48px; height: 48px; image-rendering: pixelated; border: 2px solid var(--acento); border-radius: 4px; flex: none; }
+.recientes { display: flex; flex-wrap: wrap; gap: 4px; min-height: 36px; }
+.recientes button { padding: 2px; line-height: 0; }
+.recientes canvas { width: 28px; height: 28px; image-rendering: pixelated; }
+.paleta-caja { flex: 1; overflow: auto; padding: 8px 10px; min-height: 0; }
+#paleta { display: block; image-rendering: pixelated; cursor: pointer; background: #070a14; }
+.grupo.ancho { display: flex; }
+.grupo.ancho input { flex: 1; min-width: 0; }
+.salida { font-size: 11px; white-space: pre-wrap; word-break: break-word; background: var(--panel2); padding: 6px 8px; border-radius: 6px; margin: 0; max-height: 220px; overflow: auto; }

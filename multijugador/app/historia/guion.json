@@ -1,0 +1,2254 @@
+{
+ "version": 1,
+ "nota": "Historia de Mayab para Quetzal Online. Los nombres entre corchetes son placeholders: cámbialos aquí (o en historia/mayab.json).",
+ "fin": {
+  "titulo": "Has completado la historia de Mayab",
+  "objetivo": "Explora Mayab, completa la Pokédex y reta a tus amigos."
+ },
+ "transporte": {
+  "colectivo": {
+   "saludo": "CHOFER: ¡Súbale, súbale! ¿A dónde le llevo?",
+   "nada": "CHOFER: Ahorita no hay corridas para ti. Conoce más ciudades y vuelve.",
+   "antes": "CHOFER: Los colectivos empiezan a correr cuando tengas tu primera medalla."
+  },
+  "lancha": {
+   "saludo": "LANCHERO: ¿A dónde vamos? El mar está tranquilo.",
+   "nada": "LANCHERO: Hoy no zarpamos.",
+   "antes": "LANCHERO: Solo llevo a quien terminó su viaje por Mayab. Vuelve después."
+  },
+  "cenote": {
+   "saludo": "LANCHERO: El cenote de Chicxulub es profundo. ¿A qué orilla vas?",
+   "nada": "LANCHERO: Ya estás aquí.",
+   "antes": "LANCHERO: ..."
+  },
+  "camino": {
+   "saludo": "GUÍA AH KIN: Conozco los pasadizos del Camino de la Luz. ¿A dónde te llevo?",
+   "nada": "GUÍA AH KIN: Ya estás aquí.",
+   "antes": "GUÍA AH KIN: Solo guío a quien trae las ocho medallas."
+  }
+ },
+ "actores": {
+  "familia": {
+   "nombre": "[FAMILIA]",
+   "charla": [
+    "[FAMILIA]: ¿Ya comiste? Llévate unos salbutes para el camino. ¡Y abrígate, que en la noche refresca!"
+   ]
+  },
+  "profesor": {
+   "nombre": "[PROFESOR/A]",
+   "charla": [
+    "[PROFESOR/A]: La Pokédex se llena caminando, {JUGADOR}. Cada sacbé tiene Pokémon distintos."
+   ]
+  },
+  "rival-periferico": {
+   "nombre": "[RIVAL]",
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "charla": [
+    "[RIVAL]: Estoy entrenando. No me distraigas."
+   ]
+  },
+  "recluta-chenku": {
+   "nombre": "Voluntario de la Fundación",
+   "ver": [
+    [
+     0,
+     1
+    ]
+   ],
+   "fin": "c1-guarderia",
+   "charla": [
+    "VOLUNTARIO: Circule, circule. Asuntos de la Fundación."
+   ]
+  },
+  "lider1": {
+   "nombre": "[LÍDER_1]",
+   "charla": [
+    "[LÍDER_1]: Un buen entrenador cuida su equipo como un vivero: con paciencia y agua a tiempo."
+   ]
+  },
+  "mecenas-centro": {
+   "nombre": "[MECENAS]",
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "charla": [
+    "[MECENAS]: Mayab merece un futuro brillante. La Fundación se encarga."
+   ]
+  },
+  "rival-centro": {
+   "nombre": "[RIVAL]",
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "charla": [
+    "[RIVAL]: Un día [MECENAS] me va a escoger a mí. Ya verás."
+   ]
+  },
+  "lider2": {
+   "nombre": "[LÍDER_2]",
+   "charla": [
+    "[LÍDER_2]: La moda pasa, el estilo se queda. Y el tuyo, cariño, va mejorando."
+   ]
+  },
+  "recluta-casona": {
+   "nombre": "Guardia de Xtabay",
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "fin": "c2-subasta",
+   "charla": [
+    "GUARDIA: Fiesta privada. Fuera."
+   ]
+  },
+  "campeon-casona": {
+   "nombre": "¿?",
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "fin": "c2-sombrero",
+   "charla": [
+    "¿?: Shh. Aquí no me viste."
+   ]
+  },
+  "lider3-mercado": {
+   "nombre": "[LÍDER_3]",
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "charla": [
+    "[LÍDER_3]: ¡El mercado de Esperanza no se vende, carnal!"
+   ]
+  },
+  "recluta-mercado": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "fin": "c3-defensa",
+   "charla": [
+    "RECLUTA: ¡Firmen ya!"
+   ]
+  },
+  "admin1-mercado": {
+   "nombre": "[ADMIN_1]",
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "fin": "c3-admin",
+   "charla": [
+    "[ADMIN_1]: No pierdo el tiempo con niños."
+   ]
+  },
+  "lider3": {
+   "nombre": "[LÍDER_3]",
+   "charla": [
+    "[LÍDER_3]: ¡Entrena duro y come bien! Un buen panucho hace campeones."
+   ]
+  },
+  "guardia-liga": {
+   "nombre": "Guardia de la Liga",
+   "ver": [
+    [
+     0,
+     10
+    ]
+   ],
+   "charla": [
+    "GUARDIA DE LA LIGA: Solo pasan quienes tienen las ocho medallas de Mayab."
+   ]
+  },
+  "estibador": {
+   "nombre": "Estibador",
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "fin": "c4-pacas",
+   "charla": [
+    "ESTIBADOR: Puras pacas de henequén. Nada que ver."
+   ]
+  },
+  "lider4-muelle": {
+   "nombre": "[LÍDER_4]",
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "charla": [
+    "[LÍDER_4]: La guardia costera tiene ojos en todo el puerto."
+   ]
+  },
+  "admin2-ceiba": {
+   "nombre": "[ADMIN_2]",
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "fin": "c4-ceiba",
+   "charla": [
+    "[ADMIN_2]: ¡Fuera de mi cubierta!"
+   ]
+  },
+  "lider4": {
+   "nombre": "[LÍDER_4]",
+   "charla": [
+    "[LÍDER_4]: El mar de Progreso es bravo, pero generoso con quien lo respeta."
+   ]
+  },
+  "lider1-hacienda": {
+   "nombre": "[LÍDER_1]",
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "charla": [
+    "[LÍDER_1]: Esta hacienda era de mis abuelos. Vamos a recuperarla."
+   ]
+  },
+  "rival-hacienda": {
+   "nombre": "[RIVAL]",
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "charla": [
+    "[RIVAL]: ...No me hables."
+   ]
+  },
+  "admin1-hacienda": {
+   "nombre": "[ADMIN_1]",
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "fin": "c5-admin",
+   "charla": [
+    "[ADMIN_1]: Mis pacas, mis reglas."
+   ]
+  },
+  "planos": {
+   "nombre": "Planos",
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "fin": "c5-planos",
+   "charla": [
+    "Hay papeles regados sobre el escritorio."
+   ]
+  },
+  "furtivo": {
+   "nombre": "Cazador furtivo",
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "fin": "c6-furtivo",
+   "charla": [
+    "CAZADOR FURTIVO: Shh, vas a espantar a los flamencos."
+   ]
+  },
+  "admin3": {
+   "nombre": "[ADMIN_3]",
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "fin": "c6-admin",
+   "charla": [
+    "[ADMIN_3]: El agua guarda secretos."
+   ]
+  },
+  "lider5": {
+   "nombre": "[LÍDER_5]",
+   "charla": [
+    "[LÍDER_5]: Desde el aire, Mayab parece un tablero de cenotes. Es hermoso."
+   ]
+  },
+  "lider6": {
+   "nombre": "[LÍDER_6]",
+   "charla": [
+    "[LÍDER_6]: Aquí [LÍDER_6], cambio. ¿Me copias? Ja, ja, costumbre de radioaficionado."
+   ]
+  },
+  "recluta-central": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "fin": "c7-central",
+   "charla": [
+    "RECLUTA: ¡No toques los cables!"
+   ]
+  },
+  "generador": {
+   "nombre": "Generador",
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "fin": "c7-generador",
+   "charla": [
+    "El generador zumba con fuerza."
+   ]
+  },
+  "profesor-chichen": {
+   "nombre": "[PROFESOR/A]",
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "charla": [
+    "[PROFESOR/A]: ¡Qué equinoccio! Nunca lo olvidaré."
+   ]
+  },
+  "jefe-chichen": {
+   "nombre": "[MECENAS]",
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "fin": "c8-jefe",
+   "charla": [
+    "[MECENAS]: Qué bonita vista, ¿no crees?"
+   ]
+  },
+  "campeon-chichen": {
+   "nombre": "¿?",
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "charla": [
+    "¿?: La sombra de la serpiente baja una vez al año. Hoy no viene sola."
+   ]
+  },
+  "rayquaza-cielo": {
+   "nombre": "Rayquaza",
+   "ver": [
+    [
+     15,
+     99
+    ]
+   ],
+   "charla": [
+    "Rayquaza duerme en la cima de El Castillo."
+   ]
+  },
+  "truckitero": {
+   "nombre": "Truckitero",
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "charla": [
+    "TRUCKITERO: ¡Bix a beel! Los cenotes de Cuzamá te esperan."
+   ]
+  },
+  "recluta-anillo-1": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "fin": "c9-anillo-1",
+   "charla": [
+    "RECLUTA: ¡Este punto es nuestro!"
+   ]
+  },
+  "recluta-anillo-2": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "fin": "c9-anillo-2",
+   "charla": [
+    "RECLUTA: ¡Fuera del Anillo!"
+   ]
+  },
+  "admin4": {
+   "nombre": "[ADMIN_4]",
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "fin": "c9-admin",
+   "charla": [
+    "[ADMIN_4]: Recalculando..."
+   ]
+  },
+  "lider7": {
+   "nombre": "[LÍDER_7]",
+   "charla": [
+    "[LÍDER_7]: Las piedras del Puuc cuentan historias a quien sabe leerlas."
+   ]
+  },
+  "recluta-crater": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     10,
+     10
+    ]
+   ],
+   "fin": "c10-crater",
+   "charla": [
+    "RECLUTA: ¡Las perforadoras no paran!"
+   ]
+  },
+  "campeon-crater": {
+   "nombre": "[CAMPEÓN]",
+   "ver": [
+    [
+     10,
+     10
+    ]
+   ],
+   "charla": [
+    "[CAMPEÓN]: El cráter late, {JUGADOR}. ¿Lo sientes?"
+   ]
+  },
+  "lider8": {
+   "nombre": "[LÍDER_8]",
+   "charla": [
+    "[LÍDER_8]: Los dragones de Chicxulub nacieron del fuego del cielo."
+   ]
+  },
+  "rival-liga": {
+   "nombre": "[RIVAL]",
+   "ver": [
+    [
+     11,
+     11
+    ]
+   ],
+   "charla": [
+    "[RIVAL]: Ve. El Alto Mando te espera."
+   ]
+  },
+  "am1": {
+   "nombre": "[ALTO_MANDO_1]",
+   "charla": [
+    "[ALTO_MANDO_1]: Los aluxes cuidan la selva. Yo cuido esta sala."
+   ]
+  },
+  "am2": {
+   "nombre": "[ALTO_MANDO_2]",
+   "charla": [
+    "[ALTO_MANDO_2]: En Hanal Pixán ponemos un plato más en la mesa. Para los que vuelven."
+   ]
+  },
+  "am3": {
+   "nombre": "[ALTO_MANDO_3]",
+   "charla": [
+    "[ALTO_MANDO_3]: El sol no pide permiso para salir."
+   ]
+  },
+  "am4": {
+   "nombre": "[ALTO_MANDO_4]",
+   "lleva": {
+    "punto": "templo",
+    "desde": 12
+   },
+   "charla": [
+    "[ALTO_MANDO_4]: Los astros te abren paso. Adelante, al Templo de las Siete Muñecas."
+   ]
+  },
+  "campeon-templo": {
+   "nombre": "[CAMPEÓN]",
+   "ver": [
+    [
+     12,
+     12
+    ],
+    [
+     14,
+     99
+    ]
+   ],
+   "charla": [
+    "[CAMPEÓN]: Cuando quieras otra revancha, aquí estaré. El sol sale todos los días."
+   ]
+  },
+  "profesor-salon": {
+   "nombre": "[PROFESOR/A]",
+   "ver": [
+    [
+     14,
+     99
+    ]
+   ],
+   "charla": [
+    "[PROFESOR/A]: Tu nombre ya está en la piedra del templo. ¡Felicidades, {JUGADOR}!"
+   ]
+  },
+  "campeon-chicxulub": {
+   "nombre": "[CAMPEÓN]",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "charla": [
+    "[CAMPEÓN]: Los líderes cuidan los nodos. ¡Tú puedes, {JUGADOR}!"
+   ]
+  },
+  "campeon-corazon": {
+   "nombre": "[CAMPEÓN]",
+   "ver": [
+    [
+     13,
+     13
+    ]
+   ],
+   "charla": [
+    "[CAMPEÓN]: Adelante. Te cubro la espalda."
+   ]
+  },
+  "rival-corazon": {
+   "nombre": "[RIVAL]",
+   "ver": [
+    [
+     13,
+     13
+    ]
+   ],
+   "charla": [
+    "[RIVAL]: Como en los viejos tiempos, {JUGADOR}. Tú y yo."
+   ]
+  },
+  "admins-nucleo": {
+   "nombre": "Admins de Xtabay",
+   "ver": [
+    [
+     13,
+     13
+    ]
+   ],
+   "fin": "c13-admins",
+   "charla": [
+    "[ADMIN_3]: ¡No pasarás!"
+   ]
+  },
+  "jefe-final": {
+   "nombre": "[JEFE_XTABAY]",
+   "ver": [
+    [
+     13,
+     13
+    ]
+   ],
+   "fin": "c13-jefe",
+   "charla": [
+    "[JEFE_XTABAY]: ..."
+   ]
+  },
+  "rayquaza-corazon": {
+   "nombre": "Rayquaza",
+   "ver": [
+    [
+     13,
+     13
+    ]
+   ],
+   "charla": [
+    "Rayquaza ruge, atrapado en la luz roja del Resonador."
+   ]
+  },
+  "sombra-xibalba": {
+   "nombre": "Sombra",
+   "ver": [
+    [
+     15,
+     99
+    ]
+   ],
+   "charla": [
+    "Algo se mueve bajo el agua negra..."
+   ]
+  },
+  "nodo-1": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-1",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-2": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-2",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-3": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-3",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-4": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-4",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-5": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-5",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-6": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-6",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-7": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-7",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  },
+  "nodo-8": {
+   "nombre": "Recluta de Xtabay",
+   "ver": [
+    [
+     12,
+     12
+    ]
+   ],
+   "fin": "c12-nodo-8",
+   "charla": [
+    "RECLUTA: ¡El Resonador canta!"
+   ]
+  }
+ },
+ "equipos": {
+  "recluta-chenku": {
+   "nombre": "Voluntario de la Fundación",
+   "equipo": [
+    {
+     "especie": "Poochyena",
+     "nivel": 6
+    },
+    {
+     "especie": "Zubat",
+     "nivel": 7
+    }
+   ]
+  },
+  "recluta-casona": {
+   "nombre": "Guardia de Xtabay",
+   "equipo": [
+    {
+     "especie": "Purrloin",
+     "nivel": 15
+    },
+    {
+     "especie": "Koffing",
+     "nivel": 16
+    }
+   ]
+  },
+  "recluta-mercado": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Nickit",
+     "nivel": 20
+    },
+    {
+     "especie": "Ekans",
+     "nivel": 21
+    },
+    {
+     "especie": "Grimer",
+     "nivel": 21
+    }
+   ]
+  },
+  "estibador": {
+   "nombre": "Estibador",
+   "equipo": [
+    {
+     "especie": "Krabby",
+     "nivel": 27
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 28
+    }
+   ]
+  },
+  "capataz-hacienda": {
+   "nombre": "Capataz de Xtabay",
+   "equipo": [
+    {
+     "especie": "Mightyena",
+     "nivel": 31
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 32
+    }
+   ]
+  },
+  "furtivo": {
+   "nombre": "Cazador furtivo",
+   "equipo": [
+    {
+     "especie": "Murkrow",
+     "nivel": 33
+    },
+    {
+     "especie": "Seviper",
+     "nivel": 34
+    }
+   ]
+  },
+  "recluta-central": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Magnemite",
+     "nivel": 38
+    },
+    {
+     "especie": "Koffing",
+     "nivel": 39
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 40
+    }
+   ]
+  },
+  "recluta-anillo-1": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Golbat",
+     "nivel": 44
+    },
+    {
+     "especie": "Seviper",
+     "nivel": 45
+    }
+   ]
+  },
+  "recluta-anillo-2": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Weezing",
+     "nivel": 45
+    },
+    {
+     "especie": "Liepard",
+     "nivel": 46
+    }
+   ]
+  },
+  "recluta-crater": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Crobat",
+     "nivel": 50
+    },
+    {
+     "especie": "Muk",
+     "nivel": 51
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 51
+    }
+   ]
+  },
+  "nodo-1": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Crobat",
+     "nivel": 58
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 59
+    },
+    {
+     "especie": "Honchkrow",
+     "nivel": 60
+    }
+   ]
+  },
+  "nodo-2": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Muk",
+     "nivel": 58
+    },
+    {
+     "especie": "Liepard",
+     "nivel": 59
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 60
+    }
+   ]
+  },
+  "nodo-3": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Seviper",
+     "nivel": 58
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 59
+    },
+    {
+     "especie": "Skuntank",
+     "nivel": 60
+    }
+   ]
+  },
+  "nodo-4": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Sharpedo",
+     "nivel": 59
+    },
+    {
+     "especie": "Crawdaunt",
+     "nivel": 60
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 61
+    }
+   ]
+  },
+  "nodo-5": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Honchkrow",
+     "nivel": 59
+    },
+    {
+     "especie": "Arbok",
+     "nivel": 60
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 61
+    }
+   ]
+  },
+  "nodo-6": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Magnezone",
+     "nivel": 59
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 60
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 61
+    }
+   ]
+  },
+  "nodo-7": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Cacturne",
+     "nivel": 60
+    },
+    {
+     "especie": "Seviper",
+     "nivel": 61
+    },
+    {
+     "especie": "Muk",
+     "nivel": 62
+    }
+   ]
+  },
+  "nodo-8": {
+   "nombre": "Recluta de Xtabay",
+   "equipo": [
+    {
+     "especie": "Salazzle",
+     "nivel": 60
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 61
+    },
+    {
+     "especie": "Zoroark",
+     "nivel": 62
+    }
+   ]
+  }
+ },
+ "capitulos": [
+  {
+   "n": 0,
+   "titulo": "La Ciudad Blanca",
+   "pasos": [
+    {
+     "id": "c0-despertar",
+     "actor": "familia",
+     "objetivo": "Habla con [FAMILIA].",
+     "texto": [
+      "[FAMILIA]: ¡Ya despertaste, {JUGADOR}! Ven, que se enfrían los panuchos.",
+      "[FAMILIA]: ¿Viste las noticias? La Fundación Sac-Nicté le donó al Gran Museo un pedazo del meteorito de Chicxulub.",
+      "[FAMILIA]: El que acabó con los dinosaurios, ¿te imaginas? Dicen que brilla cuando se le acerca un Pokémon dragón.",
+      "[FAMILIA]: Y [PROFESOR/A] te mandó llamar al museo. Dice que hoy es un día especial para ti... ¡Ándale, ve!"
+     ],
+     "escena": "despertar"
+    },
+    {
+     "id": "c0-inicial",
+     "actor": "profesor",
+     "objetivo": "Ve al Gran Museo del Mundo Maya (en Las Américas) y habla con [PROFESOR/A].",
+     "elegir": "inicial",
+     "texto": [
+      "[PROFESOR/A]: ¡{JUGADOR}! Llegas justo a tiempo. Mira esa vitrina: el fragmento del meteorito.",
+      "[PROFESOR/A]: Sesenta y seis millones de años esperando... y emite una energía que solo he visto en la Megaevolución.",
+      "[PROFESOR/A]: Pero no te llamé por eso. Mayab necesita a alguien que recorra sus sacbés y conozca a sus Pokémon.",
+      "[PROFESOR/A]: Estos tres crecieron entre los muros del museo. Elige al que será tu compañero de viaje."
+     ],
+     "gana": [
+      "[PROFESOR/A]: ¡Excelente elección! Cuídalo y él te cuidará a ti.",
+      "[PROFESOR/A]: Por cierto, [RIVAL] salió hace rato hacia el Periférico, al norte de Chenkú. Ve a presumirle."
+     ]
+    },
+    {
+     "id": "c0-rival",
+     "actor": "rival-periferico",
+     "objetivo": "Alcanza a [RIVAL] en el Periférico (al norte de Chenkú).",
+     "pelea": "rival-1",
+     "texto": [
+      "[RIVAL]: ¡{JUGADOR}! Sabía que [PROFESOR/A] te iba a dar uno a ti también.",
+      "[RIVAL]: Yo escogí el que le gana al tuyo, obvio. Voy a ser el entrenador más fuerte de Mayab.",
+      "[RIVAL]: ¿Qué, me tienes miedo? ¡Vamos a ver de qué estás hecho!"
+     ],
+     "gana": [
+      "[RIVAL]: ¡¿Perdí?! ...Fue pura suerte. La próxima no te la dejo tan fácil.",
+      "[RIVAL]: Ve a contarle a [PROFESOR/A]. Yo me quedo a entrenar en la hierba alta."
+     ],
+     "pierde": [
+      "[RIVAL]: ¡Ja! Te lo dije. Piensa tu estrategia y vuelve cuando quieras la revancha."
+     ]
+    },
+    {
+     "id": "c0-pokedex",
+     "actor": "profesor",
+     "objetivo": "Regresa al Gran Museo con [PROFESOR/A].",
+     "texto": [
+      "[PROFESOR/A]: ¿Le ganaste a [RIVAL]? ¡Bomba! Entonces estás listo para esto: la Pokédex de Mayab.",
+      "{JUGADOR} recibió la POKéDEX.",
+      "[PROFESOR/A]: Registra cada Pokémon que veas. Y si lo atrapas, mejor: la hierba alta de los caminos está llena de ellos.",
+      "[PROFESOR/A]: Ya es tarde. Ve a cenar con [FAMILIA]; mañana empieza tu viaje."
+     ]
+    },
+    {
+     "id": "c0-noche",
+     "actor": "familia",
+     "objetivo": "Vuelve a casa a cenar con [FAMILIA].",
+     "texto": [
+      "[FAMILIA]: ¿Ese es tu primer Pokémon? ¡Qué bonito! Siéntense los dos, hay relleno negro.",
+      "[FAMILIA]: ...¿Oíste eso? Sirenas. Vienen del museo.",
+      "[FAMILIA]: ¡{JUGADOR}, espera! Ten mucho cuidado, ¿sí? Ve a ver si [PROFESOR/A] está bien."
+     ]
+    },
+    {
+     "id": "c0-robo",
+     "actor": "profesor",
+     "objetivo": "¡Algo pasó en el Gran Museo! Corre a ver a [PROFESOR/A].",
+     "texto": [
+      "[PROFESOR/A]: ¡{JUGADOR}! Se lo llevaron... el fragmento del meteorito. Rompieron la vitrina y no sonó ninguna alarma.",
+      "[PROFESOR/A]: Solo dejaron esto en el suelo: una flor blanca. Xtabentún. Huele dulce... demasiado dulce.",
+      "[PROFESOR/A]: En la leyenda, la Xtabay deja esa flor al pie de la ceiba antes de perder a alguien.",
+      "[PROFESOR/A]: Vieron una camioneta de la Fundación rumbo a Chenkú. No tiene sentido... ¿o sí?",
+      "[PROFESOR/A]: No hagas nada peligroso. Pero si pasas por Chenkú, abre bien los ojos."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titulo": "Raíces de henequén",
+   "pasos": [
+    {
+     "id": "c1-guarderia",
+     "actor": "recluta-chenku",
+     "coop": true,
+     "objetivo": "Investiga en Chenkú (al norte de Las Américas).",
+     "pelea": "recluta-chenku",
+     "texto": [
+      "VOLUNTARIO: ¡Buenas! Somos de la Fundación Sac-Nicté. Estamos... rescatando Pokémon de la guardería. Por su bien.",
+      "VOLUNTARIO: ¿Que por qué van en jaulas? Este... ¡para que no se escapen! Mejor sigue tu camino.",
+      "VOLUNTARIO: ...¿No te vas? Entonces te quito las ganas de preguntar."
+     ],
+     "gana": [
+      "VOLUNTARIO: ¡Ay, ay! Está bien, los suelto... No sabes con quién te metes.",
+      "VOLUNTARIO: La flor blanca florece en todas partes. Xtabay no olvida."
+     ],
+     "pierde": [
+      "VOLUNTARIO: Ve a llorarle a tu casa. Los Pokémon se van con nosotros."
+     ]
+    },
+    {
+     "id": "c1-lider",
+     "actor": "lider1",
+     "objetivo": "Desafía a [LÍDER_1] en el Gimnasio de Chenkú.",
+     "pelea": "gym-1",
+     "medalla": 1,
+     "texto": [
+      "[LÍDER_1]: Así que tú liberaste a los Pokémon de la guardería. Gracias, de verdad.",
+      "[LÍDER_1]: Mis viveros conocen cada hacienda henequenera de Mayab. Y últimamente la Fundación compra muchas... demasiadas.",
+      "[LÍDER_1]: Pero primero lo primero. ¡Un gimnasio es un gimnasio! Muéstrame qué tan hondas son tus raíces."
+     ],
+     "gana": [
+      "[LÍDER_1]: Tus raíces son fuertes. Toma la Medalla Henequén: te la ganaste.",
+      "{JUGADOR} recibió la MEDALLA HENEQUÉN.",
+      "[LÍDER_1]: Ve al Centro, a la Plaza Grande (al oeste de Chenkú). La Fundación da una fiesta y quiero saber quién la paga."
+     ],
+     "pierde": [
+      "[LÍDER_1]: Hasta el henequén tarda siete años en dar fruto. Entrena y vuelve."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "Noche de gala en Montejo",
+   "pasos": [
+    {
+     "id": "c2-mecenas",
+     "actor": "mecenas-centro",
+     "objetivo": "Ve a la Plaza Grande, en el Centro (al oeste de Chenkú).",
+     "texto": [
+      "[MECENAS]: ¡Ah, tú debes ser el joven entrenador del que todos hablan! Un honor.",
+      "[MECENAS]: Soy [MECENAS], de la Fundación Sac-Nicté. Restauramos haciendas, cuidamos cenotes... protegemos Mayab.",
+      "[MECENAS]: Qué terrible lo del museo, ¿verdad? Mi gente ya busca el fragmento. No descansaremos.",
+      "[MECENAS]: Esta noche hay gala en la casona del Paseo de Montejo. Toda la gente importante. Tú... no estás invitado. Ja, ja."
+     ]
+    },
+    {
+     "id": "c2-rival",
+     "actor": "rival-centro",
+     "objetivo": "Alguien te espera cerca de la Catedral.",
+     "pelea": "rival-2",
+     "texto": [
+      "[RIVAL]: ¿Viste a [MECENAS]? Así quiero ser yo: que todos me aplaudan.",
+      "[RIVAL]: Dicen que la Fundación les regala piedras activadoras a los entrenadores que valen la pena. ¡Megaevolución!",
+      "[RIVAL]: Y para valer la pena, primero te tengo que ganar. ¡Aquí, frente a la Catedral!"
+     ],
+     "gana": [
+      "[RIVAL]: Otra vez... ¿Cómo le haces? No importa. Un día voy a tener poder de verdad."
+     ],
+     "pierde": [
+      "[RIVAL]: ¿Ves? Estoy listo para la Fundación. Tú sigue jugando a los gimnasios."
+     ]
+    },
+    {
+     "id": "c2-plan",
+     "actor": "lider2",
+     "objetivo": "Ve al Gimnasio de Montejo (La Casona), al oeste del Centro.",
+     "texto": [
+      "[LÍDER_2]: Querido, esa cara de sospecha no combina con nada. Te lo digo yo, que diseñé los trajes de toda la gala.",
+      "[LÍDER_2]: [LÍDER_1] me llamó. Yo también he visto cosas raras: cajas que entran de noche a la casona de la Fundación.",
+      "[LÍDER_2]: Te consigo un traje y entras por la cocina. Busca el sótano. Luego vienes por tu medalla, ¿trato?"
+     ]
+    },
+    {
+     "id": "c2-subasta",
+     "actor": "recluta-casona",
+     "objetivo": "Cuélate en la Casona de la Fundación (en Montejo) y busca el sótano.",
+     "pelea": "recluta-casona",
+     "texto": [
+      "GUARDIA DE XTABAY: ...Lote 47: un Eevee de Esperanza, sano, sin chip. Empezamos en cien mil...",
+      "GUARDIA DE XTABAY: ¡Eh! ¡Tú no eres de los compradores! ¿Quién te dejó bajar?",
+      "GUARDIA DE XTABAY: Nadie ve la subasta y sale caminando. ¡Por Xtabay!"
+     ],
+     "gana": [
+      "GUARDIA DE XTABAY: ¡Alerta! ¡Hay alguien en el sótano! ¡Cierren las puertas!"
+     ],
+     "pierde": [
+      "GUARDIA DE XTABAY: Lárgate antes de que llame a los demás."
+     ]
+    },
+    {
+     "id": "c2-sombrero",
+     "actor": "campeon-casona",
+     "objetivo": "¡Escapa de la casona! Alguien te hace señas.",
+     "texto": [
+      "¿?: Psst. Por aquí. Detrás de las cortinas hay una salida de servicio.",
+      "¿?: ¿Quién soy? Un turista con sombrero de jipi, nada más. Pero vi lo mismo que tú: Pokémon vendidos como cosas.",
+      "¿?: Esa gente se hace llamar Xtabay. La Fundación es su máscara. No lo digas todavía: nadie te creería.",
+      "¿?: Ve por tu medalla. Vas a necesitar las ocho para que te escuchen. Nos vemos en el camino, {JUGADOR}."
+     ]
+    },
+    {
+     "id": "c2-lider",
+     "actor": "lider2",
+     "objetivo": "Desafía a [LÍDER_2] en el Gimnasio de Montejo.",
+     "pelea": "gym-2",
+     "medalla": 2,
+     "texto": [
+      "[LÍDER_2]: ¡Saliste entero! Y con historias, se te nota. Shh, después me cuentas.",
+      "[LÍDER_2]: Ahora sí: en mi pasarela el estilo también pega. ¡Que empiece el desfile!"
+     ],
+     "gana": [
+      "[LÍDER_2]: Divino. Simplemente divino. La Medalla Calesa es tuya.",
+      "{JUGADOR} recibió la MEDALLA CALESA.",
+      "[LÍDER_2]: Dicen que la Fundación quiere comprar el mercado de Esperanza. Ve por el monte de Kanasín, al norte de aquí."
+     ],
+     "pierde": [
+      "[LÍDER_2]: Te falta brillo, cariño. Vuelve cuando tu equipo combine."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "El barrio no se vende",
+   "pasos": [
+    {
+     "id": "c3-mercado",
+     "actor": "lider3-mercado",
+     "objetivo": "Cruza Kanasín hasta Esperanza y busca el mercado.",
+     "texto": [
+      "[LÍDER_3]: ¡Bienvenido a Esperanza, el barrio más bravo de Mérida! Aquí nadie se raja.",
+      "[LÍDER_3]: La Fundación quiere comprar el mercado para \"modernizarlo\". Mentira: debajo hay un cenote viejo.",
+      "[LÍDER_3]: Hoy mandaron a sus matones a sacar a los locatarios. Pues aquí estamos. ¿Nos echas la mano?"
+     ]
+    },
+    {
+     "id": "c3-defensa",
+     "actor": "recluta-mercado",
+     "coop": true,
+     "objetivo": "¡Defiende el mercado de Esperanza! (tus amigos pueden ayudarte)",
+     "pelea": "recluta-mercado",
+     "texto": [
+      "RECLUTA DE XTABAY: Este mercado ya tiene dueño. Firmen y nadie sale lastimado.",
+      "RECLUTA DE XTABAY: ¿Y tú quién eres? ¡Quítate de en medio!"
+     ],
+     "gana": [
+      "RECLUTA DE XTABAY: ¡Retirada! ¡Que venga [ADMIN_1]!"
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El mercado es nuestro! ...Bueno, casi."
+     ]
+    },
+    {
+     "id": "c3-admin",
+     "actor": "admin1-mercado",
+     "objetivo": "Enfrenta a quien dirige el ataque al mercado.",
+     "pelea": "admin1-esperanza",
+     "texto": [
+      "[ADMIN_1]: Vaya, vaya. Así que tú eres la piedrita en el zapato. Soy [ADMIN_1], encargado/a de las haciendas.",
+      "[ADMIN_1]: Tu amiguito [RIVAL] también vino a defender el mercado. Lo dejé llorando detrás de los puestos de cochinita.",
+      "[ADMIN_1]: Este barrio se vende, quieran o no. Xtabay siempre cobra."
+     ],
+     "gana": [
+      "[ADMIN_1]: Tch. No vale la pena ensuciarme por un mercado. Hay muchos cenotes en Mayab.",
+      "[ADMIN_1]: Disfruta tu victoria. La flor blanca siempre vuelve a florecer."
+     ],
+     "pierde": [
+      "[ADMIN_1]: Ve a buscar a tu amiguito y lloren juntos."
+     ]
+    },
+    {
+     "id": "c3-lider",
+     "actor": "lider3",
+     "objetivo": "Desafía a [LÍDER_3] en la Arena del barrio.",
+     "pelea": "gym-3",
+     "medalla": 3,
+     "texto": [
+      "[LÍDER_3]: ¡Defendiste el barrio como uno más de Esperanza! Ahora defiéndete tú en mi ring.",
+      "[LÍDER_3]: ¡A dos de tres caídas, sin límite de tiempo!"
+     ],
+     "gana": [
+      "[LÍDER_3]: ¡Qué llave tan bonita! La Medalla Barrio es tuya, carnal.",
+      "{JUGADOR} recibió la MEDALLA BARRIO.",
+      "[LÍDER_3]: Las cajas de la Fundación salen hacia Progreso. Sigue el Sacbé 1 (al este) hasta Dzibilchaltún, y de ahí al puerto.",
+      "[LÍDER_3]: Y acuérdate: los colectivos te llevan a cualquier ciudad que ya conozcas."
+     ],
+     "pierde": [
+      "[LÍDER_3]: ¡Uno, dos, tres! Levántate y vuelve, que aquí nadie se rinde."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "El muelle más largo",
+   "pasos": [
+    {
+     "id": "c4-liga",
+     "actor": "guardia-liga",
+     "objetivo": "Sigue el Sacbé 1 (al este de Esperanza) hasta Dzibilchaltún.",
+     "texto": [
+      "GUARDIA DE LA LIGA: Esa puerta lleva al Camino de la Luz, bajo el cenote Xlacah... y al final, a la Liga de Mayab.",
+      "GUARDIA DE LA LIGA: Solo pasan quienes tienen las ocho medallas. Tú llevas tres.",
+      "GUARDIA DE LA LIGA: ¿Buscas Progreso? Sigue el Sacbé 7 hasta Izamal y luego el Sacbé 2 hacia el sur."
+     ]
+    },
+    {
+     "id": "c4-pacas",
+     "actor": "estibador",
+     "objetivo": "Llega a Puerto Progreso y revisa las pacas de henequén del puerto.",
+     "pelea": "estibador",
+     "texto": [
+      "ESTIBADOR: Puras pacas de henequén para exportar, nada que ver... ¿Por qué se mueve esa paca? Este...",
+      "ESTIBADOR: ¡Ya me viste! Pues ahora te vas a quedar callado."
+     ],
+     "gana": [
+      "ESTIBADOR: ¡Está bien! Hay Pokémon escondidos en las pacas. Salen esta noche en el barco La Ceiba. ¡Yo solo cargo!"
+     ],
+     "pierde": [
+      "ESTIBADOR: Ve a pasear al malecón, chamaco."
+     ]
+    },
+    {
+     "id": "c4-guardia",
+     "actor": "lider4-muelle",
+     "objetivo": "Ve al muelle de Progreso (la bodega al norte del puerto).",
+     "texto": [
+      "[LÍDER_4]: ¿Tú le sacaste la sopa al estibador? Soy [LÍDER_4], líder del gimnasio y capitán/a de la guardia costera.",
+      "[LÍDER_4]: La Ceiba zarpa en una hora. Mis lanchas la rodean por mar; tú subes por la pasarela. ¡Vamos!"
+     ]
+    },
+    {
+     "id": "c4-ceiba",
+     "actor": "admin2-ceiba",
+     "objetivo": "Aborda La Ceiba y enfrenta a su capitán/a.",
+     "pelea": "admin2-la-ceiba",
+     "texto": [
+      "[ADMIN_2]: ¡Fuera de mi cubierta! Soy [ADMIN_2], y este barco lleva la carga más valiosa de Mayab.",
+      "[ADMIN_2]: ¿Pokémon? No, chamaco. Mercancía. Y la mercancía no se devuelve."
+     ],
+     "gana": [
+      "[ADMIN_2]: ¡Maldición! ...Llévense las jaulas. El jefe tiene planes más grandes que un barco.",
+      "[ADMIN_2]: Cuando baje la serpiente del cielo, ninguna guardia costera nos va a detener."
+     ],
+     "pierde": [
+      "[ADMIN_2]: ¡Bájate de mi barco antes de que te eche al agua!"
+     ]
+    },
+    {
+     "id": "c4-lider",
+     "actor": "lider4",
+     "objetivo": "Desafía a [LÍDER_4] en el Gimnasio de Progreso (El Faro).",
+     "pelea": "gym-4",
+     "medalla": 4,
+     "texto": [
+      "[LÍDER_4]: Liberamos a cuarenta Pokémon esta noche. Mayab te debe una.",
+      "[LÍDER_4]: Pero en mi faro no hay favores. ¡Que suba la marea!"
+     ],
+     "gana": [
+      "[LÍDER_4]: Navegas bien en aguas bravas. La Medalla Muelle es tuya.",
+      "{JUGADOR} recibió la MEDALLA MUELLE.",
+      "[LÍDER_4]: Las etiquetas de las pacas dicen \"Hacienda Yaxché\". Está en el Sacbé 6, junto a Celestún. Toma un colectivo hacia allá."
+     ],
+     "pierde": [
+      "[LÍDER_4]: La marea te revolcó. Vuelve cuando sepas nadar contra corriente."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "El oro verde",
+   "pasos": [
+    {
+     "id": "c5-asalto",
+     "actor": "lider1-hacienda",
+     "coop": true,
+     "objetivo": "Toma un colectivo a Celestún y baja por el Sacbé 6 hasta la Hacienda Yaxché.",
+     "pelea": "capataz-hacienda",
+     "texto": [
+      "[LÍDER_1]: ¡{JUGADOR}! Sabía que llegarías. Esta hacienda era de mis abuelos... ahora es un almacén de Xtabay.",
+      "[LÍDER_1]: Asalto a la hacienda: yo distraigo a los de la entrada, tú y tus amigos abren las bodegas.",
+      "CAPATAZ DE XTABAY: ¡Intrusos en la hacienda! ¡A ellos!"
+     ],
+     "gana": [
+      "CAPATAZ DE XTABAY: ¡No puede ser! ¡Avisen adentro!",
+      "[LÍDER_1]: ¡Ahora! ¡Entra a la casa principal!"
+     ],
+     "pierde": [
+      "[LÍDER_1]: ¡Retírate, {JUGADOR}! Prepárate y volvemos a intentarlo."
+     ]
+    },
+    {
+     "id": "c5-rival",
+     "actor": "rival-hacienda",
+     "objetivo": "Entra a la casa principal de la Hacienda Yaxché.",
+     "pelea": "rival-3",
+     "texto": [
+      "[RIVAL]: ...{JUGADOR}. No me mires así.",
+      "[RIVAL]: Trabajo para ellos, sí. Me prometieron una piedra activadora. ¡Megaevolución! ¡Poder de verdad!",
+      "[RIVAL]: No me importa lo que hagan con los demás Pokémon. ¡Hazte a un lado o te quito yo!"
+     ],
+     "gana": [
+      "[RIVAL]: ...¿Por qué siempre tú? ¿Por qué nunca yo?",
+      "[RIVAL]: Vete. Las bodegas están atrás. Yo... no te vi."
+     ],
+     "pierde": [
+      "[RIVAL]: ¿Lo ves? Con ellos soy más fuerte. Vete a casa, {JUGADOR}."
+     ]
+    },
+    {
+     "id": "c5-admin",
+     "actor": "admin1-hacienda",
+     "objetivo": "Libera las bodegas de la hacienda.",
+     "pelea": "admin1-hacienda",
+     "texto": [
+      "[ADMIN_1]: Otra vez tú. Esta hacienda produce el oro verde de Mayab: henequén... y Pokémon que nadie extraña.",
+      "[ADMIN_1]: Esta vez no hay mercado que defender. Solo tú y yo, entre las pacas."
+     ],
+     "gana": [
+      "[ADMIN_1]: Imposible... ¡Suelten a todos! Me largo antes de que llegue la Liga.",
+      "[ADMIN_1]: Pero ya es tarde, chamaco. Los planos ya van con el jefe."
+     ],
+     "pierde": [
+      "[ADMIN_1]: Las bodegas se quedan cerradas. Y tú, afuera."
+     ]
+    },
+    {
+     "id": "c5-planos",
+     "actor": "planos",
+     "objetivo": "Revisa el escritorio de [ADMIN_1] en las bodegas.",
+     "texto": [
+      "Hay unos planos olvidados sobre el escritorio...",
+      "\"RESONADOR DE CHICXULUB. Fase 1: el fragmento del meteorito. Fase 2: energía. Fase 3: la piedra que llama a la serpiente del cielo.\"",
+      "Están firmados con dos letras: \"U.C.\"",
+      "[LÍDER_1]: ¿La serpiente del cielo? ¿Kukulkán? ...Esto ya no es contrabando, {JUGADOR}. Quieren algo mucho más grande."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "Alas rosas",
+   "pasos": [
+    {
+     "id": "c6-furtivo",
+     "actor": "furtivo",
+     "objetivo": "Algo pasa en el manglar del Sacbé 6. Investiga hacia el sur.",
+     "pelea": "furtivo",
+     "texto": [
+      "CAZADOR FURTIVO: Shh. Los flamencos de Celestún valen una fortuna en el extranjero. Xtabay paga bien.",
+      "CAZADOR FURTIVO: ¿Tú qué ves? ¡Lárgate o te enjaulo junto con ellos!"
+     ],
+     "gana": [
+      "CAZADOR FURTIVO: ¡Mi jefe está junto al ojo de agua! ¡Ve a quejarte con él!"
+     ],
+     "pierde": [
+      "CAZADOR FURTIVO: Sigue tu camino. Los flamencos no hablan."
+     ]
+    },
+    {
+     "id": "c6-admin",
+     "actor": "admin3",
+     "objetivo": "Encuentra a quien dirige la cacería, junto al ojo de agua.",
+     "pelea": "admin3-manglar",
+     "texto": [
+      "[ADMIN_3]: Soy [ADMIN_3]. Conozco cada cenote del Anillo como la palma de mi mano. Y este manglar también.",
+      "[ADMIN_3]: Los flamencos son solo un negocio de paso. Lo que buscamos vuela mucho más alto."
+     ],
+     "gana": [
+      "[ADMIN_3]: Bah. Que se queden con sus pajaritos rosas. Bajo la tierra nadie nos encuentra."
+     ],
+     "pierde": [
+      "[ADMIN_3]: El manglar se traga a los curiosos. Lárgate."
+     ]
+    },
+    {
+     "id": "c6-lider",
+     "actor": "lider5",
+     "objetivo": "Desafía a [LÍDER_5] en Celestún.",
+     "pelea": "gym-5",
+     "medalla": 5,
+     "texto": [
+      "[LÍDER_5]: Salvaste a mis flamencos. La ría entera te lo agradece.",
+      "[LÍDER_5]: Ahora, ¡a volar! Mis Pokémon nunca tocan el suelo... ¡y conocen el poder del cristal Z!"
+     ],
+     "da": ["Z-Power Ring"],
+     "gana": [
+      "[LÍDER_5]: Vuelas más alto que mis flamencos. La Medalla Flamenco es tuya.",
+      "{JUGADOR} recibió la MEDALLA FLAMENCO.",
+      "[LÍDER_5]: Y llévate esta SUPERPULSERA Z. Si tu POKéMON lleva un cristal Z, pulsa E al elegir movimiento y desata su movimiento Z.",
+      "{JUGADOR} recibió la SUPERPULSERA Z."
+     ],
+     "pierde": [
+      "[LÍDER_5]: Te faltan plumas. Vuelve cuando el viento sople a tu favor."
+     ]
+    },
+    {
+     "id": "c6-vuelo",
+     "actor": "lider5",
+     "objetivo": "Cuéntale a [LÍDER_5] lo que viste en el manglar.",
+     "texto": [
+      "[LÍDER_5]: Ayer volé sobre la selva y vi algo raro: truckitos de henequén que se meten a los cenotes... y no salen.",
+      "[LÍDER_5]: Hay caminos bajo la tierra, {JUGADOR}. Una red entera por el Anillo de Cenotes.",
+      "[LÍDER_5]: Y algo más: anoche se fue la luz en Izamal. Toda la ciudad. Ve a ver a [LÍDER_6]."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "La Ciudad Amarilla",
+   "pasos": [
+    {
+     "id": "c7-apagon",
+     "actor": "lider6",
+     "objetivo": "Hubo un apagón en Izamal. Busca a [LÍDER_6] en su gimnasio.",
+     "texto": [
+      "[LÍDER_6]: ¡Qué bueno que llegas! Sin luz no funciona ni el radio. Alguien se está robando la energía de la central.",
+      "[LÍDER_6]: Toma el colectivo a la Central eléctrica. Yo voy por herramientas; tú revisa los generadores."
+     ]
+    },
+    {
+     "id": "c7-central",
+     "actor": "recluta-central",
+     "objetivo": "Toma el colectivo a la Central eléctrica y busca al ladrón.",
+     "pelea": "recluta-central",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡Nadie entra! Esta energía va directo al Resonador... digo, ¡a ningún lado!"
+     ],
+     "gana": [
+      "RECLUTA DE XTABAY: ¡Ya, ya! Desconecten y vámonos. ¡El Resonador ya cargó suficiente!"
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡Fuera de la central!"
+     ]
+    },
+    {
+     "id": "c7-generador",
+     "actor": "generador",
+     "objetivo": "Repara el generador principal de la central.",
+     "texto": [
+      "El generador zumba. Alguien conectó un cable grueso que se pierde bajo el piso...",
+      "{JUGADOR} desconectó el cable. ¡Las luces de la central se encienden!",
+      "Junto al cable hay un radio. Una transmisión se repite: \"...aquí U.C. El Resonador estará listo para el equinoccio. Chichén Itzá. Cambio.\"",
+      "La señal viene de... la Fundación Sac-Nicté."
+     ]
+    },
+    {
+     "id": "c7-lider",
+     "actor": "lider6",
+     "objetivo": "Regresa con [LÍDER_6] al gimnasio de Izamal.",
+     "pelea": "gym-6",
+     "medalla": 6,
+     "texto": [
+      "[LÍDER_6]: ¡Volvió la luz! Y oí la transmisión por mi radio: \"U.C.\"... Utz-Colel. La mujer de corazón frío de la leyenda.",
+      "[LÍDER_6]: Lo hablaré con los demás líderes. Pero primero, ¡voltaje! ¡Mi Pokémon teracristalizado te espera!"
+     ],
+     "da": ["Tera Orb"],
+     "gana": [
+      "[LÍDER_6]: ¡Me fundiste los fusibles! La Medalla Kinich es tuya.",
+      "{JUGADOR} recibió la MEDALLA KINICH.",
+      "[LÍDER_6]: Toma, un ORBE TERACRISTAL. Pulsa E al elegir movimiento y tu POKéMON brillará con su teratipo.",
+      "{JUGADOR} recibió el ORBE TERACRISTAL.",
+      "[LÍDER_6]: El equinoccio es en días. Si Xtabay va a Chichén Itzá, nosotros también. Sigue el Sacbé 8 (por Celestún) hasta la combi."
+     ],
+     "pierde": [
+      "[LÍDER_6]: ¡Cortocircuito! Recarga y vuelve."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "El descenso de Kukulkán",
+   "pasos": [
+    {
+     "id": "c8-llegada",
+     "llegar": "chichen-itza",
+     "objetivo": "Llega a Chichén Itzá: la combi del Sacbé 8 (o cualquier colectivo) te lleva.",
+     "texto": [
+      "Es el equinoccio de primavera. Miles de personas miran El Castillo...",
+      "La sombra de la serpiente empieza a bajar por la escalinata. Pero arriba, en la cima, hay gente que no debería estar ahí."
+     ]
+    },
+    {
+     "id": "c8-profesor",
+     "actor": "profesor-chichen",
+     "objetivo": "Sube a la cima de El Castillo.",
+     "texto": [
+      "[PROFESOR/A]: ¡{JUGADOR}! Vine a medir la luz del equinoccio y me encontré con esto.",
+      "[PROFESOR/A]: ¡Es el fragmento del meteorito! Lo conectaron a una máquina... está vibrando. ¡Detenlos!"
+     ]
+    },
+    {
+     "id": "c8-jefe",
+     "actor": "jefe-chichen",
+     "objetivo": "Detén a quien maneja la máquina.",
+     "pelea": "jefe-chichen",
+     "texto": [
+      "[MECENAS]: Qué gusto verte otra vez, joven entrenador. Llegas justo para la función.",
+      "[MECENAS]: El prototipo del Resonador. Con el fragmento como corazón, su canto llega hasta el cielo.",
+      "Un rugido parte el aire. Una sombra verde enorme cruza el sol: ¡RAYQUAZA!",
+      "Rayquaza baja en picada, ruge y destroza la máquina con la cola. Luego se pierde entre las nubes.",
+      "[MECENAS]: ...Magnífico. Pero el prototipo era débil. El Corazón de Chicxulub no lo será.",
+      "[MECENAS]: Ya no tiene caso esconderse. Me llaman [MECENAS]... pero soy [JEFE_XTABAY]. Utz-Colel.",
+      "[JEFE_XTABAY]: Xtabay dejará de vivir en las sombras. ¡Y tú no vas a impedirlo!"
+     ],
+     "gana": [
+      "[JEFE_XTABAY]: Interesante... Eres más que una piedrita en el zapato.",
+      "[JEFE_XTABAY]: Nos veremos en el corazón del mundo, {JUGADOR}.",
+      "[JEFE_XTABAY] se lanza al Cenote Sagrado y desaparece..."
+     ],
+     "pierde": [
+      "[JEFE_XTABAY]: Patético. Vuelve cuando valgas mi tiempo."
+     ]
+    },
+    {
+     "id": "c8-campeon",
+     "actor": "campeon-chichen",
+     "objetivo": "Habla con quien te observa desde la cima.",
+     "texto": [
+      "¿?: Lo hiciste bien, {JUGADOR}. Ya no tengo que esconderme.",
+      "Se quita el sombrero de jipi... ¡Es [CAMPEÓN], quien defiende el título de la Liga de Mayab!",
+      "[CAMPEÓN]: Mi familia son los Ah Kin, guardianes del sacbé. Cuidamos el secreto de Kukulkán del Cielo desde hace mil años.",
+      "[CAMPEÓN]: Utz-Colel quiere obligar a Rayquaza a megaevolucionar y capturarlo. Con él, nadie podría detener a Xtabay.",
+      "[CAMPEÓN]: Ve a Cuzamá por el Sacbé 9 (al norte de Izamal). En Uxmal está la Estela del Adivino: dice cómo despertar a la serpiente."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titulo": "El Adivino",
+   "pasos": [
+    {
+     "id": "c9-truckito",
+     "actor": "truckitero",
+     "objetivo": "Ve a Cuzamá: el colectivo ya tiene corrida para allá.",
+     "texto": [
+      "TRUCKITERO: ¡Bix a beel! Aquí bajamos a los cenotes en truckito, jalado por caballo, como hace cien años.",
+      "TRUCKITERO: Pero últimamente hay truckitos que no son míos. Van cargados de jaulas y bajan al Anillo de Cenotes.",
+      "TRUCKITERO: La entrada al Anillo es esa casa grande de aquí al lado. Ten cuidado allá abajo."
+     ]
+    },
+    {
+     "id": "c9-anillo-1",
+     "actor": "recluta-anillo-1",
+     "coop": true,
+     "grupo": "anillo",
+     "objetivo": "Limpia los dos puntos de viaje de Xtabay en el Anillo de Cenotes.",
+     "pelea": "recluta-anillo-1",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡Este punto de viaje es de Xtabay! ¡Media vuelta!"
+     ],
+     "gana": [
+      "RECLUTA DE XTABAY: ¡Cayó el punto! ¡Avisen al otro lado del cenote!"
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡Al agua, curioso!"
+     ]
+    },
+    {
+     "id": "c9-anillo-2",
+     "actor": "recluta-anillo-2",
+     "coop": true,
+     "grupo": "anillo",
+     "objetivo": "Limpia los dos puntos de viaje de Xtabay en el Anillo de Cenotes.",
+     "pelea": "recluta-anillo-2",
+     "texto": [
+      "RECLUTA DE XTABAY: ¿Tú tumbaste el otro punto? ¡Pues aquí se acaba tu paseo!"
+     ],
+     "gana": [
+      "RECLUTA DE XTABAY: ¡[ADMIN_4] ya va hacia Uxmal! ¡No lo alcanzarás!"
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡Fuera del Anillo!"
+     ]
+    },
+    {
+     "id": "c9-admin",
+     "actor": "admin4",
+     "objetivo": "Sigue el Sacbé 10 hasta Uxmal y alcanza a [ADMIN_4].",
+     "pelea": "admin4-cuzama",
+     "texto": [
+      "[ADMIN_4]: Llegas tarde. Ya tengo el calco de la Estela del Adivino. Soy [ADMIN_4]: yo construyo el Resonador.",
+      "[ADMIN_4]: Mi máquina hará que Rayquaza megaevolucione quiera o no. La ciencia no pide permiso."
+     ],
+     "gana": [
+      "[ADMIN_4]: Datos insuficientes... Recalculando. No importa: el calco ya va camino a Chicxulub.",
+      "[ADMIN_4] huye en un truckito..."
+     ],
+     "pierde": [
+      "[ADMIN_4]: Previsible. Adiós."
+     ]
+    },
+    {
+     "id": "c9-lider",
+     "actor": "lider7",
+     "objetivo": "Desafía a [LÍDER_7] en la Casa del Adivino.",
+     "pelea": "gym-7",
+     "medalla": 7,
+     "texto": [
+      "[LÍDER_7]: Leí tu nombre en las piedras antes de que llegaras... es broma. Me avisó [CAMPEÓN].",
+      "[LÍDER_7]: La estela habla de una estrella que cae y una serpiente que la come. Pero primero, ¡a ver qué tan dura es tu roca!"
+     ],
+     "da": ["Dynamax Band"],
+     "gana": [
+      "[LÍDER_7]: Eres sólido como la piedra del Puuc. La Medalla Adivino es tuya.",
+      "{JUGADOR} recibió la MEDALLA ADIVINO.",
+      "[LÍDER_7]: Y esta MAXIMUÑEQUERA. Pulsa E al elegir movimiento y tu POKéMON crecerá como una pirámide... por tres turnos.",
+      "{JUGADOR} recibió la MAXIMUÑEQUERA."
+     ],
+     "pierde": [
+      "[LÍDER_7]: La piedra resiste mil años. Tú, unos minutos. Vuelve."
+     ]
+    },
+    {
+     "id": "c9-estela",
+     "actor": "lider7",
+     "objetivo": "Lee la Estela del Adivino con [LÍDER_7].",
+     "texto": [
+      "[LÍDER_7]: Aquí está la traducción: \"Cuando la serpiente coma la estrella, su cuerpo arderá\".",
+      "[LÍDER_7]: Rayquaza se alimenta de meteoritos, {JUGADOR}. Así megaevoluciona por su propia voluntad.",
+      "[LÍDER_7]: Si Xtabay le da el Corazón de Chicxulub a la fuerza... arderá de furia. Y nadie podrá controlarlo.",
+      "[LÍDER_7]: Ve hacia Chicxulub por el Sacbé 12 (al oeste de Uxmal). Al fondo, un truckito te baja al cráter."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titulo": "Tierra del impacto",
+   "pasos": [
+    {
+     "id": "c10-impacto",
+     "llegar": "sacbe-12",
+     "objetivo": "Cruza el Sacbé 12, la Tierra del Impacto (al oeste de Uxmal).",
+     "texto": [
+      "El suelo aquí es distinto: piedras negras, hoyos redondos, plantas que no crecen en ningún otro lado.",
+      "Es la Tierra del Impacto. Al norte del sacbé, un truckito espera para bajar a Chicxulub."
+     ]
+    },
+    {
+     "id": "c10-crater",
+     "actor": "recluta-crater",
+     "objetivo": "Toma el truckito a Chicxulub, cruza el cenote en lancha y baja al Cráter.",
+     "pelea": "recluta-crater",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡Las perforadoras no se detienen por nadie! ¡Ya casi llegamos al Corazón!"
+     ],
+     "gana": [
+      "RECLUTA DE XTABAY: ¡Llévense la jaula! ¡El jefe quiere a ese Pokémon en la base!"
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡Al fondo del cráter contigo!"
+     ]
+    },
+    {
+     "id": "c10-lider",
+     "actor": "lider8",
+     "objetivo": "Desafía a [LÍDER_8] en el Gimnasio de Chicxulub (la isla del cenote).",
+     "pelea": "gym-8",
+     "medalla": 8,
+     "texto": [
+      "[LÍDER_8]: Fui mentor de [CAMPEÓN] cuando era un escuincle. Ahora me toca medir al siguiente.",
+      "[LÍDER_8]: Los dragones de Chicxulub nacieron con el impacto. ¡Siente el poder de la Megaevolución!"
+     ],
+     "da": ["Mega Ring"],
+     "gana": [
+      "[LÍDER_8]: Hacía años que nadie me ganaba así. La Medalla Impacto es tuya.",
+      "{JUGADOR} recibió la MEDALLA IMPACTO.",
+      "[LÍDER_8]: Y lo que [RIVAL] tanto quería: un MEGAARO. Si tu POKéMON lleva su megapiedra, pulsa E al elegir movimiento y megaevolucionará.",
+      "{JUGADOR} recibió el MEGAARO.",
+      "[LÍDER_8]: Ocho medallas. Antes de ir a la Liga, baja al cráter: [CAMPEÓN] te espera en las galerías."
+     ],
+     "pierde": [
+      "[LÍDER_8]: Un dragón no se doma en un día. Vuelve."
+     ]
+    },
+    {
+     "id": "c10-ah-kin",
+     "actor": "campeon-crater",
+     "objetivo": "Busca a [CAMPEÓN] en las galerías del Cráter.",
+     "texto": [
+      "[CAMPEÓN]: ¡{JUGADOR}! Mira lo que encontré en una jaula: el primer Pokémon de [RIVAL]. Xtabay se lo quitó después de usarlo.",
+      "[CAMPEÓN]: Le prometieron poder y le quitaron lo único que de verdad tenía. Así trabaja Utz-Colel.",
+      "[CAMPEÓN]: Hace 66 millones de años cayó la estrella. Su corazón quedó aquí abajo. Los Ah Kin lo cuidamos para que nadie lo use contra Kukulkán.",
+      "[CAMPEÓN]: Yo llevaré al compañero de [RIVAL] con su entrenador. Tú ve a la Liga, por el Camino de la Luz en Dzibilchaltún.",
+      "[CAMPEÓN]: Si llegas hasta mí... tendré que saber si puedo confiarte Mayab."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titulo": "Camino de la Luz",
+   "pasos": [
+    {
+     "id": "c11-camino",
+     "llegar": "camino-de-la-luz",
+     "objetivo": "Entra al Camino de la Luz por Dzibilchaltún (la puerta que cuidaba el guardia).",
+     "texto": [
+      "Bajo el cenote Xlacah, la luz se filtra por las grietas del techo y el agua brilla azul turquesa.",
+      "Un guía Ah Kin conoce los pasadizos. Al fondo del Camino de la Luz está la Liga de Mayab."
+     ]
+    },
+    {
+     "id": "c11-rival",
+     "actor": "rival-liga",
+     "objetivo": "Atraviesa el Camino de la Luz y entra a la Liga.",
+     "pelea": "rival-4",
+     "texto": [
+      "[RIVAL]: {JUGADOR}. Te estaba esperando.",
+      "[RIVAL]: Xtabay me usó y me tiró. [CAMPEÓN] me devolvió a mi compañero... me dijo que tú lo encontraste en el cráter.",
+      "[RIVAL]: No te voy a dar las gracias. Te voy a dar algo mejor: el mejor combate de tu vida. ¡Sin trampas, sin piedras robadas!"
+     ],
+     "gana": [
+      "[RIVAL]: ...Ja. Ja, ja. Así se siente perder sin excusas. Se siente... bien.",
+      "[RIVAL]: Ve. El Alto Mando te espera en la sala del fondo. Y {JUGADOR}... gracias."
+     ],
+     "pierde": [
+      "[RIVAL]: ¡Así se pelea! Recupérate y vuelve: quiero ganarte cuando estés al cien."
+     ]
+    },
+    {
+     "id": "c11-am1",
+     "actor": "am1",
+     "objetivo": "Vence al Alto Mando: [ALTO_MANDO_1] (Sala de la Selva).",
+     "pelea": "am-1",
+     "texto": [
+      "[ALTO_MANDO_1]: Los aluxes me susurraron que vendrías. Soy [ALTO_MANDO_1], de la Sala de la Selva.",
+      "[ALTO_MANDO_1]: Mis bichos sobrevivieron a todo, hasta al meteorito. ¿Sobrevivirás tú?"
+     ],
+     "gana": [
+      "[ALTO_MANDO_1]: Los aluxes están contentos contigo. Sigue: [ALTO_MANDO_2] te espera."
+     ],
+     "pierde": [
+      "[ALTO_MANDO_1]: La selva te tragó. Vuelve cuando la conozcas."
+     ]
+    },
+    {
+     "id": "c11-am2",
+     "actor": "am2",
+     "objetivo": "Vence al Alto Mando: [ALTO_MANDO_2] (Sala de Hanal Pixán).",
+     "pelea": "am-2",
+     "texto": [
+      "[ALTO_MANDO_2]: Bienvenido a la Sala de Hanal Pixán. Aquí los que se fueron vuelven a comer con nosotros.",
+      "[ALTO_MANDO_2]: Mis fantasmas tienen hambre... ¡de victorias!"
+     ],
+     "gana": [
+      "[ALTO_MANDO_2]: Los altares se iluminan por ti. Sigue adelante."
+     ],
+     "pierde": [
+      "[ALTO_MANDO_2]: Te quedas a cenar con los fantasmas... vuelve cuando quieras irte."
+     ]
+    },
+    {
+     "id": "c11-am3",
+     "actor": "am3",
+     "objetivo": "Vence al Alto Mando: [ALTO_MANDO_3] (Sala del Sol).",
+     "pelea": "am-3",
+     "texto": [
+      "[ALTO_MANDO_3]: El sol del equinoccio arde en esta sala. Soy [ALTO_MANDO_3], quien lo guarda.",
+      "[ALTO_MANDO_3]: ¡Que el fuego juzgue si eres digno de la luz!"
+     ],
+     "gana": [
+      "[ALTO_MANDO_3]: El fuego te reconoce. Te falta una sala."
+     ],
+     "pierde": [
+      "[ALTO_MANDO_3]: Te quemaste. Vuelve con la cabeza fría."
+     ]
+    },
+    {
+     "id": "c11-am4",
+     "actor": "am4",
+     "objetivo": "Vence al Alto Mando: [ALTO_MANDO_4] (Sala del Caracol).",
+     "pelea": "am-4",
+     "lleva": "templo",
+     "texto": [
+      "[ALTO_MANDO_4]: Desde El Caracol calculé este momento: el día en que alguien llegaría con ocho medallas y una flor blanca en el camino.",
+      "[ALTO_MANDO_4]: Los astros dicen que ganarás. Yo digo que lo demuestres."
+     ],
+     "gana": [
+      "[ALTO_MANDO_4]: Los astros no se equivocan. Pasa al Templo de las Siete Muñecas: [CAMPEÓN] te espera al amanecer."
+     ],
+     "pierde": [
+      "[ALTO_MANDO_4]: Los astros te dan otra oportunidad. Úsala."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "titulo": "Equinoccio",
+   "pasos": [
+    {
+     "id": "c12-campeon",
+     "actor": "campeon-templo",
+     "objetivo": "Enfrenta a [CAMPEÓN] en el Templo de las Siete Muñecas.",
+     "pelea": "campeon",
+     "texto": [
+      "[CAMPEÓN]: Amanece el equinoccio de otoño. Mira la puerta del templo: el sol entra justo por el centro.",
+      "[CAMPEÓN]: Mi familia esperó mil años a alguien que pudiera cuidar a Kukulkán con nosotros. Demuéstrame que eres tú.",
+      "[CAMPEÓN]: ¡Con todo lo que tengo, {JUGADOR}! ¡Por Mayab!"
+     ],
+     "gana": [
+      "[CAMPEÓN]: ...Ganaste. De verdad ganaste.",
+      "De pronto, el sol que entra por la puerta se vuelve rojo. A lo lejos, todos los cenotes de Mayab se encienden como faros.",
+      "[CAMPEÓN]: ¡Es el Resonador! Xtabay lo encendió con la energía del equinoccio. Tiene ocho nodos, uno junto a cada gimnasio.",
+      "[CAMPEÓN]: Los líderes ya van en camino. ¡Operación Sacbé! Apaguen los ocho nodos para tumbar el escudo del cráter. ¡Llama a tus amigos!"
+     ],
+     "pierde": [
+      "[CAMPEÓN]: Aún no. Pero estás cerca, muy cerca. Vuelve."
+     ]
+    },
+    {
+     "id": "c12-nodo-1",
+     "actor": "nodo-1",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-1",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Chenkú no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_1] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-2",
+     "actor": "nodo-2",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-2",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Montejo no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_2] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-3",
+     "actor": "nodo-3",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-3",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Esperanza no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_3] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-4",
+     "actor": "nodo-4",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-4",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Progreso no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_4] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-5",
+     "actor": "nodo-5",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-5",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Celestún no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_5] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-6",
+     "actor": "nodo-6",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-6",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Izamal no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_6] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-7",
+     "actor": "nodo-7",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-7",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Uxmal no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_7] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-nodo-8",
+     "actor": "nodo-8",
+     "coop": true,
+     "grupo": "nodos",
+     "pelea": "nodo-8",
+     "objetivo": "Operación Sacbé: apaga los 8 nodos del Resonador (uno en cada ciudad con gimnasio). Llevas {HECHOS} de 8.",
+     "texto": [
+      "RECLUTA DE XTABAY: ¡El nodo de Chicxulub no se apaga! ¡El Resonador canta para la serpiente!"
+     ],
+     "gana": [
+      "El nodo se apaga con un zumbido. [LÍDER_8] llega corriendo: \"¡Bien hecho, {JUGADOR}! ¡Al siguiente!\""
+     ],
+     "pierde": [
+      "RECLUTA DE XTABAY: ¡El nodo sigue cantando! ¡Ja!"
+     ]
+    },
+    {
+     "id": "c12-escudo",
+     "actor": "campeon-chicxulub",
+     "objetivo": "Reúnete con [CAMPEÓN] en Chicxulub.",
+     "texto": [
+      "[CAMPEÓN]: ¡Lo lograron! Los ocho nodos están apagados y el escudo del cráter cayó.",
+      "[CAMPEÓN]: [RIVAL] ya está en la entrada del cráter. Utz-Colel bajó al Corazón con sus admins.",
+      "[CAMPEÓN]: Esta es la última bajada, {JUGADOR}. Vamos juntos."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "titulo": "El corazón de Chicxulub",
+   "pasos": [
+    {
+     "id": "c13-bajada",
+     "actor": "campeon-corazon",
+     "objetivo": "Baja al Corazón de Chicxulub, en lo más hondo del Cráter.",
+     "texto": [
+      "[CAMPEÓN]: Siente eso... el suelo late. El Corazón del meteorito está despierto.",
+      "[RIVAL]: Los admins están ahí adelante. Yo te cubro, {JUGADOR}. Como en los viejos tiempos."
+     ]
+    },
+    {
+     "id": "c13-admins",
+     "actor": "admins-nucleo",
+     "objetivo": "Vence a los admins de Xtabay.",
+     "pelea": "admins-nucleo",
+     "texto": [
+      "[ADMIN_3]: ¡Hasta aquí llegaste! ¡Cuatro admins contra un mocoso!",
+      "[ADMIN_4]: Estadísticamente, no tienes oportunidad.",
+      "[RIVAL]: ¡No está solo! ¡Vamos, {JUGADOR}!"
+     ],
+     "gana": [
+      "[ADMIN_1]: ¡Nos ganó! ¡Sálvese quien pueda!",
+      "[ADMIN_2]: ¡Al truckito! ¡El jefe se las arregla solo!",
+      "Los admins huyen por las galerías..."
+     ],
+     "pierde": [
+      "[ADMIN_3]: ¡Retírate mientras puedas!"
+     ]
+    },
+    {
+     "id": "c13-jefe",
+     "actor": "jefe-final",
+     "objetivo": "Detén a [JEFE_XTABAY] antes de que active el Resonador.",
+     "pelea": "jefe-final",
+     "texto": [
+      "[JEFE_XTABAY]: Bienvenido al Corazón del mundo, {JUGADOR}.",
+      "[JEFE_XTABAY]: ¿Sabes qué es Xtabay? Belleza que nadie ve hasta que es demasiado tarde. Mayab siempre nos ignoró.",
+      "[JEFE_XTABAY]: Con Rayquaza bajo mi mando gobernaremos a la luz del día. El agua de los cenotes, las haciendas, la Liga... todo.",
+      "[JEFE_XTABAY]: ¡Tu viaje termina aquí! ¡Por Xtabay!"
+     ],
+     "gana": [
+      "[JEFE_XTABAY]: No... ¡NO! ¡No importa! ¡El Resonador ya está cantando!",
+      "La máquina ruge. El Corazón de Chicxulub brilla rojo. Desde arriba, algo enorme rompe el techo de la caverna..."
+     ],
+     "pierde": [
+      "[JEFE_XTABAY]: Arrodíllate ante la nueva Mayab."
+     ]
+    },
+    {
+     "id": "c13-mega",
+     "actor": "rayquaza-corazon",
+     "objetivo": "¡Calma a Rayquaza antes de que destruya Mayab!",
+     "pelea": "mega-rayquaza",
+     "lleva": "salida-corazon",
+     "texto": [
+      "¡RAYQUAZA desciende sobre el Corazón! El Resonador lo envuelve en luz roja...",
+      "¡Rayquaza ruge de dolor! ¡El Resonador lo obliga a megaevolucionar!",
+      "[CAMPEÓN]: ¡Está fuera de control! ¡{JUGADOR}, tenemos que calmarlo! ¡Yo lo distraigo, tú pelea!"
+     ],
+     "gana": [
+      "Mega-Rayquaza cae al suelo, jadeando. El Resonador explota en mil pedazos.",
+      "Rayquaza mira el Corazón de Chicxulub... y lo devora. Por su propia voluntad.",
+      "Su cuerpo arde con una luz verde y dorada. Ruge una vez más y sale volando hacia el cielo.",
+      "[CAMPEÓN]: ¡La caverna se derrumba! ¡Todos al truckito, por el Anillo de Cenotes! ¡YA!",
+      "...El truckito sale disparado del Anillo de Cenotes y frena en seco en Cuzamá. Lo lograron. Están vivos.",
+      "[RIVAL]: Utz-Colel quedó allá abajo... o escapó. Ya no importa. Xtabay se acabó."
+     ],
+     "pierde": [
+      "Mega-Rayquaza ruge y te lanza contra la pared... [CAMPEÓN] te levanta: \"¡Otra vez, {JUGADOR}! ¡No te rindas!\""
+     ]
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "titulo": "La flor blanca",
+   "pasos": [
+    {
+     "id": "c14-revancha",
+     "actor": "campeon-templo",
+     "objetivo": "Al amanecer, vuelve al Templo de las Siete Muñecas: [CAMPEÓN] quiere la revancha.",
+     "pelea": "campeon-revancha",
+     "texto": [
+      "[CAMPEÓN]: Ayer salvaste Mayab. Hoy quiero saber quién es el mejor entrenador de la región... sin Resonadores ni escudos.",
+      "[CAMPEÓN]: ¡Sin contenerme! ¡Esta vez va en serio!"
+     ],
+     "gana": [
+      "[CAMPEÓN]: Eres quien defiende Mayab ahora, {JUGADOR}. Y mi familia ya no tiene que cuidar sola a Kukulkán.",
+      "[CAMPEÓN]: Ven. [PROFESOR/A] te espera para el Salón de la Fama."
+     ],
+     "pierde": [
+      "[CAMPEÓN]: ¡Ja! Esta vez fui yo. Vuelve cuando quieras: aquí estaré."
+     ]
+    },
+    {
+     "id": "c14-salon",
+     "actor": "profesor-salon",
+     "objetivo": "Entra al Salón de la Fama con [PROFESOR/A].",
+     "lleva": "casa",
+     "texto": [
+      "[PROFESOR/A]: ¡{JUGADOR}! Mira: tu nombre y el de tus Pokémon, grabados en la piedra del templo. Para siempre.",
+      "[PROFESOR/A]: Cuando te di tu primer Pokémon no imaginé esto. Gracias. Mayab te debe todo.",
+      "[PROFESOR/A]: Ve a casa. Alguien te espera con la cena."
+     ]
+    },
+    {
+     "id": "c14-casa",
+     "actor": "familia",
+     "objetivo": "Vuelve a casa con [FAMILIA].",
+     "texto": [
+      "[FAMILIA]: ¡Te vi en la tele! ¡Siéntate, que hice relleno negro otra vez!",
+      "[FAMILIA]: ¿Sabes? Esta mañana floreció la ceiba del parque. Dicen que no florecía así desde hace cien años.",
+      "Esa noche, una sombra verde cruza el cielo de Mayab. Rayquaza vuela sobre El Castillo, tranquilo, libre.",
+      "FIN... ¿o no? Dicen que en la cima de El Castillo algo te espera. Y que bajo los cenotes, Xibalbá abrió sus puertas.",
+      "¡Gracias por jugar Quetzal Online: Mayab!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "titulo": "Leyendas de Mayab",
+   "pasos": [
+    {
+     "id": "p-rayquaza",
+     "actor": "rayquaza-cielo",
+     "grupo": "leyendas",
+     "objetivo": "Leyendas: Kukulkán del Cielo te espera en la cima de El Castillo, y algo se mueve en Xibalbá (lancha del muelle de Progreso).",
+     "encuentro": {
+      "especie": "Rayquaza",
+      "nivel": 70
+     },
+     "texto": [
+      "Rayquaza descansa en la cima de El Castillo. Te mira... y te reconoce.",
+      "¡Kukulkán del Cielo quiere ponerte a prueba!"
+     ],
+     "gana": [
+      "¡Rayquaza ahora viaja contigo! Kukulkán del Cielo eligió a quien lo salvó."
+     ],
+     "pierde": [
+      "Rayquaza alza el vuelo y vuelve a posarse en la cima. Te sigue esperando."
+     ]
+    },
+    {
+     "id": "p-giratina",
+     "actor": "sombra-xibalba",
+     "grupo": "leyendas",
+     "objetivo": "Leyendas: Kukulkán del Cielo te espera en la cima de El Castillo, y algo se mueve en Xibalbá (lancha del muelle de Progreso).",
+     "encuentro": {
+      "especie": "Giratina",
+      "nivel": 75
+     },
+     "texto": [
+      "Una sombra se mueve bajo el agua negra de Xibalbá. El mundo se distorsiona...",
+      "¡El señor del mundo distorsionado sale de las sombras!"
+     ],
+     "gana": [
+      "¡Giratina ahora viaja contigo! Xibalbá guarda silencio."
+     ],
+     "pierde": [
+      "La sombra se hunde en el agua negra. Volverá a salir."
+     ]
+    }
+   ]
+  }
+ ]
+}

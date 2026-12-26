@@ -1,0 +1,207 @@
+// Reglas compartidas: este mismo archivo lo usan el navegador y el servidor,
+// así los dos deciden igual dónde se puede caminar.
+
+// 1 abajo, 2 arriba, 3 izquierda, 4 derecha (igual que en el juego)
+export const DIRECCIONES = { 1: [0, 1], 2: [0, -1], 3: [-1, 0], 4: [1, 0] };
+export const CUADROS_POR_CASILLA = { caminar: 16, correr: 8 };
+export const NOMBRE_MAX = 16;
+export const CHAT_MAX = 120;
+// Los personajes salen de la ROM (datos/indice.json); el servidor solo acepta los de esa lista.
+export const PERSONAJE_INICIAL = 'chico';
+export const rivalEsBruno = (id) => id === 'chica' || id === 'des';
+export const esIdPersonaje = (s) => typeof s === 'string' && /^[a-z0-9]{1,12}$/.test(s);
+
+// Tipos de Pokémon en el orden de la ROM (el 9 es el tipo ??? que no se usa)
+export const TIPOS = ['Normal', 'Lucha', 'Volador', 'Veneno', 'Tierra', 'Roca', 'Bicho', 'Fantasma', 'Acero', '???',
+  'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Psíquico', 'Hielo', 'Dragón', 'Siniestro', 'Hada'];
+
+export function prepararMapa(m) {
+  m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
+  m.hierbaSet = new Set(Array.isArray(m.hierba) ? m.hierba.filter(Number.isInteger) : []);
+  m.cascadasSet = new Set(Array.isArray(m.cascadas) ? m.cascadas.filter(Number.isInteger) : []);
+  m.secosSet = new Set(Array.isArray(m.secos) ? m.secos.filter(Number.isInteger) : []); // elevación 1 que no es agua
+  m.saltosMap = new Map(); // casilla -> hacia dónde se salta ese bordillo
+  if (m.saltos && typeof m.saltos === 'object') {
+    for (const [dir, lista] of Object.entries(m.saltos)) {
+      if (DIRECCIONES[dir] && Array.isArray(lista)) for (const k of lista) if (Number.isInteger(k)) m.saltosMap.set(k, Number(dir));
+    }
+  }
+  m.mostradoresSet = new Set(Array.isArray(m.mostradores) ? m.mostradores.filter(Number.isInteger) : []);
+  if (!Array.isArray(m.npcs)) m.npcs = [];
+  if (!Array.isArray(m.carteles)) m.carteles = [];
+  if (!Array.isArray(m.conexiones)) m.conexiones = [];
+  return m;
+}
+
+// Mapas conectados por los bordes (rutas): la casilla (x, y) fuera de m, ¿en qué mapa y casilla cae?
+// conexiones: [{ dir (1 sur, 2 norte, 3 oeste, 4 este), offset, a (id del otro mapa), ancho, alto (del otro mapa) }].
+// Igual que fieldmap.c. null si no hay nada.
+export function cruce(m, x, y) {
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
+  for (const c of m.conexiones) {
+    if (!Number.isInteger(c.ancho) || !Number.isInteger(c.alto) || !Number.isInteger(c.offset)) continue;
+    let nx, ny;
+    if (c.dir === 1 && y === m.alto) { nx = x - c.offset; ny = 0; }
+    else if (c.dir === 2 && y === -1) { nx = x - c.offset; ny = c.alto - 1; }
+    else if (c.dir === 3 && x === -1) { nx = c.ancho - 1; ny = y - c.offset; }
+    else if (c.dir === 4 && x === m.ancho) { nx = 0; ny = y - c.offset; }
+    else continue;
+    if (nx >= 0 && ny >= 0 && nx < c.ancho && ny < c.alto) return { a: c.a, x: nx, y: ny };
+  }
+  return null;
+}
+
+// La casilla con la que se habla mirando hacia `dir` desde (x, y): la de enfrente, o la de detrás del mostrador
+export function casillaDeEnfrente(m, x, y, dir) {
+  const [dx, dy] = DIRECCIONES[dir] || [0, 0];
+  let tx = x + dx, ty = y + dy;
+  if (celda(m, tx, ty) !== null && m.mostradoresSet?.has(ty * m.ancho + tx)) { tx += dx; ty += dy; }
+  return [tx, ty];
+}
+
+export const OPUESTA = { 1: 2, 2: 1, 3: 4, 4: 3 };
+
+// Hierba alta: al caminar por ella pueden salir Pokémon salvajes
+export const esHierba = (m, x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < m.ancho
+  && m.hierbaSet.has(y * m.ancho + x);
+
+// Pokémon salvajes. Cada mapa con hierba trae su tabla de la ROM: { tasa, ranuras: [[min, max, especie] x 12] }.
+// Como en el juego, las 12 ranuras salen con estas probabilidades (en %) y por paso sale uno con tasa*16 de 2880.
+export const PESOS_RANURA = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
+export const probEncuentro = (tasa) => (tasa * 16) / 2880;
+// El nivel: el de la ranura; pero fuera de la historia, el que saldría por debajo de tu primer Pokémon (nivelGuia)
+// sale a su nivel ±2, para que la pelea tenga chiste.
+export const nivelSalvaje = (n, nivelGuia, azar5) => (nivelGuia > n ? Math.max(1, Math.min(100, nivelGuia - 2 + azar5)) : n);
+
+// Lo que sale en una tabla, por especie y de la más común a la más rara: [{ especie, prob (%), min, max }]
+// (min y max: los niveles que pueden salir con ese nivelGuia; 0 = los de la tabla). [] si la tabla no sirve.
+export function resumenSalvajes(tabla, nivelGuia = 0) {
+  if (!tabla || !Array.isArray(tabla.ranuras) || tabla.ranuras.length !== PESOS_RANURA.length) return [];
+  const porEspecie = new Map();
+  for (const [i, r] of tabla.ranuras.entries()) {
+    const [min, max, especie] = Array.isArray(r) ? r : [];
+    if (![min, max, especie].every(Number.isInteger) || especie <= 0 || min < 1 || max < min || max > 100) return [];
+    // los que quedan por debajo de la guía salen a guía-2..guía+2; los demás, a su nivel
+    const lo = nivelGuia > min ? Math.max(1, nivelGuia - 2) : min;
+    const hi = nivelGuia > min ? Math.min(100, Math.max(max, nivelGuia + 2)) : max;
+    const e = porEspecie.get(especie);
+    if (e) { e.prob += PESOS_RANURA[i]; e.min = Math.min(e.min, lo); e.max = Math.max(e.max, hi); } else porEspecie.set(especie, { especie, prob: PESOS_RANURA[i], min: lo, max: hi });
+  }
+  return [...porEspecie.values()].sort((a, b) => b.prob - a.prob || a.especie - b.especie);
+}
+
+// Dónde sale una especie (o cualquiera de sus formas) según datos/habitat.json (herramientas/habitat.mjs):
+// [{ nombre, region, prob, min, max }] en el orden del archivo (región, nivel). [] si no sale en ningún lado.
+export function lugaresDe(habitat, especies) {
+  const lugares = Array.isArray(habitat?.lugares) ? habitat.lugares : [];
+  const juntos = new Map();
+  for (const sp of especies) {
+    const lista = habitat?.especies?.[sp];
+    if (!Array.isArray(lista)) continue;
+    for (const e of lista) {
+      const [l, prob, min, max] = Array.isArray(e) ? e : [];
+      if (![l, prob, min, max].every(Number.isInteger) || !Array.isArray(lugares[l])) continue;
+      const antes = juntos.get(l);
+      if (antes) { antes.prob = Math.max(antes.prob, prob); antes.min = Math.min(antes.min, min); antes.max = Math.max(antes.max, max); }
+      else juntos.set(l, { nombre: String(lugares[l][0]).slice(0, 40), region: String(lugares[l][1] ?? ''), prob, min, max });
+    }
+  }
+  return [...juntos.values()];
+}
+
+// Valor de la casilla: (colisión << 4) | elevación. null si está fuera del mapa.
+export function celda(m, x, y) {
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= m.ancho || y >= m.alto) return null;
+  return m.celdas[y * m.ancho + x];
+}
+
+export const esPuerta = (m, x, y) => m.puertasSet.has(y * m.ancho + x);
+
+// Igual que el juego: no se pisa si hay colisión, o si las elevaciones no coinciden
+// (por ejemplo, el agua está en otra elevación que el suelo). 0 y 15 son comodines.
+export function puedePisar(m, x, y, elevacion) {
+  const c = celda(m, x, y);
+  if (c === null || c >> 4 || esPuerta(m, x, y)) return false;
+  const e = c & 15;
+  return elevacion === 0 || e === 0 || e === 15 || e === elevacion;
+}
+
+// Puertas y salidas (warps). Número del warp en (x, y) para quien está a esa elevación y que cumpla `filtro`,
+// o -1. Como GetWarpEventAtPosition del juego: un warp de elevación 0 sirve a cualquier altura.
+export function warpEn(m, x, y, elevacion, filtro = () => true) {
+  const lista = Array.isArray(m.warps) ? m.warps : [];
+  for (let i = 0; i < lista.length; i++) {
+    const w = lista[i];
+    if (w && w.x === x && w.y === y && (w.e === 0 || w.e === elevacion) && filtro(w)) return i;
+  }
+  return -1;
+}
+
+// ---------------------------------------------------------------- SURF, CASCADA y bordillos (como en el juego)
+// El agua donde se surfea es la de elevación 1 sin colisión. Las cascadas (MB_WATERFALL) se bajan solas y se
+// suben con CASCADA. Los bordillos (MB_JUMP_*) se saltan solo hacia un lado: caes dos casillas más allá. Lo que
+// hacen las MO de los obstáculos (CORTE, GOLPE ROCA, FUERZA) está en servidor/mo.mjs.
+export const MOS = ['corte', 'golpe', 'fuerza', 'surf', 'cascada'];
+export const esAgua = (m, x, y) => celda(m, x, y) === 1 && !esPuerta(m, x, y) && !m.secosSet?.has(y * m.ancho + x);
+export const esCascada = (m, x, y) => celda(m, x, y) !== null && Boolean(m.cascadasSet?.has(y * m.ancho + x));
+// ¿En (x, y) hay un bordillo que se salta hacia `dir`?
+export const esSalto = (m, x, y, dir) => celda(m, x, y) !== null && m.saltosMap?.get(y * m.ancho + x) === dir;
+
+// Un paso desde (x0, y0) hacia `dir` (la casilla de al lado es (x, y)) para quien está a elevación `elev` y surfea o
+// no (`surf`), con lo que puede usar (`puede`: { surf, cascada }). Devuelve dónde y cómo queda
+// ({ x, y, elev, surf, salto }) o null si por ahí no se pasa. Si no surfeas y puedes, entrar al agua es empezar a
+// surfear; surfeando, solo se baja a tierra de elevación 3 (CanStopSurfing). Sin SURF el agua es pared aunque estés
+// en una casilla comodín (0 o 15). En un bordillo hacia `dir` se salta: se cae en la casilla de después (salto: true).
+export function pasoPosible(m, x0, y0, x, y, dir, { elev, surf }, puede = {}) {
+  if (!surf && esSalto(m, x, y, dir)) {
+    const [dx, dy] = DIRECCIONES[dir];
+    const lx = x + dx, ly = y + dy;
+    if (celda(m, lx, ly) === null || esAgua(m, lx, ly) || esCascada(m, lx, ly) || !puedePisar(m, lx, ly, elev)) return null;
+    return { x: lx, y: ly, elev: elevacionTras(m, x0, y0, lx, ly, elev), surf: false, salto: true };
+  }
+  const c = celda(m, x, y);
+  if (c === null || c >> 4 || esPuerta(m, x, y)) return null;
+  const e = c & 15;
+  if (surf) {
+    if (esCascada(m, x, y)) return dir === 1 || (dir === 2 && puede.cascada) ? { x, y, elev: 1, surf: true } : null;
+    // como el motor del juego: surfeando no se mira qué casilla es, solo su elevación (la base de una cascada se cruza)
+    if (e === 1 || e === 0 || e === 15) return { x, y, elev: 1, surf: true };
+    return e === 3 ? { x, y, elev: 3, surf: false } : null;
+  }
+  if (esCascada(m, x, y)) return null;
+  if (esAgua(m, x, y)) return puede.surf ? { x, y, elev: 1, surf: true } : null;
+  if (!puedePisar(m, x, y, elev)) return null;
+  return { x, y, elev: elevacionTras(m, x0, y0, x, y, elev), surf: false };
+}
+
+export function elevacionTras(m, x0, y0, x, y, elevacion) {
+  const e = celda(m, x, y) & 15, antes = celda(m, x0, y0) & 15;
+  if (e === 15 || antes === 15) return elevacion;
+  return e;
+}
+
+// Rangos de puntos de código que se quitan: controles, dirección de texto (bidi) e invisibles.
+// Están escritos en números para que ningún editor los altere.
+const RAROS = [
+  [0x00, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F], [0x2028, 0x202E],
+  [0x2060, 0x2069], [0xFEFF, 0xFEFF], [0xFFF9, 0xFFFB],
+];
+const ESPACIOS = [0x09, 0x0A, 0x0D]; // tabulador y saltos de línea: se vuelven espacios
+const esRaro = (cp) => RAROS.some(([a, b]) => cp >= a && cp <= b);
+
+export function limpiarTexto(s, max) {
+  if (typeof s !== 'string') return '';
+  const limpio = [...s.normalize('NFC')]
+    .map((c) => (ESPACIOS.includes(c.codePointAt(0)) ? ' ' : c))
+    .filter((c) => !esRaro(c.codePointAt(0)))
+    .join('')
+    .replace(/ +/g, ' ')
+    .trim();
+  return [...limpio].slice(0, max).join('').trim();
+}
+
+// Nombres: letras (con tildes), números, espacio, guion, guion bajo y punto.
+export function limpiarNombre(s) {
+  const t = limpiarTexto(s, NOMBRE_MAX);
+  return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]*$/u.test(t) ? t : '';
+}

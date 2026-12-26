@@ -1,0 +1,15 @@
+{
+  "name": "quetzal-online",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Mundo multijugador con los mapas y sprites de tu ROM de Pokémon Quetzal (solo para uso privado)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "extraer": "node herramientas/extraer.mjs",
+    "servidor": "node servidor/servidor.mjs",
+    "test": "node --test pruebas/*.test.mjs"
+  }
+}

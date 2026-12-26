@@ -1,0 +1,786 @@
+{
+ "version": 1,
+ "nota": "Entrenadores de ruta automáticos para un proyecto de Hoenn (herramientas/poblar.mjs). Cambia los niveles de cada lugar para que sigan el orden de TU historia, y luego: node herramientas/poblar.mjs hoenn. Los que pones tú en el editor no se tocan. Lo que comparten todas las regiones (clases, textos, nombres) está en comun.json. Guía: EDITOR.md.",
+ "nombre": "Hoenn",
+ "proyecto": "hoenn",
+ "region": "hoenn",
+ "lugares": [
+  {
+   "lugar": "Ruta 101",
+   "niveles": [
+    3,
+    4
+   ],
+   "ambiente": "ruta",
+   "cuantos": 1
+  },
+  {
+   "lugar": "Ruta 102",
+   "niveles": [
+    4,
+    6
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 103",
+   "niveles": [
+    5,
+    7
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 104",
+   "niveles": [
+    6,
+    8
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Bosque Petalia",
+   "niveles": [
+    7,
+    9
+   ],
+   "ambiente": "bosque"
+  },
+  {
+   "lugar": "Ruta 116",
+   "niveles": [
+    8,
+    11
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Túnel Fervergal",
+   "niveles": [
+    9,
+    12
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Cueva Granito",
+   "niveles": [
+    10,
+    13
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": [
+    "Ruta 105",
+    "Ruta 106",
+    "Ruta 107",
+    "Ruta 108"
+   ],
+   "niveles": [
+    12,
+    15
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 109",
+   "niveles": [
+    13,
+    16
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 110",
+   "niveles": [
+    14,
+    17
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 117",
+   "niveles": [
+    15,
+    18
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 111",
+   "niveles": [
+    17,
+    20
+   ],
+   "ambiente": "desierto"
+  },
+  {
+   "lugar": "Ruta 112",
+   "niveles": [
+    17,
+    20
+   ],
+   "ambiente": "monte"
+  },
+  {
+   "lugar": "Senda Ígnea",
+   "niveles": [
+    18,
+    21
+   ],
+   "ambiente": "monte"
+  },
+  {
+   "lugar": "Ruta 113",
+   "niveles": [
+    19,
+    22
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 114",
+   "niveles": [
+    20,
+    23
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Cascada Meteoro",
+   "niveles": [
+    21,
+    24
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Desfiladero",
+   "niveles": [
+    23,
+    26
+   ],
+   "ambiente": "monte"
+  },
+  {
+   "lugar": "Ruta 115",
+   "niveles": [
+    25,
+    28
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 118",
+   "niveles": [
+    27,
+    30
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 119",
+   "niveles": [
+    28,
+    31
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 120",
+   "niveles": [
+    29,
+    32
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 121",
+   "niveles": [
+    30,
+    33
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 122",
+   "niveles": [
+    30,
+    33
+   ],
+   "ambiente": "fantasma"
+  },
+  {
+   "lugar": "Ruta 123",
+   "niveles": [
+    31,
+    34
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Monte Pírico",
+   "niveles": [
+    32,
+    35
+   ],
+   "ambiente": "fantasma"
+  },
+  {
+   "lugar": [
+    "Ruta 124",
+    "Ruta 125",
+    "Ruta 126",
+    "Ruta 127",
+    "Ruta 128"
+   ],
+   "niveles": [
+    34,
+    38
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Cueva Cardumen",
+   "niveles": [
+    35,
+    38
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": [
+    "Ruta 129",
+    "Ruta 130",
+    "Ruta 131",
+    "Ruta 132",
+    "Ruta 133",
+    "Ruta 134"
+   ],
+   "niveles": [
+    38,
+    42
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Calle Victoria",
+   "niveles": [
+    46,
+    50
+   ],
+   "ambiente": "final"
+  }
+ ],
+ "notaLiga": "Campaña de Hoenn. Los números de entrenador remiten a la tabla de Quetzal Alpha 9. El proyecto conserva los equipos y las posiciones jugables.",
+ "mo": {
+  "corte": 1,
+  "golpe": 3,
+  "fuerza": 4,
+  "surf": 5,
+  "cascada": 8
+ },
+ "gimnasios": [
+  {
+   "mapas": [
+    "11.3"
+   ],
+   "ciudad": "Férrica",
+   "tipos": [
+    "Roca"
+   ],
+   "niveles": [
+    12,
+    15
+   ],
+   "lider": "LÍDER PETRA",
+   "medalla": "MEDALLA PIEDRA",
+   "entrenador": 265
+  },
+  {
+   "mapas": [
+    "3.3"
+   ],
+   "ciudad": "Azuliza",
+   "tipos": [
+    "Lucha"
+   ],
+   "niveles": [
+    16,
+    19
+   ],
+   "lider": "LÍDER MARCIAL",
+   "medalla": "MEDALLA PUÑO",
+   "entrenador": 266
+  },
+  {
+   "mapas": [
+    "10.0"
+   ],
+   "ciudad": "Malvalona",
+   "tipos": [
+    "Eléctrico"
+   ],
+   "niveles": [
+    20,
+    24
+   ],
+   "lider": "LÍDER ERICO",
+   "medalla": "MEDALLA DINAMO",
+   "entrenador": 267
+  },
+  {
+   "mapas": [
+    "4.1",
+    "4.2"
+   ],
+   "ciudad": "Lavacalda",
+   "tipos": [
+    "Fuego"
+   ],
+   "niveles": [
+    24,
+    29
+   ],
+   "lider": "LÍDER CANDELA",
+   "medalla": "MEDALLA CALOR",
+   "entrenador": 268
+  },
+  {
+   "mapas": [
+    "8.1"
+   ],
+   "ciudad": "Petalia",
+   "tipos": [
+    "Normal"
+   ],
+   "niveles": [
+    27,
+    31
+   ],
+   "lider": "LÍDER NORMAN",
+   "medalla": "MEDALLA EQUILIBRIO",
+   "entrenador": 269
+  },
+  {
+   "mapas": [
+    "12.1"
+   ],
+   "ciudad": "Arborada",
+   "tipos": [
+    "Volador"
+   ],
+   "niveles": [
+    29,
+    33
+   ],
+   "lider": "LÍDER ALANA",
+   "medalla": "MEDALLA PLUMA",
+   "entrenador": 270
+  },
+  {
+   "mapas": [
+    "14.0"
+   ],
+   "ciudad": "Algaria",
+   "tipos": [
+    "Psíquico"
+   ],
+   "niveles": [
+    41,
+    42
+   ],
+   "lider": "LÍDER VITO-LETI",
+   "medalla": "MEDALLA MENTE",
+   "entrenador": 271
+  },
+  {
+   "mapas": [
+    "15.0",
+    "15.1"
+   ],
+   "ciudad": "Arrecípolis",
+   "tipos": [
+    "Agua"
+   ],
+   "niveles": [
+    41,
+    46
+   ],
+   "lider": "LÍDER GALANO",
+   "medalla": "MEDALLA LLUVIA",
+   "entrenador": 272
+  }
+ ],
+ "liga": {
+  "vestibulo": "16.10",
+  "salida": [
+   9,
+   6,
+   2
+  ],
+  "guardias": [
+   [
+    9,
+    2,
+    1
+   ],
+   [
+    10,
+    2,
+    1
+   ]
+  ],
+  "sprite": 27,
+  "salas": [
+   {
+    "mapa": "16.0",
+    "en": [
+     6,
+     5
+    ],
+    "llegada": [
+     6,
+     11
+    ],
+    "nombre": "ALTO MANDO SIXTO",
+    "entrenador": 261
+   },
+   {
+    "mapa": "16.1",
+    "en": [
+     6,
+     5
+    ],
+    "llegada": [
+     6,
+     11
+    ],
+    "nombre": "ALTO MANDO FÁTIMA",
+    "entrenador": 262
+   },
+   {
+    "mapa": "16.2",
+    "en": [
+     6,
+     5
+    ],
+    "llegada": [
+     6,
+     11
+    ],
+    "nombre": "ALTO MANDO NÍVEA",
+    "entrenador": 263
+   },
+   {
+    "mapa": "16.3",
+    "en": [
+     6,
+     5
+    ],
+    "llegada": [
+     6,
+     11
+    ],
+    "nombre": "ALTO MANDO DRACÓN",
+    "entrenador": 264
+   },
+   {
+    "mapa": "16.4",
+    "en": [
+     6,
+     5
+    ],
+    "llegada": [
+     6,
+     11
+    ],
+    "campeon": true,
+    "nombre": "CAMPEÓN PLUBIO",
+    "entrenador": 335
+   }
+  ],
+  "niveles": [
+   [
+    46,
+    49
+   ],
+   [
+    48,
+    51
+   ],
+   [
+    50,
+    53
+   ],
+   [
+    52,
+    55
+   ],
+   [
+    55,
+    58
+   ]
+  ],
+  "tipos": [
+   [
+    "Siniestro"
+   ],
+   [
+    "Fantasma"
+   ],
+   [
+    "Hielo"
+   ],
+   [
+    "Dragón"
+   ],
+   [
+    "Agua"
+   ]
+  ]
+ },
+ "transportes": [
+  {
+   "nombre": "SR. ARENQUE",
+   "mapa": "0.19",
+   "en": [
+    15,
+    57,
+    4
+   ],
+   "s": 41,
+   "a": [
+    "0.11",
+    12,
+    9,
+    4
+   ],
+   "textos": [
+    "¿Vamos a PUEBLO AZULIZA? ¡Sube a mi barca!"
+   ]
+  },
+  {
+   "nombre": "SR. ARENQUE",
+   "mapa": "0.11",
+   "en": [
+    13,
+    9,
+    3
+   ],
+   "s": 41,
+   "a": [
+    "0.19",
+    16,
+    57,
+    3
+   ],
+   "textos": [
+    "¿Te llevo de vuelta a la RUTA 104?"
+   ]
+  },
+  {
+   "nombre": "PEEKO",
+   "mapa": "0.11",
+   "en": [
+    16,
+    10,
+    1
+   ],
+   "s": 89,
+   "a": [
+    "0.24",
+    10,
+    9,
+    3
+   ],
+   "textos": [
+    "¡Pi, pikooo! ¡Rumbo a PORTUAL! El SR. ARENQUE te dejará en la RUTA 109."
+   ]
+  },
+  {
+   "nombre": "SR. ARENQUE",
+   "mapa": "0.24",
+   "en": [
+    9,
+    9,
+    4
+   ],
+   "s": 41,
+   "a": [
+    "0.11",
+    16,
+    11,
+    2
+   ],
+   "textos": [
+    "¿Volvemos a PUEBLO AZULIZA?"
+   ]
+  },
+  {
+   "nombre": "TELEFÉRICO",
+   "mapa": "19.0",
+   "en": [
+    6,
+    6,
+    1
+   ],
+   "s": 58,
+   "ocultar": [
+    0
+   ],
+   "a": [
+    "19.1",
+    6,
+    7,
+    1
+   ],
+   "textos": [
+    "El TELEFÉRICO sube a la cima del MONTE CENIZO. ¡Arriba!"
+   ]
+  },
+  {
+   "nombre": "TELEFÉRICO",
+   "mapa": "19.1",
+   "en": [
+    6,
+    6,
+    1
+   ],
+   "s": 58,
+   "ocultar": [
+    0
+   ],
+   "a": [
+    "19.0",
+    6,
+    7,
+    1
+   ],
+   "textos": [
+    "¡Bajamos a la RUTA 112!"
+   ]
+  },
+  {
+   "nombre": "BARQUERO",
+   "mapa": "0.6",
+   "en": [
+    24,
+    27,
+    2
+   ],
+   "s": 51,
+   "requiere": 7,
+   "a": [
+    "0.7",
+    45,
+    42,
+    4
+   ],
+   "textos": [
+    "¡Vamos a ARRECÍPOLIS! El mar está revuelto. ¡Sujétate bien!"
+   ],
+   "falta": "Solo llevo a ARRECÍPOLIS a quienes tienen 7 MEDALLAS."
+  },
+  {
+   "nombre": "BARQUERO",
+   "mapa": "0.7",
+   "en": [
+    46,
+    42,
+    3
+   ],
+   "s": 51,
+   "a": [
+    "0.6",
+    24,
+    26,
+    1
+   ],
+   "textos": [
+    "¿Volvemos a CIUDAD ALGARIA?"
+   ]
+  },
+  {
+   "nombre": "BUCEO",
+   "mapa": "0.43",
+   "en": [
+    40,
+    22,
+    1
+   ],
+   "s": 51,
+   "a": [
+    "24.36",
+    14,
+    42,
+    2
+   ],
+   "textos": [
+    "¿Usamos BUCEO para seguir al SUBMARINO hasta la CAVERNA ABISAL?"
+   ],
+   "requiere": 7
+  },
+  {
+   "nombre": "EMERGER",
+   "mapa": "24.36",
+   "en": [
+    13,
+    42,
+    1
+   ],
+   "s": 51,
+   "a": [
+    "0.43",
+    39,
+    22,
+    2
+   ],
+   "textos": [
+    "¿Volvemos a la superficie de la RUTA 128?"
+   ],
+   "requiere": 7
+  },
+  {
+   "nombre": "GUÍA DEL PILAR",
+   "mapa": "0.15",
+   "en": [
+    14,
+    14,
+    1
+   ],
+   "s": 51,
+   "a": [
+    "24.85",
+    15,
+    12,
+    2
+   ],
+   "textos": [
+    "PLUBIO ha abierto el PILAR CELESTE. ¿Te acompaño hasta la cima?"
+   ],
+   "requiere": 7
+  },
+  {
+   "nombre": "GUÍA DEL PILAR",
+   "mapa": "24.85",
+   "en": [
+    16,
+    12,
+    1
+   ],
+   "s": 51,
+   "a": [
+    "0.15",
+    14,
+    13,
+    2
+   ],
+   "textos": [
+    "¿Volvemos a PUEBLO OROMAR?"
+   ],
+   "requiere": 7
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "nota": "Reglas de los entrenadores de Mayab (los que te ven y te retan). La guía está en ENTRENADORES.md. Después de cambiar algo: node herramientas/mayab.mjs, luego node herramientas/entrenadores.mjs (el revisor) y npm test.",
+ "porDefecto": { "vista": 3, "vistaMinima": 4, "cuantos": 2 },
+ "clases": {
+  "5": "NINJA", "6": "GEMELA", "7": "NIÑO", "8": "NIÑA", "9": "CHICO", "10": "CHICA", "11": "NIÑO", "12": "NIÑA",
+  "13": "CHICO", "14": "CHICA", "15": "NIÑO RICO", "16": "SEÑORA", "17": "SEÑOR", "18": "POKéFAN", "19": "SEÑOR", "20": "DAMA",
+  "21": "EXPERTO", "22": "EXPERTA", "23": "SEÑOR", "24": "SEÑORA", "25": "POKéFAN", "26": "CHICA", "27": "COCINERO", "29": "ANCIANO",
+  "30": "ANCIANA", "31": "CAMPISTA", "32": "CAMPISTA", "33": "DOMADRAGÓN", "34": "SEÑORA", "35": "JOVEN", "36": "CAZABICHOS", "37": "PSÍQUICO",
+  "38": "COLEGIAL", "39": "MANIACO", "40": "MÍSTICA", "42": "NADADOR", "43": "NADADORA", "44": "KARATECA", "45": "BELLEZA", "46": "CIENTÍFICO",
+  "47": "CHICA", "48": "CABALLERO", "49": "MARINERO", "50": "PESCADOR", "51": "ATLETA", "52": "ATLETA", "53": "FLOTADORA", "54": "FLOTADOR",
+  "55": "MONTAÑERO", "56": "CICLISTA", "57": "CICLISTA", "65": "JOVEN", "66": "JOVEN", "117": "RECLUTA", "118": "RECLUTA"
+ },
+ "ellas": [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 30, 32, 34, 40, 43, 45, 47, 52, 53, 57, 118],
+ "nombres": {
+  "el": [
+   "Pacal", "Yaxkin", "Kabil", "Aké", "Wayak", "Rosendo", "Jacinto", "Eladio", "Wilberth", "Yahir",
+   "Russel", "Santi", "Emilio", "Rodrigo", "Leonel", "Gaspar", "Octavio", "Tacho", "Naay", "Itzae"
+  ],
+  "ella": [
+   "Sasil", "Muyal", "Zacil", "Ixel", "Citlali", "Yatzil", "Amaité", "Aruma", "Yalit", "Maricruz",
+   "Candelaria", "Geydi", "Abril", "Regina", "Ximena", "Fátima", "Camila", "Marisol", "Elda", "Noemí"
+  ]
+ },
+ "reglas": [
+  { "lugar": "circuito-colonias", "niveles": [3, 5] },
+  { "lugar": "periferico", "niveles": [4, 6] },
+  { "lugar": "chenku", "niveles": [5, 7] },
+  { "en": "15.1@gym-progreso", "gimnasio": 4 },
+  { "en": "15.1", "gimnasio": 8, "cuantos": 2 },
+  { "en": "24.11", "tipo": "Bicho" },
+  { "lugar": "chichen-itza", "cuantos": 3 },
+  { "lugar": "anillo-cenotes", "tipo": "Dragón" },
+  { "lugar": "alacranes", "cuantos": 3 },
+  { "lugar": "xibalba", "nombre": "Recluta de Xtabay", "estilo": "malo", "cuantos": 3, "niveles": [64, 66], "especies": ["Crobat", "Weezing", "Honchkrow", "Muk", "Liepard", "Mightyena", "Seviper", "Skuntank", "Sharpedo", "Crawdaunt", "Arbok", "Cacturne", "Salazzle", "Zoroark"], "vencido": ["Xtabay no olvida..."] }
+ ],
+ "entrenadores": {
+  "24-31-1": { "quitar": true, "nota": "cuarto de Xibalbá al que no se puede llegar (sus teletransportes no están)" },
+  "24-31-2": { "quitar": true, "nota": "cuarto de Xibalbá al que no se puede llegar (sus teletransportes no están)" }
+ }
+}

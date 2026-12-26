@@ -1,0 +1,5984 @@
+{
+ "version": 1,
+ "nombre": "johto",
+ "region": "johto",
+ "entrenadores": [
+  {
+   "clave": "auto-35-33-1",
+   "tipo": "ruta",
+   "mapa": "35.33",
+   "x": 38,
+   "y": 26,
+   "s": 56,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CAMPISTA Elena",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Te vi desde lejos! ¡No te escapas!"
+   ],
+   "vencido": [
+    "Me voy a quedar otra noche aquí a entrenar."
+   ],
+   "equipo": [
+    {
+     "especie": 328,
+     "nivel": 4
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-56-1",
+   "tipo": "ruta",
+   "mapa": "35.56",
+   "x": 21,
+   "y": 14,
+   "s": 0,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "CHICA Rosa",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Por fin alguien! ¡Llevo horas esperando un reto!"
+   ],
+   "vencido": [
+    "Bueno, por lo menos fue divertido."
+   ],
+   "equipo": [
+    {
+     "especie": 767,
+     "nivel": 5
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-34-1",
+   "tipo": "ruta",
+   "mapa": "35.34",
+   "x": 35,
+   "y": 48,
+   "s": 8,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "JOEY",
+   "estilo": "entrenador",
+   "reto": [
+    "Acabo de perder, así que intento encontrar más POKÉMON. ¡Espera! ¡Pareces débil! ¡Vamos, combatamos!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 19,
+     "nivel": 4
+    }
+   ],
+   "entrenadorRom": 4418,
+   "foto": 53
+  },
+  {
+   "clave": "auto-35-34-2",
+   "tipo": "ruta",
+   "mapa": "35.34",
+   "x": 28,
+   "y": 5,
+   "s": 8,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "MIKEY",
+   "estilo": "entrenador",
+   "reto": [
+    "Eres Entrenador POKÉMON, ¿verdad? ¡Entonces tenemos que combatir!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 16,
+     "nivel": 2
+    },
+    {
+     "especie": 161,
+     "nivel": 4
+    }
+   ],
+   "entrenadorRom": 4593,
+   "foto": 53
+  },
+  {
+   "clave": "auto-35-34-3",
+   "tipo": "ruta",
+   "mapa": "35.34",
+   "x": 21,
+   "y": 27,
+   "s": 11,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 3,
+   "nombre": "DON",
+   "estilo": "entrenador",
+   "reto": [
+    "¡En vez de un POKÉMON bicho, he encontrado un Entrenador!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 10,
+     "nivel": 3
+    },
+    {
+     "especie": 664,
+     "nivel": 3
+    }
+   ],
+   "entrenadorRom": 4871,
+   "foto": 73
+  },
+  {
+   "clave": "auto-35-34-4",
+   "tipo": "ruta",
+   "mapa": "35.34",
+   "x": 35,
+   "y": 30,
+   "s": 45,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "POKéFAN Karen",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Les compré moños nuevos a mis POKéMON! ¡Que los vea el mundo!"
+   ],
+   "vencido": [
+    "Me ganaste limpio. ¡Suerte en tu viaje!"
+   ],
+   "equipo": [
+    {
+     "especie": 174,
+     "nivel": 6
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-37-1",
+   "tipo": "ruta",
+   "mapa": "35.37",
+   "x": 12,
+   "y": 12,
+   "s": 11,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2
+   ],
+   "vista": 4,
+   "nombre": "WADE",
+   "estilo": "entrenador",
+   "reto": [
+    "He capturado un montón de POKÉMON. ¡Déjame combatir contigo!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 540,
+     "nivel": 4
+    },
+    {
+     "especie": 167,
+     "nivel": 5
+    }
+   ],
+   "entrenadorRom": 4440,
+   "foto": 73
+  },
+  {
+   "clave": "auto-35-37-2",
+   "tipo": "ruta",
+   "mapa": "35.37",
+   "x": 44,
+   "y": 8,
+   "s": 38,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CHICO Beto",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 290,
+     "nivel": 7
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-31-1",
+   "tipo": "ruta",
+   "mapa": "34.31",
+   "x": 38,
+   "y": 13,
+   "s": 7,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "MANIACO Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "Jejeje... ¡nadie entiende a mis POKéMON como yo!"
+   ],
+   "vencido": [
+    "Mi colección no estaba completa..."
+   ],
+   "equipo": [
+    {
+     "especie": 843,
+     "nivel": 7
+    },
+    {
+     "especie": 688,
+     "nivel": 9
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-32-1",
+   "tipo": "ruta",
+   "mapa": "34.32",
+   "x": 22,
+   "y": 17,
+   "s": 18,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "KARATECA Germán",
+   "estilo": "entrenador",
+   "reto": [
+    "Cien golpes al día. ¡Hoy toca probarlos contigo!"
+   ],
+   "vencido": [
+    "Me ganaste limpio. ¡Suerte en tu viaje!"
+   ],
+   "equipo": [
+    {
+     "especie": 66,
+     "nivel": 9
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-44-1",
+   "tipo": "ruta",
+   "mapa": "35.44",
+   "x": 34,
+   "y": 11,
+   "s": 50,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    2
+   ],
+   "vista": 5,
+   "nombre": "NIÑA Yara",
+   "estilo": "entrenador",
+   "reto": [
+    "Mi POKéMON favorito quiere conocer al tuyo. ¡A pelear!"
+   ],
+   "vencido": [
+    "Ahora entiendo por qué llegaste hasta aquí."
+   ],
+   "equipo": [
+    {
+     "especie": 540,
+     "nivel": 8
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-44-2",
+   "tipo": "ruta",
+   "mapa": "35.44",
+   "x": 61,
+   "y": 16,
+   "s": 45,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    3
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "POKéFAN Daniela",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Les compré moños nuevos a mis POKéMON! ¡Que los vea el mundo!"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 21,
+     "nivel": 7
+    },
+    {
+     "especie": 300,
+     "nivel": 8
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-44-3",
+   "tipo": "ruta",
+   "mapa": "35.44",
+   "x": 15,
+   "y": 26,
+   "s": 1,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "NIÑO Abel",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON y yo entrenamos todo el día para esto!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 268,
+     "nivel": 7
+    },
+    {
+     "especie": 540,
+     "nivel": 8
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-61-1",
+   "tipo": "ruta",
+   "mapa": "35.61",
+   "x": 3,
+   "y": 27,
+   "s": 43,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "PSÍQUICO Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "Ya sabía que vendrías por aquí. Lo que no sé es cómo termina esto..."
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 605,
+     "nivel": 8
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-61-2",
+   "tipo": "ruta",
+   "mapa": "35.61",
+   "x": 39,
+   "y": 19,
+   "s": 61,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "MÍSTICA Gaby",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON tienen hambre de victoria!"
+   ],
+   "vencido": [
+    "Los espíritus se ríen de mí... qué pena."
+   ],
+   "equipo": [
+    {
+     "especie": 546,
+     "nivel": 8
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-38-1",
+   "tipo": "ruta",
+   "mapa": "35.38",
+   "x": 16,
+   "y": 95,
+   "s": 56,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "LIZ",
+   "estilo": "entrenador",
+   "reto": [
+    "Sí. Ya, y sabes… ¿Perdona? ¿Un combate? Estoy al teléfono. Bueno, está bien. Pero que sea rápido."
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 29,
+     "nivel": 9
+    }
+   ],
+   "entrenadorRom": 4463,
+   "foto": 30
+  },
+  {
+   "clave": "auto-35-38-2",
+   "tipo": "ruta",
+   "mapa": "35.38",
+   "x": 14,
+   "y": 45,
+   "s": 34,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    1,
+    2
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "ROLAND",
+   "estilo": "entrenador",
+   "reto": [
+    "Esa mirada… Es intrigante."
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 32,
+     "nivel": 9
+    }
+   ],
+   "entrenadorRom": 4256,
+   "foto": 29
+  },
+  {
+   "clave": "auto-35-38-3",
+   "tipo": "ruta",
+   "mapa": "35.38",
+   "x": 28,
+   "y": 6,
+   "s": 14,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "DAMA Irene",
+   "estilo": "entrenador",
+   "reto": [
+    "Una dama nunca rechaza un duelo elegante."
+   ],
+   "vencido": [
+    "Qué descortés... ¡ganar tan rápido!"
+   ],
+   "equipo": [
+    {
+     "especie": 263,
+     "nivel": 8
+    },
+    {
+     "especie": 661,
+     "nivel": 9
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-38-4",
+   "tipo": "ruta",
+   "mapa": "35.38",
+   "x": 19,
+   "y": 70,
+   "s": 45,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2
+   ],
+   "vista": 4,
+   "nombre": "POKéFAN Olga",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "Aun perdiendo se ven preciosos."
+   ],
+   "equipo": [
+    {
+     "especie": 734,
+     "nivel": 9
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-38-5",
+   "tipo": "ruta",
+   "mapa": "35.38",
+   "x": 2,
+   "y": 4,
+   "s": 12,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CHICA Lili",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Alto ahí! ¡Por este camino no pasas sin pelear!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 731,
+     "nivel": 9
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-96-1",
+   "tipo": "ruta",
+   "mapa": "35.96",
+   "x": 31,
+   "y": 3,
+   "s": 31,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    3
+   ],
+   "alerta": true,
+   "vista": 3,
+   "nombre": "DANIEL",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Vaya, qué sorpresa! ¡No esperaba ver a nadie aquí!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 95,
+     "nivel": 11
+    }
+   ],
+   "entrenadorRom": 4308,
+   "foto": 0
+  },
+  {
+   "clave": "auto-35-96-2",
+   "tipo": "ruta",
+   "mapa": "35.96",
+   "x": 20,
+   "y": 42,
+   "s": 67,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "NINJA Iván",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que hay entrenadores muy fuertes en Johto. ¿Eres uno?"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 46,
+     "nivel": 11
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-96-3",
+   "tipo": "ruta",
+   "mapa": "35.96",
+   "x": 6,
+   "y": 11,
+   "s": 56,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 5,
+   "nombre": "CAMPISTA Dulce",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hoy siento que es mi día de suerte!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 1,
+     "nivel": 11
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-96-4",
+   "tipo": "ruta",
+   "mapa": "35.96",
+   "x": 31,
+   "y": 22,
+   "s": 43,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2
+   ],
+   "vista": 5,
+   "nombre": "PSÍQUICO Carlos",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 527,
+     "nivel": 11
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-97-1",
+   "tipo": "ruta",
+   "mapa": "35.97",
+   "x": 10,
+   "y": 26,
+   "s": 61,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 5,
+   "nombre": "MÍSTICA Cata",
+   "estilo": "entrenador",
+   "reto": [
+    "Los espíritus de este lugar me dijeron tu nombre..."
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 574,
+     "nivel": 11
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-40-1",
+   "tipo": "ruta",
+   "mapa": "35.40",
+   "x": 22,
+   "y": 18,
+   "s": 31,
+   "dir": 1,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "ANTHONY",
+   "estilo": "entrenador",
+   "reto": [
+    "He atravesado el túnel, pero todavía me sobra mucha energía."
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 524,
+     "nivel": 11
+    },
+    {
+     "especie": 66,
+     "nivel": 11
+    }
+   ],
+   "entrenadorRom": 4448,
+   "foto": 0
+  },
+  {
+   "clave": "auto-34-94-1",
+   "tipo": "ruta",
+   "mapa": "34.94",
+   "x": 54,
+   "y": 14,
+   "s": 11,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "WAYNE",
+   "estilo": "entrenador",
+   "reto": [
+    "¡No te acerques a escondidas! ¡Has espantado a un POKÉMON!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 204,
+     "nivel": 15
+    },
+    {
+     "especie": 540,
+     "nivel": 15
+    }
+   ],
+   "entrenadorRom": 4769,
+   "foto": 73
+  },
+  {
+   "clave": "auto-34-94-2",
+   "tipo": "ruta",
+   "mapa": "34.94",
+   "x": 64,
+   "y": 47,
+   "s": 11,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3
+   ],
+   "vista": 4,
+   "nombre": "CAZABICHOS Memo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Por fin alguien! ¡Llevo horas esperando un reto!"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 283,
+     "nivel": 12
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-94-3",
+   "tipo": "ruta",
+   "mapa": "34.94",
+   "x": 18,
+   "y": 64,
+   "s": 32,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3,
+    4
+   ],
+   "vista": 4,
+   "nombre": "COLEGIAL Raúl",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que hay entrenadores muy fuertes en Johto. ¿Eres uno?"
+   ],
+   "vencido": [
+    "Eres de los buenos. Se nota."
+   ],
+   "equipo": [
+    {
+     "especie": 228,
+     "nivel": 12
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-94-4",
+   "tipo": "ruta",
+   "mapa": "34.94",
+   "x": 21,
+   "y": 16,
+   "s": 43,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "PSÍQUICO Fede",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "¡Qué fuerte eres!"
+   ],
+   "equipo": [
+    {
+     "especie": 280,
+     "nivel": 10
+    },
+    {
+     "especie": 360,
+     "nivel": 12
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-94-5",
+   "tipo": "ruta",
+   "mapa": "34.94",
+   "x": 41,
+   "y": 50,
+   "s": 10,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "NIÑO Kevin",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hoy siento que es mi día de suerte!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 447,
+     "nivel": 10
+    },
+    {
+     "especie": 4,
+     "nivel": 12
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-1",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 20,
+   "y": 24,
+   "s": 30,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    2
+   ],
+   "vista": 4,
+   "nombre": "JOVEN Bruno",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "¡Qué fuerte eres!"
+   ],
+   "equipo": [
+    {
+     "especie": 406,
+     "nivel": 13
+    },
+    {
+     "especie": 848,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-2",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 33,
+   "y": 63,
+   "s": 32,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "COLEGIAL Abel",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Alto ahí! ¡Por este camino no pasas sin pelear!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 459,
+     "nivel": 13
+    },
+    {
+     "especie": 440,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-3",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 28,
+   "y": 2,
+   "s": 24,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 3,
+   "nombre": "EXPERTA Daniela",
+   "estilo": "entrenador",
+   "reto": [
+    "He visto muchos entrenadores pasar. ¿Serás diferente?"
+   ],
+   "vencido": [
+    "Eres de los buenos. Se nota."
+   ],
+   "equipo": [
+    {
+     "especie": 813,
+     "nivel": 13
+    },
+    {
+     "especie": 439,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-4",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 36,
+   "y": 43,
+   "s": 40,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "CICLISTA Tomás",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Voy a toda velocidad y mis POKéMON también!"
+   ],
+   "vencido": [
+    "Eres de los buenos. Se nota."
+   ],
+   "equipo": [
+    {
+     "especie": 661,
+     "nivel": 14
+    },
+    {
+     "especie": 848,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-5",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 22,
+   "y": 34,
+   "s": 2,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 3,
+   "nombre": "CABALLERO Pepe",
+   "estilo": "entrenador",
+   "reto": [
+    "Por mi honor, ¡esta batalla es mía!"
+   ],
+   "vencido": [
+    "¡Qué pelea! Todavía me tiemblan las manos."
+   ],
+   "equipo": [
+    {
+     "especie": 659,
+     "nivel": 13
+    },
+    {
+     "especie": 446,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-41-6",
+   "tipo": "ruta",
+   "mapa": "35.41",
+   "x": 28,
+   "y": 14,
+   "s": 25,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    1,
+    2
+   ],
+   "vista": 5,
+   "nombre": "NIÑO RICO Víctor",
+   "estilo": "entrenador",
+   "reto": [
+    "Mis POKéMON costaron más que tu casa. ¡Pelea!"
+   ],
+   "vencido": [
+    "Ahora entiendo por qué llegaste hasta aquí."
+   ],
+   "equipo": [
+    {
+     "especie": 682,
+     "nivel": 14
+    },
+    {
+     "especie": 446,
+     "nivel": 15
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-43-1",
+   "tipo": "ruta",
+   "mapa": "35.43",
+   "x": 10,
+   "y": 42,
+   "s": 56,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    2
+   ],
+   "vista": 3,
+   "nombre": "KIM",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Vas al GIMNASIO? ¡Yo también!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 37,
+     "nivel": 18
+    }
+   ],
+   "entrenadorRom": 4480,
+   "foto": 30
+  },
+  {
+   "clave": "auto-35-43-2",
+   "tipo": "ruta",
+   "mapa": "35.43",
+   "x": 16,
+   "y": 10,
+   "s": 7,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "MANIACO Kevin",
+   "estilo": "entrenador",
+   "reto": [
+    "Jejeje... ¡nadie entiende a mis POKéMON como yo!"
+   ],
+   "vencido": [
+    "Mi colección no estaba completa..."
+   ],
+   "equipo": [
+    {
+     "especie": 404,
+     "nivel": 15
+    },
+    {
+     "especie": 694,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-43-3",
+   "tipo": "ruta",
+   "mapa": "35.43",
+   "x": 29,
+   "y": 30,
+   "s": 2,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CABALLERO Fede",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hoy siento que es mi día de suerte!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 333,
+     "nivel": 15
+    },
+    {
+     "especie": 431,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-121-1",
+   "tipo": "ruta",
+   "mapa": "34.121",
+   "x": 16,
+   "y": 25,
+   "s": 43,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "PSÍQUICO Diego",
+   "estilo": "entrenador",
+   "reto": [
+    "Mis POKéMON leyeron tu mente. ¡Estás pensando en pelear!"
+   ],
+   "vencido": [
+    "Mi bola de cristal necesita una limpiada."
+   ],
+   "equipo": [
+    {
+     "especie": 202,
+     "nivel": 16
+    },
+    {
+     "especie": 102,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-121-2",
+   "tipo": "ruta",
+   "mapa": "34.121",
+   "x": 29,
+   "y": 47,
+   "s": 34,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 5,
+   "nombre": "CAMPISTA Yael",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Vienes de paso? ¡Nadie pasa por mi campamento sin una pelea!"
+   ],
+   "vencido": [
+    "Me ganaste limpio. ¡Suerte en tu viaje!"
+   ],
+   "equipo": [
+    {
+     "especie": 276,
+     "nivel": 16
+    },
+    {
+     "especie": 843,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-121-3",
+   "tipo": "ruta",
+   "mapa": "34.121",
+   "x": 37,
+   "y": 17,
+   "s": 61,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    3
+   ],
+   "vista": 3,
+   "nombre": "MÍSTICA Bety",
+   "estilo": "entrenador",
+   "reto": [
+    "Siento una energía rara en ti. ¡Déjame verla de cerca!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 436,
+     "nivel": 15
+    },
+    {
+     "especie": 353,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-121-4",
+   "tipo": "ruta",
+   "mapa": "34.121",
+   "x": 10,
+   "y": 46,
+   "s": 10,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    2
+   ],
+   "vista": 5,
+   "nombre": "NIÑO Víctor",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON y yo entrenamos todo el día para esto!"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 12,
+     "nivel": 17
+    },
+    {
+     "especie": 102,
+     "nivel": 18
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-45-1",
+   "tipo": "ruta",
+   "mapa": "35.45",
+   "x": 12,
+   "y": 38,
+   "s": 4,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "ANNANNE",
+   "estilo": "entrenador",
+   "reto": [
+    "ANA: ¡ANY y yo estamos juntas en esto!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 311,
+     "nivel": 18
+    },
+    {
+     "especie": 312,
+     "nivel": 18
+    }
+   ],
+   "entrenadorRom": 4578,
+   "foto": 67
+  },
+  {
+   "clave": "auto-35-45-2",
+   "tipo": "ruta",
+   "mapa": "35.45",
+   "x": 16,
+   "y": 3,
+   "s": 43,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "GREG",
+   "estilo": "entrenador",
+   "reto": [
+    "Los POKÉMON no pueden hacer nada si están dormidos. ¡Te enseñaré lo aterrador que es!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 234,
+     "nivel": 22
+    }
+   ],
+   "entrenadorRom": 4715,
+   "foto": 33
+  },
+  {
+   "clave": "auto-35-45-3",
+   "tipo": "ruta",
+   "mapa": "35.45",
+   "x": 20,
+   "y": 20,
+   "s": 14,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2,
+    4
+   ],
+   "vista": 4,
+   "nombre": "DAMA Tere",
+   "estilo": "entrenador",
+   "reto": [
+    "Prepárate para una batalla con clase."
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 819,
+     "nivel": 17
+    },
+    {
+     "especie": 234,
+     "nivel": 19
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-1",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 40,
+   "y": 21,
+   "s": 32,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "COLEGIAL Mateo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON y yo entrenamos todo el día para esto!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 81,
+     "nivel": 21
+    },
+    {
+     "especie": 100,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-2",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 4,
+   "y": 23,
+   "s": 42,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "CICLISTA Flor",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Voy a toda velocidad y mis POKéMON también!"
+   ],
+   "vencido": [
+    "Se me ponchó la llanta del orgullo."
+   ],
+   "equipo": [
+    {
+     "especie": 264,
+     "nivel": 20
+    },
+    {
+     "especie": 431,
+     "nivel": 20
+    },
+    {
+     "especie": 83,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-3",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 4,
+   "y": 6,
+   "s": 3,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "CHICO Kevin",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 654,
+     "nivel": 21
+    },
+    {
+     "especie": 256,
+     "nivel": 20
+    },
+    {
+     "especie": 459,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-4",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 45,
+   "y": 3,
+   "s": 16,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 4,
+   "nombre": "POKéFAN Memo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mira qué bonitos son mis POKéMON! ¡Y además pelean!"
+   ],
+   "vencido": [
+    "Aun perdiendo se ven preciosos."
+   ],
+   "equipo": [
+    {
+     "especie": 585,
+     "nivel": 21
+    },
+    {
+     "especie": 35,
+     "nivel": 21
+    },
+    {
+     "especie": 216,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-5",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 22,
+   "y": 5,
+   "s": 24,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "EXPERTA Rocío",
+   "estilo": "entrenador",
+   "reto": [
+    "Te ves prometedor. ¡Vamos a comprobarlo!"
+   ],
+   "vencido": [
+    "Sí eras diferente. Me alegra."
+   ],
+   "equipo": [
+    {
+     "especie": 77,
+     "nivel": 20
+    },
+    {
+     "especie": 825,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-46-6",
+   "tipo": "ruta",
+   "mapa": "35.46",
+   "x": 14,
+   "y": 15,
+   "s": 0,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    1,
+    4
+   ],
+   "vista": 5,
+   "nombre": "CHICA Maite",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 81,
+     "nivel": 21
+    },
+    {
+     "especie": 77,
+     "nivel": 22
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-47-1",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 13,
+   "y": 18,
+   "s": 43,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "NORMAN",
+   "estilo": "entrenador",
+   "reto": [
+    "Déjame ver de qué son capaces tus POKÉMON."
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 79,
+     "nivel": 22
+    },
+    {
+     "especie": 574,
+     "nivel": 23
+    }
+   ],
+   "entrenadorRom": 4134,
+   "foto": 33
+  },
+  {
+   "clave": "auto-35-47-2",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 22,
+   "y": 49,
+   "s": 35,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    2,
+    3
+   ],
+   "vista": 5,
+   "nombre": "RUTH",
+   "estilo": "entrenador",
+   "reto": [
+    "Qué POKÉMON tan encantadores. Enseñemos a nuestros POKÉMON al mismo tiempo."
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 300,
+     "nivel": 23
+    }
+   ],
+   "entrenadorRom": 4579,
+   "foto": 65
+  },
+  {
+   "clave": "auto-35-47-3",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 36,
+   "y": 23,
+   "s": 34,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3,
+    4
+   ],
+   "vista": 4,
+   "nombre": "CAMPISTA Julio",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 597,
+     "nivel": 22
+    },
+    {
+     "especie": 732,
+     "nivel": 22
+    },
+    {
+     "especie": 162,
+     "nivel": 23
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-47-4",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 22,
+   "y": 35,
+   "s": 11,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CAZABICHOS Mateo",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que hay entrenadores muy fuertes en Johto. ¿Eres uno?"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 12,
+     "nivel": 21
+    },
+    {
+     "especie": 451,
+     "nivel": 22
+    },
+    {
+     "especie": 742,
+     "nivel": 23
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-47-5",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 24,
+   "y": 22,
+   "s": 41,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    1,
+    3
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "EXPERTO Héctor",
+   "estilo": "entrenador",
+   "reto": [
+    "He viajado por todo Johto. ¡Veamos qué aprendiste tú!"
+   ],
+   "vencido": [
+    "Johto tiene nuevos talentos."
+   ],
+   "equipo": [
+    {
+     "especie": 499,
+     "nivel": 21
+    },
+    {
+     "especie": 515,
+     "nivel": 22
+    },
+    {
+     "especie": 572,
+     "nivel": 23
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-47-6",
+   "tipo": "ruta",
+   "mapa": "35.47",
+   "x": 32,
+   "y": 33,
+   "s": 70,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    4,
+    2
+   ],
+   "vista": 4,
+   "nombre": "CIENTÍFICO Kevin",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON y yo entrenamos todo el día para esto!"
+   ],
+   "vencido": [
+    "Los datos no mienten: ganaste tú."
+   ],
+   "equipo": [
+    {
+     "especie": 81,
+     "nivel": 22
+    },
+    {
+     "especie": 170,
+     "nivel": 23
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-50-1",
+   "tipo": "ruta",
+   "mapa": "35.50",
+   "x": 24,
+   "y": 19,
+   "s": 12,
+   "dir": 2,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "CHICA Tere",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 162,
+     "nivel": 23
+    },
+    {
+     "especie": 130,
+     "nivel": 22
+    },
+    {
+     "especie": 817,
+     "nivel": 24
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-51-1",
+   "tipo": "ruta",
+   "mapa": "35.51",
+   "x": 7,
+   "y": 83,
+   "s": 51,
+   "dir": 1,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "MARINERO Raúl",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Ahoy! ¡En el puerto no hay nadie que me gane!"
+   ],
+   "vencido": [
+    "¡Qué pelea! Todavía me tiemblan las manos."
+   ],
+   "equipo": [
+    {
+     "especie": 107,
+     "nivel": 23
+    },
+    {
+     "especie": 138,
+     "nivel": 24
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-51-2",
+   "tipo": "ruta",
+   "mapa": "35.51",
+   "x": 46,
+   "y": 41,
+   "s": 36,
+   "dir": 1,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 5,
+   "nombre": "ATLETA Lalo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Alto ahí! ¡Por este camino no pasas sin pelear!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 177,
+     "nivel": 22
+    },
+    {
+     "especie": 446,
+     "nivel": 23
+    },
+    {
+     "especie": 66,
+     "nivel": 24
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-52-1",
+   "tipo": "ruta",
+   "mapa": "35.52",
+   "x": 19,
+   "y": 12,
+   "s": 56,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "CAMPISTA Lili",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hoy siento que es mi día de suerte!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 108,
+     "nivel": 23
+    },
+    {
+     "especie": 47,
+     "nivel": 24
+    },
+    {
+     "especie": 335,
+     "nivel": 25
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-106-1",
+   "tipo": "ruta",
+   "mapa": "34.106",
+   "x": 28,
+   "y": 4,
+   "s": 27,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "MILLER",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Esta vez no perderé!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 104,
+     "nivel": 20
+    },
+    {
+     "especie": 111,
+     "nivel": 20
+    }
+   ],
+   "entrenadorRom": 4595,
+   "foto": 25
+  },
+  {
+   "clave": "auto-34-106-2",
+   "tipo": "ruta",
+   "mapa": "34.106",
+   "x": 19,
+   "y": 44,
+   "s": 18,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    4
+   ],
+   "vista": 4,
+   "nombre": "KARATECA Nico",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 532,
+     "nivel": 23
+    },
+    {
+     "especie": 453,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-106-3",
+   "tipo": "ruta",
+   "mapa": "34.106",
+   "x": 3,
+   "y": 4,
+   "s": 43,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    4
+   ],
+   "alerta": true,
+   "vista": 3,
+   "nombre": "PSÍQUICO Lalo",
+   "estilo": "entrenador",
+   "reto": [
+    "Mis POKéMON leyeron tu mente. ¡Estás pensando en pelear!"
+   ],
+   "vencido": [
+    "Mi bola de cristal necesita una limpiada."
+   ],
+   "equipo": [
+    {
+     "especie": 325,
+     "nivel": 25
+    },
+    {
+     "especie": 97,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-107-1",
+   "tipo": "ruta",
+   "mapa": "34.107",
+   "x": 50,
+   "y": 43,
+   "s": 56,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "CAMPISTA Nora",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Vienes de paso? ¡Nadie pasa por mi campamento sin una pelea!"
+   ],
+   "vencido": [
+    "¡Qué pelea! Todavía me tiemblan las manos."
+   ],
+   "equipo": [
+    {
+     "especie": 284,
+     "nivel": 24
+    },
+    {
+     "especie": 47,
+     "nivel": 25
+    },
+    {
+     "especie": 315,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-108-1",
+   "tipo": "ruta",
+   "mapa": "34.108",
+   "x": 18,
+   "y": 7,
+   "s": 61,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "MÍSTICA Karen",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "Tu energía es más fuerte de lo que sentí."
+   ],
+   "equipo": [
+    {
+     "especie": 93,
+     "nivel": 25
+    },
+    {
+     "especie": 97,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-109-1",
+   "tipo": "ruta",
+   "mapa": "34.109",
+   "x": 24,
+   "y": 26,
+   "s": 18,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "KARATECA Bruno",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 852,
+     "nivel": 24
+    },
+    {
+     "especie": 453,
+     "nivel": 23
+    },
+    {
+     "especie": 739,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-53-1",
+   "tipo": "ruta",
+   "mapa": "35.53",
+   "x": 9,
+   "y": 45,
+   "s": 27,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    2
+   ],
+   "vista": 3,
+   "nombre": "BEN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Me encantan los POKÉMON! Por eso empecé y por eso seguiré coleccionándolos."
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 80,
+     "nivel": 26
+    },
+    {
+     "especie": 206,
+     "nivel": 26
+    }
+   ],
+   "entrenadorRom": 4419,
+   "foto": 25
+  },
+  {
+   "clave": "auto-35-53-2",
+   "tipo": "ruta",
+   "mapa": "35.53",
+   "x": 17,
+   "y": 7,
+   "s": 24,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 3,
+   "nombre": "EXPERTA Hilda",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Por fin alguien! ¡Llevo horas esperando un reto!"
+   ],
+   "vencido": [
+    "Vas por buen camino."
+   ],
+   "equipo": [
+    {
+     "especie": 203,
+     "nivel": 24
+    },
+    {
+     "especie": 554,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-53-3",
+   "tipo": "ruta",
+   "mapa": "35.53",
+   "x": 25,
+   "y": 26,
+   "s": 3,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "CHICO Efraín",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON tienen hambre de victoria!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 188,
+     "nivel": 24
+    },
+    {
+     "especie": 294,
+     "nivel": 25
+    },
+    {
+     "especie": 97,
+     "nivel": 26
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-57-1",
+   "tipo": "ruta",
+   "mapa": "35.57",
+   "x": 51,
+   "y": 11,
+   "s": 31,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "DEVIN",
+   "estilo": "entrenador",
+   "reto": [
+    "Anhelar a los demás es… lo que hay. Pero un combate es un combate, ¡vamos allá!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 206,
+     "nivel": 26
+    },
+    {
+     "especie": 703,
+     "nivel": 26
+    },
+    {
+     "especie": 1311,
+     "nivel": 27
+    }
+   ],
+   "entrenadorRom": 4128,
+   "foto": 0
+  },
+  {
+   "clave": "auto-35-57-2",
+   "tipo": "ruta",
+   "mapa": "35.57",
+   "x": 64,
+   "y": 41,
+   "s": 34,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "GRANT",
+   "estilo": "entrenador",
+   "reto": [
+    "No me gustan las multitudes, ¡así que acampo aquí con mis POKÉMON!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 189,
+     "nivel": 26
+    },
+    {
+     "especie": 184,
+     "nivel": 26
+    }
+   ],
+   "entrenadorRom": 4129,
+   "foto": 29
+  },
+  {
+   "clave": "auto-35-57-3",
+   "tipo": "ruta",
+   "mapa": "35.57",
+   "x": 100,
+   "y": 41,
+   "s": 10,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "NIÑO Raúl",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Alto ahí! ¡Por este camino no pasas sin pelear!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 30,
+     "nivel": 24
+    },
+    {
+     "especie": 327,
+     "nivel": 25
+    },
+    {
+     "especie": 207,
+     "nivel": 27
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-58-1",
+   "tipo": "ruta",
+   "mapa": "35.58",
+   "x": 21,
+   "y": 2,
+   "s": 10,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    2
+   ],
+   "vista": 5,
+   "nombre": "NIÑO Hugo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡No te vayas! ¡Peleemos un rato!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 876,
+     "nivel": 25
+    },
+    {
+     "especie": 557,
+     "nivel": 28
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-58-2",
+   "tipo": "ruta",
+   "mapa": "35.58",
+   "x": 39,
+   "y": 29,
+   "s": 11,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "CAZABICHOS Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Shhh! Espantaste a un BICHO rarísimo... ¡Me las vas a pagar!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 416,
+     "nivel": 25
+    },
+    {
+     "especie": 291,
+     "nivel": 28
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-29-1",
+   "tipo": "ruta",
+   "mapa": "34.29",
+   "x": 7,
+   "y": 11,
+   "s": 61,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "MÍSTICA Lupita",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Por fin alguien! ¡Llevo horas esperando un reto!"
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 678,
+     "nivel": 25
+    },
+    {
+     "especie": 358,
+     "nivel": 28
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-30-1",
+   "tipo": "ruta",
+   "mapa": "34.30",
+   "x": 10,
+   "y": 6,
+   "s": 18,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "KARATECA Efraín",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!"
+   ],
+   "vencido": [
+    "Me ganaste limpio. ¡Suerte en tu viaje!"
+   ],
+   "equipo": [
+    {
+     "especie": 619,
+     "nivel": 26
+    },
+    {
+     "especie": 453,
+     "nivel": 27
+    },
+    {
+     "especie": 852,
+     "nivel": 28
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-54-1",
+   "tipo": "ruta",
+   "mapa": "35.54",
+   "x": 67,
+   "y": 18,
+   "s": 43,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3,
+    4
+   ],
+   "vista": 5,
+   "nombre": "PHIL",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Voy a ganar, seguro!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 178,
+     "nivel": 36
+    },
+    {
+     "especie": 65,
+     "nivel": 36
+    },
+    {
+     "especie": 876,
+     "nivel": 36
+    }
+   ],
+   "entrenadorRom": 4496,
+   "foto": 33
+  },
+  {
+   "clave": "auto-35-54-2",
+   "tipo": "ruta",
+   "mapa": "35.54",
+   "x": 6,
+   "y": 11,
+   "s": 25,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "NIÑO RICO Yael",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!"
+   ],
+   "vencido": [
+    "Algún día te voy a alcanzar."
+   ],
+   "equipo": [
+    {
+     "especie": 162,
+     "nivel": 35
+    },
+    {
+     "especie": 586,
+     "nivel": 34
+    },
+    {
+     "especie": 463,
+     "nivel": 36
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-54-3",
+   "tipo": "ruta",
+   "mapa": "35.54",
+   "x": 38,
+   "y": 25,
+   "s": 40,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "CICLISTA Bruno",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Frena ahí! ¡Nadie me rebasa sin pelear!"
+   ],
+   "vencido": [
+    "Voy a pedalear un rato para olvidarlo."
+   ],
+   "equipo": [
+    {
+     "especie": 474,
+     "nivel": 35
+    },
+    {
+     "especie": 398,
+     "nivel": 35
+    },
+    {
+     "especie": 587,
+     "nivel": 36
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-89-1",
+   "tipo": "ruta",
+   "mapa": "34.89",
+   "x": 45,
+   "y": 24,
+   "s": 18,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    2,
+    3
+   ],
+   "alerta": true,
+   "vista": 4,
+   "nombre": "KARATECA Iván",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Mi cinturón todavía no es lo bastante negro..."
+   ],
+   "equipo": [
+    {
+     "especie": 675,
+     "nivel": 34
+    },
+    {
+     "especie": 297,
+     "nivel": 36
+    },
+    {
+     "especie": 57,
+     "nivel": 35
+    },
+    {
+     "especie": 308,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-89-2",
+   "tipo": "ruta",
+   "mapa": "34.89",
+   "x": 19,
+   "y": 13,
+   "s": 70,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    2
+   ],
+   "alerta": true,
+   "vista": 4,
+   "nombre": "CIENTÍFICO Beto",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Hipótesis rechazada. Interesante..."
+   ],
+   "equipo": [
+    {
+     "especie": 336,
+     "nivel": 36
+    },
+    {
+     "especie": 618,
+     "nivel": 36
+    },
+    {
+     "especie": 305,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-89-3",
+   "tipo": "ruta",
+   "mapa": "34.89",
+   "x": 42,
+   "y": 7,
+   "s": 43,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "PSÍQUICO Gael",
+   "estilo": "entrenador",
+   "reto": [
+    "Mis POKéMON leyeron tu mente. ¡Estás pensando en pelear!"
+   ],
+   "vencido": [
+    "Eso no lo vi venir. Literal."
+   ],
+   "equipo": [
+    {
+     "especie": 687,
+     "nivel": 36
+    },
+    {
+     "especie": 678,
+     "nivel": 34
+    },
+    {
+     "especie": 203,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-90-1",
+   "tipo": "ruta",
+   "mapa": "34.90",
+   "x": 21,
+   "y": 39,
+   "s": 70,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CIENTÍFICO Tomás",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hey, tú! ¡Te reto a una batalla!"
+   ],
+   "vencido": [
+    "Hipótesis rechazada. Interesante..."
+   ],
+   "equipo": [
+    {
+     "especie": 758,
+     "nivel": 35
+    },
+    {
+     "especie": 777,
+     "nivel": 35
+    },
+    {
+     "especie": 312,
+     "nivel": 36
+    },
+    {
+     "especie": 849,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-90-2",
+   "tipo": "ruta",
+   "mapa": "34.90",
+   "x": 19,
+   "y": 7,
+   "s": 18,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    3
+   ],
+   "alerta": true,
+   "vista": 4,
+   "nombre": "KARATECA Toño",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 675,
+     "nivel": 36
+    },
+    {
+     "especie": 534,
+     "nivel": 34
+    },
+    {
+     "especie": 448,
+     "nivel": 35
+    },
+    {
+     "especie": 760,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-91-1",
+   "tipo": "ruta",
+   "mapa": "34.91",
+   "x": 11,
+   "y": 13,
+   "s": 18,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "KARATECA Joel",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!"
+   ],
+   "vencido": [
+    "Algún día te voy a alcanzar."
+   ],
+   "equipo": [
+    {
+     "especie": 675,
+     "nivel": 34
+    },
+    {
+     "especie": 237,
+     "nivel": 36
+    },
+    {
+     "especie": 870,
+     "nivel": 34
+    },
+    {
+     "especie": 68,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-91-2",
+   "tipo": "ruta",
+   "mapa": "34.91",
+   "x": 22,
+   "y": 21,
+   "s": 7,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2,
+    4
+   ],
+   "vista": 5,
+   "nombre": "MANIACO Ismael",
+   "estilo": "entrenador",
+   "reto": [
+    "Mi POKéMON favorito quiere conocer al tuyo. ¡A pelear!"
+   ],
+   "vencido": [
+    "Jejeje... bueno, eso dolió."
+   ],
+   "equipo": [
+    {
+     "especie": 338,
+     "nivel": 35
+    },
+    {
+     "especie": 28,
+     "nivel": 36
+    },
+    {
+     "especie": 171,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-92-1",
+   "tipo": "ruta",
+   "mapa": "34.92",
+   "x": 11,
+   "y": 17,
+   "s": 67,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1,
+    3
+   ],
+   "vista": 5,
+   "nombre": "NINJA Joel",
+   "estilo": "entrenador",
+   "reto": [
+    "Las sombras de este lugar son mi casa. ¡Pelea!"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 12,
+     "nivel": 34
+    },
+    {
+     "especie": 49,
+     "nivel": 34
+    },
+    {
+     "especie": 596,
+     "nivel": 36
+    },
+    {
+     "especie": 94,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-34-93-1",
+   "tipo": "ruta",
+   "mapa": "34.93",
+   "x": 12,
+   "y": 15,
+   "s": 31,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "MONTAÑERO Héctor",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Las piedras de este lugar hacen fuertes a mis POKéMON! ¡Compruébalo!"
+   ],
+   "vencido": [
+    "Tendré que escalar más alto para alcanzarte."
+   ],
+   "equipo": [
+    {
+     "especie": 472,
+     "nivel": 36
+    },
+    {
+     "especie": 208,
+     "nivel": 34
+    },
+    {
+     "especie": 185,
+     "nivel": 37
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-55-1",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 8,
+   "y": 5,
+   "s": 31,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    4
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "ERIK",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Prepárate para cualquier cosa! ¡Veamos si has criado bien a tus POKÉMON!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 68,
+     "nivel": 37
+    },
+    {
+     "especie": 703,
+     "nivel": 38
+    },
+    {
+     "especie": 953,
+     "nivel": 37
+    }
+   ],
+   "entrenadorRom": 4198,
+   "foto": 0
+  },
+  {
+   "clave": "auto-35-55-2",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 31,
+   "y": 88,
+   "s": 31,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    2
+   ],
+   "vista": 5,
+   "nombre": "MICHAEL",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Eh! ¡Tienes agallas! Pero ¿sabes qué? Cuando se trata de puro valor, ¡yo soy el mejor!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 1224,
+     "nivel": 38
+    },
+    {
+     "especie": 232,
+     "nivel": 38
+    },
+    {
+     "especie": 1263,
+     "nivel": 38
+    }
+   ],
+   "entrenadorRom": 4445,
+   "foto": 0
+  },
+  {
+   "clave": "auto-35-55-3",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 11,
+   "y": 51,
+   "s": 56,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    1
+   ],
+   "vista": 5,
+   "nombre": "CAMPISTA Carla",
+   "estilo": "entrenador",
+   "reto": [
+    "Llevo tres días acampando aquí. ¡Por fin alguien con quien pelear!"
+   ],
+   "vencido": [
+    "Me voy a quedar otra noche aquí a entrenar."
+   ],
+   "equipo": [
+    {
+     "especie": 344,
+     "nivel": 36
+    },
+    {
+     "especie": 335,
+     "nivel": 36
+    },
+    {
+     "especie": 428,
+     "nivel": 38
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-55-4",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 38,
+   "y": 10,
+   "s": 48,
+   "dir": 1,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "COCINERO Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON comen bien y pelean mejor!"
+   ],
+   "vencido": [
+    "Se me quemó la receta..."
+   ],
+   "equipo": [
+    {
+     "especie": 115,
+     "nivel": 35
+    },
+    {
+     "especie": 234,
+     "nivel": 37
+    },
+    {
+     "especie": 820,
+     "nivel": 35
+    },
+    {
+     "especie": 676,
+     "nivel": 38
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-55-5",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 2,
+   "y": 88,
+   "s": 36,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 5,
+   "nombre": "ATLETA Iván",
+   "estilo": "entrenador",
+   "reto": [
+    "Corro diez kilómetros diarios. ¡Mis POKéMON entrenan conmigo!"
+   ],
+   "vencido": [
+    "Me faltó condición..."
+   ],
+   "equipo": [
+    {
+     "especie": 234,
+     "nivel": 36
+    },
+    {
+     "especie": 587,
+     "nivel": 37
+    },
+    {
+     "especie": 774,
+     "nivel": 38
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-55-6",
+   "tipo": "ruta",
+   "mapa": "35.55",
+   "x": 36,
+   "y": 63,
+   "s": 61,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3
+   ],
+   "alerta": true,
+   "vista": 5,
+   "nombre": "MÍSTICA Brenda",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Te vi desde lejos! ¡No te escapas!"
+   ],
+   "vencido": [
+    "Los espíritus se ríen de mí... qué pena."
+   ],
+   "equipo": [
+    {
+     "especie": 178,
+     "nivel": 36
+    },
+    {
+     "especie": 778,
+     "nivel": 36
+    },
+    {
+     "especie": 40,
+     "nivel": 38
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-29-1",
+   "tipo": "ruta",
+   "mapa": "35.29",
+   "x": 45,
+   "y": 24,
+   "s": 0,
+   "dir": 2,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 5,
+   "nombre": "CHICA Paola",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis POKéMON tienen hambre de victoria!"
+   ],
+   "vencido": [
+    "Bueno, por lo menos fue divertido."
+   ],
+   "equipo": [
+    {
+     "especie": 85,
+     "nivel": 43
+    },
+    {
+     "especie": 826,
+     "nivel": 40
+    },
+    {
+     "especie": 350,
+     "nivel": 44
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-29-2",
+   "tipo": "ruta",
+   "mapa": "35.29",
+   "x": 129,
+   "y": 20,
+   "s": 16,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "POKéFAN Lalo",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Les compré moños nuevos a mis POKéMON! ¡Que los vea el mundo!"
+   ],
+   "vencido": [
+    "Aun perdiendo se ven preciosos."
+   ],
+   "equipo": [
+    {
+     "especie": 820,
+     "nivel": 40
+    },
+    {
+     "especie": 707,
+     "nivel": 43
+    },
+    {
+     "especie": 277,
+     "nivel": 40
+    },
+    {
+     "especie": 85,
+     "nivel": 44
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-93-1",
+   "tipo": "ruta",
+   "mapa": "35.93",
+   "x": 38,
+   "y": 18,
+   "s": 70,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    3
+   ],
+   "vista": 3,
+   "nombre": "CIENTÍFICO Gael",
+   "estilo": "entrenador",
+   "reto": [
+    "Mi POKéMON favorito quiere conocer al tuyo. ¡A pelear!"
+   ],
+   "vencido": [
+    "Los datos no mienten: ganaste tú."
+   ],
+   "equipo": [
+    {
+     "especie": 169,
+     "nivel": 41
+    },
+    {
+     "especie": 879,
+     "nivel": 43
+    },
+    {
+     "especie": 849,
+     "nivel": 44
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-25-1",
+   "tipo": "ruta",
+   "mapa": "35.25",
+   "x": 9,
+   "y": 28,
+   "s": 36,
+   "dir": 4,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 3,
+   "nombre": "ATLETA Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Calentamiento listo! ¡Ahora tú eres mi ejercicio!"
+   ],
+   "vencido": [
+    "¡Mañana entreno el doble!"
+   ],
+   "equipo": [
+    {
+     "especie": 700,
+     "nivel": 44
+    },
+    {
+     "especie": 853,
+     "nivel": 44
+    },
+    {
+     "especie": 297,
+     "nivel": 45
+    },
+    {
+     "especie": 560,
+     "nivel": 47
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-25-2",
+   "tipo": "ruta",
+   "mapa": "35.25",
+   "x": 9,
+   "y": 66,
+   "s": 58,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    4
+   ],
+   "vista": 4,
+   "nombre": "BELLEZA Gaby",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Me estabas viendo? Ahora tienes que pelear conmigo."
+   ],
+   "vencido": [
+    "No puede ser... ¡y eso que entrené mucho!"
+   ],
+   "equipo": [
+    {
+     "especie": 295,
+     "nivel": 46
+    },
+    {
+     "especie": 695,
+     "nivel": 44
+    },
+    {
+     "especie": 693,
+     "nivel": 44
+    },
+    {
+     "especie": 743,
+     "nivel": 43
+    },
+    {
+     "especie": 369,
+     "nivel": 47
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-25-3",
+   "tipo": "ruta",
+   "mapa": "35.25",
+   "x": 13,
+   "y": 2,
+   "s": 23,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 5,
+   "nombre": "CHICA Brenda",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 229,
+     "nivel": 45
+    },
+    {
+     "especie": 673,
+     "nivel": 45
+    },
+    {
+     "especie": 560,
+     "nivel": 43
+    },
+    {
+     "especie": 306,
+     "nivel": 47
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-26-1",
+   "tipo": "ruta",
+   "mapa": "35.26",
+   "x": 9,
+   "y": 12,
+   "s": 7,
+   "dir": 4,
+   "mov": "mirar",
+   "dirs": [
+    4,
+    3
+   ],
+   "alerta": true,
+   "vista": 4,
+   "nombre": "MANIACO Yael",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que hay entrenadores muy fuertes en Johto. ¿Eres uno?"
+   ],
+   "vencido": [
+    "¡Qué fuerte eres!"
+   ],
+   "equipo": [
+    {
+     "especie": 604,
+     "nivel": 46
+    },
+    {
+     "especie": 702,
+     "nivel": 43
+    },
+    {
+     "especie": 346,
+     "nivel": 46
+    },
+    {
+     "especie": 232,
+     "nivel": 45
+    },
+    {
+     "especie": 745,
+     "nivel": 47
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-100-1",
+   "tipo": "ruta",
+   "mapa": "35.100",
+   "x": 30,
+   "y": 12,
+   "s": 70,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CIENTÍFICO Fede",
+   "estilo": "entrenador",
+   "reto": [
+    "Estoy tomando datos de batalla. ¿Me ayudas?"
+   ],
+   "vencido": [
+    "Hipótesis rechazada. Interesante..."
+   ],
+   "equipo": [
+    {
+     "especie": 598,
+     "nivel": 46
+    },
+    {
+     "especie": 3,
+     "nivel": 48
+    },
+    {
+     "especie": 71,
+     "nivel": 49
+    },
+    {
+     "especie": 758,
+     "nivel": 47
+    },
+    {
+     "especie": 625,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-100-2",
+   "tipo": "ruta",
+   "mapa": "35.100",
+   "x": 2,
+   "y": 3,
+   "s": 18,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "KARATECA Mateo",
+   "estilo": "entrenador",
+   "reto": [
+    "Mi POKéMON favorito quiere conocer al tuyo. ¡A pelear!"
+   ],
+   "vencido": [
+    "Mi cinturón todavía no es lo bastante negro..."
+   ],
+   "equipo": [
+    {
+     "especie": 534,
+     "nivel": 47
+    },
+    {
+     "especie": 701,
+     "nivel": 47
+    },
+    {
+     "especie": 538,
+     "nivel": 48
+    },
+    {
+     "especie": 560,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-100-3",
+   "tipo": "ruta",
+   "mapa": "35.100",
+   "x": 57,
+   "y": 7,
+   "s": 37,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "ATLETA Irene",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hoy siento que es mi día de suerte!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 335,
+     "nivel": 47
+    },
+    {
+     "especie": 567,
+     "nivel": 49
+    },
+    {
+     "especie": 531,
+     "nivel": 49
+    },
+    {
+     "especie": 85,
+     "nivel": 46
+    },
+    {
+     "especie": 53,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-100-4",
+   "tipo": "ruta",
+   "mapa": "35.100",
+   "x": 53,
+   "y": 27,
+   "s": 2,
+   "dir": 3,
+   "mov": "quieto",
+   "alerta": true,
+   "vista": 4,
+   "nombre": "CABALLERO Pablo",
+   "estilo": "entrenador",
+   "reto": [
+    "Un caballero acepta todos los retos. ¡En guardia!"
+   ],
+   "vencido": [
+    "Perdí... pero aprendí algo."
+   ],
+   "equipo": [
+    {
+     "especie": 876,
+     "nivel": 46
+    },
+    {
+     "especie": 598,
+     "nivel": 46
+    },
+    {
+     "especie": 586,
+     "nivel": 48
+    },
+    {
+     "especie": 227,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-101-1",
+   "tipo": "ruta",
+   "mapa": "35.101",
+   "x": 5,
+   "y": 15,
+   "s": 43,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2
+   ],
+   "vista": 4,
+   "nombre": "PSÍQUICO Hugo",
+   "estilo": "entrenador",
+   "reto": [
+    "Mis POKéMON leyeron tu mente. ¡Estás pensando en pelear!"
+   ],
+   "vencido": [
+    "¡Qué pelea! Todavía me tiemblan las manos."
+   ],
+   "equipo": [
+    {
+     "especie": 376,
+     "nivel": 49
+    },
+    {
+     "especie": 876,
+     "nivel": 48
+    },
+    {
+     "especie": 178,
+     "nivel": 47
+    },
+    {
+     "especie": 678,
+     "nivel": 49
+    },
+    {
+     "especie": 337,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-101-2",
+   "tipo": "ruta",
+   "mapa": "35.101",
+   "x": 29,
+   "y": 44,
+   "s": 13,
+   "dir": 1,
+   "mov": "mirar",
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "DOMADRAGÓN Darío",
+   "estilo": "entrenador",
+   "reto": [
+    "Los dragones solo respetan a los fuertes. ¡Demuéstralo!"
+   ],
+   "vencido": [
+    "Incluso un dragón puede caer..."
+   ],
+   "equipo": [
+    {
+     "especie": 880,
+     "nivel": 47
+    },
+    {
+     "especie": 149,
+     "nivel": 47
+    },
+    {
+     "especie": 445,
+     "nivel": 49
+    },
+    {
+     "especie": 373,
+     "nivel": 47
+    },
+    {
+     "especie": 776,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-99-1",
+   "tipo": "ruta",
+   "mapa": "35.99",
+   "x": 12,
+   "y": 14,
+   "s": 43,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "PSÍQUICO Mateo",
+   "estilo": "entrenador",
+   "reto": [
+    "Ya sabía que vendrías por aquí. Lo que no sé es cómo termina esto..."
+   ],
+   "vencido": [
+    "Eres de los buenos. Se nota."
+   ],
+   "equipo": [
+    {
+     "especie": 103,
+     "nivel": 47
+    },
+    {
+     "especie": 576,
+     "nivel": 46
+    },
+    {
+     "especie": 122,
+     "nivel": 46
+    },
+    {
+     "especie": 678,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-99-2",
+   "tipo": "ruta",
+   "mapa": "35.99",
+   "x": 41,
+   "y": 18,
+   "s": 24,
+   "dir": 2,
+   "mov": "mirar",
+   "dirs": [
+    2,
+    3
+   ],
+   "vista": 4,
+   "nombre": "EXPERTA Flor",
+   "estilo": "entrenador",
+   "reto": [
+    "He visto muchos entrenadores pasar. ¿Serás diferente?"
+   ],
+   "vencido": [
+    "¡Ay! Mejor me regreso a casa a pensar."
+   ],
+   "equipo": [
+    {
+     "especie": 865,
+     "nivel": 49
+    },
+    {
+     "especie": 586,
+     "nivel": 48
+    },
+    {
+     "especie": 442,
+     "nivel": 46
+    },
+    {
+     "especie": 637,
+     "nivel": 48
+    },
+    {
+     "especie": 545,
+     "nivel": 50
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-31-1",
+   "tipo": "ruta",
+   "mapa": "35.31",
+   "x": 23,
+   "y": 11,
+   "s": 14,
+   "dir": 3,
+   "mov": "mirar",
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 3,
+   "nombre": "DAMA Olga",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hey, tú! ¡Te reto a una batalla!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 241,
+     "nivel": 52
+    },
+    {
+     "especie": 780,
+     "nivel": 55
+    },
+    {
+     "especie": 468,
+     "nivel": 53
+    },
+    {
+     "especie": 398,
+     "nivel": 55
+    },
+    {
+     "especie": 40,
+     "nivel": 56
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-31-2",
+   "tipo": "ruta",
+   "mapa": "35.31",
+   "x": 55,
+   "y": 16,
+   "s": 18,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "KARATECA Memo",
+   "estilo": "entrenador",
+   "reto": [
+    "Cien golpes al día. ¡Hoy toca probarlos contigo!"
+   ],
+   "vencido": [
+    "Voy a entrenar más. ¡La próxima no se te hace!"
+   ],
+   "equipo": [
+    {
+     "especie": 766,
+     "nivel": 55
+    },
+    {
+     "especie": 454,
+     "nivel": 52
+    },
+    {
+     "especie": 57,
+     "nivel": 53
+    },
+    {
+     "especie": 675,
+     "nivel": 54
+    },
+    {
+     "especie": 760,
+     "nivel": 56
+    }
+   ]
+  },
+  {
+   "clave": "auto-35-31-3",
+   "tipo": "ruta",
+   "mapa": "35.31",
+   "x": 2,
+   "y": 21,
+   "s": 24,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "EXPERTA Sofía",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Eres entrenador? ¡Enséñame lo que tienes!"
+   ],
+   "vencido": [
+    "Sí eras diferente. Me alegra."
+   ],
+   "equipo": [
+    {
+     "especie": 601,
+     "nivel": 53
+    },
+    {
+     "especie": 229,
+     "nivel": 55
+    },
+    {
+     "especie": 313,
+     "nivel": 53
+    },
+    {
+     "especie": 232,
+     "nivel": 55
+    },
+    {
+     "especie": 630,
+     "nivel": 56
+    }
+   ]
+  },
+  {
+   "clave": "auto-gim-1",
+   "tipo": "lider",
+   "mapa": "35.103",
+   "x": 9,
+   "y": 4,
+   "s": 167,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER PEGASO",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA CÉFIRO",
+   "requiere": 0,
+   "reto": [
+    "¡Soy PEGASO, LÍDER del GIMNASIO POKÉMON de CIUDAD MALVA! Dicen que una descarga eléctrica puede cortar las alas de los POKÉMON de tipo VOLADOR… ¡No permitiré semejante insulto a los POKÉMON pájaro! ¡Te mostraré el verdadero poder de los magníficos POKÉMON pájaro!"
+   ],
+   "vencido": [
+    "¡Tú también sabes aprovechar el viento! ¡Recibe la MEDALLA CÉFIRO!"
+   ],
+   "equipo": [
+    {
+     "especie": 587,
+     "nivel": 8,
+     "movs": [
+      332,
+      351,
+      609,
+      39
+     ],
+     "naturaleza": 14,
+     "tera": "Volador"
+    },
+    {
+     "especie": 227,
+     "nivel": 11,
+     "movs": [
+      332,
+      249,
+      92,
+      317
+     ],
+     "naturaleza": 3,
+     "tera": "Volador",
+     "objeto": "Oran Berry"
+    }
+   ],
+   "foto": 214,
+   "entrenadorRom": 4115
+  },
+  {
+   "clave": "auto-gim-1-1",
+   "tipo": "ruta",
+   "mapa": "35.103",
+   "x": 6,
+   "y": 13,
+   "s": 203,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "ROD",
+   "estilo": "entrenador",
+   "reto": [
+    "¡La clave es el valor! Los de aquí entrenan día y noche para convertirse en maestros de los POKÉMON pájaro. ¡Vamos!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 276,
+     "nivel": 7
+    },
+    {
+     "especie": 163,
+     "nivel": 7
+    }
+   ],
+   "entrenadorRom": 4105,
+   "foto": 4
+  },
+  {
+   "clave": "auto-gim-1-2",
+   "tipo": "ruta",
+   "mapa": "35.103",
+   "x": 6,
+   "y": 9,
+   "s": 203,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "ABE",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Veamos si eres lo bastante bueno para enfrentarte a PEGASO!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 21,
+     "nivel": 9
+    }
+   ],
+   "entrenadorRom": 4454,
+   "foto": 4
+  },
+  {
+   "clave": "auto-gim-1-3",
+   "tipo": "ruta",
+   "mapa": "35.103",
+   "x": 9,
+   "y": 3,
+   "s": 41,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "EXPERTO Germán",
+   "estilo": "entrenador",
+   "reto": [
+    "He viajado por todo Johto. ¡Veamos qué aprendiste tú!"
+   ],
+   "vencido": [
+    "Johto tiene nuevos talentos."
+   ],
+   "equipo": [
+    {
+     "especie": 661,
+     "nivel": 7
+    }
+   ]
+  },
+  {
+   "clave": "auto-gim-2",
+   "tipo": "lider",
+   "mapa": "34.1",
+   "x": 11,
+   "y": 39,
+   "s": 164,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER ANTÓN",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA COLMENA",
+   "requiere": 1,
+   "reto": [
+    "¡Soy ANTÓN! Nunca pierdo cuando se trata de POKÉMON Bicho. ¡Mi investigación me convertirá en la mayor autoridad en POKÉMON Bicho! Por ejemplo, ¿sabías que el movimiento CORTE es en realidad de tipo Bicho? Deja que te demuestre todo lo que he aprendido estudiando."
+   ],
+   "vencido": [
+    "¿Te has fijado en el último ataque de SCIZOR? Tendré que estudiarlo. ¡Recibe la MEDALLA COLMENA!"
+   ],
+   "equipo": [
+    {
+     "especie": 557,
+     "nivel": 15,
+     "movs": [
+      450,
+      317,
+      249,
+      332
+     ],
+     "naturaleza": 3,
+     "tera": "Bicho"
+    },
+    {
+     "especie": 751,
+     "nivel": 15,
+     "movs": [
+      450,
+      61,
+      44,
+      352
+     ],
+     "naturaleza": 14,
+     "tera": "Bicho"
+    },
+    {
+     "especie": 212,
+     "nivel": 16,
+     "movs": [
+      450,
+      17,
+      418,
+      249
+     ],
+     "naturaleza": 3,
+     "tera": "Bicho",
+     "objeto": "Oran Berry"
+    }
+   ],
+   "foto": 212,
+   "entrenadorRom": 4692
+  },
+  {
+   "clave": "auto-gim-2-1",
+   "tipo": "ruta",
+   "mapa": "34.1",
+   "x": 11,
+   "y": 41,
+   "s": 4,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "AMYMAY",
+   "estilo": "entrenador",
+   "reto": [
+    "AMY: ¡Hola! ¿Vas a desafiar al LÍDER? ¡Ni hablar!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 283,
+     "nivel": 12
+    },
+    {
+     "especie": 167,
+     "nivel": 12
+    }
+   ],
+   "entrenadorRom": 4577,
+   "foto": 67
+  },
+  {
+   "clave": "auto-gim-2-2",
+   "tipo": "ruta",
+   "mapa": "34.1",
+   "x": 8,
+   "y": 40,
+   "s": 11,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "BENNY",
+   "estilo": "entrenador",
+   "reto": [
+    "Los POKÉMON Bicho evolucionan pronto, así que se fortalecen mucho más rápido."
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 14,
+     "nivel": 9
+    },
+    {
+     "especie": 15,
+     "nivel": 12
+    }
+   ],
+   "entrenadorRom": 4503,
+   "foto": 73
+  },
+  {
+   "clave": "auto-gim-2-3",
+   "tipo": "ruta",
+   "mapa": "34.1",
+   "x": 15,
+   "y": 39,
+   "s": 11,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "JOSH",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Has salvado a todos los SLOWPOKE? ¡Uf, eres muy fuerte! ¡Pero mis POKÉMON adultos también son muy duros!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 269,
+     "nivel": 12
+    }
+   ],
+   "entrenadorRom": 4416,
+   "foto": 73
+  },
+  {
+   "clave": "auto-gim-3",
+   "tipo": "lider",
+   "mapa": "34.74",
+   "x": 16,
+   "y": 11,
+   "s": 181,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER BLANCA",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA PLANICIE",
+   "requiere": 2,
+   "reto": [
+    "¡Hola! ¡Soy BLANCA! ¡Todos estaban con los POKÉMON, así que yo también empecé! ¡Los POKÉMON son monísimos! ¿Quieres combatir? Te advierto: ¡soy muy buena!"
+   ],
+   "vencido": [
+    "¡Buaaa! ¡Me has ganado! …¿La medalla? Ah, sí, se me olvidaba. ¡Recibe la MEDALLA PLANICIE!"
+   ],
+   "equipo": [
+    {
+     "especie": 1310,
+     "nivel": 20,
+     "movs": [
+      290,
+      60,
+      351,
+      347
+     ],
+     "naturaleza": 15,
+     "tera": "Normal"
+    },
+    {
+     "especie": 241,
+     "nivel": 20,
+     "movs": [
+      290,
+      280,
+      92,
+      317
+     ],
+     "naturaleza": 13,
+     "tera": "Normal",
+     "objeto": "Oran Berry"
+    },
+    {
+     "especie": 115,
+     "nivel": 21,
+     "movs": [
+      290,
+      280,
+      332,
+      44
+     ],
+     "naturaleza": 13,
+     "tera": "Normal",
+     "objeto": "Sitrus Berry"
+    }
+   ],
+   "foto": 199,
+   "entrenadorRom": 4700
+  },
+  {
+   "clave": "auto-gim-3-1",
+   "tipo": "ruta",
+   "mapa": "34.74",
+   "x": 7,
+   "y": 7,
+   "s": 35,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "CARRIE",
+   "estilo": "entrenador",
+   "reto": [
+    "No te dejes engañar por el aspecto adorable de mis POKÉMON. ¡Pueden darte una paliza!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 759,
+     "nivel": 18
+    }
+   ],
+   "entrenadorRom": 4598,
+   "foto": 77
+  },
+  {
+   "clave": "auto-gim-3-2",
+   "tipo": "ruta",
+   "mapa": "34.74",
+   "x": 15,
+   "y": 18,
+   "s": 58,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "SAMANTHA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Da lo mejor de ti o acabaré contigo!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 52,
+     "nivel": 18
+    }
+   ],
+   "entrenadorRom": 4341,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-3-3",
+   "tipo": "ruta",
+   "mapa": "34.74",
+   "x": 26,
+   "y": 10,
+   "s": 14,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 2,
+   "nombre": "VICTORIA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Oh, qué entrenador tan mono! Me gustas, ¡pero no me contendré!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 1253,
+     "nivel": 15
+    },
+    {
+     "especie": 162,
+     "nivel": 17
+    }
+   ],
+   "entrenadorRom": 4395,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-4",
+   "tipo": "lider",
+   "mapa": "34.37",
+   "x": 4,
+   "y": 4,
+   "s": 174,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER MORTI",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA NIEBLA",
+   "requiere": 3,
+   "reto": [
+    "Me alegra que hayas venido. Aquí, en CIUDAD IRIS, los POKÉMON siempre han sido venerados. Se dice que un POKÉMON de los colores del arcoíris bajará para aparecer ante un verdadero entrenador. Creí en esa historia, así que entrené aquí en secreto. Gracias a ello, ahora puedo ver lo que otros no pueden. Solo un poco más… Con un poco más, podría ver un futuro en el que conozco al POKÉMON de los colores del arcoíris. ¡Tú me ayudarás a alcanzar ese nivel!"
+   ],
+   "vencido": [
+    "Por fin lo veo. Tu futuro llegará más lejos que el mío. ¡Recibe la MEDALLA NIEBLA!"
+   ],
+   "equipo": [
+    {
+     "especie": 429,
+     "nivel": 24,
+     "movs": [
+      310,
+      408,
+      347,
+      345
+     ],
+     "naturaleza": 10,
+     "tera": "Fantasma"
+    },
+    {
+     "especie": 778,
+     "nivel": 23,
+     "movs": [
+      421,
+      202,
+      339,
+      425
+     ],
+     "naturaleza": 13,
+     "tera": "Fantasma"
+    },
+    {
+     "especie": 1234,
+     "nivel": 24,
+     "movs": [
+      421,
+      10,
+      280,
+      347
+     ],
+     "naturaleza": 10,
+     "tera": "Fantasma",
+     "objeto": "Oran Berry"
+    },
+    {
+     "especie": 94,
+     "nivel": 25,
+     "movs": [
+      421,
+      202,
+      95,
+      425
+     ],
+     "naturaleza": 10,
+     "tera": "Fantasma",
+     "objeto": "Sitrus Berry"
+    }
+   ],
+   "foto": 186,
+   "entrenadorRom": 4704
+  },
+  {
+   "clave": "auto-gim-4-1",
+   "tipo": "ruta",
+   "mapa": "34.37",
+   "x": 5,
+   "y": 17,
+   "s": 204,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "PING",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Puedes causar algún daño a nuestros POKÉMON?"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 442,
+     "nivel": 22
+    }
+   ],
+   "entrenadorRom": 4364,
+   "foto": 221
+  },
+  {
+   "clave": "auto-gim-4-2",
+   "tipo": "ruta",
+   "mapa": "34.37",
+   "x": 5,
+   "y": 14,
+   "s": 204,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "JEFFREY",
+   "estilo": "entrenador",
+   "reto": [
+    "Pasé la primavera con mis POKÉMON. Después, el verano, el otoño y el invierno… Entonces volvió la primavera. Llevamos mucho tiempo juntos."
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 708,
+     "nivel": 21
+    },
+    {
+     "especie": 92,
+     "nivel": 21
+    },
+    {
+     "especie": 355,
+     "nivel": 21
+    }
+   ],
+   "entrenadorRom": 4132,
+   "foto": 221
+  },
+  {
+   "clave": "auto-gim-5",
+   "tipo": "lider",
+   "mapa": "34.23",
+   "x": 15,
+   "y": 6,
+   "s": 165,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER ANÍBAL",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA TORMENTA",
+   "requiere": 4,
+   "reto": [
+    "¡UAJAJA! ¡Así que has llegado hasta aquí! ¡Te advierto que soy duro! ¡Mis POKÉMON pulverizan rocas y hacen añicos los huesos! ¡Mira esto! ANÍBAL: ¡Urrrg! … ¡Uaaaargh! ¡Ya está! Ahora tienes miedo, ¿verdad? ¿Qué? ¿Que no tiene nada que ver con los POKÉMON? ¡Es cierto! Vamos. ¡Combatamos!"
+   ],
+   "vencido": [
+    "¡Qué puñetazos! Mi entrenamiento bajo la cascada tendrá que esperar. ¡Recibe la MEDALLA TORMENTA!"
+   ],
+   "equipo": [
+    {
+     "especie": 675,
+     "nivel": 30,
+     "movs": [
+      280,
+      400,
+      332,
+      526
+     ],
+     "naturaleza": 3,
+     "tera": "Lucha",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 1211,
+     "nivel": 29,
+     "movs": [
+      280,
+      755,
+      317,
+      339
+     ],
+     "naturaleza": 13,
+     "tera": "Lucha",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 448,
+     "nivel": 30,
+     "movs": [
+      396,
+      232,
+      94,
+      526
+     ],
+     "naturaleza": 14,
+     "tera": "Lucha",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 62,
+     "nivel": 31,
+     "movs": [
+      280,
+      127,
+      58,
+      339
+     ],
+     "naturaleza": 3,
+     "tera": "Lucha",
+     "truco": "z",
+     "objeto": "Fightinium Z"
+    }
+   ],
+   "foto": 213,
+   "entrenadorRom": 4606
+  },
+  {
+   "clave": "auto-gim-5-1",
+   "tipo": "ruta",
+   "mapa": "34.23",
+   "x": 4,
+   "y": 15,
+   "s": 18,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "NOB",
+   "estilo": "entrenador",
+   "reto": [
+    "Las palabras no sirven. ¡Deja que hablen tus puños!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 539,
+     "nivel": 27
+    },
+    {
+     "especie": 739,
+     "nivel": 27
+    }
+   ],
+   "entrenadorRom": 4855,
+   "foto": 11
+  },
+  {
+   "clave": "auto-gim-5-2",
+   "tipo": "ruta",
+   "mapa": "34.23",
+   "x": 19,
+   "y": 11,
+   "s": 18,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "LUNG",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mis puños enfurecidos destrozarán a tus POKÉMON!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 56,
+     "nivel": 27
+    },
+    {
+     "especie": 453,
+     "nivel": 27
+    },
+    {
+     "especie": 674,
+     "nivel": 27
+    }
+   ],
+   "entrenadorRom": 4516,
+   "foto": 11
+  },
+  {
+   "clave": "auto-gim-5-3",
+   "tipo": "ruta",
+   "mapa": "34.23",
+   "x": 9,
+   "y": 8,
+   "s": 18,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "YOSHI",
+   "estilo": "entrenador",
+   "reto": [
+    "A mis POKÉMON y a mí nos une la amistad. ¡Nuestro vínculo jamás se romperá!"
+   ],
+   "vencido": [
+    "¡Qué equipo! La próxima vez probaré otra estrategia."
+   ],
+   "equipo": [
+    {
+     "especie": 448,
+     "nivel": 29
+    }
+   ],
+   "entrenadorRom": 4685,
+   "foto": 11
+  },
+  {
+   "clave": "auto-gim-6",
+   "tipo": "lider",
+   "mapa": "35.5",
+   "x": 8,
+   "y": 5,
+   "s": 169,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER YASMINA",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA MINERAL",
+   "requiere": 5,
+   "reto": [
+    "…Gracias por tu ayuda en el FARO… Pero esto es diferente. Permíteme que me presente. Soy YASMINA, LÍDER DE GIMNASIO. Uso el tipo Acero. …¿Conoces el tipo Acero? Es un tipo que fue descubierto hace muy poco. …Eh… ¿Puedo empezar?"
+   ],
+   "vencido": [
+    "Gracias por cuidar de AMPHI. Hasta el acero tiene un corazón. ¡Recibe la MEDALLA MINERAL!"
+   ],
+   "equipo": [
+    {
+     "especie": 227,
+     "nivel": 35,
+     "movs": [
+      211,
+      17,
+      400,
+      92
+     ],
+     "naturaleza": 3,
+     "tera": "Acero",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 462,
+     "nivel": 35,
+     "movs": [
+      430,
+      85,
+      161,
+      86
+     ],
+     "naturaleza": 15,
+     "tera": "Acero",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 212,
+     "nivel": 35,
+     "movs": [
+      211,
+      404,
+      280,
+      418
+     ],
+     "naturaleza": 3,
+     "tera": "Acero",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 395,
+     "nivel": 36,
+     "movs": [
+      211,
+      57,
+      58,
+      453
+     ],
+     "naturaleza": 15,
+     "tera": "Acero",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 208,
+     "nivel": 36,
+     "movs": [
+      231,
+      328,
+      242,
+      157
+     ],
+     "naturaleza": 3,
+     "tera": "Acero",
+     "truco": "tera",
+     "objeto": "Leftovers"
+    }
+   ],
+   "foto": 215,
+   "entrenadorRom": 4747
+  },
+  {
+   "clave": "auto-gim-6-1",
+   "tipo": "ruta",
+   "mapa": "35.5",
+   "x": 3,
+   "y": 19,
+   "s": 58,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "BELLEZA Nadia",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Me estabas viendo? Ahora tienes que pelear conmigo."
+   ],
+   "vencido": [
+    "Mis POKéMON necesitan un día de spa."
+   ],
+   "equipo": [
+    {
+     "especie": 410,
+     "nivel": 28
+    },
+    {
+     "especie": 878,
+     "nivel": 27
+    },
+    {
+     "especie": 81,
+     "nivel": 29
+    }
+   ]
+  },
+  {
+   "clave": "auto-gim-6-2",
+   "tipo": "ruta",
+   "mapa": "35.5",
+   "x": 5,
+   "y": 12,
+   "s": 18,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "KARATECA Nacho",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!"
+   ],
+   "vencido": [
+    "Mi cinturón todavía no es lo bastante negro..."
+   ],
+   "equipo": [
+    {
+     "especie": 624,
+     "nivel": 26
+    },
+    {
+     "especie": 599,
+     "nivel": 26
+    },
+    {
+     "especie": 81,
+     "nivel": 29
+    }
+   ]
+  },
+  {
+   "clave": "auto-gim-6-3",
+   "tipo": "ruta",
+   "mapa": "35.5",
+   "x": 5,
+   "y": 6,
+   "s": 24,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "EXPERTA Paola",
+   "estilo": "entrenador",
+   "reto": [
+    "Te ves prometedor. ¡Vamos a comprobarlo!"
+   ],
+   "vencido": [
+    "Mis POKéMON dieron todo. Gracias por la pelea."
+   ],
+   "equipo": [
+    {
+     "especie": 81,
+     "nivel": 28
+    },
+    {
+     "especie": 410,
+     "nivel": 27
+    },
+    {
+     "especie": 878,
+     "nivel": 29
+    }
+   ]
+  },
+  {
+   "clave": "auto-gim-7",
+   "tipo": "lider",
+   "mapa": "34.101",
+   "x": 12,
+   "y": 4,
+   "s": 179,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER FREDO",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA GLACIAR",
+   "requiere": 6,
+   "reto": [
+    "Los POKÉMON viven muchas experiencias, igual que nosotros. Yo también he visto y sufrido mucho en mi vida. Como soy mayor que tú, deja que te muestre a qué me refiero. Llevo con los POKÉMON desde antes de que nacieras. No pierdo con facilidad. ¡Yo, FREDO, el Entrenador del invierno, te mostraré mi poder!"
+   ],
+   "vencido": [
+    "El hielo se derrite… Aún puedo aprender mucho de ti. ¡Recibe la MEDALLA GLACIAR!"
+   ],
+   "equipo": [
+    {
+     "especie": 955,
+     "nivel": 37,
+     "movs": [
+      58,
+      605,
+      231,
+      347
+     ],
+     "naturaleza": 10,
+     "tera": "Hielo",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 953,
+     "nivel": 37,
+     "movs": [
+      556,
+      231,
+      89,
+      14
+     ],
+     "naturaleza": 3,
+     "tera": "Hielo",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 1320,
+     "nivel": 37,
+     "movs": [
+      58,
+      352,
+      65,
+      181
+     ],
+     "naturaleza": 10,
+     "tera": "Hielo",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 478,
+     "nivel": 37,
+     "movs": [
+      58,
+      247,
+      94,
+      420
+     ],
+     "naturaleza": 14,
+     "tera": "Hielo",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 473,
+     "nivel": 38,
+     "movs": [
+      423,
+      89,
+      317,
+      420
+     ],
+     "naturaleza": 13,
+     "tera": "Hielo",
+     "truco": "dinamax",
+     "objeto": "Life Orb"
+    }
+   ],
+   "foto": 216,
+   "entrenadorRom": 4803
+  },
+  {
+   "clave": "auto-gim-7-1",
+   "tipo": "ruta",
+   "mapa": "34.101",
+   "x": 17,
+   "y": 23,
+   "s": 49,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "CLARISSA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mira mi giro en paralelo!"
+   ],
+   "vencido": [
+    "Me has pillado por sorpresa. ¡Buena suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 875,
+     "nivel": 31
+    }
+   ],
+   "entrenadorRom": 4531,
+   "foto": 24
+  },
+  {
+   "clave": "auto-gim-7-2",
+   "tipo": "ruta",
+   "mapa": "34.101",
+   "x": 12,
+   "y": 11,
+   "s": 176,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "BRAD",
+   "estilo": "entrenador",
+   "reto": [
+    "Este GIMNASIO tiene el suelo resbaladizo. Es divertido, ¿verdad? ¡Pero aquí no estamos jugando!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 221,
+     "nivel": 30
+    },
+    {
+     "especie": 1303,
+     "nivel": 30
+    }
+   ],
+   "entrenadorRom": 4797,
+   "foto": 9
+  },
+  {
+   "clave": "auto-gim-8",
+   "tipo": "lider",
+   "mapa": "34.8",
+   "x": 20,
+   "y": 54,
+   "s": 166,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "LÍDER DÉBORA",
+   "estilo": "gimnasio",
+   "medalla": "MEDALLA DRAGÓN",
+   "requiere": 7,
+   "reto": [
+    "Soy DÉBORA. La mejor maestra de dragones del mundo. Puedo plantar cara incluso al ALTO MANDO de la LIGA POKÉMON. ¿Aun así quieres enfrentarte a mí? …Bien. ¡Hagámoslo! ¡Como LÍDER de GIMNASIO, usaré todo mi poder contra cualquier rival!"
+   ],
+   "vencido": [
+    "El maestro tenía razón. Mereces la MEDALLA DRAGÓN. ¡Recibe la MEDALLA DRAGÓN!"
+   ],
+   "equipo": [
+    {
+     "especie": 691,
+     "nivel": 42,
+     "movs": [
+      406,
+      188,
+      57,
+      92
+     ],
+     "naturaleza": 15,
+     "tera": "Dragón",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 1371,
+     "nivel": 43,
+     "movs": [
+      337,
+      232,
+      89,
+      85
+     ],
+     "naturaleza": 10,
+     "tera": "Dragón",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 1373,
+     "nivel": 43,
+     "movs": [
+      337,
+      424,
+      89,
+      336
+     ],
+     "naturaleza": 13,
+     "tera": "Dragón",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 445,
+     "nivel": 44,
+     "movs": [
+      337,
+      89,
+      280,
+      332
+     ],
+     "naturaleza": 13,
+     "tera": "Dragón",
+     "truco": "mega",
+     "objeto": "Garchompite"
+    },
+    {
+     "especie": 230,
+     "nivel": 45,
+     "movs": [
+      406,
+      57,
+      58,
+      281
+     ],
+     "naturaleza": 14,
+     "tera": "Dragón",
+     "objeto": "Sitrus Berry"
+    }
+   ],
+   "foto": 171,
+   "entrenadorRom": 4637
+  },
+  {
+   "clave": "auto-gim-8-1",
+   "tipo": "ruta",
+   "mapa": "34.8",
+   "x": 18,
+   "y": 57,
+   "s": 205,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "PAUL",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Es tu primer combate contra dragones? ¡Te enseñaré lo duros que son!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 1326,
+     "nivel": 34
+    },
+    {
+     "especie": 611,
+     "nivel": 40
+    },
+    {
+     "especie": 621,
+     "nivel": 40
+    },
+    {
+     "especie": 148,
+     "nivel": 40
+    }
+   ],
+   "entrenadorRom": 4371,
+   "foto": 62
+  },
+  {
+   "clave": "auto-gim-8-2",
+   "tipo": "ruta",
+   "mapa": "34.8",
+   "x": 22,
+   "y": 57,
+   "s": 206,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "FRAN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡No puedo dejar pasar a un entrenador desconocido! ¡DÉBORA se pondría furiosa!"
+   ],
+   "vencido": [
+    "¡Has ganado! Tendré que entrenar más."
+   ],
+   "equipo": [
+    {
+     "especie": 691,
+     "nivel": 41
+    },
+    {
+     "especie": 776,
+     "nivel": 41
+    },
+    {
+     "especie": 1326,
+     "nivel": 41
+    }
+   ],
+   "entrenadorRom": 4425,
+   "foto": 20
+  },
+  {
+   "clave": "auto-liga-1",
+   "tipo": "liga",
+   "mapa": "35.19",
+   "x": 6,
+   "y": 4,
+   "s": 182,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ALTO MANDO MENTO",
+   "estilo": "gimnasio",
+   "requiere": 8,
+   "luego": {
+    "mapa": "35.18",
+    "x": 6,
+    "y": 10,
+    "dir": 2
+   },
+   "salida": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "reto": [
+    "Te doy la bienvenida a la LIGA POKÉMON, aspirante. Permíteme presentarme. Soy MENTO. He entrenado por todo el mundo para fortalecer a mis POKÉMON psíquicos. Y por fin me han aceptado en el ALTO MANDO. ¡Solo puedo seguir mejorando! ¡Perder no es una opción!"
+   ],
+   "vencido": [
+    "Me has superado. Te espera KOGA."
+   ],
+   "equipo": [
+    {
+     "especie": 876,
+     "nivel": 48,
+     "movs": [
+      94,
+      161,
+      247,
+      236
+     ],
+     "naturaleza": 10,
+     "tera": "Psíquico",
+     "objeto": "Focus Sash"
+    },
+    {
+     "especie": 687,
+     "nivel": 49,
+     "movs": [
+      427,
+      400,
+      53,
+      95
+     ],
+     "naturaleza": 3,
+     "tera": "Psíquico",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 858,
+     "nivel": 49,
+     "movs": [
+      94,
+      605,
+      202,
+      347
+     ],
+     "naturaleza": 15,
+     "tera": "Psíquico",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 376,
+     "nivel": 48,
+     "movs": [
+      428,
+      232,
+      89,
+      92
+     ],
+     "naturaleza": 3,
+     "tera": "Psíquico",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 655,
+     "nivel": 49,
+     "movs": [
+      94,
+      315,
+      247,
+      347
+     ],
+     "naturaleza": 10,
+     "tera": "Psíquico",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 199,
+     "nivel": 50,
+     "movs": [
+      94,
+      57,
+      126,
+      417
+     ],
+     "naturaleza": 15,
+     "tera": "Psíquico",
+     "truco": "tera",
+     "objeto": "Leftovers"
+    }
+   ],
+   "foto": 207,
+   "entrenadorRom": 4832
+  },
+  {
+   "clave": "auto-liga-2",
+   "tipo": "liga",
+   "mapa": "35.18",
+   "x": 6,
+   "y": 4,
+   "s": 172,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ALTO MANDO KOGA",
+   "estilo": "gimnasio",
+   "requiere": 8,
+   "antes": [
+    "auto-liga-1"
+   ],
+   "luego": {
+    "mapa": "35.14",
+    "x": 6,
+    "y": 10,
+    "dir": 2
+   },
+   "salida": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "reto": [
+    "¡Jajajajaja! Soy KOGA, del ALTO MANDO. ¡Vivo entre las sombras como un ninja! ¡Mi elaborado estilo te confundirá y destruirá! Confusión, sueño, veneno… ¡Prepárate para ser víctima de mi técnica siniestra! ¡Jajajajaja! Los POKÉMON no consisten solo en la fuerza bruta. ¡Pronto lo verás!"
+   ],
+   "vencido": [
+    "Tu equipo tiene fuerza y corazón. ¡Sigue adelante!"
+   ],
+   "equipo": [
+    {
+     "especie": 1323,
+     "nivel": 50,
+     "movs": [
+      482,
+      315,
+      94,
+      435
+     ],
+     "naturaleza": 10,
+     "tera": "Veneno",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 964,
+     "nivel": 51,
+     "movs": [
+      441,
+      242,
+      280,
+      92
+     ],
+     "naturaleza": 3,
+     "tera": "Veneno",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 973,
+     "nivel": 50,
+     "movs": [
+      188,
+      718,
+      315,
+      85
+     ],
+     "naturaleza": 14,
+     "tera": "Veneno",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 978,
+     "nivel": 51,
+     "movs": [
+      482,
+      94,
+      126,
+      417
+     ],
+     "naturaleza": 15,
+     "tera": "Veneno",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 545,
+     "nivel": 51,
+     "movs": [
+      398,
+      404,
+      89,
+      317
+     ],
+     "naturaleza": 13,
+     "tera": "Veneno",
+     "objeto": "Focus Sash"
+    },
+    {
+     "especie": 804,
+     "nivel": 52,
+     "movs": [
+      188,
+      406,
+      126,
+      417
+     ],
+     "naturaleza": 10,
+     "tera": "Veneno",
+     "truco": "z",
+     "objeto": "Poisonium Z"
+    }
+   ],
+   "foto": 129,
+   "entrenadorRom": 4479
+  },
+  {
+   "clave": "auto-liga-3",
+   "tipo": "liga",
+   "mapa": "35.14",
+   "x": 6,
+   "y": 4,
+   "s": 163,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ALTO MANDO BRUNO",
+   "estilo": "gimnasio",
+   "requiere": 8,
+   "antes": [
+    "auto-liga-2"
+   ],
+   "luego": {
+    "mapa": "35.17",
+    "x": 6,
+    "y": 10,
+    "dir": 2
+   },
+   "salida": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "reto": [
+    "Soy BRUNO, del ALTO MANDO. Siempre entreno hasta el límite porque creo en nuestro potencial. Así es como nos hicimos fuertes. ¿Podrás resistir nuestro poder? ¿Mmm? No veo miedo en ti. Pareces decidido. ¡Perfecto para combatir! ¿Preparado, aspirante? ¡Te doblegarás ante nuestro poder abrumador! ¡Ja, ja!"
+   ],
+   "vencido": [
+    "Veo que aún te quedan fuerzas. Pasa a la siguiente sala."
+   ],
+   "equipo": [
+    {
+     "especie": 1308,
+     "nivel": 53,
+     "movs": [
+      370,
+      325,
+      89,
+      92
+     ],
+     "naturaleza": 13,
+     "tera": "Lucha",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 1321,
+     "nivel": 52,
+     "movs": [
+      280,
+      9,
+      89,
+      317
+     ],
+     "naturaleza": 3,
+     "tera": "Lucha",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 1357,
+     "nivel": 53,
+     "movs": [
+      280,
+      398,
+      317,
+      339
+     ],
+     "naturaleza": 13,
+     "tera": "Lucha",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 652,
+     "nivel": 53,
+     "movs": [
+      370,
+      452,
+      89,
+      339
+     ],
+     "naturaleza": 3,
+     "tera": "Lucha",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 892,
+     "nivel": 53,
+     "movs": [
+      370,
+      745,
+      332,
+      339
+     ],
+     "naturaleza": 13,
+     "tera": "Lucha",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 257,
+     "nivel": 54,
+     "movs": [
+      280,
+      315,
+      89,
+      339
+     ],
+     "naturaleza": 14,
+     "tera": "Lucha",
+     "truco": "dinamax",
+     "objeto": "Life Orb"
+    }
+   ],
+   "foto": 205,
+   "entrenadorRom": 4475
+  },
+  {
+   "clave": "auto-liga-4",
+   "tipo": "liga",
+   "mapa": "35.17",
+   "x": 6,
+   "y": 4,
+   "s": 170,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ALTO MANDO KAREN",
+   "estilo": "gimnasio",
+   "requiere": 8,
+   "antes": [
+    "auto-liga-3"
+   ],
+   "luego": {
+    "mapa": "35.15",
+    "x": 6,
+    "y": 16,
+    "dir": 2
+   },
+   "salida": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "reto": [
+    "Soy KAREN, del ALTO MANDO. ¿Tú eres aspirante? Qué divertido. Me encantan los POKÉMON de tipo SINIESTRO. Su imagen salvaje y dura me resulta muy atractiva. Y son muy fuertes. ¿Crees que puedes con ellos? Intenta entretenerme. Vamos."
+   ],
+   "vencido": [
+    "El último desafío te espera tras esa puerta. ¡Te enfrentarás a LANCE!"
+   ],
+   "equipo": [
+    {
+     "especie": 1230,
+     "nivel": 54,
+     "movs": [
+      773,
+      57,
+      280,
+      389
+     ],
+     "naturaleza": 14,
+     "tera": "Siniestro",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 452,
+     "nivel": 53,
+     "movs": [
+      400,
+      440,
+      89,
+      468
+     ],
+     "naturaleza": 13,
+     "tera": "Siniestro",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 727,
+     "nivel": 53,
+     "movs": [
+      626,
+      315,
+      89,
+      339
+     ],
+     "naturaleza": 3,
+     "tera": "Siniestro",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 1334,
+     "nivel": 53,
+     "movs": [
+      400,
+      337,
+      89,
+      280
+     ],
+     "naturaleza": 13,
+     "tera": "Siniestro",
+     "objeto": "Sitrus Berry"
+    },
+    {
+     "especie": 658,
+     "nivel": 54,
+     "movs": [
+      400,
+      57,
+      280,
+      98
+     ],
+     "naturaleza": 14,
+     "tera": "Siniestro",
+     "objeto": "Focus Sash"
+    },
+    {
+     "especie": 491,
+     "nivel": 55,
+     "movs": [
+      555,
+      58,
+      347,
+      425
+     ],
+     "naturaleza": 10,
+     "tera": "Siniestro",
+     "truco": "mega",
+     "objeto": "Darkranite"
+    }
+   ],
+   "foto": 206,
+   "entrenadorRom": 4477
+  },
+  {
+   "clave": "auto-liga-5",
+   "tipo": "liga",
+   "mapa": "35.15",
+   "x": 6,
+   "y": 4,
+   "s": 173,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "CAMPEÓN LANCE",
+   "estilo": "jefe",
+   "requiere": 8,
+   "antes": [
+    "auto-liga-4"
+   ],
+   "luego": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "salida": {
+    "mapa": "34.96",
+    "x": 32,
+    "y": 5,
+    "dir": 2
+   },
+   "campeon": true,
+   "reto": [
+    "LANCE: Te estaba esperando. ¡aspirante! Sabía que, con tu habilidad, acabarías llegando hasta aquí. Ya no hacen falta palabras. Combatiremos para decidir cuál de los dos es más fuerte. Como el Entrenador más poderoso y CAMPEÓN de la LIGA POKÉMON… ¡Yo, LANCE, maestro de los dragones, acepto tu desafío!"
+   ],
+   "vencido": [
+    "LANCE: Tú y tus POKéMON habéis merecido entrar en el HALL DE LA FAMA."
+   ],
+   "equipo": [
+    {
+     "especie": 882,
+     "nivel": 54,
+     "movs": [
+      225,
+      127,
+      89,
+      317
+     ],
+     "naturaleza": 3,
+     "tera": "Dragón",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 1237,
+     "nivel": 55,
+     "movs": [
+      406,
+      231,
+      89,
+      92
+     ],
+     "naturaleza": 14,
+     "tera": "Dragón",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 1373,
+     "nivel": 54,
+     "movs": [
+      337,
+      315,
+      89,
+      336
+     ],
+     "naturaleza": 13,
+     "tera": "Dragón",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 1372,
+     "nivel": 55,
+     "movs": [
+      406,
+      412,
+      89,
+      105
+     ],
+     "naturaleza": 15,
+     "tera": "Dragón",
+     "objeto": "Leftovers"
+    },
+    {
+     "especie": 887,
+     "nivel": 54,
+     "movs": [
+      697,
+      247,
+      126,
+      349
+     ],
+     "naturaleza": 13,
+     "tera": "Dragón",
+     "objeto": "Life Orb"
+    },
+    {
+     "especie": 149,
+     "nivel": 56,
+     "movs": [
+      200,
+      17,
+      89,
+      86
+     ],
+     "naturaleza": 13,
+     "tera": "Dragón",
+     "truco": "mega",
+     "objeto": "Dragoninite"
+    }
+   ],
+   "foto": 116,
+   "entrenadorRom": 4345
+  }
+ ],
+ "ocultos": {
+  "35.56": [
+   0,
+   1,
+   2
+  ],
+  "35.34": [
+   1,
+   3,
+   5,
+   6
+  ],
+  "35.37": [
+   0
+  ],
+  "35.44": [
+   1,
+   2
+  ],
+  "35.61": [
+   0
+  ],
+  "35.38": [
+   1,
+   2,
+   4,
+   5
+  ],
+  "35.96": [
+   0,
+   1
+  ],
+  "35.97": [
+   0,
+   1
+  ],
+  "35.40": [
+   0
+  ],
+  "34.94": [
+   5
+  ],
+  "35.41": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "35.43": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "35.45": [
+   0,
+   1,
+   2
+  ],
+  "35.46": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "35.47": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "35.52": [
+   1
+  ],
+  "34.106": [
+   0
+  ],
+  "35.53": [
+   0,
+   1,
+   2
+  ],
+  "35.57": [
+   0,
+   1
+  ],
+  "35.54": [
+   0
+  ],
+  "35.55": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "35.29": [
+   1
+  ],
+  "35.25": [
+   0
+  ],
+  "34.1": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "34.74": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "34.23": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "34.101": [
+   0,
+   1,
+   2
+  ],
+  "34.96": [
+   2
+  ],
+  "34.59": [
+   5
+  ],
+  "34.105": [
+   1
+  ]
+ },
+ "transportes": [
+  {
+   "clave": "auto-guardia-1",
+   "mapa": "34.96",
+   "x": 32,
+   "y": 3,
+   "s": 27,
+   "dir": 1,
+   "nombre": "GUARDIA",
+   "requiere": 8,
+   "destino": {
+    "mapa": "35.19",
+    "x": 6,
+    "y": 10,
+    "dir": 2
+   },
+   "textos": [
+    "¡Tienes las 8 MEDALLAS! El ALTO MANDO te espera. ¡Mucha suerte!"
+   ],
+   "falta": "Solo pasan quienes tienen las 8 MEDALLAS de Johto."
+  },
+  {
+   "clave": "coliseo-barco",
+   "mapa": "35.3",
+   "x": 21,
+   "y": 60,
+   "s": 51,
+   "dir": 3,
+   "nombre": "MARINERO",
+   "requiere": 8,
+   "soloCampeones": true,
+   "destino": {
+    "mapa": "91.0",
+    "x": 29,
+    "y": 50,
+    "dir": 2
+   },
+   "textos": [
+    "¡Hola, CAMPEÓN! Este barco va a la ISLA COLISEO.",
+    "Allá se juntan los campeones de todas las regiones para pelear en TORNEOS. ¡Zarpamos!"
+   ],
+   "falta": "Este barco solo lleva a los CAMPEONES de la LIGA a la ISLA COLISEO. ¡Gana las 8 medallas y la LIGA!"
+  },
+  {
+   "clave": "paso-johto-1",
+   "mapa": "34.104",
+   "x": 8,
+   "y": 5,
+   "nombre": "LANCE",
+   "s": 173,
+   "dir": 1,
+   "requiere": 6,
+   "destino": {
+    "mapa": "35.21",
+    "x": 47,
+    "y": 3,
+    "dir": 1
+   },
+   "textos": [
+    "¡DRAGONITE, aparta ese mueble! La escalera está aquí."
+   ],
+   "falta": "La entrada está cerrada."
+  },
+  {
+   "clave": "paso-johto-2",
+   "mapa": "35.21",
+   "x": 46,
+   "y": 2,
+   "nombre": "LANCE",
+   "s": 173,
+   "dir": 1,
+   "requiere": 6,
+   "destino": {
+    "mapa": "34.104",
+    "x": 6,
+    "y": 7,
+    "dir": 1
+   },
+   "textos": [
+    "Por aquí se vuelve a la tienda."
+   ],
+   "falta": "La entrada está cerrada."
+  },
+  {
+   "clave": "paso-johto-3",
+   "mapa": "34.88",
+   "x": 12,
+   "y": 11,
+   "nombre": "OPERARIO",
+   "s": 2,
+   "dir": 1,
+   "requiere": 7,
+   "destino": {
+    "mapa": "34.87",
+    "x": 33,
+    "y": 4,
+    "dir": 1
+   },
+   "textos": [
+    "¡Esa es la llave del sótano! Te abriré el paso."
+   ],
+   "falta": "La entrada está cerrada."
+  },
+  {
+   "clave": "paso-johto-4",
+   "mapa": "34.87",
+   "x": 32,
+   "y": 2,
+   "nombre": "OPERARIO",
+   "s": 2,
+   "dir": 1,
+   "requiere": 7,
+   "destino": {
+    "mapa": "34.88",
+    "x": 11,
+    "y": 12,
+    "dir": 1
+   },
+   "textos": [
+    "Te acompaño a la salida."
+   ],
+   "falta": "La entrada está cerrada."
+  }
+ ],
+ "mo": {
+  "corte": 2,
+  "golpe": 1,
+  "fuerza": 3,
+  "surf": 4,
+  "cascada": 8
+ },
+ "liga": {
+  "salas": [
+   "35.19",
+   "35.18",
+   "35.14",
+   "35.17",
+   "35.15"
+  ],
+  "salida": {
+   "mapa": "34.96",
+   "x": 32,
+   "y": 5,
+   "dir": 2
+  }
+ }
+}

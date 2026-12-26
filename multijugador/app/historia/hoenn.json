@@ -1,0 +1,3380 @@
+{
+ "version": 1,
+ "region": "hoenn",
+ "campana": "quetzal-a9",
+ "nombre": "Hoenn",
+ "primera": "Hoenn",
+ "regalos": {
+  "1": [
+   "HM01"
+  ],
+  "3": [
+   "HM06"
+  ],
+  "4": [
+   "HM04"
+  ],
+  "5": [
+   "HM03",
+   "Z-Power Ring"
+  ],
+  "6": [
+   "Tera Orb"
+  ],
+  "7": [
+   "Dynamax Band"
+  ],
+  "8": [
+   "HM07",
+   "Mega Ring"
+  ]
+ },
+ "cerrados": {
+  "11.3": {
+   "paso": "recluta-bosque",
+   "aviso": "GIMNASIO CERRADO. Cruza la RUTA 104 y defiende al empleado de DEVON en el BOSQUE PETALIA."
+  },
+  "3.3": {
+   "paso": "azuliza",
+   "aviso": "GIMNASIO CERRADO. En la playa al sur de la RUTA 104, pide al SR. ARENQUE que te lleve a AZULIZA."
+  },
+  "9.7": {
+   "paso": "astillero",
+   "aviso": "Hay cola para entrar. Pregunta en el ASTILLERO."
+  },
+  "10.0": {
+   "paso": "rival-blasco",
+   "aviso": "GIMNASIO CERRADO. Habla con BLASCO junto al GIMNASIO de CIUDAD MALVALONA."
+  },
+  "4.1": {
+   "paso": "jefe-cenizo",
+   "aviso": "GIMNASIO CERRADO. Detén a MAGNO ante la máquina de la cima."
+  },
+  "8.1": {
+   "paso": "medalla-4",
+   "aviso": "GIMNASIO CERRADO. Baja por el DESFILADERO y desafía a CANDELA en LAVACALDA."
+  },
+  "12.1": {
+   "paso": "kecleon",
+   "aviso": "GIMNASIO CERRADO. Usa el DETECTOR DEVON junto a MÁXIMO en la RUTA 120."
+  },
+  "24.86": {
+   "paso": "signo",
+   "aviso": "Falta el SIGNO MAGMA del MONTE PÍRICO."
+  },
+  "24.23": {
+   "paso": "submarino",
+   "aviso": "Los WAILMER bloquean el puerto. Busca al CAP. BABOR en PORTUAL."
+  },
+  "14.0": {
+   "paso": "admin-tolo",
+   "aviso": "GIMNASIO CERRADO. Entra en la GUARIDA AQUA al este de CALAGUA. Sigue los teletransportadores hasta el muelle."
+  },
+  "24.37": {
+   "paso": "lago",
+   "aviso": "MÁXIMO te espera junto al lago de ARRECÍPOLIS."
+  },
+  "15.0": {
+   "paso": "paz",
+   "aviso": "GIMNASIO CERRADO. Vuelve a ARRECÍPOLIS y habla con PLUBIO delante del GIMNASIO."
+  },
+  "16.0": {
+   "paso": "rival-victoria",
+   "aviso": "BLASCO quiere medirse contigo en CALLE VICTORIA."
+  }
+ },
+ "ocultar": {
+  "9.0": [
+   0
+  ]
+ },
+ "puntos": {
+  "casa": {
+   "mapa": "0.9",
+   "x": 4,
+   "y": 10,
+   "dir": 4
+  }
+ },
+ "fin": {
+  "titulo": "Hall de la Fama",
+  "objetivo": "¡Eres CAMPEÓN de Hoenn! Vuelve a VILLA RAÍZ o sigue explorando con tus POKéMON."
+ },
+ "climas": [
+  {
+   "mapas": [
+    "24.36"
+   ],
+   "clima": "submarino"
+  },
+  {
+   "lugares": [
+    "ciudad-algaria",
+    "ciudad-calagua",
+    "ruta-127",
+    "ruta-128",
+    "ruta-129",
+    "ruta-130",
+    "ruta-131",
+    "pueblo-oromar"
+   ],
+   "clima": "diluvio",
+   "desde": "jefe-abisal",
+   "hasta": "paz"
+  },
+  {
+   "lugares": [
+    "ruta-124",
+    "ruta-125",
+    "ruta-126"
+   ],
+   "clima": "sequia",
+   "desde": "jefe-abisal",
+   "hasta": "paz"
+  },
+  {
+   "mapas": [
+    "0.7"
+   ],
+   "clima": "tormenta",
+   "desde": "jefe-abisal",
+   "hasta": "paz"
+  }
+ ],
+ "paradas": {
+  "eon-villa-raiz": {
+   "nombre": "VILLA RAÍZ",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.9",
+    "x": 10,
+    "y": 16,
+    "dir": 2
+   }
+  },
+  "eon-pueblo-escaso": {
+   "nombre": "PUEBLO ESCASO",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.10",
+    "x": 8,
+    "y": 18,
+    "dir": 2
+   }
+  },
+  "eon-petalia": {
+   "nombre": "CIUDAD PETALIA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.0",
+    "x": 21,
+    "y": 17,
+    "dir": 4
+   }
+  },
+  "eon-ferrica": {
+   "nombre": "CIUDAD FÉRRICA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.3",
+    "x": 18,
+    "y": 40,
+    "dir": 2
+   }
+  },
+  "eon-azuliza": {
+   "nombre": "PUEBLO AZULIZA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.11",
+    "x": 10,
+    "y": 13,
+    "dir": 2
+   }
+  },
+  "eon-portual": {
+   "nombre": "CIUDAD PORTUAL",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.1",
+    "x": 17,
+    "y": 22,
+    "dir": 2
+   }
+  },
+  "eon-malvalona": {
+   "nombre": "CIUDAD MALVALONA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.2",
+    "x": 24,
+    "y": 7,
+    "dir": 2
+   }
+  },
+  "eon-lavacalda": {
+   "nombre": "PUEBLO LAVACALDA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.12",
+    "x": 11,
+    "y": 8,
+    "dir": 2
+   }
+  },
+  "eon-pardal": {
+   "nombre": "PUEBLO PARDAL",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.13",
+    "x": 16,
+    "y": 9,
+    "dir": 2
+   }
+  },
+  "eon-verdegal": {
+   "nombre": "PUEBLO VERDEGAL",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.14",
+    "x": 18,
+    "y": 5,
+    "dir": 2
+   }
+  },
+  "eon-arborada": {
+   "nombre": "CIUDAD ARBORADA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.4",
+    "x": 7,
+    "y": 8,
+    "dir": 2
+   }
+  },
+  "eon-algaria": {
+   "nombre": "CIUDAD ALGARIA",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.6",
+    "x": 40,
+    "y": 12,
+    "dir": 2
+   }
+  },
+  "eon-arrecipolis": {
+   "nombre": "ARRECÍPOLIS",
+   "red": "eon",
+   "cap": 7,
+   "llegada": {
+    "mapa": "0.7",
+    "x": 45,
+    "y": 33,
+    "dir": 2
+   }
+  }
+ },
+ "transporte": {
+  "eon": {
+   "saludo": "LATIOS se agacha para que subas. (VUELO EÓN) ¿A dónde?",
+   "antes": "LATIOS te mira, pero todavía no confía en volar con nadie.",
+   "nada": "LATIOS no conoce otra ciudad a la que llevarte. ¡Explora más de Hoenn!"
+  }
+ },
+ "viajes": [
+  {
+   "mapa": "0.19",
+   "a": "0.11",
+   "abre": "carta",
+   "textos": [
+    {
+     "texto": [
+      "SR. ARENQUE: ¡No puedo zarpar sin mi PEEKO! Visita a DEVON en FÉRRICA."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "0.11",
+   "a": "0.24",
+   "abre": "maximo-carta",
+   "textos": [
+    {
+     "texto": [
+      "SR. ARENQUE: Aún tienes que entregar la CARTA a MÁXIMO."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "19.0",
+   "a": "19.1",
+   "abre": "cozmo",
+   "textos": [
+    {
+     "texto": [
+      "El EQUIPO MAGMA bloquea el TELEFÉRICO. Busca al PROF. COZMO en CASCADA METEORO."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "0.43",
+   "a": "24.36",
+   "abre": "buceo",
+   "textos": [
+    {
+     "texto": [
+      "Visita a MÁXIMO en su casa de ALGARIA antes de sumergirte."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "0.6",
+   "a": "0.7",
+   "abre": "jefe-abisal",
+   "textos": [
+    {
+     "texto": [
+      "El barco espera noticias del submarino en la RUTA 128."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "0.15",
+   "a": "24.85",
+   "abre": "plubio",
+   "textos": [
+    {
+     "texto": [
+      "La puerta está cerrada. PLUBIO conoce el camino."
+     ]
+    }
+   ]
+  }
+ ],
+ "actores": {
+  "familia": {
+   "nombre": "MAMÁ",
+   "mapa": "1.0",
+   "x": 2,
+   "y": 6,
+   "dir": 1,
+   "g": 215,
+   "charla": [
+    "MAMÁ: ¡Hola, {JUGADOR}! ¿Qué tal va la aventura? Ven a descansar siempre que quieras."
+   ]
+  },
+  "vecino": {
+   "nombre": "{RIVAL}",
+   "mapa": "1.3",
+   "x": 3,
+   "y": 4,
+   "dir": 1,
+   "g": 7,
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "mudanza",
+   "fin": "vecino",
+   "charla": [
+    "{RIVAL}: ¡Eh! ¡Esa POKé BALL es mía! Ah, tú debes de ser {JUGADOR}. Mi padre me ha hablado de ti."
+   ],
+   "rival": true
+  },
+  "bolsa": {
+   "nombre": "BOLSA",
+   "mapa": "0.16",
+   "x": 7,
+   "y": 14,
+   "dir": 1,
+   "g": 97,
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "vecino",
+   "fin": "bolsa",
+   "charla": [
+    "¡Oye! ¡Sí, tú! ¡Ayúdame, por favor! ¡Coge la POKé BALL! ¡En mi BOLSA!"
+   ]
+  },
+  "abedul-campo": {
+   "nombre": "PROF. ABEDUL",
+   "mapa": "0.16",
+   "x": 9,
+   "y": 14,
+   "dir": 1,
+   "g": 64,
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "vecino",
+   "fin": "rescate",
+   "charla": [
+    "¡Oye! ¡Sí, tú! ¡Ayúdame, por favor! ¡Coge la POKé BALL! ¡En mi BOLSA!"
+   ]
+  },
+  "rescate": {
+   "nombre": "ZIGZAGOON",
+   "mapa": "0.16",
+   "x": 10,
+   "y": 14,
+   "dir": 1,
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "vecino",
+   "fin": "rescate",
+   "charla": [
+    "¡Zigzaaaa!"
+   ],
+   "g": 98
+  },
+  "laboratorio": {
+   "nombre": "PROF. ABEDUL",
+   "mapa": "1.4",
+   "x": 6,
+   "y": 4,
+   "dir": 1,
+   "g": 64,
+   "desde": "rescate",
+   "charla": [
+    "PROF. ABEDUL: ¡Innumerables POKéMON te esperan! ¡Y a mí me espera mi trabajo de campo!"
+   ],
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ]
+  },
+  "rival-103": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.18",
+   "x": 10,
+   "y": 3,
+   "dir": 1,
+   "g": 7,
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "laboratorio",
+   "fin": "rival-103",
+   "charla": [
+    "{RIVAL}: Veamos… En la RUTA 103 puedes encontrar POKéMON como… ¡Oh, hola, {JUGADOR}…! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo entrenar POKéMON."
+   ],
+   "rival": true
+  },
+  "norman": {
+   "nombre": "PAPÁ",
+   "mapa": "0.0",
+   "x": 15,
+   "y": 10,
+   "dir": 1,
+   "g": 129,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "pokedex",
+   "fin": "norman",
+   "charla": [
+    "PAPÁ: ¿Eh? ¡Anda, si es mi {JUGADOR}! ¿Ya habéis terminado con la mudanza?"
+   ]
+  },
+  "ralts": {
+   "nombre": "BLASCO",
+   "mapa": "0.17",
+   "x": 8,
+   "y": 10,
+   "dir": 1,
+   "g": 135,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "norman",
+   "fin": "ralts",
+   "charla": [
+    "BLASCO: ¡Ahí hay uno! ¡ZIGZAGOON, usa PLACAJE! Ahora la POKé BALL…"
+   ]
+  },
+  "recluta-bosque": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.11",
+   "x": 26,
+   "y": 17,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "ralts",
+   "fin": "recluta-bosque",
+   "charla": [
+    "EMPLEADO: ¿Has visto algún SHROOMISH por aquí?"
+   ]
+  },
+  "robo": {
+   "nombre": "EMPLEADO DEVON",
+   "mapa": "0.3",
+   "x": 20,
+   "y": 13,
+   "dir": 1,
+   "g": 116,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "medalla-1",
+   "fin": "robo",
+   "charla": [
+    "Ah, eres tú. Tú fuiste quien me ayudó en el BOSQUE PETALIA, ¿a que sí? ¡Ayúdame otra vez! ¡El EQUIPO AQUA me ha robado las PIEZAS DEVON! Si no las recupero…, voy a tener problemas graves."
+   ]
+  },
+  "arenque": {
+   "nombre": "SR. ARENQUE",
+   "mapa": "0.31",
+   "x": 46,
+   "y": 9,
+   "dir": 1,
+   "g": 21,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "robo",
+   "fin": "arenque",
+   "charla": [
+    "SR. ARENQUE: ¡Mi PEEKO! ¡Un malandrín se ha llevado a mi PEEKO al túnel!"
+   ]
+  },
+  "peeko": {
+   "nombre": "PEEKO",
+   "mapa": "24.4",
+   "x": 14,
+   "y": 4,
+   "dir": 1,
+   "g": 211,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "arenque",
+   "fin": "recluta-tunel",
+   "charla": [
+    "PEEKO: ¡Pi, pikooo!"
+   ]
+  },
+  "recluta-tunel": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.4",
+   "x": 12,
+   "y": 5,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "arenque",
+   "fin": "recluta-tunel",
+   "charla": [
+    "¡Por todos los POKéMON! ¡Este POKéMON que he secuestrado ha resultado ser una carga inútil! Y pensar que me he escapado a todo correr por esta birria de túnel… ¡Eh, tú! ¿Quieres luchar conmigo?"
+   ]
+  },
+  "carta": {
+   "nombre": "SR. PEÑAS",
+   "mapa": "11.2",
+   "x": 17,
+   "y": 5,
+   "dir": 1,
+   "g": 48,
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "recluta-tunel",
+   "fin": "carta",
+   "charla": [
+    "Bueno, ¿cómo te fue? ¿Y las PIEZAS DEVON? ¡Lo lograste! ¡Las recuperaste! ¡Eres absolutamente genial! ¡Muchísimas gracias! ¡Toma otra SUPERBALL!"
+   ]
+  },
+  "maximo-carta": {
+   "nombre": "MÁXIMO",
+   "mapa": "24.10",
+   "x": 7,
+   "y": 8,
+   "dir": 1,
+   "g": 134,
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "medalla-2",
+   "fin": "maximo-carta",
+   "charla": [
+    "Soy MÁXIMO. Soy un aficionado a las rocas extrañas, por eso viajo mucho. ¿Y eso? ¿Es una CARTA para mí?"
+   ]
+  },
+  "astillero": {
+   "nombre": "MUÉLLEZ",
+   "mapa": "9.0",
+   "x": 5,
+   "y": 5,
+   "dir": 1,
+   "g": 19,
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "portual",
+   "fin": "astillero",
+   "charla": [
+    "A ver… Si esto va aquí y aquello va allá… ¿Dónde va esto entonces? ¿Y qué es esta cosa? ¡Aaaaah! ¡No entiendo nada de nada! ¿Eh? Ah, hola, soy MUÉLLEZ. El CAP. BABOR me ha encargado que diseñe un ferry. Oh, eso de ahí… ¿Son las PIEZAS DEVON? Pero… No puede ser… El CAP. BABOR se fue a no sé dónde. Tenía algo que hacer. ¿Podrías ir a buscarlo y entregárselas?"
+   ]
+  },
+  "recluta-museo": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.8",
+   "x": 13,
+   "y": 6,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "astillero",
+   "fin": "recluta-museo",
+   "charla": [
+    "Si estás buscando a un tal BABOR, ése soy yo. ¡Anda! Ésas deben de ser las piezas que pedí al SR. PEÑAS de DEVON. ¡Gracias! ¡Qué bien me vienen! Ya puedo preparar la expedición. ¡Je, je, je! ¡Alto ahí! ¡Esas piezas son nuestras! CAP. BABOR: ¿Pe-pero…? ¿Quiénes sois vosotros? ¡Somos el EQUIPO AQUA! ¡Nuestro JEFE quiere esas piezas! ¡Cierra el pico y suéltalas!"
+   ]
+  },
+  "recluta-museo-dos": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.8",
+   "x": 11,
+   "y": 6,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "recluta-museo",
+   "fin": "recluta-museo-dos",
+   "charla": [
+    "¡No saldrás de aquí con las piezas!"
+   ]
+  },
+  "rival-110": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.25",
+   "x": 34,
+   "y": 54,
+   "dir": 1,
+   "g": 7,
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "recluta-museo-dos",
+   "fin": "rival-110",
+   "charla": [
+    "{RIVAL}: ¡Hola, {JUGADOR}! ¿Qué tal va la POKéDEX? A ver cuánto has entrenado desde la última vez."
+   ],
+   "rival": true
+  },
+  "rival-blasco": {
+   "nombre": "BLASCO",
+   "mapa": "0.2",
+   "x": 8,
+   "y": 7,
+   "dir": 1,
+   "g": 135,
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "rival-110",
+   "fin": "rival-blasco",
+   "charla": [
+    "BLASCO: Eh… ¿TÍO? Quiero desafiar al LÍDER de este GIMNASIO y ver cuánto he mejorado. ¿Puedo? ¿Puedo? Porfaaaa…"
+   ]
+  },
+  "cozmo": {
+   "nombre": "PROF. COZMO",
+   "mapa": "24.0",
+   "x": 13,
+   "y": 23,
+   "dir": 1,
+   "g": 46,
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "charla": [
+    "PROF. COZMO: ¡Me han engañado! Encontré un METEORITO y el EQUIPO MAGMA se lo ha llevado."
+   ]
+  },
+  "admin-tatiano": {
+   "nombre": "TATIANO",
+   "mapa": "24.12",
+   "x": 12,
+   "y": 11,
+   "dir": 1,
+   "g": 119,
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "cozmo",
+   "fin": "admin-tatiano",
+   "charla": [
+    "TATIANO: ¡Ni un paso más! El jefe está a punto de cambiar el mundo."
+   ]
+  },
+  "jefe-cenizo": {
+   "nombre": "MAGNO",
+   "mapa": "24.12",
+   "x": 13,
+   "y": 6,
+   "dir": 1,
+   "g": 196,
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "admin-tatiano",
+   "fin": "jefe-cenizo",
+   "charla": [
+    "Ese METEORITO posee un gran poder… Si lo amplificamos con esta máquina, la actividad volcánica del MONTE CENIZO aumentará al instante…"
+   ]
+  },
+  "rio": {
+   "nombre": "MÁXIMO",
+   "mapa": "0.33",
+   "x": 44,
+   "y": 7,
+   "dir": 1,
+   "g": 134,
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "medalla-5",
+   "fin": "rio",
+   "charla": [
+    "MÁXIMO: ¿Entrenas a tus favoritos o escoges a los más fuertes? Me interesaría saberlo. Por cierto, vi al EQUIPO AQUA camino de la RUTA 119."
+   ]
+  },
+  "recluta-instituto": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "32.0",
+   "x": 10,
+   "y": 5,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "rio",
+   "fin": "recluta-instituto",
+   "charla": [
+    "¡Nos llevaremos las investigaciones sobre el tiempo!"
+   ]
+  },
+  "admin-silvina": {
+   "nombre": "SILVINA",
+   "mapa": "32.1",
+   "x": 6,
+   "y": 6,
+   "dir": 1,
+   "g": 118,
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "recluta-instituto",
+   "fin": "admin-silvina",
+   "charla": [
+    "SILVINA: ¿Tú también quieres saber cómo se forma la lluvia? ¡Qué oportuno!"
+   ]
+  },
+  "rival-119": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.34",
+   "x": 25,
+   "y": 32,
+   "dir": 1,
+   "g": 7,
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "admin-silvina",
+   "fin": "rival-119",
+   "charla": [
+    "{RIVAL}: ¡Te he buscado por todas partes! ¿Nos echamos un combate?"
+   ],
+   "rival": true
+  },
+  "detector": {
+   "nombre": "MÁXIMO",
+   "mapa": "0.35",
+   "x": 13,
+   "y": 15,
+   "dir": 1,
+   "g": 134,
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "rival-119",
+   "fin": "detector",
+   "charla": [
+    "MÁXIMO: ¿Mmm? Ah, hola, {JUGADOR}…. ¡Cuánto tiempo…!"
+   ]
+  },
+  "kecleon": {
+   "nombre": "KECLEON",
+   "mapa": "0.35",
+   "x": 12,
+   "y": 15,
+   "dir": 1,
+   "pk": "Kecleon",
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "detector",
+   "fin": "kecleon",
+   "charla": [
+    "¡El POKéMON invisible se ha sobresaltado!"
+   ]
+  },
+  "rival-calagua": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.5",
+   "x": 28,
+   "y": 7,
+   "dir": 1,
+   "g": 7,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "medalla-6",
+   "fin": "rival-calagua",
+   "charla": [
+    "{RIVAL}: ¡He venido a comprar un montón de cosas! Antes de volver a casa, ¿qué tal un último combate?"
+   ],
+   "rival": true
+  },
+  "recluta-pirico": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.22",
+   "x": 23,
+   "y": 11,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "rival-calagua",
+   "fin": "recluta-pirico",
+   "charla": [
+    "¡Nuestro jefe ha ido a por la ESFERA ROJA!"
+   ]
+  },
+  "signo": {
+   "nombre": "ANCIANA",
+   "mapa": "24.22",
+   "x": 23,
+   "y": 6,
+   "dir": 1,
+   "g": 22,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "recluta-pirico",
+   "fin": "signo",
+   "charla": [
+    "Oh, no… No puede ser verdad… Se han llevado tanto la ESFERA AZUL como la ESFERA ROJA… No se puede separar la una de la otra. Las ESFERAS deben permanecer unidas."
+   ]
+  },
+  "admin-guarida": {
+   "nombre": "TATIANO",
+   "mapa": "24.91",
+   "x": 22,
+   "y": 5,
+   "dir": 1,
+   "g": 119,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "signo",
+   "fin": "admin-guarida",
+   "charla": [
+    "TATIANO: ¿Todavía nos sigues? ¡No dejaré que molestes a MAGNO!"
+   ]
+  },
+  "groudon": {
+   "nombre": "GROUDON",
+   "mapa": "24.91",
+   "x": 14,
+   "y": 21,
+   "dir": 1,
+   "g": 198,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "admin-guarida",
+   "fin": "jefe-guarida",
+   "charla": [
+    "GROUDON duerme entre la lava."
+   ]
+  },
+  "jefe-guarida": {
+   "nombre": "MAGNO",
+   "mapa": "24.91",
+   "x": 13,
+   "y": 21,
+   "dir": 1,
+   "g": 196,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "admin-guarida",
+   "fin": "jefe-guarida",
+   "charla": [
+    "MAGNO: GROUDON… Nada ha logrado despertarte y liberarte de tu prisión de magma… Lo que buscabas era esta ESFERA AZUL, ¿a que sí?"
+   ]
+  },
+  "submarino": {
+   "nombre": "CAP. BABOR",
+   "mapa": "0.1",
+   "x": 27,
+   "y": 13,
+   "dir": 1,
+   "g": 46,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "jefe-guarida",
+   "fin": "submarino",
+   "charla": [
+    "CAP. BABOR: ¡Hemos descubierto una caverna submarina en la RUTA 128!"
+   ]
+  },
+  "admin-tolo": {
+   "nombre": "TOLO",
+   "mapa": "24.25",
+   "x": 25,
+   "y": 19,
+   "dir": 1,
+   "g": 117,
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "submarino",
+   "fin": "admin-tolo",
+   "charla": [
+    "TOLO: ¡Mi trabajo es entretenerte hasta que el jefe zarpe!"
+   ]
+  },
+  "jefe-espacial": {
+   "nombre": "MAGNO",
+   "mapa": "14.10",
+   "x": 1,
+   "y": 9,
+   "dir": 1,
+   "g": 196,
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "charla": [
+    "MÁXIMO: EQUIPO MAGMA… ¿Por qué queréis robar el combustible del cohete?"
+   ]
+  },
+  "buceo": {
+   "nombre": "MÁXIMO",
+   "mapa": "14.7",
+   "x": 9,
+   "y": 6,
+   "dir": 1,
+   "g": 134,
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "jefe-espacial",
+   "fin": "buceo",
+   "charla": [
+    "MÁXIMO: Parece que hay una gruta submarina entre ALGARIA y ARRECÍPOLIS. Sí, ya sabes, la que descubrió el CAP. BABOR con su submarino."
+   ]
+  },
+  "kyogre": {
+   "nombre": "KYOGRE",
+   "mapa": "24.36",
+   "x": 17,
+   "y": 42,
+   "dir": 1,
+   "g": 197,
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "buceo",
+   "fin": "jefe-abisal",
+   "charla": [
+    "KYOGRE duerme al fondo de la caverna."
+   ]
+  },
+  "jefe-abisal": {
+   "nombre": "AQUILES",
+   "mapa": "24.36",
+   "x": 16,
+   "y": 42,
+   "dir": 1,
+   "g": 195,
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "buceo",
+   "fin": "jefe-abisal",
+   "charla": [
+    "AQUILES: ¡Aquí está KYOGRE! Con la ESFERA ROJA despertaré al creador del mar. ¡Ni se te ocurra detenerme!"
+   ]
+  },
+  "tierra": {
+   "nombre": "GROUDON",
+   "mapa": "0.7",
+   "x": 28,
+   "y": 35,
+   "dir": 1,
+   "g": 198,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "jefe-abisal",
+   "fin": "paz",
+   "charla": [
+    "¡GROUDON levanta una ola de calor!"
+   ]
+  },
+  "mar": {
+   "nombre": "KYOGRE",
+   "mapa": "0.7",
+   "x": 34,
+   "y": 35,
+   "dir": 1,
+   "g": 197,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "jefe-abisal",
+   "fin": "paz",
+   "charla": [
+    "¡KYOGRE desata un diluvio!"
+   ]
+  },
+  "lago": {
+   "nombre": "MÁXIMO",
+   "mapa": "0.7",
+   "x": 20,
+   "y": 36,
+   "dir": 1,
+   "g": 134,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "jefe-abisal",
+   "fin": "lago",
+   "charla": [
+    "MÁXIMO: Esos dos POKéMON… GROUDON… y KYOGRE… Los dos POKéMON antiguos que despertaron de su largo sueño…"
+   ]
+  },
+  "plubio": {
+   "nombre": "PLUBIO",
+   "mapa": "24.42",
+   "x": 9,
+   "y": 13,
+   "dir": 1,
+   "g": 133,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "lago",
+   "fin": "plubio",
+   "charla": [
+    "Ah, así que eres {JUGADOR}…. He oído hablar mucho de ti. Me llamo PLUBIO. Era el LÍDER del GIMNASIO de ARRECÍPOLIS, pero ocurrió algo. Así que pedí a mi mentor, GALANO, que se ocupara del GIMNASIO."
+   ]
+  },
+  "rayquaza": {
+   "nombre": "RAYQUAZA",
+   "mapa": "24.85",
+   "x": 13,
+   "y": 8,
+   "dir": 1,
+   "g": 207,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "plubio",
+   "fin": "rayquaza",
+   "charla": [
+    "RAYQUAZA: ¡Kruaaaaaa!"
+   ]
+  },
+  "cielo": {
+   "nombre": "RAYQUAZA",
+   "mapa": "0.7",
+   "x": 31,
+   "y": 36,
+   "dir": 1,
+   "g": 207,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "rayquaza",
+   "fin": "paz",
+   "charla": [
+    "¡El cielo se abre sobre ARRECÍPOLIS!"
+   ]
+  },
+  "paz": {
+   "nombre": "PLUBIO",
+   "mapa": "0.7",
+   "x": 31,
+   "y": 34,
+   "dir": 1,
+   "g": 133,
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "rayquaza",
+   "fin": "paz",
+   "charla": [
+    "¡RAYQUAZA desciende entre GROUDON y KYOGRE! Su rugido atraviesa la tormenta."
+   ]
+  },
+  "rival-victoria": {
+   "nombre": "BLASCO",
+   "mapa": "24.43",
+   "x": 12,
+   "y": 25,
+   "dir": 1,
+   "g": 135,
+   "ver": [
+    [
+     10,
+     10
+    ]
+   ],
+   "desde": "medalla-8",
+   "fin": "rival-victoria",
+   "charla": [
+    "BLASCO: ¿Te acuerdas del día en que me ayudaste a atrapar a RALTS? ¡Ahora hemos llegado juntos hasta aquí! ¡Esta vez voy a ganarte!"
+   ]
+  },
+  "parada-eon-villa-raiz": {
+   "nombre": "LATIOS",
+   "mapa": "0.9",
+   "x": 10,
+   "y": 15,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-pueblo-escaso": {
+   "nombre": "LATIOS",
+   "mapa": "0.10",
+   "x": 8,
+   "y": 17,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-petalia": {
+   "nombre": "LATIOS",
+   "mapa": "0.0",
+   "x": 22,
+   "y": 17,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-ferrica": {
+   "nombre": "LATIOS",
+   "mapa": "0.3",
+   "x": 18,
+   "y": 39,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-azuliza": {
+   "nombre": "LATIOS",
+   "mapa": "0.11",
+   "x": 10,
+   "y": 12,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-portual": {
+   "nombre": "LATIOS",
+   "mapa": "0.1",
+   "x": 17,
+   "y": 21,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-malvalona": {
+   "nombre": "LATIOS",
+   "mapa": "0.2",
+   "x": 24,
+   "y": 6,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-lavacalda": {
+   "nombre": "LATIOS",
+   "mapa": "0.12",
+   "x": 11,
+   "y": 7,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-pardal": {
+   "nombre": "LATIOS",
+   "mapa": "0.13",
+   "x": 16,
+   "y": 8,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-verdegal": {
+   "nombre": "LATIOS",
+   "mapa": "0.14",
+   "x": 17,
+   "y": 4,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-arborada": {
+   "nombre": "LATIOS",
+   "mapa": "0.4",
+   "x": 6,
+   "y": 7,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-algaria": {
+   "nombre": "LATIOS",
+   "mapa": "0.6",
+   "x": 40,
+   "y": 11,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ]
+  },
+  "parada-eon-arrecipolis": {
+   "nombre": "LATIOS",
+   "mapa": "0.7",
+   "x": 45,
+   "y": 32,
+   "dir": 1,
+   "g": 188,
+   "ver": [
+    [
+     9,
+     12
+    ]
+   ],
+   "charla": [
+    "LATIOS: (¿A dónde vamos?)"
+   ],
+   "desde": "jefe-abisal"
+  },
+  "gemelo": {
+   "nombre": "LETI",
+   "mapa": "14.0",
+   "x": 7,
+   "y": 4,
+   "dir": 1,
+   "g": 131,
+   "desde": "admin-tolo",
+   "ver": [
+    [
+     7,
+     12
+    ]
+   ],
+   "charla": [
+    "LETI: ¡Combatimos juntos! Habla con mi hermano para desafiarnos."
+   ]
+  }
+ },
+ "equipos": {
+  "rival-103": {
+   "nombre": "{RIVAL}",
+   "equipo": [
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 5
+    }
+   ],
+   "variantes": {
+    "BRUNO": {
+     "Treecko": {
+      "entrenador": 520,
+      "equipo": [
+       {
+        "especie": "Treecko",
+        "nivel": 5
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 523,
+      "equipo": [
+       {
+        "especie": "Torchic",
+        "nivel": 5
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 526,
+      "equipo": [
+       {
+        "especie": "Mudkip",
+        "nivel": 5
+       }
+      ]
+     }
+    },
+    "AURA": {
+     "Treecko": {
+      "entrenador": 529,
+      "equipo": [
+       {
+        "especie": "Bagon",
+        "nivel": 3
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 532,
+      "equipo": [
+       {
+        "especie": "Bulbasaur",
+        "nivel": 3,
+        "movs": [
+         "Tackle"
+        ]
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 3,
+        "movs": [
+         "Tackle",
+         "Tail Whip",
+         "Water Gun"
+        ]
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 3,
+        "movs": [
+         "Scratch",
+         "Growl",
+         "Ember"
+        ]
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 535,
+      "equipo": [
+       {
+        "especie": "Bagon",
+        "nivel": 3
+       }
+      ]
+     }
+    }
+   },
+   "fotos": {
+    "BRUNO": 71,
+    "AURA": 72
+   }
+  },
+  "recluta-bosque": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 10,
+   "equipo": [
+    {
+     "especie": "Mareanie",
+     "nivel": 9
+    }
+   ],
+   "foto": 1
+  },
+  "recluta-tunel": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 16,
+   "equipo": [
+    {
+     "especie": "Mareanie",
+     "nivel": 11
+    }
+   ],
+   "foto": 1
+  },
+  "recluta-museo": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 20,
+   "equipo": [
+    {
+     "especie": "Corphish",
+     "nivel": 15
+    }
+   ],
+   "foto": 1
+  },
+  "recluta-museo-dos": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 21,
+   "equipo": [
+    {
+     "especie": "Basculin",
+     "nivel": 14
+    },
+    {
+     "especie": "Basculin",
+     "nivel": 14
+    }
+   ],
+   "foto": 1
+  },
+  "rival-110": {
+   "nombre": "{RIVAL}",
+   "equipo": [
+    {
+     "especie": "Lotad",
+     "nivel": 18
+    },
+    {
+     "especie": "Slugma",
+     "nivel": 18
+    },
+    {
+     "especie": "Wingull",
+     "nivel": 18
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 20
+    }
+   ],
+   "variantes": {
+    "BRUNO": {
+     "Treecko": {
+      "entrenador": 521,
+      "equipo": [
+       {
+        "especie": "Slugma",
+        "nivel": 18
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 18
+       },
+       {
+        "especie": "Treecko",
+        "nivel": 20
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 524,
+      "equipo": [
+       {
+        "especie": "Wingull",
+        "nivel": 18
+       },
+       {
+        "especie": "Lotad",
+        "nivel": 18
+       },
+       {
+        "especie": "Torchic",
+        "nivel": 20
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 527,
+      "equipo": [
+       {
+        "especie": "Lotad",
+        "nivel": 18
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 18
+       },
+       {
+        "especie": "Mudkip",
+        "nivel": 20
+       }
+      ]
+     }
+    },
+    "AURA": {
+     "Treecko": {
+      "entrenador": 530,
+      "equipo": [
+       {
+        "especie": "Lotad",
+        "nivel": 18
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 18
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 18
+       },
+       {
+        "especie": "Bagon",
+        "nivel": 20
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 533,
+      "equipo": [
+       {
+        "especie": "Beautifly",
+        "nivel": 17,
+        "movs": [
+         "Silver Wind",
+         "Air Cutter",
+         "Mega Drain",
+         "Stun Spore"
+        ]
+       },
+       {
+        "especie": "Eevee",
+        "nivel": 17,
+        "movs": [
+         "Swift",
+         "Quick Attack",
+         "Bite",
+         "Double Kick"
+        ]
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 18,
+        "movs": [
+         "Sleep Powder",
+         "Leech Seed",
+         "Razor Leaf",
+         "Sludge"
+        ]
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 18,
+        "movs": [
+         "Water Pulse",
+         "Bite",
+         "Icy Wind",
+         "Aqua Jet"
+        ]
+       },
+       {
+        "especie": "Combusken",
+        "nivel": 19,
+        "movs": [
+         "Fire Punch",
+         "Brick Break",
+         "Aerial Ace",
+         "Thunder Punch"
+        ]
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 536,
+      "equipo": [
+       {
+        "especie": "Lotad",
+        "nivel": 18
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 18
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 18
+       },
+       {
+        "especie": "Bagon",
+        "nivel": 20
+       }
+      ]
+     }
+    }
+   },
+   "fotos": {
+    "BRUNO": 71,
+    "AURA": 72
+   }
+  },
+  "rival-blasco": {
+   "nombre": "BLASCO",
+   "entrenador": 656,
+   "equipo": [
+    {
+     "especie": "Budew",
+     "nivel": 17,
+     "movs": [
+      "Sleep Powder",
+      "Mega Drain",
+      "Venoshock"
+     ]
+    },
+    {
+     "especie": "Fletchling",
+     "nivel": 17,
+     "movs": [
+      "Flame Charge",
+      "Aerial Ace",
+      "Quick Attack",
+      "U-turn"
+     ]
+    },
+    {
+     "especie": "Azurill",
+     "nivel": 17,
+     "movs": [
+      "Aqua Jet",
+      "Knock Off",
+      "Headbutt",
+      "Bounce"
+     ]
+    },
+    {
+     "especie": "Magnemite",
+     "nivel": 18,
+     "movs": [
+      "Volt Switch",
+      "Magnet Bomb",
+      "Signal Beam"
+     ]
+    },
+    {
+     "especie": "Gible",
+     "nivel": 18,
+     "movs": [
+      "Metal Claw",
+      "Bulldoze",
+      "Rock Tomb"
+     ]
+    },
+    {
+     "especie": "Ralts",
+     "nivel": 19,
+     "movs": [
+      "Calm Mind",
+      "Draining Kiss",
+      "Confusion",
+      "Charge Beam"
+     ]
+    }
+   ],
+   "foto": 70
+  },
+  "admin-tatiano": {
+   "nombre": "TATIANO",
+   "entrenador": 597,
+   "equipo": [
+    {
+     "especie": "Houndour",
+     "nivel": 18
+    },
+    {
+     "especie": "Poochyena",
+     "nivel": 20
+    },
+    {
+     "especie": "Zubat",
+     "nivel": 22
+    },
+    {
+     "especie": "Torkoal",
+     "nivel": 22
+    }
+   ],
+   "foto": 69
+  },
+  "jefe-cenizo": {
+   "nombre": "MAGNO",
+   "entrenador": 602,
+   "equipo": [
+    {
+     "especie": "Mightyena",
+     "nivel": 24,
+     "movs": [
+      "Crunch",
+      "Fire Fang",
+      "Thunder Fang",
+      "Ice Fang"
+     ]
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 24,
+     "movs": [
+      "Sludge Bomb",
+      "Air Slash",
+      "Toxic"
+     ]
+    },
+    {
+     "especie": "Camerupt",
+     "nivel": 25,
+     "movs": [
+      "Fire Blast",
+      "Earth Power",
+      "Flash Cannon",
+      "Ancient Power"
+     ]
+    }
+   ],
+   "foto": 76
+  },
+  "recluta-instituto": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 18,
+   "equipo": [
+    {
+     "especie": "Surskit",
+     "nivel": 27
+    },
+    {
+     "especie": "Corsola",
+     "nivel": 27
+    }
+   ],
+   "foto": 1
+  },
+  "admin-silvina": {
+   "nombre": "SILVINA",
+   "entrenador": 32,
+   "equipo": [
+    {
+     "especie": "Clobbopus",
+     "nivel": 28
+    },
+    {
+     "especie": "Crabrawler",
+     "nivel": 28
+    }
+   ],
+   "foto": 12
+  },
+  "rival-119": {
+   "nombre": "{RIVAL}",
+   "equipo": [
+    {
+     "especie": "Lombre",
+     "nivel": 29
+    },
+    {
+     "especie": "Slugma",
+     "nivel": 29
+    },
+    {
+     "especie": "Wingull",
+     "nivel": 29
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 31
+    }
+   ],
+   "variantes": {
+    "BRUNO": {
+     "Treecko": {
+      "entrenador": 522,
+      "equipo": [
+       {
+        "especie": "Slugma",
+        "nivel": 29
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 29
+       },
+       {
+        "especie": "Grovyle",
+        "nivel": 31
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 525,
+      "equipo": [
+       {
+        "especie": "Wingull",
+        "nivel": 29
+       },
+       {
+        "especie": "Lombre",
+        "nivel": 29
+       },
+       {
+        "especie": "Combusken",
+        "nivel": 31
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 528,
+      "equipo": [
+       {
+        "especie": "Lombre",
+        "nivel": 29
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 29
+       },
+       {
+        "especie": "Marshtomp",
+        "nivel": 31
+       }
+      ]
+     }
+    },
+    "AURA": {
+     "Treecko": {
+      "entrenador": 531,
+      "equipo": [
+       {
+        "especie": "Lombre",
+        "nivel": 29
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 29
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 29
+       },
+       {
+        "especie": "Shelgon",
+        "nivel": 31
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 534,
+      "equipo": [
+       {
+        "especie": "Beautifly",
+        "nivel": 28,
+        "movs": [
+         "Quiver Dance",
+         "Bug Buzz",
+         "Giga Drain"
+        ]
+       },
+       {
+        "especie": "Munchlax",
+        "nivel": 28,
+        "movs": [
+         "Curse",
+         "Body Slam",
+         "Earthquake",
+         "Fire Punch"
+        ]
+       },
+       {
+        "especie": "Eevee",
+        "nivel": 28,
+        "movs": [
+         "Hyper Voice",
+         "Shadow Ball",
+         "Stored Power",
+         "Double Team"
+        ]
+       },
+       {
+        "especie": "Ivysaur",
+        "nivel": 29,
+        "movs": [
+         "Sleep Powder",
+         "Leech Seed",
+         "Giga Drain",
+         "Sludge Bomb"
+        ]
+       },
+       {
+        "especie": "Wartortle",
+        "nivel": 29,
+        "movs": [
+         "Scald",
+         "Ice Beam",
+         "Aura Sphere",
+         "Aqua Jet"
+        ]
+       },
+       {
+        "especie": "Combusken",
+        "nivel": 30,
+        "movs": [
+         "Swords Dance",
+         "Flare Blitz",
+         "Sky Uppercut",
+         "Thunder Punch"
+        ]
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 537,
+      "equipo": [
+       {
+        "especie": "Lombre",
+        "nivel": 29
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 29
+       },
+       {
+        "especie": "Wingull",
+        "nivel": 29
+       },
+       {
+        "especie": "Shelgon",
+        "nivel": 31
+       }
+      ]
+     }
+    }
+   },
+   "fotos": {
+    "BRUNO": 71,
+    "AURA": 72
+   }
+  },
+  "rival-calagua": {
+   "nombre": "{RIVAL}",
+   "equipo": [
+    {
+     "especie": "Lombre",
+     "nivel": 32
+    },
+    {
+     "especie": "Magcargo",
+     "nivel": 32
+    },
+    {
+     "especie": "Pelipper",
+     "nivel": 32
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 34
+    }
+   ],
+   "variantes": {
+    "BRUNO": {
+     "Treecko": {
+      "entrenador": 661,
+      "equipo": [
+       {
+        "especie": "Tropius",
+        "nivel": 31
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 32
+       },
+       {
+        "especie": "Pelipper",
+        "nivel": 32
+       },
+       {
+        "especie": "Grovyle",
+        "nivel": 34
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 662,
+      "equipo": [
+       {
+        "especie": "Tropius",
+        "nivel": 31
+       },
+       {
+        "especie": "Pelipper",
+        "nivel": 32
+       },
+       {
+        "especie": "Lombre",
+        "nivel": 32
+       },
+       {
+        "especie": "Combusken",
+        "nivel": 34
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 663,
+      "equipo": [
+       {
+        "especie": "Tropius",
+        "nivel": 31
+       },
+       {
+        "especie": "Lombre",
+        "nivel": 32
+       },
+       {
+        "especie": "Slugma",
+        "nivel": 32
+       },
+       {
+        "especie": "Marshtomp",
+        "nivel": 34
+       }
+      ]
+     }
+    },
+    "AURA": {
+     "Treecko": {
+      "entrenador": 664,
+      "equipo": [
+       {
+        "especie": "Lombre",
+        "nivel": 32
+       },
+       {
+        "especie": "Magcargo",
+        "nivel": 32
+       },
+       {
+        "especie": "Pelipper",
+        "nivel": 32
+       },
+       {
+        "especie": "Shelgon",
+        "nivel": 34
+       }
+      ]
+     },
+     "Torchic": {
+      "entrenador": 665,
+      "equipo": [
+       {
+        "especie": "Beautifly",
+        "nivel": 32,
+        "movs": [
+         "Quiver Dance",
+         "Bug Buzz",
+         "Giga Drain"
+        ]
+       },
+       {
+        "especie": "Munchlax",
+        "nivel": 32,
+        "movs": [
+         "Curse",
+         "Body Slam",
+         "Earthquake",
+         "Fire Punch"
+        ]
+       },
+       {
+        "especie": "Glaceon",
+        "nivel": 32,
+        "movs": [
+         "Ice Beam",
+         "Shadow Ball",
+         "Water Pulse",
+         "Double Team"
+        ]
+       },
+       {
+        "especie": "Ivysaur",
+        "nivel": 33,
+        "movs": [
+         "Sleep Powder",
+         "Leech Seed",
+         "Giga Drain",
+         "Sludge Bomb"
+        ]
+       },
+       {
+        "especie": "Wartortle",
+        "nivel": 33,
+        "movs": [
+         "Scald",
+         "Ice Beam",
+         "Aura Sphere",
+         "Aqua Jet"
+        ]
+       },
+       {
+        "especie": "Blaziken",
+        "nivel": 34,
+        "movs": [
+         "Swords Dance",
+         "Flare Blitz",
+         "High Jump Kick",
+         "Thunder Punch"
+        ]
+       }
+      ]
+     },
+     "Mudkip": {
+      "entrenador": 666,
+      "equipo": [
+       {
+        "especie": "Lombre",
+        "nivel": 32
+       },
+       {
+        "especie": "Magcargo",
+        "nivel": 32
+       },
+       {
+        "especie": "Pelipper",
+        "nivel": 32
+       },
+       {
+        "especie": "Shelgon",
+        "nivel": 34
+       }
+      ]
+     }
+    }
+   },
+   "fotos": {
+    "BRUNO": 71,
+    "AURA": 72
+   }
+  },
+  "recluta-pirico": {
+   "nombre": "EQUIPO AQUA",
+   "entrenador": 25,
+   "equipo": [
+    {
+     "especie": "Omanyte",
+     "nivel": 30
+    },
+    {
+     "especie": "Tirtouga",
+     "nivel": 30
+    }
+   ],
+   "foto": 1
+  },
+  "admin-guarida": {
+   "nombre": "TATIANO",
+   "entrenador": 732,
+   "equipo": [
+    {
+     "especie": "Houndour",
+     "nivel": 26
+    },
+    {
+     "especie": "Mightyena",
+     "nivel": 28
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 30
+    },
+    {
+     "especie": "Torkoal",
+     "nivel": 33
+    }
+   ],
+   "foto": 69
+  },
+  "jefe-guarida": {
+   "nombre": "MAGNO",
+   "entrenador": 601,
+   "equipo": [
+    {
+     "especie": "Mightyena",
+     "nivel": 37,
+     "movs": [
+      "Crunch",
+      "Fire Fang",
+      "Thunder Fang",
+      "Ice Fang"
+     ]
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 38,
+     "movs": [
+      "Sludge Bomb",
+      "Air Slash",
+      "Dark Pulse",
+      "Toxic"
+     ]
+    },
+    {
+     "especie": "Camerupt",
+     "nivel": 39,
+     "movs": [
+      "Fire Blast",
+      "Earth Power",
+      "Flash Cannon",
+      "Ancient Power"
+     ]
+    }
+   ],
+   "foto": 76
+  },
+  "admin-tolo": {
+   "nombre": "TOLO",
+   "entrenador": 30,
+   "equipo": [
+    {
+     "especie": "Croconaw",
+     "nivel": 34
+    },
+    {
+     "especie": "Frogadier",
+     "nivel": 34
+    }
+   ],
+   "foto": 10
+  },
+  "jefe-espacial": {
+   "nombre": "MAGNO",
+   "entrenador": 734,
+   "equipo": [
+    {
+     "especie": "Mightyena",
+     "nivel": 42,
+     "movs": [
+      "Crunch",
+      "Fire Fang",
+      "Thunder Fang",
+      "Ice Fang"
+     ]
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 43,
+     "movs": [
+      "Sludge Bomb",
+      "Air Slash",
+      "Dark Pulse",
+      "Toxic"
+     ]
+    },
+    {
+     "especie": "Camerupt",
+     "nivel": 44,
+     "movs": [
+      "Fire Blast",
+      "Earth Power",
+      "Flash Cannon",
+      "Ancient Power"
+     ]
+    }
+   ],
+   "foto": 76
+  },
+  "jefe-abisal": {
+   "nombre": "AQUILES",
+   "entrenador": 34,
+   "equipo": [
+    {
+     "especie": "Mightyena",
+     "nivel": 41,
+     "movs": [
+      "Crunch",
+      "Fire Fang",
+      "Thunder Fang",
+      "Ice Fang"
+     ]
+    },
+    {
+     "especie": "Muk",
+     "nivel": 41,
+     "movs": [
+      "Gunk Shot",
+      "Thunder Punch",
+      "Fire Punch",
+      "Ice Punch"
+     ]
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 41,
+     "movs": [
+      "Sludge Bomb",
+      "Air Slash",
+      "Dark Pulse",
+      "Toxic"
+     ]
+    },
+    {
+     "especie": "Sharpedo",
+     "nivel": 43,
+     "movs": [
+      "Waterfall",
+      "Crunch",
+      "Ice Fang",
+      "Earthquake"
+     ]
+    }
+   ],
+   "foto": 13
+  },
+  "rival-victoria": {
+   "nombre": "BLASCO",
+   "entrenador": 519,
+   "equipo": [
+    {
+     "especie": "Roserade",
+     "nivel": 43,
+     "movs": [
+      "Shadow Ball",
+      "Leech Seed",
+      "Petal Blizzard",
+      "Poison Jab"
+     ]
+    },
+    {
+     "especie": "Talonflame",
+     "nivel": 43,
+     "movs": [
+      "Brave Bird",
+      "Flare Blitz",
+      "Steel Wing",
+      "Tailwind"
+     ]
+    },
+    {
+     "especie": "Azumarill",
+     "nivel": 43,
+     "movs": [
+      "Aqua Jet",
+      "Play Rough",
+      "Aqua Tail",
+      "Iron Tail"
+     ]
+    },
+    {
+     "especie": "Magnezone",
+     "nivel": 44,
+     "movs": [
+      "Thunder Wave",
+      "Discharge",
+      "Reflect",
+      "Flash Cannon"
+     ]
+    },
+    {
+     "especie": "Garchomp",
+     "nivel": 44,
+     "movs": [
+      "Dragon Claw",
+      "Crunch",
+      "Earthquake",
+      "Stone Edge"
+     ]
+    },
+    {
+     "especie": "Gallade",
+     "nivel": 45,
+     "movs": [
+      "Psycho Cut",
+      "Close Combat",
+      "Leaf Blade",
+      "Swords Dance"
+     ]
+    }
+   ],
+   "foto": 70
+  }
+ },
+ "capitulos": [
+  {
+   "n": 0,
+   "titulo": "Mudanza a Villa Raíz",
+   "pasos": [
+    {
+     "id": "mudanza",
+     "objetivo": "Baja de la camioneta en VILLA RAÍZ y habla con MAMÁ en casa.",
+     "actor": "familia",
+     "texto": [
+      "MAMÁ: ¡{JUGADOR}! ¿Qué tal el viaje entre tantas cajas? ¡Por fin hemos llegado a VILLA RAÍZ!",
+      "MAMÁ: Mira, esa es nuestra casa. Los VIGOROTH se encargan de la mudanza. ¡Tienes un cuarto para ti arriba!",
+      "MAMÁ: PAPÁ nos ha enviado un reloj. Ponlo en hora y baja a ver la tele."
+     ],
+     "escena": "camioneta"
+    },
+    {
+     "id": "television",
+     "actor": "familia",
+     "objetivo": "Entra en tu casa de VILLA RAÍZ y habla con MAMÁ junto al televisor.",
+     "texto": [
+      "MAMÁ: ¡Ven deprisa! ¡Sale el GIMNASIO de PETALIA en la tele!",
+      "…Y hasta aquí nuestro reportaje desde CIUDAD PETALIA.",
+      "MAMÁ: ¡Vaya! No hemos llegado a ver a PAPÁ. Su amigo, el PROF. ABEDUL, vive al lado. ¡Ve a presentarte!"
+     ]
+    },
+    {
+     "id": "vecino",
+     "objetivo": "Sube al cuarto de la casa de al lado, al este de VILLA RAÍZ.",
+     "actor": "vecino",
+     "texto": [
+      "{RIVAL}: ¡Eh! ¡Esa POKé BALL es mía! Ah, tú debes de ser {JUGADOR}. Mi padre me ha hablado de ti.",
+      "{RIVAL}: ¡Me voy a la RUTA 103 a buscar POKéMON! Si buscas al PROF. ABEDUL, ha salido a estudiar la hierba alta."
+     ]
+    },
+    {
+     "id": "bolsa",
+     "objetivo": "Sal al norte de VILLA RAÍZ. Abre la BOLSA del PROF. ABEDUL en la RUTA 101.",
+     "actor": "bolsa",
+     "texto": [
+      "¡Oye! ¡Sí, tú! ¡Ayúdame, por favor! ¡Coge la POKé BALL! ¡En mi BOLSA!"
+     ],
+     "elegir": "inicial",
+     "gana": [
+      "¡Un ZIGZAGOON salvaje persigue al profesor! ¡Acércate a él!"
+     ],
+     "quieto": true
+    },
+    {
+     "id": "rescate",
+     "objetivo": "Ayuda a ABEDUL. Enfréntate al ZIGZAGOON de la RUTA 101.",
+     "actor": "rescate",
+     "texto": [
+      "¡ZIGZAGOON se vuelve hacia ti!"
+     ],
+     "encuentro": {
+      "especie": "Zigzagoon",
+      "nivel": 2,
+      "vencer": true,
+      "estilo": null
+     },
+     "gana": [
+      "PROF. ABEDUL: Uf… Estaba en la zona de hierba alta estudiando POKéMON salvajes cuando me atacó uno… Me has salvado. ¡Muchísimas gracias! ¡Anda! ¡Si eres {JUGADOR}…! Éste no es lugar para charlas, así que vente conmigo a mi LABORATORIO POKéMON, ¿vale?"
+     ]
+    },
+    {
+     "id": "laboratorio",
+     "objetivo": "Vuelve al LABORATORIO del sur de VILLA RAÍZ.",
+     "actor": "laboratorio",
+     "texto": [
+      "PROF. ABEDUL: Tu padre me ha hablado mucho de ti. ¡Y mira qué bien te has desenvuelto con tu primer POKéMON! Quiero que te lo quedes.",
+      "PROF. ABEDUL: ¡Estupendo! {RIVAL} se alegrará mucho. Dile a {RIVAL} que te enseñe lo que debe hacer todo ENTRENADOR.",
+      "PROF. ABEDUL: Busca a {RIVAL} al norte de PUEBLO ESCASO."
+     ]
+    },
+    {
+     "id": "rival-103",
+     "objetivo": "Cruza PUEBLO ESCASO y reta a tu rival en la RUTA 103.",
+     "actor": "rival-103",
+     "texto": [
+      "{RIVAL}: Veamos… En la RUTA 103 puedes encontrar POKéMON como… ¡Oh, hola, {JUGADOR}…! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo entrenar POKéMON."
+     ],
+     "pelea": "rival-103",
+     "gana": [
+      "{RIVAL}: ¡Vaya! ¡Si ya os entendéis de maravilla! Volvamos al LABORATORIO."
+     ],
+     "textoBruno": [
+      "BRUNO: Bien, pues entonces es éste de aquí y el que vive en la RUTA 103…",
+      "¡Eh, pero si es {JUGADOR}! Ya… Mi padre te ha regalado un POKéMON… Y ya que estamos aquí, podríamos echar un combate rapidito. Te voy a enseñar cómo se entrena POKéMON."
+     ]
+    },
+    {
+     "id": "pokedex",
+     "objetivo": "Regresa al LABORATORIO de VILLA RAÍZ para recibir la POKéDEX.",
+     "texto": [
+      "PROF. ABEDUL: ¡Hola, {JUGADOR}…! Me han dicho que has ganado tu primer combate. ¡Nada menos que contra {RIVAL}! ¡Muy bien!",
+      "PROF. ABEDUL: Esta POKéDEX guarda los datos de los POKéMON que encuentras. ¡Me vendrá de maravilla para mis investigaciones!",
+      "{RIVAL}: ¡Toma también estas POKé BALLS! La RUTA 102 sale al oeste de PUEBLO ESCASO."
+     ],
+     "actor": "laboratorio",
+     "da": [
+      [
+       "Poké Ball",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titulo": "El primer encargo de Devon",
+   "pasos": [
+    {
+     "id": "norman",
+     "objetivo": "Ve al oeste por la RUTA 102. PAPÁ te espera ante el GIMNASIO de CIUDAD PETALIA.",
+     "actor": "norman",
+     "texto": [
+      "PAPÁ: ¿Eh? ¡Anda, si es mi {JUGADOR}! ¿Ya habéis terminado con la mudanza?",
+      "BLASCO: Perdón… Me voy a vivir a VERDEGAL y quería llevarme un POKéMON. Pero yo nunca he atrapado uno…",
+      "PAPÁ: Te prestaré mi ZIGZAGOON. {JUGADOR}, acompaña a BLASCO a la RUTA 102."
+     ]
+    },
+    {
+     "id": "ralts",
+     "objetivo": "Busca a BLASCO en la hierba del extremo oeste de la RUTA 102.",
+     "actor": "ralts",
+     "texto": [
+      "BLASCO: ¡Ahí hay uno! ¡ZIGZAGOON, usa PLACAJE! Ahora la POKé BALL…",
+      "¡Clic! ¡RALTS atrapado!",
+      "BLASCO: ¡Lo he conseguido! Gracias, {JUGADOR}. ¡La próxima vez combatiremos tú y yo!",
+      "PAPÁ: Consigue cuatro MEDALLAS y vuelve a retarme. Empieza por FÉRRICA, al norte del BOSQUE PETALIA."
+     ]
+    },
+    {
+     "id": "recluta-bosque",
+     "objetivo": "Cruza la RUTA 104 y defiende al empleado de DEVON en el BOSQUE PETALIA.",
+     "actor": "recluta-bosque",
+     "texto": [
+      "EMPLEADO: ¿Has visto algún SHROOMISH por aquí?",
+      "SOLDADO AQUA: ¡Por fin te encuentro! ¡Dame esos papeles de DEVON!"
+     ],
+     "pelea": "recluta-bosque",
+     "gana": [
+      "SOLDADO AQUA: ¡Me las pagarás! ¡Tenemos un asunto en CIUDAD FÉRRICA!",
+      "EMPLEADO: ¡Menudo susto! ¿Ha dicho FÉRRICA? ¡Tengo que avisar a DEVON!"
+     ]
+    },
+    {
+     "id": "medalla-1",
+     "objetivo": "Reta a PETRA en el GIMNASIO de CIUDAD FÉRRICA.",
+     "gimnasio": 1,
+     "gana": [
+      "PETRA: La MEDALLA PIEDRA potencia el poder de ATAQUE de tus POKéMON. También les permite usar la MO CORTE fuera del combate."
+     ]
+    },
+    {
+     "id": "robo",
+     "objetivo": "Busca al empleado de DEVON al norte de CIUDAD FÉRRICA.",
+     "actor": "robo",
+     "texto": [
+      "Ah, eres tú. Tú fuiste quien me ayudó en el BOSQUE PETALIA, ¿a que sí? ¡Ayúdame otra vez! ¡El EQUIPO AQUA me ha robado las PIEZAS DEVON! Si no las recupero…, voy a tener problemas graves.",
+      "¡Ha huido por la RUTA 116, hacia el TÚNEL FERVERGAL!"
+     ]
+    },
+    {
+     "id": "arenque",
+     "objetivo": "Sigue la RUTA 116 hacia el este hasta el SR. ARENQUE.",
+     "actor": "arenque",
+     "texto": [
+      "SR. ARENQUE: ¡Mi PEEKO! ¡Un malandrín se ha llevado a mi PEEKO al túnel!"
+     ]
+    },
+    {
+     "id": "recluta-tunel",
+     "objetivo": "Rescata a PEEKO en el TÚNEL FERVERGAL.",
+     "actor": "recluta-tunel",
+     "texto": [
+      "¡Por todos los POKéMON! ¡Este POKéMON que he secuestrado ha resultado ser una carga inútil! Y pensar que me he escapado a todo correr por esta birria de túnel… ¡Eh, tú! ¿Quieres luchar conmigo?"
+     ],
+     "pelea": "recluta-tunel",
+     "gana": [
+      "¡Recuperaste las PIEZAS DEVON!",
+      "SR. ARENQUE: ¡PEEKO! ¡Me has devuelto a mi querido PEEKO! Si necesitas un barco, ven a la playa de la RUTA 104."
+     ]
+    },
+    {
+     "id": "carta",
+     "objetivo": "Sube al último piso de DEVON S. A., en CIUDAD FÉRRICA.",
+     "actor": "carta",
+     "texto": [
+      "Bueno, ¿cómo te fue? ¿Y las PIEZAS DEVON? ¡Lo lograste! ¡Las recuperaste! ¡Eres absolutamente genial! ¡Muchísimas gracias! ¡Toma otra SUPERBALL!",
+      "SR. PEÑAS: No sé si lo sabrás, pero soy un gran PRESIDENTE. Nunca me he aprovechado de nadie y siempre devuelvo los favores. ¡Por eso quiero darte esto!",
+      "SR. PEÑAS: Este dispositivo es… ¡un POKéNAVEGADOR! POKéNAV, para abreviar… Se trata de una herramienta esencial para todo ENTRENADOR aventurero.",
+      "SR. PEÑAS: Entrega esta CARTA a mi hijo MÁXIMO en AZULIZA. Después, lleva las PIEZAS DEVON al CAP. BABOR, en PORTUAL."
+     ],
+     "da": [
+      "Great Ball"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "Una carta para Máximo",
+   "pasos": [
+    {
+     "id": "azuliza",
+     "objetivo": "En la playa al sur de la RUTA 104, pide al SR. ARENQUE que te lleve a AZULIZA.",
+     "texto": [
+      "SR. ARENQUE: ¡Levad anclas! ¡PEEKO, bonito, nos vamos!"
+     ],
+     "viaje": {
+      "mapa": "0.19",
+      "a": "0.11"
+     }
+    },
+    {
+     "id": "medalla-2",
+     "objetivo": "Desafía a MARCIAL en el GIMNASIO de PUEBLO AZULIZA.",
+     "gimnasio": 2,
+     "gana": [
+      "MARCIAL: Si buscas a MÁXIMO, prueba en la CUEVA GRANITO, al noroeste de la isla."
+     ]
+    },
+    {
+     "id": "maximo-carta",
+     "objetivo": "Entrega la CARTA a MÁXIMO al fondo de la CUEVA GRANITO.",
+     "actor": "maximo-carta",
+     "texto": [
+      "Soy MÁXIMO. Soy un aficionado a las rocas extrañas, por eso viajo mucho. ¿Y eso? ¿Es una CARTA para mí?",
+      "MÁXIMO: ¡Gracias! Estoy seguro de que tú y yo volveremos a encontrarnos."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "El Museo Oceánico",
+   "pasos": [
+    {
+     "id": "portual",
+     "objetivo": "Habla con PEEKO en el muelle de AZULIZA para navegar a la RUTA 109.",
+     "texto": [
+      "SR. ARENQUE: ¡La playa de PORTUAL está a la vista!"
+     ],
+     "viaje": {
+      "mapa": "0.11",
+      "a": "0.24"
+     }
+    },
+    {
+     "id": "astillero",
+     "objetivo": "Pregunta por BABOR en el ASTILLERO de CIUDAD PORTUAL.",
+     "actor": "astillero",
+     "texto": [
+      "A ver… Si esto va aquí y aquello va allá… ¿Dónde va esto entonces? ¿Y qué es esta cosa? ¡Aaaaah! ¡No entiendo nada de nada! ¿Eh? Ah, hola, soy MUÉLLEZ. El CAP. BABOR me ha encargado que diseñe un ferry. Oh, eso de ahí… ¿Son las PIEZAS DEVON? Pero… No puede ser… El CAP. BABOR se fue a no sé dónde. Tenía algo que hacer. ¿Podrías ir a buscarlo y entregárselas?",
+      "Prueba en el MUSEO OCEÁNICO, al norte de aquí."
+     ]
+    },
+    {
+     "id": "recluta-museo",
+     "objetivo": "Sube al primer piso del MUSEO OCEÁNICO y protege las PIEZAS DEVON.",
+     "actor": "recluta-museo",
+     "texto": [
+      "Si estás buscando a un tal BABOR, ése soy yo. ¡Anda! Ésas deben de ser las piezas que pedí al SR. PEÑAS de DEVON. ¡Gracias! ¡Qué bien me vienen! Ya puedo preparar la expedición. ¡Je, je, je! ¡Alto ahí! ¡Esas piezas son nuestras! CAP. BABOR: ¿Pe-pero…? ¿Quiénes sois vosotros? ¡Somos el EQUIPO AQUA! ¡Nuestro JEFE quiere esas piezas! ¡Cierra el pico y suéltalas!"
+     ],
+     "pelea": "recluta-museo",
+     "gana": [
+      "SOLDADO AQUA: ¡Oye, tú! ¡Échame una mano!"
+     ]
+    },
+    {
+     "id": "recluta-museo-dos",
+     "objetivo": "Vence al segundo SOLDADO AQUA en el MUSEO OCEÁNICO.",
+     "actor": "recluta-museo-dos",
+     "texto": [
+      "¡No saldrás de aquí con las piezas!"
+     ],
+     "pelea": "recluta-museo-dos",
+     "gana": [
+      "AQUILES: ¿Tú también te opones al EQUIPO AQUA? El mar es la cuna de la vida. ¡Al expandirlo, todos los POKéMON tendrán un hogar!",
+      "CAP. BABOR: ¡Menuda sorpresa! Con estas piezas podré terminar el submarino. ¡Gracias, {JUGADOR}!"
+     ]
+    },
+    {
+     "id": "rival-110",
+     "objetivo": "Sigue la RUTA 110 hacia MALVALONA y busca a tu rival bajo la vía ciclista.",
+     "actor": "rival-110",
+     "texto": [
+      "{RIVAL}: ¡Hola, {JUGADOR}! ¿Qué tal va la POKéDEX? A ver cuánto has entrenado desde la última vez."
+     ],
+     "pelea": "rival-110",
+     "gana": [
+      "{RIVAL}: ¡Qué entrenamiento! Descansa en MALVALONA, al norte de aquí."
+     ]
+    },
+    {
+     "id": "rival-blasco",
+     "objetivo": "Habla con BLASCO junto al GIMNASIO de CIUDAD MALVALONA.",
+     "actor": "rival-blasco",
+     "texto": [
+      "BLASCO: Eh… ¿TÍO? Quiero desafiar al LÍDER de este GIMNASIO y ver cuánto he mejorado. ¿Puedo? ¿Puedo? Porfaaaa…",
+      "BLASCO: {JUGADOR}, ¿combatirías conmigo para demostrarle que ya puedo hacerlo?"
+     ],
+     "pelea": "rival-blasco",
+     "gana": [
+      "BLASCO: Volveré a VERDEGAL. Entrenaré con mis POKéMON y algún día volveré a desafiarte."
+     ]
+    },
+    {
+     "id": "medalla-3",
+     "objetivo": "Reta a ERICO en el GIMNASIO de CIUDAD MALVALONA.",
+     "gimnasio": 3,
+     "gana": [
+      "La MEDALLA DINAMO te permite usar GOLPE ROCA fuera de los combates. Además, hará que tus POKéMON sean un poco más rápidos."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "El meteorito del Monte Cenizo",
+   "pasos": [
+    {
+     "id": "cozmo",
+     "objetivo": "Por las rutas 111, 112 y SENDA ÍGNEA llega a PARDAL. Al sur de la RUTA 114 está CASCADA METEORO.",
+     "actor": "cozmo",
+     "texto": [
+      "PROF. COZMO: ¡Me han engañado! Encontré un METEORITO y el EQUIPO MAGMA se lo ha llevado.",
+      "AQUILES: ¡Van a activar el volcán! Nosotros los detendremos. ¡Al TELEFÉRICO de la RUTA 112!"
+     ]
+    },
+    {
+     "id": "admin-tatiano",
+     "objetivo": "Sube en TELEFÉRICO desde la RUTA 112 y derrota a TATIANO en el MONTE CENIZO.",
+     "actor": "admin-tatiano",
+     "texto": [
+      "TATIANO: ¡Ni un paso más! El jefe está a punto de cambiar el mundo."
+     ],
+     "pelea": "admin-tatiano",
+     "gana": [
+      "TATIANO: ¡Jefe, cuidado!"
+     ],
+     "guia": "auto-viaje-5"
+    },
+    {
+     "id": "jefe-cenizo",
+     "objetivo": "Detén a MAGNO ante la máquina de la cima.",
+     "actor": "jefe-cenizo",
+     "texto": [
+      "Ese METEORITO posee un gran poder… Si lo amplificamos con esta máquina, la actividad volcánica del MONTE CENIZO aumentará al instante…",
+      "MAGNO: Cuando la lava se enfríe, habrá más tierra donde vivir. ¡No vas a impedírmelo!"
+     ],
+     "pelea": "jefe-cenizo",
+     "gana": [
+      "MAGNO: Has ganado esta vez. ¡Pero tenemos otros planes!",
+      "Desconectaste la máquina y recuperaste el METEORITO. El DESFILADERO desciende a LAVACALDA."
+     ]
+    },
+    {
+     "id": "medalla-4",
+     "objetivo": "Baja por el DESFILADERO y desafía a CANDELA en LAVACALDA.",
+     "gimnasio": 4,
+     "gana": [
+      "CANDELA: ¡Ya puedes usar FUERZA! Con cuatro MEDALLAS, NORMAN aceptará tu reto."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "La promesa de Papá",
+   "pasos": [
+    {
+     "id": "medalla-5",
+     "objetivo": "Regresa al GIMNASIO de CIUDAD PETALIA para combatir con tu padre, NORMAN.",
+     "gimnasio": 5,
+     "gana": [
+      "PAPÁ: ¡Qué orgullo, {JUGADOR}!",
+      "PADRE DE BLASCO: Gracias por ayudar a mi hijo. Con esta MO podrás usar SURF. ¡Cruza la RUTA 118, al este de MALVALONA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "El Instituto Meteorológico",
+   "pasos": [
+    {
+     "id": "rio",
+     "objetivo": "Cruza con SURF la RUTA 118 y busca a MÁXIMO en la otra orilla.",
+     "actor": "rio",
+     "texto": [
+      "MÁXIMO: ¿Entrenas a tus favoritos o escoges a los más fuertes? Me interesaría saberlo. Por cierto, vi al EQUIPO AQUA camino de la RUTA 119."
+     ]
+    },
+    {
+     "id": "recluta-instituto",
+     "objetivo": "Entra en el INSTITUTO METEOROLÓGICO de la RUTA 119.",
+     "actor": "recluta-instituto",
+     "texto": [
+      "¡Nos llevaremos las investigaciones sobre el tiempo!"
+     ],
+     "pelea": "recluta-instituto",
+     "gana": [
+      "¡SILVINA está arriba!"
+     ]
+    },
+    {
+     "id": "admin-silvina",
+     "objetivo": "En la planta superior, vence a SILVINA.",
+     "actor": "admin-silvina",
+     "texto": [
+      "SILVINA: ¿Tú también quieres saber cómo se forma la lluvia? ¡Qué oportuno!"
+     ],
+     "pelea": "admin-silvina",
+     "gana": [
+      "SOLDADO: ¡El EQUIPO MAGMA va camino del MONTE PÍRICO!",
+      "SILVINA: ¿Qué? ¡Retirada!",
+      "CIENTÍFICO: ¡Gracias! CASTFORM cambia de aspecto con el tiempo. Cuídalo bien."
+     ],
+     "pokemon": "Castform"
+    },
+    {
+     "id": "rival-119",
+     "objetivo": "Busca a tu rival al otro lado del puente de la RUTA 119.",
+     "actor": "rival-119",
+     "texto": [
+      "{RIVAL}: ¡Te he buscado por todas partes! ¿Nos echamos un combate?"
+     ],
+     "pelea": "rival-119",
+     "gana": [
+      "{RIVAL}: ¡Has ganado! Toma la MO VUELO. Cuando consigas la MEDALLA PLUMA podrás volver a las ciudades que hayas visitado."
+     ]
+    },
+    {
+     "id": "detector",
+     "objetivo": "Sal por el este de ARBORADA y busca a MÁXIMO en el puente de la RUTA 120.",
+     "actor": "detector",
+     "texto": [
+      "MÁXIMO: ¿Mmm? Ah, hola, {JUGADOR}…. ¡Cuánto tiempo…!",
+      "MÁXIMO: ¡Mira por el DETECTOR DEVON! Eso que te corta el paso es un POKéMON."
+     ]
+    },
+    {
+     "id": "kecleon",
+     "objetivo": "Usa el DETECTOR DEVON junto a MÁXIMO en la RUTA 120.",
+     "actor": "kecleon",
+     "texto": [
+      "¡El POKéMON invisible se ha sobresaltado!"
+     ],
+     "encuentro": {
+      "especie": "Kecleon",
+      "nivel": 30,
+      "vencer": true,
+      "estilo": null
+     },
+     "gana": [
+      "MÁXIMO: ¡Qué interesante! Quédate con el DETECTOR DEVON. Te servirá en el GIMNASIO de ARBORADA."
+     ]
+    },
+    {
+     "id": "medalla-6",
+     "objetivo": "Desafía a ALANA en el GIMNASIO de CIUDAD ARBORADA.",
+     "gimnasio": 6,
+     "gana": [
+      "ALANA: ¡Extiende tus alas! LATIOS puede llevarte a los pueblos y ciudades que ya conozcas."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "Las esferas del Monte Pírico",
+   "pasos": [
+    {
+     "id": "rival-calagua",
+     "objetivo": "Sigue las rutas 120 y 121. Tu rival está ante el CENTRO COMERCIAL de CALAGUA.",
+     "actor": "rival-calagua",
+     "texto": [
+      "{RIVAL}: ¡He venido a comprar un montón de cosas! Antes de volver a casa, ¿qué tal un último combate?"
+     ],
+     "pelea": "rival-calagua",
+     "gana": [
+      "{RIVAL}: ¡Me vuelvo a VILLA RAÍZ a enseñarle la POKéDEX a mi padre! Vi al EQUIPO AQUA hacer SURF en la RUTA 122."
+     ]
+    },
+    {
+     "id": "recluta-pirico",
+     "objetivo": "Haz SURF al sur de la RUTA 121. Sube por la ladera exterior del MONTE PÍRICO.",
+     "actor": "recluta-pirico",
+     "texto": [
+      "¡Nuestro jefe ha ido a por la ESFERA ROJA!"
+     ],
+     "pelea": "recluta-pirico",
+     "gana": [
+      "AQUILES: MAGNO, del EQUIPO MAGMA, se ha adelantado, pero no está todo perdido. La ESFERA ROJA del MONTE PÍRICO… ¡está en nuestras manos! Jua, jua, jua… ¡Por fin podemos hacer realidad nuestro objetivo final! ¡Muy bien, EQUIPO! ¡Retirada!"
+     ]
+    },
+    {
+     "id": "signo",
+     "objetivo": "Pregunta a la anciana de la cima del MONTE PÍRICO por las esferas.",
+     "actor": "signo",
+     "texto": [
+      "Oh, no… No puede ser verdad… Se han llevado tanto la ESFERA AZUL como la ESFERA ROJA… No se puede separar la una de la otra. Las ESFERAS deben permanecer unidas.",
+      "ANCIANA: Uno de ellos dejó caer esto. Es el SIGNO MAGMA. Llévalo al DESFILADERO del MONTE CENIZO."
+     ]
+    },
+    {
+     "id": "admin-guarida",
+     "objetivo": "Entra por el DESFILADERO a la GUARIDA MAGMA y busca a TATIANO en la sala de lava.",
+     "actor": "admin-guarida",
+     "texto": [
+      "TATIANO: ¿Todavía nos sigues? ¡No dejaré que molestes a MAGNO!"
+     ],
+     "pelea": "admin-guarida",
+     "gana": [
+      "¡Llegas demasiado tarde! ¡Mira al fondo de la sala!"
+     ]
+    },
+    {
+     "id": "jefe-guarida",
+     "objetivo": "En el fondo de la GUARIDA MAGMA, detén a MAGNO.",
+     "actor": "jefe-guarida",
+     "texto": [
+      "MAGNO: GROUDON… Nada ha logrado despertarte y liberarte de tu prisión de magma… Lo que buscabas era esta ESFERA AZUL, ¿a que sí?",
+      "¡La ESFERA AZUL brilla! GROUDON abre los ojos y se marcha.",
+      "MAGNO: ¿Qué has hecho?"
+     ],
+     "pelea": "jefe-guarida",
+     "gana": [
+      "MAGNO: ¿Por qué me ha abandonado GROUDON? ¿Qué me he perdido?"
+     ]
+    },
+    {
+     "id": "submarino",
+     "objetivo": "Regresa al puerto del nordeste de CIUDAD PORTUAL, donde entrevistan al CAP. BABOR.",
+     "actor": "submarino",
+     "texto": [
+      "CAP. BABOR: ¡Hemos descubierto una caverna submarina en la RUTA 128!",
+      "AQUILES: Gracias por el aviso, capitán. ¡Nos llevamos el SUBMARINO!",
+      "CAP. BABOR: ¡Esa voz sale del megáfono del puerto! ¡Se escapan hacia CALAGUA!"
+     ]
+    },
+    {
+     "id": "admin-tolo",
+     "objetivo": "Entra en la GUARIDA AQUA al este de CALAGUA. Sigue los teletransportadores hasta el muelle.",
+     "actor": "admin-tolo",
+     "texto": [
+      "TOLO: ¡Mi trabajo es entretenerte hasta que el jefe zarpe!"
+     ],
+     "pelea": "admin-tolo",
+     "gana": [
+      "TOLO: ¿Oyes eso? ¡El submarino ha zarpado! Si quieres seguirlo, surfea hacia ALGARIA."
+     ]
+    },
+    {
+     "id": "medalla-7",
+     "objetivo": "Cruza la RUTA 124 y reta a VITO y LETI en el GIMNASIO de CIUDAD ALGARIA.",
+     "gimnasio": 7,
+     "gana": [
+      "VITO: ¡Se oye un alboroto! LETI: ¡Viene del CENTRO ESPACIAL!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "El fondo del mar",
+   "pasos": [
+    {
+     "id": "jefe-espacial",
+     "objetivo": "Sube al segundo piso del CENTRO ESPACIAL de ALGARIA y ayuda a MÁXIMO.",
+     "actor": "jefe-espacial",
+     "texto": [
+      "MÁXIMO: EQUIPO MAGMA… ¿Por qué queréis robar el combustible del cohete?",
+      "MAGNO: ¡Lanzaremos el combustible al volcán! Así destruiremos a GROUDON antes de que vuelva a despertar.",
+      "MÁXIMO: ¡Yo me ocupo de TATIANO!"
+     ],
+     "pelea": "jefe-espacial",
+     "gana": [
+      "MAGNO: ¿Acaso hemos provocado un desastre…?",
+      "MÁXIMO: Pásate por mi casa, al noroeste de ALGARIA."
+     ]
+    },
+    {
+     "id": "buceo",
+     "objetivo": "Visita a MÁXIMO en su casa del noroeste de ALGARIA.",
+     "actor": "buceo",
+     "texto": [
+      "MÁXIMO: Parece que hay una gruta submarina entre ALGARIA y ARRECÍPOLIS. Sí, ya sabes, la que descubrió el CAP. BABOR con su submarino.",
+      "MÁXIMO: Toma la MO BUCEO. Busca al buceador en el islote de la RUTA 128, al sur de ALGARIA. El submarino no puede estar muy lejos."
+     ]
+    },
+    {
+     "id": "jefe-abisal",
+     "objetivo": "Usa BUCEO en el islote de la RUTA 128 y detén a AQUILES en la CAVERNA ABISAL.",
+     "actor": "jefe-abisal",
+     "texto": [
+      "AQUILES: ¡Aquí está KYOGRE! Con la ESFERA ROJA despertaré al creador del mar. ¡Ni se te ocurra detenerme!"
+     ],
+     "pelea": "jefe-abisal",
+     "gana": [
+      "¡La ESFERA ROJA empieza a brillar sola! KYOGRE desaparece en las profundidades.",
+      "SOLDADO: ¡Jefe! ¡Llueve a mares! ¡Como siga así, nos ahogaremos todos!",
+      "MAGNO: ¡AQUILES! ¿Te das cuenta de lo que hemos hecho? Sal a la superficie. Tienes que verlo."
+     ],
+     "guia": "auto-viaje-9"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titulo": "El despertar de Rayquaza",
+   "pasos": [
+    {
+     "id": "lago",
+     "objetivo": "Emerge, vuelve a ALGARIA y toma el barco a ARRECÍPOLIS. Busca a MÁXIMO al oeste del lago.",
+     "actor": "lago",
+     "texto": [
+      "MÁXIMO: Esos dos POKéMON… GROUDON… y KYOGRE… Los dos POKéMON antiguos que despertaron de su largo sueño…",
+      "MÁXIMO: Hay alguien que debes conocer. Está en la CUEVA ANCESTRAL, al norte de la ciudad."
+     ],
+     "guia": "auto-viaje-7"
+    },
+    {
+     "id": "plubio",
+     "objetivo": "Encuentra a PLUBIO al fondo de la CUEVA ANCESTRAL.",
+     "actor": "plubio",
+     "texto": [
+      "Ah, así que eres {JUGADOR}…. He oído hablar mucho de ti. Me llamo PLUBIO. Era el LÍDER del GIMNASIO de ARRECÍPOLIS, pero ocurrió algo. Así que pedí a mi mentor, GALANO, que se ocupara del GIMNASIO.",
+      "PLUBIO: {JUGADOR}…, ¿es posible que tú sepas dónde encontrar a RAYQUAZA? Si es así, dímelo, por favor.",
+      "…¿En el PILAR CELESTE? ¡Eso es! ¡Voy a abrir la puerta! Busca al guía de PUEBLO OROMAR, al oeste de la RUTA 131."
+     ]
+    },
+    {
+     "id": "rayquaza",
+     "objetivo": "Desde PUEBLO OROMAR, al oeste de la RUTA 131, sube con el guía al PILAR CELESTE.",
+     "actor": "rayquaza",
+     "texto": [
+      "RAYQUAZA: ¡Kruaaaaaa!",
+      "¡RAYQUAZA ha despertado! Extiende sus anillos y se pierde entre las nubes, rumbo a ARRECÍPOLIS."
+     ],
+     "quieto": true,
+     "guia": "auto-viaje-11"
+    },
+    {
+     "id": "paz",
+     "objetivo": "Vuelve a ARRECÍPOLIS y habla con PLUBIO delante del GIMNASIO.",
+     "actor": "paz",
+     "texto": [
+      "¡RAYQUAZA desciende entre GROUDON y KYOGRE! Su rugido atraviesa la tormenta.",
+      "MÁXIMO: Así que ése es RAYQUAZA… Es increíble cómo los dos POKéMON que se peleaban han huido al verlo…",
+      "AQUILES: Creía que ampliando el mar ayudaría a los POKéMON…",
+      "MAGNO: Devolveremos las ESFERAS al MONTE PÍRICO.",
+      "PLUBIO: ¡Gracias, {JUGADOR}! GALANO te espera en el GIMNASIO."
+     ],
+     "guia": "auto-viaje-12"
+    },
+    {
+     "id": "medalla-8",
+     "objetivo": "Reta a GALANO en el GIMNASIO de ARRECÍPOLIS.",
+     "gimnasio": 8,
+     "gana": [
+      "La MEDALLA LLUVIA te concede la obediencia total de todos tus POKéMON a cada una de tus órdenes.  ¡Con CASCADA podrás llegar a COLOSALIA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "titulo": "Calle Victoria",
+   "pasos": [
+    {
+     "id": "rival-victoria",
+     "objetivo": "Remonta la cascada de CIUDAD COLOSALIA al este de la RUTA 128. Busca a BLASCO en CALLE VICTORIA.",
+     "actor": "rival-victoria",
+     "texto": [
+      "BLASCO: ¿Te acuerdas del día en que me ayudaste a atrapar a RALTS? ¡Ahora hemos llegado juntos hasta aquí! ¡Esta vez voy a ganarte!"
+     ],
+     "pelea": "rival-victoria",
+     "gana": [
+      "BLASCO: No me rendiré. ¡Algún día te alcanzaré! Te deseo mucha suerte en la LIGA."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "titulo": "La Liga Pokémon",
+   "pasos": [
+    {
+     "id": "liga",
+     "objetivo": "Cruza CALLE VICTORIA. Enseña tus ocho MEDALLAS a la guardia de la LIGA, vence al ALTO MANDO y a PLUBIO.",
+     "campeon": true,
+     "gana": [
+      "PLUBIO: Esos POKéMON que has usado en combate… A veces danzaban con delicadeza, como una ligera brisa, y otras atacaban con la furia del rayo. Supiste guiar a tus POKéMON con una elegancia sutil y firme a la par. ¡Tu magistral ejecución me ha deslumbrado incluso a mí! Puedes vanagloriarte de haber llegado a la cima de la LIGA POKéMON. La región de HOENN tiene el orgullo de proclamarte… ¡CAMPEÓN de HOENN!",
+      "PROF. ABEDUL: ¡Aún recuerdo el día que me salvaste en la RUTA 101!",
+      "{RIVAL}: ¡Lo has conseguido!",
+      "¡Tu equipo y tú habéis entrado en el HALL DE LA FAMA!"
+     ],
+     "guia": "auto-guardia-1"
+    }
+   ]
+  }
+ ],
+ "equivalencias": {
+  "MEDALLA FÉRRICA": "MEDALLA PIEDRA",
+  "MEDALLA AZULIZA": "MEDALLA PUÑO",
+  "MEDALLA MALVALONA": "MEDALLA DINAMO",
+  "MEDALLA LAVACALDA": "MEDALLA CALOR",
+  "MEDALLA PETALIA": "MEDALLA EQUILIBRIO",
+  "MEDALLA ARBORADA": "MEDALLA PLUMA",
+  "MEDALLA ALGARIA": "MEDALLA MENTE",
+  "MEDALLA ARRECÍPOLIS": "MEDALLA LLUVIA"
+ }
+}

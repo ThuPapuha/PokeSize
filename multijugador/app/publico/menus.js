@@ -1,0 +1,969 @@
+// Menú de abajo a la derecha, como en un MMO: Equipo, Mochila, Pokédex, Mapa, Comercio, Amigos y Ajustes.
+// Los botones llevan iconos de objetos de la ROM (datos/interfaz/objetos.png) y la tecla que los abre; cada
+// panel es una ventana con su barra de título (publico/piezas.js y estilo.css). Las pantallas que son del juego
+// (mochila, tienda, opciones y mapa) se dibujan en un lienzo con los marcos y las letras de la ROM.
+// Lo que manda el servidor se revisa y se pone con textContent (nunca HTML).
+import { limpiarNombre, resumenSalvajes, probEncuentro, lugaresDe } from './reglas.js';
+import { ICONOS } from './combate.js';
+import { NOMBRE_CORTO, CURVAS, curvaValida, describirNaturaleza } from './crecimiento.js';
+import { PantallaMochila, minutos as minutosAmuleto } from './mochila.js';
+import { PanelMercado } from './mercado.js';
+import { PanelAdmin } from './admin.js';
+import { PanelColiseo, ICONO_COLISEO } from './coliseo.js';
+import { el, boton, barraVentana, iconoPk, dibujoPk, tiposDe, barra, ranura } from './piezas.js';
+
+const CLAVE_AJUSTES = 'quetzal-ajustes';
+const REGIONES_DEX = { mayab: 'Mayab', hoenn: 'Hoenn', johto: 'Johto', kanto: 'Kanto' };
+// Teclas libres en el mapa (las demás ya se usan: WASD, Z, X, T, M, E, R, V, F, Y/N...)
+// Menú de abajo: Mochila, Pokédex, Mapa, Comercio, Amigos, Coliseo y Ajustes
+export const BOTONES = [
+  { id: 'mochila', nombre: 'Mochila', icono: 509, tecla: 'KeyB', letra: 'B' }, // Mochila Escape
+  { id: 'pokedex', nombre: 'Pokédex', icono: 721, tecla: 'KeyP', letra: 'P' }, // Poké Radar
+  { id: 'mapa', nombre: 'Mapa', icono: 713, tecla: 'KeyG', letra: 'G' }, // Mapa del pueblo
+  { id: 'comercio', nombre: 'Comercio', icono: 796, tecla: 'KeyC', letra: 'C' }, // Cordón Unión
+  { id: 'amigos', nombre: 'Amigos', icono: 725, tecla: 'KeyL', letra: 'L' }, // Memorín
+  { id: 'coliseo', nombre: 'Isla Coliseo', icono: ICONO_COLISEO, tecla: 'KeyJ', letra: 'J' }, // la corona de laurel: torneos de la Isla Coliseo
+  { id: 'ajustes', nombre: 'Ajustes', icono: 726, tecla: 'KeyO', letra: 'O' }, // Teachy TV
+];
+// El primero de la barra no es un panel: abre la ventana de tu equipo (acciones.abrirEquipo)
+const BOTON_EQUIPO = { id: 'equipo', nombre: 'Equipo', icono: 1, letra: 'E' }; // Poké Ball
+// Arriba a la derecha, solo: los Pokémon salvajes del lugar donde estás
+const BOTON_ZONA = { id: 'salvajes', nombre: 'Pokémon de la zona', icono: 23, tecla: 'KeyH', letra: 'H' }; // Safari Ball
+// Al final de la barra, solo para los admins (el servidor lo dice en la bienvenida; servidor/admin.mjs)
+const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
+// Paneles sin botón: los abre el servidor (hablar con alguien de una tienda)
+const OTROS = [{ id: 'tienda', nombre: 'Tienda' }];
+const CON_TECLA = [...BOTONES, BOTON_ZONA, BOTON_ADMIN];
+const panelDe = (id) => [...CON_TECLA, ...OTROS].find((b) => b.id === id);
+const METODO_EVO = { 4: 'nivel', 5: 'intercambio', 6: 'intercambio con objeto', 7: 'objeto' };
+const MAX_LISTA = 100;
+const ANCHO_GBA = 240; // los lienzos con cosas del juego van a pixeles del GBA (y se amplían sin suavizar)
+const COL_VALOR = 120; // en Opciones, dónde empiezan los valores
+const TINTA_ROM = [[98, 98, 98], [208, 208, 200]]; // texto gris con su sombra, como en las ventanas del juego
+const ROJO_ROM = [[200, 72, 56], [232, 200, 184]]; // lo elegido
+
+const entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const texto = (v, max = 80) => (typeof v === 'string' ? v.slice(0, max) : '');
+const ZONA = /^[a-z0-9-]{1,40}$/; // lugar de la historia ("chenku", "sacbe-7")
+const zona = (v) => (typeof v === 'string' && ZONA.test(v) ? v : '');
+
+async function json(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`no pude cargar ${url}`);
+  return r.json();
+}
+
+export function leerAjustes() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CLAVE_AJUSTES) || '{}');
+    return { nombres: a?.nombres !== false };
+  } catch { return { nombres: true }; }
+}
+
+export class MenusMMO {
+  // barra: donde van los botones; zona: donde va el botón de los Pokémon de la zona (arriba a la derecha);
+  // panel: la ventana; solicitud: el aviso de intercambio (no bloquea)
+  // acciones: { mudo(), alternarMudo(), marco(), cambiarMarco(d), zoom(d), zoomActual(), pantallaCompleta(), cambioAjustes(a), abrirEquipo(), alAbrirPanel() }
+  // contexto(): { mundo, yo, otros } del mapa; equipo(): el equipo actual (para ofrecer)
+  // historia(): el estado de la historia de Mayab ({ activa, cap, titulo, objetivo, medallas, total }) o null
+  // dibujo: { fuente, marcos, retrato() } del juego: las letras y los marcos de la ROM, y { img, sy } de tu personaje
+  // equipables(): los objetos que se pueden llevar (para DAR en la mochila)
+  constructor({ barra, zona = null, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, alCerrar, historia = () => null, dibujo = null, equipables = () => [] }) {
+    Object.assign(this, { barra, zona, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, alCerrar, historia, dibujo, equipables });
+    this.ajustes = leerAjustes();
+    this.ventanas = acciones.ventanas;
+    this.paneles = new Map();
+    this.relojes = new Map();
+    this.datos = null; // especies, habilidades, objetos (para la Pokédex y el comercio)
+    this.dex = { vistos: new Set(), atrapados: new Set() };
+    this.conectados = [];
+    this.amigos = null;
+    this.trato = null; // intercambio abierto
+    this.pedidos = new Map(); // id -> { nombre, hasta }
+
+    this.esAdmin = false;
+    this.panelAdmin = new PanelAdmin({
+      enviar: (m) => this.enviar(m), datos: () => this.datos, yo: () => this.contexto().yo?.id, nota: (t, e) => this.nota(t, e, 'admin'),
+    });
+    // el comercio (tecla C): un tablón de ofertas en medio de la pantalla
+    this.mercado = new PanelMercado({
+      enviar: (m) => this.enviar(m), sonido: this.sonido, datos: () => this.datos,
+      repintar: () => { this.pintar('comercio'); }, nota: (t, e) => this.nota(t, e, 'comercio'),
+    });
+    // la Isla Coliseo (tecla J): la llave del torneo en vivo, inscribirse y el salón de campeones (publico/coliseo.js)
+    this.coliseo = new PanelColiseo({
+      enviar: (m) => this.enviar(m), sonido: this.sonido, equipo: () => this.equipo() ?? [], nombreEspecie: (sp) => this.nombreEspecie(sp),
+      retrato: (p) => this.dibujo?.retratoDe?.(p) ?? null, repintar: () => this.repintarColiseo(), nota: (t, e) => this.nota(t, e, 'coliseo'),
+    });
+    this.construirBarra();
+  }
+
+
+  get abierto() { return [...this.paneles.values()].some(v => !v.hidden); }
+  abierta(id) { return this.paneles.get(id)?.hidden === false; }
+
+  crearPanel(id) {
+    const def = panelDe(id);
+    const panel = this.paneles.size ? el('section') : this.panel;
+    panel.hidden = true;
+    panel.id = 'panel-' + id;
+    panel.className = 'panel-mmo ventana v-' + id;
+    panel.setAttribute('aria-label', def.nombre);
+    const estado = el('p', 'estado-mmo');
+    estado.setAttribute('role', 'status');
+    panel.append(barraVentana(def.nombre, () => this.cerrar(id)), el('div','cuerpo-mmo cuerpo-' + id), estado);
+    if (!panel.isConnected) this.barra.parentElement.append(panel);
+    this.ventanas.registrar(panel,id);
+    this.paneles.set(id,panel);
+    return panel;
+  }
+
+  mostrar(visible) {
+    this.barra.hidden = !visible;
+    if (this.zona) this.zona.hidden = !visible;
+    if (!visible) { this.cerrar(); this.pedidos.clear(); this.pintarSolicitud(); this.trato = null; }
+  }
+
+  // ---------------------------------------------------------------- botones
+
+  construirBarra() {
+    this.botones = new Map();
+    const lienzos = [];
+    for (const b of [BOTON_EQUIPO, ...BOTONES, BOTON_ADMIN, ...(this.zona ? [BOTON_ZONA] : [])]) {
+      const esPanel = b !== BOTON_EQUIPO;
+      const x = boton('', () => {
+        this.sonido.activar?.();
+        x.blur(); // que el espacio y Enter sigan siendo del juego
+        if (esPanel) this.alternar(b.id); else this.acciones.abrirEquipo?.();
+      }, 'boton-mmo');
+      x.setAttribute('aria-label', `${b.nombre} (tecla ${b.letra})`);
+      if (esPanel) x.setAttribute('aria-pressed', 'false');
+      const c = el('canvas', 'icono-mmo');
+      c.width = ICONOS.tam; c.height = ICONOS.tam;
+      c.setAttribute('aria-hidden', 'true');
+      lienzos.push([c, b.icono]);
+      const tecla = el('span', 'tecla-mmo', b.letra);
+      tecla.setAttribute('aria-hidden', 'true');
+      x.append(c, tecla, el('span', 'etiqueta-mmo', b.nombre));
+      if (esPanel) this.botones.set(b.id, x);
+      if (b === BOTON_ADMIN) x.hidden = !this.esAdmin;
+      (b === BOTON_ZONA ? this.zona : this.barra).append(x);
+    }
+    const img = new Image();
+    img.onload = () => {
+      for (const [c, id] of lienzos) {
+        const t = ICONOS.tam, g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(img, (id % ICONOS.porFila) * t, Math.floor(id / ICONOS.porFila) * t, t, t, 0, 0, t, t);
+      }
+    };
+    img.src = ICONOS.ruta;
+  }
+
+  // El servidor dice si eres admin (en cada bienvenida)
+  ponerAdmin(si) {
+    this.esAdmin = si === true;
+    const b = this.botones?.get('admin');
+    if (b) b.hidden = !this.esAdmin;
+    if (!this.esAdmin) this.cerrar('admin');
+  }
+
+  // Las teclas de los paneles que puedes abrir ahora
+  conTecla(code) {
+    return CON_TECLA.find((x) => x.tecla === code && (x !== BOTON_ZONA || this.zona) && (x !== BOTON_ADMIN || this.esAdmin));
+  }
+
+  alternar(id) {
+    const panel = this.paneles.get(id);
+    if (panel && panel === this.ventanas.activa) this.cerrar(id);
+    else this.abrir(id);
+  }
+
+  abrir(id) {
+    if (!panelDe(id) || (id === 'admin' && !this.esAdmin)) return;
+    const panel = this.paneles.get(id) ?? this.crearPanel(id);
+    if (!panel.hidden) {
+      this.ventanas.mostrar(panel);
+      return;
+    }
+    this.botones.get(id)?.setAttribute('aria-pressed','true');
+    this.sonido.efecto('ventana');
+    this.pintar(id, true);
+    this.ventanas.mostrar(panel);
+    if (id === 'pokedex' || id === 'salvajes') {
+      this.enviar({ t:'dex' });
+      this.cargarDatos().then(() => this.pintar(id)).catch(() => {});
+    }
+    if (id === 'comercio') {
+      if (!this.trato) this.mercado.abrir();
+      this.cargarDatos().then(() => this.pintar(id)).catch(() => {});
+    }
+    if (id === 'amigos') this.enviar({ t:'amigos' });
+    if (id === 'coliseo') {
+      this.enviar({ t:'coliseo' });
+      this.cargarDatos().then(() => this.repintarColiseo()).catch(() => {});
+    }
+    if (id === 'mapa') this.relojes.set(id, setInterval(() => this.pintarRegionLienzo(), 250));
+    if (id === 'ajustes') this.relojes.set(id, setInterval(() => this.pintarOpciones(), 1000));
+    if (id === 'admin') {
+      this.panelAdmin.abrir();
+      this.cargarDatos().then(() => this.abierta(id) && this.panelAdmin.listas()).catch(() => {});
+    }
+  }
+
+  cerrar(id) {
+    if (!id) {
+      for (const k of this.paneles.keys()) this.cerrar(k);
+      return;
+    }
+    if (!this.abierta(id)) return;
+    clearInterval(this.relojes.get(id));
+    this.relojes.delete(id);
+    if (id === 'comercio') this.mercado.cerrar();
+    if (id === 'admin') this.panelAdmin.cerrar();
+    const panel = this.paneles.get(id);
+    panel.hidden = true;
+    panel.querySelector('.estado-mmo').textContent = '';
+    this.botones.get(id)?.setAttribute('aria-pressed','false');
+    this.alCerrar?.();
+  }
+
+  teclaGlobal(e) {
+    const b = this.conTecla(e.code);
+    if (!b) return false;
+    this.alternar(b.id);
+    return true;
+  }
+
+  tecla(e,id) {
+    if (!this.abierta(id)) return false;
+    if (e.code === 'Escape') { this.cerrar(id); return true; }
+    if (id === 'ajustes') return this.teclaOpciones(e);
+    if (id === 'mochila') return this.pantallaMochila.tecla(e);
+    if (id === 'tienda') return this.tienda.tecla(e);
+    return false;
+  }
+
+  // ---------------------------------------------------------------- datos
+
+  cargarDatos() {
+    if (!this.cargando) {
+      this.cargando = Promise.all([...['especies', 'habilidades', 'objetos'].map((n) => json(`/datos/combate/${n}.json`)),
+        json('/datos/habitat.json').catch(() => null)]) // dónde sale cada uno (si el extractor ya lo armó)
+        .then(([especies, habilidades, objetos, habitat]) => {
+          // una entrada por número de la Pokédex nacional (las formas comparten número)
+          const porNum = new Map();
+          const previa = new Map(); // de quién evoluciona
+          especies.forEach((e, i) => {
+            if (!e || typeof e.n !== 'string' || !entero(e.num, 1, 2047)) return;
+            if (!porNum.has(e.num)) porNum.set(e.num, []);
+            porNum.get(e.num).push(i);
+            for (const ev of Array.isArray(e.ev) ? e.ev : []) if (entero(ev?.[2], 1, 4095) && !previa.has(ev[2])) previa.set(ev[2], i);
+          });
+          const nums = [...porNum.keys()].sort((a, b) => a - b);
+          this.datos = { especies, habilidades, objetos, porNum, nums, previa, habitat };
+        })
+        .catch((e) => { this.cargando = null; throw e; });
+    }
+    return this.cargando;
+  }
+
+  nombreEspecie(i) { return texto(this.datos?.especies[i]?.n, 24) || `#${i}`; }
+
+  // ---------------------------------------------------------------- mensajes del servidor
+
+  recibir(m) {
+    switch (m.t) {
+      case 'dex': {
+        const lista = (v) => new Set((Array.isArray(v) ? v : []).filter((x) => entero(x, 1, 2047)).slice(0, 2048));
+        this.dex = { vistos: lista(m.vistos), atrapados: lista(m.atrapados) };
+        this.dexListo = true;
+        this.pintar('pokedex');
+        this.pintar('salvajes');
+        return true;
+      }
+      case 'conectados': {
+        this.conectados = (Array.isArray(m.lista) ? m.lista : []).slice(0, MAX_LISTA).map((o) => ({
+          id: entero(o?.id, 1, 2 ** 31) ? o.id : 0, nombre: limpiarNombre(o?.nombre), lugar: texto(o?.lugar, 40),
+          cuenta: o?.cuenta === true, pelea: o?.pelea === true,
+        })).filter((o) => o.id && o.nombre);
+        this.pintar('comercio');
+        return true;
+      }
+      case 'amigos': {
+        const nombres = (v) => (Array.isArray(v) ? v : []).map(limpiarNombre).filter(Boolean).slice(0, MAX_LISTA);
+        this.amigos = {
+          invitado: m.invitado === true,
+          amigos: (Array.isArray(m.amigos) ? m.amigos : []).slice(0, MAX_LISTA).map((a) => ({
+            nombre: limpiarNombre(a?.nombre), conectado: a?.conectado === true, id: entero(a?.id, 1, 2 ** 31) ? a.id : 0, lugar: texto(a?.lugar, 40),
+          })).filter((a) => a.nombre),
+          solicitudes: nombres(m.solicitudes), enviadas: nombres(m.enviadas),
+        };
+        this.pintar('amigos');
+        return true;
+      }
+      case 'coliseo':
+        this.coliseo.recibir(m);
+        this.repintarColiseo();
+        return true;
+      case 'mercado':
+        if (this.mercado.recibir(m) && this.abierta('comercio') && !this.trato) this.pintar('comercio');
+        else if (this.abierta('comercio') && !this.trato) this.mercado.pintarResumen();
+        return true;
+      case 'trato_pide': {
+        const nombre = limpiarNombre(m.nombre);
+        if (!nombre || !entero(m.id, 1, 2 ** 31)) return true;
+        this.pedidos.set(m.id, { nombre, hasta: Date.now() + 60000 });
+        this.pintarSolicitud();
+        this.sonido.efecto('conexion');
+        return true;
+      }
+      case 'trato': {
+        const estado = ['abierto', 'hecho', 'cerrado'].includes(m.estado) ? m.estado : 'cerrado';
+        const nota = texto(m.texto, 160);
+        if (estado !== 'abierto') {
+          this.trato = null;
+          this.notaComercio = nota;
+          this.pintar('comercio');
+          return true;
+        }
+        const lado = m.lado === 1 ? 1 : 0;
+        const ofertas = (Array.isArray(m.ofertas) ? m.ofertas : [null, null]).slice(0, 2).map((o) => (o && entero(o.i, 0, 5) ? { i: o.i, set: o.set && typeof o.set === 'object' ? o.set : null } : null));
+        this.trato = {
+          con: { id: entero(m.con?.id, 1, 2 ** 31) ? m.con.id : 0, nombre: limpiarNombre(m.con?.nombre) || '?' },
+          lado, ofertas, ok: (Array.isArray(m.ok) ? m.ok : []).slice(0, 2).map((x) => x === true),
+        };
+        this.notaComercio = nota;
+        this.pedidos.clear();
+        this.pintarSolicitud();
+        if (!this.abierta('comercio')) this.abrir('comercio');
+        else this.pintar('comercio');
+        this.cargarDatos().then(() => this.abierta('comercio') && this.pintar('comercio')).catch(() => {});
+        return true;
+      }
+      case 'admin':
+        if (this.abierta('admin')) this.panelAdmin.recibir(m);
+        else if (typeof m.texto === 'string' && m.texto) this.avisar?.(texto(m.texto, 160));
+        return true;
+      case 'error':
+        if (['trato', 'amigo', 'invitado', 'mercado', 'admin', 'coliseo'].includes(m.codigo) && this.abierto) {
+          this.nota(texto(m.texto, 160), true);
+          return false; // el juego también lo avisa
+        }
+        return false;
+      default: return false;
+    }
+  }
+
+  nota(t, error = false, id = this.ventanas.activa?.dataset.ventana) {
+    const estado = this.paneles.get(id)?.querySelector('.estado-mmo');
+    if (!estado) return;
+    estado.textContent = t;
+    estado.classList.toggle('error', error);
+  }
+
+  // ---------------------------------------------------------------- solicitud de intercambio (sin bloquear)
+
+  pintarSolicitud() {
+    const ahora = Date.now();
+    for (const [id, p] of this.pedidos) if (p.hasta < ahora) this.pedidos.delete(id);
+    const r = this.solicitud;
+    if (!this.pedidos.size) { r.hidden = true; r.replaceChildren(); return; }
+    const [id, p] = [...this.pedidos][0];
+    r.replaceChildren(
+      el('p', null, `${p.nombre} quiere intercambiar Pokémon contigo.`),
+      boton('Aceptar', () => { this.pedidos.delete(id); this.enviar({ t: 'trato_responder', id, si: true }); this.pintarSolicitud(); }),
+      boton('No, gracias', () => { this.pedidos.delete(id); this.enviar({ t: 'trato_responder', id, si: false }); this.pintarSolicitud(); }, 'secundario'),
+    );
+    r.hidden = false;
+    clearTimeout(this.caduca);
+    this.caduca = setTimeout(() => this.pintarSolicitud(), Math.max(500, p.hasta - ahora + 50));
+  }
+
+  // ---------------------------------------------------------------- paneles
+
+  pintar(id, inicial = false) {
+    if (!inicial && !this.abierta(id)) return;
+    const panel = this.paneles.get(id);
+    const cuerpo = panel.querySelector('.cuerpo-mmo');
+    const y = inicial ? 0 : cuerpo.scrollTop;
+    cuerpo.replaceChildren();
+    this['pintar_' + id](cuerpo);
+    cuerpo.scrollTop = y;
+  }
+
+  // ---- Admin (K): publico/admin.js
+  pintar_admin(c) { this.panelAdmin.pintar(c); }
+
+  // ---- Mochila (B) y tiendas: una pantalla del juego (publico/mochila.js)
+  crearMochila(id) {
+    const vista = new PantallaMochila({
+      fuente: this.dibujo?.fuente, marcos: this.dibujo?.marcos, marco: () => this.acciones.marco(), sonido: this.sonido, enviar: this.enviar,
+      datos: () => this.datos, equipo: () => this.equipo() ?? [], equipables: () => this.equipables(),
+    });
+    vista.alCerrar = () => this.cerrar(id);
+    return vista;
+  }
+
+  get pantallaMochila() { return this.pm ??= this.crearMochila('mochila'); }
+
+  recibirMochila(m) {
+    this.pantallaMochila.ponerEstado(m);
+    this.tienda?.ponerEstado(m);
+  }
+
+  abrirTienda(m) {
+    this.tienda ??= this.crearMochila('tienda');
+    this.tienda.abrirTienda(m);
+    this.abrir('tienda');
+  }
+
+  pintar_mochila(c) {
+    this.pantallaMochila.abrirMochila();
+    c.append(this.pantallaMochila.crearLienzo('opciones-rom'));
+    this.cargarDatos().then(() => this.pantallaMochila.pintar()).catch(() => {});
+  }
+
+  pintar_tienda(c) {
+    c.append(this.tienda.crearLienzo('opciones-rom'));
+    this.cargarDatos().then(() => this.tienda.pintar()).catch(() => {});
+  }
+
+  // ---- Ajustes: como la pantalla de OPCIONES del juego (marco y letras de la ROM). Flechas arriba y abajo eligen,
+  // izquierda y derecha cambian; con el ratón, clic en el valor (en las barras, en la rayita que quieras).
+  opcionesAjustes() {
+    const a = this.acciones, son = this.sonido;
+    const barra = (tipo) => ({ barra: true, valor: () => son.volumen?.[tipo] ?? 10, cambiar: (d) => son.ponerVolumen?.(tipo, (son.volumen?.[tipo] ?? 10) + d), poner: (v) => son.ponerVolumen?.(tipo, v) });
+    const siNo = (valor, alternar) => ({ siNo: true, valor, cambiar: () => alternar(), poner: (v) => { if (v !== valor()) alternar(); } });
+    return [
+      { id: 'musica', nombre: 'Música', ...barra('musica') },
+      { id: 'efectos', nombre: 'Efectos', ...barra('efectos') },
+      { id: 'sonido', nombre: 'Sonido (M)', ...siNo(() => !a.mudo(), () => a.alternarMudo()) },
+      { id: 'marco', nombre: 'Marco', valor: () => `TIPO ${a.marco() + 1}`, cambiar: (d) => a.cambiarMarco(d) },
+      { id: 'nombres', nombre: 'Nombres', ...siNo(() => this.ajustes.nombres, () => this.cambiarNombres()) },
+      { id: 'vista', nombre: 'Vista (+ / −)', valor: () => { const z = a.zoomActual?.() ?? 0; return z > 0 ? `+${z}` : String(z); }, cambiar: (d) => a.zoom(d) },
+      { id: 'completa', nombre: 'Pantalla (F)', siNo: true, textos: ['COMPLETA', 'VENTANA'], valor: () => Boolean(document.fullscreenElement), cambiar: () => a.pantallaCompleta(), poner: (v) => { if (v !== Boolean(document.fullscreenElement)) a.pantallaCompleta(); } },
+    ];
+  }
+
+  cambiarNombres() {
+    this.ajustes.nombres = !this.ajustes.nombres;
+    try { localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(this.ajustes)); } catch { /* sin almacenamiento */ }
+    this.acciones.cambioAjustes?.(this.ajustes);
+  }
+
+  pintar_ajustes(c) {
+    this.filaAjuste = Math.min(this.filaAjuste ?? 0, this.opcionesAjustes().length - 1);
+    const lienzo = el('canvas', 'opciones-rom');
+    lienzo.width = ANCHO_GBA;
+    lienzo.height = 24 + 16 + this.opcionesAjustes().length * 16;
+    lienzo.tabIndex = 0;
+    lienzo.setAttribute('role', 'application');
+    lienzo.setAttribute('aria-label', 'Opciones: flechas arriba y abajo para elegir, izquierda y derecha para cambiar');
+    lienzo.addEventListener('click', (e) => {
+      const r = lienzo.getBoundingClientRect();
+      if (!r.width) return;
+      const x = (e.clientX - r.left) / r.width * lienzo.width, y = (e.clientY - r.top) / r.height * lienzo.height;
+      const i = Math.floor((y - 32) / 16), op = this.opcionesAjustes()[i];
+      if (!op) return;
+      this.filaAjuste = i;
+      if (x >= COL_VALOR) {
+        if (op.barra) op.poner(Math.max(0, Math.min(10, Math.floor((x - COL_VALOR) / 7) + 1)));
+        else if (op.siNo) op.poner(x < COL_VALOR + 40);
+        else op.cambiar(x < COL_VALOR + 40 ? -1 : 1);
+        this.sonido.efecto('seleccion');
+      }
+      this.pintarOpciones();
+    });
+    const ayuda = el('div', 'controles');
+    for (const [tecla, para] of [
+      ['WASD', 'Caminar con ventanas abiertas'], ['Flechas', 'Moverse o elegir en la ventana activa'], ['Shift / X', 'Correr'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
+      ['E', 'Tu equipo'], ...CON_TECLA.filter((b) => b !== BOTON_ADMIN || this.esAdmin).map((b) => [b.letra, b.nombre]), ['R', 'Retar a quien tienes enfrente'], ['V', 'Mirar una pelea'],
+      ['Q', 'Minimizar o restaurar la historia'], ['Arrastrar título', 'Mover ventana'], ['Esc', 'Cerrar ventana activa'], ['M', 'Sonido'], ['+ / -', 'Acercar o alejar'], ['F', 'Pantalla completa'],
+    ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));
+    this.lienzoOpciones = lienzo;
+    c.append(lienzo, el('h3', 'titulo-seccion', 'Controles'), ayuda);
+    this.pintarOpciones();
+  }
+
+  // Tecla con Ajustes abierto: true si la usó
+  teclaOpciones(e) {
+    const lista = this.opcionesAjustes(), dir = { ArrowDown: 1, KeyS: 1, ArrowUp: 2, KeyW: 2, ArrowLeft: 3, KeyA: 3, ArrowRight: 4, KeyD: 4 }[e.code];
+    const op = lista[this.filaAjuste ?? 0];
+    if (dir === 1 || dir === 2) this.filaAjuste = ((this.filaAjuste ?? 0) + (dir === 1 ? 1 : -1) + lista.length) % lista.length;
+    else if (dir === 3 || dir === 4) op?.cambiar(dir === 3 ? -1 : 1);
+    else if ((e.code === 'KeyZ' || e.code === 'Space' || e.code === 'Enter') && op?.siNo) op.cambiar();
+    else return false;
+    this.sonido.efecto('seleccion');
+    this.pintarOpciones();
+    return true;
+  }
+
+  pintarOpciones() {
+    const lienzo = this.lienzoOpciones, d = this.dibujo;
+    if (!lienzo?.isConnected) return;
+    const g = lienzo.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, lienzo.width, lienzo.height);
+    const f = d?.fuente, marcos = d?.marcos, k = this.acciones.marco();
+    if (!f?.listo || !marcos?.listo) { g.fillStyle = '#f8f8f8'; g.fillRect(0, 0, lienzo.width, lienzo.height); }
+    else {
+      marcos.dibujar(g, k, 0, 0, lienzo.width, 24);
+      marcos.dibujar(g, k, 0, 24, lienzo.width, lienzo.height - 24);
+    }
+    const escribir = (t, x, y, colores = TINTA_ROM) => {
+      if (f?.listo) f.escribir(g, t, x, y, { colores });
+      else { g.fillStyle = `rgb(${colores[0].join(',')})`; g.font = '10px sans-serif'; g.textBaseline = 'top'; g.fillText(t, x, y + 2); }
+    };
+    escribir('OPCIONES', 8, 4);
+    this.opcionesAjustes().forEach((op, i) => {
+      const y = 32 + i * 16;
+      if (i === this.filaAjuste) { g.fillStyle = 'rgba(80, 120, 232, 0.16)'; g.fillRect(8, y, lienzo.width - 16, 16); escribir('▶', 9, y, ROJO_ROM); }
+      escribir(op.nombre, 18, y);
+      if (op.barra) { // diez rayitas, como una barra del juego
+        const v = op.valor();
+        for (let n = 0; n < 10; n++) {
+          const x = COL_VALOR + n * 7;
+          g.fillStyle = '#404048'; g.fillRect(x, y + 3, 6, 10);
+          g.fillStyle = n < v ? (n < 7 ? '#48c068' : n < 9 ? '#f0b030' : '#e05038') : '#d8d8d0';
+          g.fillRect(x + 1, y + 4, 4, 8);
+        }
+        escribir(String(v), COL_VALOR + 74, y, ROJO_ROM);
+      } else if (op.siNo) {
+        const [si, no] = op.textos ?? ['SÍ', 'NO'], v = op.valor();
+        escribir(si, COL_VALOR, y, v ? ROJO_ROM : TINTA_ROM);
+        escribir(no, COL_VALOR + 52, y, v ? TINTA_ROM : ROJO_ROM);
+      } else {
+        escribir('', COL_VALOR, y, ROJO_ROM);
+        escribir(op.valor(), COL_VALOR + 14, y, ROJO_ROM);
+        escribir('', COL_VALOR + 72, y, ROJO_ROM);
+      }
+    });
+  }
+
+  // Cambiaste de mapa: si está abierto el panel de la zona, que enseñe la nueva
+  cambioDeMapa() {
+    this.pintar('salvajes');
+  }
+
+  // ---- Pokémon de la zona (H): los de la hierba alta del mapa donde estás, de los más comunes a los más raros,
+  // con su probabilidad y los niveles a los que te pueden salir (las mismas reglas que el servidor, en reglas.js).
+  // Como en la Pokédex, una marca dice si ya lo atrapaste o lo viste; los que nunca te han salido son un «?»
+  // (ni su nombre, ni su icono, ni sus tipos: solo cuánto sale y a qué nivel).
+  pintar_salvajes(c) {
+    const mapa = this.contexto()?.mundo?.mapa, tabla = mapa?.encuentros;
+    const enHistoria = this.historia()?.activa === true;
+    const primero = this.equipo()?.[0];
+    const guia = enHistoria || !entero(primero?.nivel, 1, 100) ? 0 : primero.nivel; // el servidor usa tu primer Pokémon
+    const lista = resumenSalvajes(tabla, guia);
+    c.append(el('h3', 'titulo-seccion', texto(mapa?.nombre, 40) || 'Este lugar'));
+    if (!lista.length) {
+      c.append(el('p', 'vacio', mapa?.hierbaSet?.size
+        ? 'La hierba de aquí no tiene Pokémon salvajes.'
+        : 'Aquí no salen Pokémon salvajes. Búscalos en la hierba alta de las rutas.'));
+      return;
+    }
+    const porPaso = Math.round(probEncuentro(tabla.tasa) * 1000) / 10;
+    c.append(el('p', 'ayuda', `Salen en la hierba alta: ${String(porPaso).replace('.', ',')} % por paso.`));
+    const amuleto = this.pm?.amuletoQueda ?? 0;
+    if (amuleto) c.append(el('p', 'ayuda amuleto-activo', `✦ Amuleto Iris activo: shiny ×3 (le quedan ${minutosAmuleto(amuleto)}).`));
+    const d = this.datos;
+    if (!d || !this.dexListo) { c.append(el('p', 'cargando', 'Buscando en tu Pokédex...')); return; }
+    const filas = el('div', 'lista-zona');
+    filas.setAttribute('role', 'list');
+    let sinVer = 0;
+    for (const s of lista) {
+      const e = d.especies[s.especie];
+      const formas = (e && d.porNum.get(e.num)) || [s.especie]; // otra forma de la misma especie también cuenta
+      const atrapado = formas.some((i) => this.dex.atrapados.has(i));
+      const visto = atrapado || formas.some((i) => this.dex.vistos.has(i));
+      const nombre = visto ? this.nombreEspecie(s.especie) : '???';
+      const f = el('div', `fila-zona${atrapado ? ' atrapado' : visto ? ' visto' : ' sin-ver'}`);
+      f.setAttribute('role', 'listitem');
+      const quien = el('span', 'quien');
+      quien.append(el('span', 'nombre', nombre));
+      if (visto && e) quien.append(tiposDe(e.t));
+      if (!visto) sinVer++;
+      const icono = visto ? iconoPk(s.especie) : el('span', 'incognito', '?');
+      if (!visto) icono.setAttribute('aria-hidden', 'true');
+      f.append(icono, quien, el('span', 'nv', s.min === s.max ? `Nv. ${s.min}` : `Nv. ${s.min}-${s.max}`), el('span', 'prob', `${s.prob} %`), el('span', 'marca'));
+      f.title = visto
+        ? `${nombre}: ${s.prob} % de los encuentros · ${atrapado ? 'Atrapado' : 'Visto'}`
+        : `Un Pokémon que no has visto: ${s.prob} % de los encuentros`;
+      filas.append(f);
+    }
+    c.append(filas);
+    if (sinVer) c.append(el('p', 'ayuda', `${sinVer === lista.length ? 'Ninguno te ha salido todavía' : sinVer === 1 ? 'Te falta ver 1' : `Te faltan ver ${sinVer}`}: los «?» se descubren cuando te salen en la hierba.`));
+    if (guia > Math.min(...tabla.ranuras.map((r) => r[0]))) {
+      c.append(el('p', 'ayuda', `Fuera de la historia, los de nivel más bajo salen cerca del de tu primer Pokémon (Nv. ${guia}).`));
+    }
+  }
+
+  // ---- Pokédex
+  pintar_pokedex(c) {
+    const d = this.datos;
+    if (!d) { c.append(el('p', 'cargando', 'Cargando la Pokédex...')); return; }
+    const visto = (num) => d.porNum.get(num).some((i) => this.dex.vistos.has(i) || this.dex.atrapados.has(i));
+    const atrapado = (num) => d.porNum.get(num).some((i) => this.dex.atrapados.has(i));
+    const totalVistos = d.nums.filter(visto).length, totalAtrapados = d.nums.filter(atrapado).length;
+    const resumen = el('div', 'cuenta-dex');
+    for (const [t, v] of [['Vistos', totalVistos], ['Atrapados', totalAtrapados], ['Total', d.nums.length]]) {
+      const x = el('span', null, `${t} `);
+      x.append(el('b', null, String(v)));
+      resumen.append(x);
+    }
+    const filtro = el('select');
+    filtro.setAttribute('aria-label', 'Mostrar');
+    for (const [v, t] of [['todos', 'Todos'], ['vistos', 'Vistos'], ['atrapados', 'Atrapados']]) { const o = el('option', null, t); o.value = v; filtro.append(o); }
+    filtro.value = this.filtroDex || 'todos';
+    const buscar = el('input');
+    buscar.type = 'search'; buscar.placeholder = 'Buscar...'; buscar.maxLength = 24;
+    buscar.setAttribute('aria-label', 'Buscar en la Pokédex');
+    buscar.value = this.buscarDex || '';
+    const lista = el('div', 'lista-dex');
+    lista.setAttribute('role', 'list');
+    const ficha = el('div', 'ficha-dex');
+    const llenar = () => {
+      this.filtroDex = filtro.value; this.buscarDex = buscar.value;
+      const q = buscar.value.trim().toLocaleLowerCase('es');
+      const filas = [];
+      for (const num of d.nums) {
+        const v = visto(num), a = atrapado(num);
+        if ((filtro.value === 'vistos' && !v) || (filtro.value === 'atrapados' && !a)) continue;
+        const i = d.porNum.get(num)[0];
+        const nombre = v ? this.nombreEspecie(i) : '----------';
+        if (q && !(v && nombre.toLocaleLowerCase('es').includes(q)) && !String(num).padStart(3, '0').includes(q)) continue;
+        const f = boton('', () => {
+          for (const x of lista.querySelectorAll('[aria-current]')) x.removeAttribute('aria-current');
+          f.setAttribute('aria-current', 'true');
+          this.pintarFicha(ficha, num);
+        }, `fila-dex${a ? ' atrapado' : v ? ' visto' : ''}`);
+        f.setAttribute('role', 'listitem');
+        if (num === this.numDex) f.setAttribute('aria-current', 'true');
+        f.append(el('span', 'num', String(num).padStart(3, '0')), v ? iconoPk(i) : el('span'), el('span', 'nombre', nombre), el('span', 'marca'));
+        f.title = a ? 'Atrapado' : v ? 'Visto' : 'Sin ver';
+        filas.push(f);
+      }
+      lista.replaceChildren(...(filas.length ? filas : [el('p', 'vacio', 'Nada por aquí todavía.')]));
+    };
+    filtro.addEventListener('change', llenar);
+    buscar.addEventListener('input', llenar);
+    const barraDex = el('div', 'barra-dex');
+    barraDex.append(resumen, filtro, buscar);
+    const cuerpo = el('div', 'dex');
+    cuerpo.append(lista, ficha);
+    c.append(barraDex, cuerpo);
+    this.numDex = this.numDex && d.porNum.has(this.numDex) ? this.numDex : d.nums.find(visto) ?? d.nums[0];
+    llenar();
+    this.pintarFicha(ficha, this.numDex);
+    lista.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+  }
+
+  pintarFicha(ficha, num) {
+    const d = this.datos;
+    this.numDex = num;
+    const formas = d.porNum.get(num) || [];
+    const vistoI = formas.find((i) => this.dex.atrapados.has(i)) ?? formas.find((i) => this.dex.vistos.has(i));
+    const i = vistoI ?? formas[0];
+    const e = d.especies[i];
+    ficha.replaceChildren();
+    // la pantalla de la Pokédex: su dibujo, su número, su nombre y sus tipos
+    const pantalla = el('div', 'pantalla-dex'), quien = el('div', 'quien');
+    const atrapado = formas.some((k) => this.dex.atrapados.has(k));
+    quien.append(el('span', 'num', `N.º ${String(num).padStart(3, '0')}`), el('span', 'nombre', vistoI === undefined ? '???' : this.nombreEspecie(i)));
+    if (vistoI !== undefined) quien.append(tiposDe(e.t), el('span', 'suave', atrapado ? 'Atrapado' : 'Visto'));
+    pantalla.append(vistoI === undefined ? el('div', 'dibujo-dex') : dibujoPk(i, 'dibujo-dex'), quien);
+    ficha.append(pantalla);
+    if (vistoI === undefined) { ficha.append(el('p', 'vacio', 'Todavía no lo has visto. Búscalo en la hierba alta o pídele a un amigo que te lo enseñe.')); return; }
+    this.pintarHabitat(ficha, formas);
+    if (!atrapado) { ficha.append(el('p', 'vacio', 'Atrápalo para ver sus características, habilidades y evoluciones.')); return; }
+    // características base
+    const base = Array.isArray(e.b) ? e.b : [];
+    const tabla = el('div', 'base-dex');
+    base.slice(0, 6).forEach((v, k) => {
+      tabla.append(el('span', 'rotulo', NOMBRE_CORTO[k]), el('span', 'valor', String(v)), barra(`barra${v >= 100 ? ' alta' : v < 60 ? ' baja' : ''}`, v / 180));
+    });
+    tabla.append(el('span', 'rotulo', 'Total'), el('span', 'valor', String(base.reduce((a, b) => a + b, 0))), el('span'));
+    ficha.append(tabla);
+    const datos = el('dl', 'datos-dex');
+    const dato = (t, v) => { datos.append(el('dt', null, t), el('dd', null, v)); };
+    const y = Array.isArray(e.y) ? e.y : [];
+    dato('Da al vencerlo', y.map((v, k) => (v > 0 ? `${v} EV de ${NOMBRE_CORTO[k]}` : '')).filter(Boolean).join(', ') || '—');
+    if (entero(e.x, 0, 65535)) dato('Experiencia base', String(e.x));
+    if (entero(e.c, 0, 255)) dato('Ratio de captura', String(e.c));
+    dato('Crecimiento', CURVAS[curvaValida(e.cr)]);
+    if (entero(e.g, 0, 255)) dato('Sexo', e.g === 255 ? 'Sin sexo' : e.g === 0 ? 'Solo macho' : e.g === 254 ? 'Solo hembra' : `${Math.round((e.g / 256) * 100)} % hembra`);
+    const habs = (Array.isArray(e.h) ? e.h : []).filter((h, k, l) => h > 0 && l.indexOf(h) === k).map((h) => texto(d.habilidades[h]?.n, 24)).filter(Boolean);
+    if (habs.length) dato('Habilidades', habs.join(' / '));
+    const de = d.previa.get(i);
+    if (de !== undefined) dato('Evoluciona de', this.nombreEspecie(de));
+    const evos = (Array.isArray(e.ev) ? e.ev : []).filter((v) => Array.isArray(v) && entero(v[2], 1, 4095) && d.especies[v[2]]).map(([metodo, param, destino]) => {
+      let como = METODO_EVO[metodo] || 'otro método';
+      if (metodo === 4 && entero(param, 1, 100)) como = `nivel ${param}`;
+      if ((metodo === 6 || metodo === 7) && entero(param, 1, 4095)) como = `${metodo === 6 ? 'intercambio con' : 'usando'} ${texto(d.objetos[param]?.n, 24) || 'un objeto'}`;
+      return `${this.nombreEspecie(destino)} (${como})`;
+    });
+    if (evos.length) dato('Evoluciona a', evos.join(', '));
+    ficha.append(datos);
+  }
+
+  // Dónde vive: los lugares con hierba donde sale (o una de sus formas), por región, con su probabilidad y niveles;
+  // donde estás ahora va marcado
+  pintarHabitat(ficha, formas) {
+    ficha.append(el('h3', 'titulo-seccion', 'Dónde vive'));
+    if (!this.datos.habitat) { ficha.append(el('p', 'vacio', 'Sin datos de dónde vive (corre el extractor).')); return; }
+    const lista = lugaresDe(this.datos.habitat, formas);
+    if (!lista.length) {
+      ficha.append(el('p', 'vacio', 'No sale en la hierba alta de ningún lugar: se consigue de otra forma (evolucionando, de regalo o intercambiando).'));
+      return;
+    }
+    const aqui = this.contexto()?.mundo?.mapa;
+    const filas = el('div', 'habitat-dex');
+    filas.setAttribute('role', 'list');
+    for (const l of lista) {
+      const f = el('div', `fila-habitat${aqui && aqui.nombre === l.nombre && (aqui.region ?? '') === l.region ? ' aqui' : ''}`);
+      f.setAttribute('role', 'listitem');
+      f.append(el('span', 'region', REGIONES_DEX[l.region] ?? '—'), el('span', 'lugar', l.nombre),
+        el('span', 'nv', l.min === l.max ? `Nv. ${l.min}` : `Nv. ${l.min}-${l.max}`), el('span', 'prob', `${l.prob} %`));
+      if (f.classList.contains('aqui')) f.title = 'Estás aquí';
+      filas.append(f);
+    }
+    ficha.append(filas);
+  }
+
+  // ---- Mapa: el de la región de Mayab, hecho con las piezas del mapa de la ROM (datos/interfaz/region.png, del
+  // extractor). Solo se ve tu cabeza (la de tu personaje) donde estás: a los demás jugadores no se les ve en el
+  // mapa. Pasa el ratón por un pueblo para ver su nombre. Si el extractor no lo sacó, queda el dibujo de la página.
+  pintar_mapa(c) {
+    const lienzo = el('canvas', 'region-rom');
+    lienzo.width = ANCHO_GBA;
+    lienzo.height = 160;
+    lienzo.setAttribute('role', 'img');
+    lienzo.setAttribute('aria-label', 'Mapa de la región de Mayab: Mérida al centro, la costa con Progreso y Chicxulub al norte, Celestún al oeste, Izamal y Chichén Itzá al este, Cuzamá y Uxmal al sur.');
+    c.append(lienzo);
+    Object.assign(this, { lienzoRegion: lienzo, sobreRegion: null });
+    const sobre = (e) => {
+      const r = lienzo.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      this.sobreRegion = [Math.floor((e.clientX - r.left) / r.width * 30), Math.floor((e.clientY - r.top) / r.height * 20)];
+      this.pintarRegionLienzo();
+    };
+    lienzo.addEventListener('mousemove', sobre);
+    lienzo.addEventListener('mouseleave', () => { this.sobreRegion = null; this.pintarRegionLienzo(); });
+    this.cargarRegion().then((r) => {
+      if (this.lienzoRegion !== lienzo) return;
+      if (r) { this.pintarRegionLienzo(); return; }
+      const img = el('img', 'mapa-region'); // sin el mapa de la ROM: el dibujo de la página
+      img.src = '/region/mayab.svg';
+      img.alt = lienzo.getAttribute('aria-label');
+      lienzo.replaceWith(img);
+      this.lienzoRegion = null;
+    });
+  }
+
+  cargarRegion() {
+    if (!this.region) {
+      const imagen = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+      this.region = Promise.all([
+        fetch('/datos/interfaz/region.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('sin región')))),
+        imagen('/datos/interfaz/region.png'), imagen('/datos/interfaz/region-cursor.png'),
+      ]).then(([info, mapa, cursor]) => {
+        const celda = (v) => (Array.isArray(v) && entero(v[0], 0, 29) && entero(v[1], 0, 19) ? [v[0], v[1]] : null);
+        const casillas = new Map();
+        for (const [k, v] of Object.entries(info?.casillas ?? {}).slice(0, 200)) if (zona(k) && celda(v)) casillas.set(k, celda(v));
+        const pueblos = (Array.isArray(info?.pueblos) ? info.pueblos : []).slice(0, 40)
+          .map((p) => ({ n: texto(p?.n, 40), celdas: (Array.isArray(p?.celdas) ? p.celdas : []).slice(0, 4).map(celda).filter(Boolean) }))
+          .filter((p) => p.n && p.celdas.length);
+        this.regionLista = { casillas, pueblos, mapa, cursor };
+        return this.regionLista;
+      }).catch(() => null);
+    }
+    return this.region;
+  }
+
+  // Tu cabeza: la parte de arriba del cuadro de frente de tu personaje (16x14), con un borde oscuro (18x16).
+  // Se guarda por hoja y fila: si cambias de ropa o de colores, sale otra.
+  cabeza() {
+    const r = this.dibujo?.retrato?.();
+    if (!r?.img) return null;
+    if (!this.cabezas) this.cabezas = new WeakMap();
+    let porFila = this.cabezas.get(r.img);
+    if (!porFila) { porFila = new Map(); this.cabezas.set(r.img, porFila); }
+    if (porFila.has(r.sy)) return porFila.get(r.sy);
+    const cuadro = document.createElement('canvas');
+    cuadro.width = 16; cuadro.height = 32;
+    const gc = cuadro.getContext('2d', { willReadFrequently: true });
+    gc.drawImage(r.img, 0, r.sy, 16, 32, 0, 0, 16, 32);
+    const px = gc.getImageData(0, 0, 16, 32).data;
+    let arriba = 0;
+    while (arriba < 31 && ![...Array(16).keys()].some((x) => px[(arriba * 16 + x) * 4 + 3])) arriba++;
+    const sola = document.createElement('canvas');
+    sola.width = 16; sola.height = 14;
+    sola.getContext('2d').drawImage(cuadro, 0, arriba, 16, 14, 0, 0, 16, 14);
+    const sombra = document.createElement('canvas');
+    sombra.width = 16; sombra.height = 14;
+    const gs = sombra.getContext('2d');
+    gs.drawImage(sola, 0, 0);
+    gs.globalCompositeOperation = 'source-in';
+    gs.fillStyle = '#101018';
+    gs.fillRect(0, 0, 16, 14);
+    const cab = document.createElement('canvas');
+    cab.width = 18; cab.height = 16;
+    const g = cab.getContext('2d');
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(sombra, dx, dy);
+    g.drawImage(sola, 1, 1);
+    porFila.set(r.sy, cab);
+    return cab;
+  }
+
+  pintarRegionLienzo() {
+    const lienzo = this.lienzoRegion, r = this.regionLista;
+    if (!lienzo?.isConnected || !r || !this.abierta('mapa')) return;
+    const g = lienzo.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(r.mapa, 0, 0);
+    // el cursor del juego sobre el pueblo bajo el ratón
+    const s = this.sobreRegion;
+    if (s && Math.floor(performance.now() / 500) % 2 === 0) g.drawImage(r.cursor, s[0] * 8 - 4, s[1] * 8 - 4);
+    // tu cabeza donde estás
+    const m = this.contexto().mundo?.mapa;
+    const aqui = r.casillas.get(zona(m?.lugar)), cab = aqui ? this.cabeza() : null;
+    if (cab) g.drawImage(cab, aqui[0] * 8 + 4 - 9, aqui[1] * 8 + 4 - 11);
+    // abajo a la izquierda, en una ventana del juego: dónde estás, o el pueblo bajo el ratón
+    let t = texto(m?.nombre, 40) || 'Mayab';
+    if (s) {
+      const p = r.pueblos.find((q) => q.celdas.some(([x, y]) => x === s[0] && y === s[1]));
+      if (p) t = p.n;
+    }
+    const f = this.dibujo?.fuente, marcos = this.dibujo?.marcos;
+    if (f?.listo && marcos?.listo) {
+      let corto = t;
+      while (f.ancho(corto) > 220 && corto.length > 4) corto = `${corto.slice(0, -2)}…`;
+      const w = Math.min(ANCHO_GBA, f.ancho(corto) + 18);
+      marcos.dibujar(g, this.acciones.marco(), 0, 136, w, 24);
+      f.escribir(g, corto, 9, 140, { colores: TINTA_ROM });
+    }
+    lienzo.title = t;
+  }
+
+  // ---- Coliseo (J): publico/coliseo.js. Se repinta seguido (la llave en vivo): se queda donde estabas mirando
+  pintar_coliseo(c) {
+    this.paneles.get('coliseo').classList.add('centro');
+    this.coliseo.pintar(c);
+  }
+
+  repintarColiseo() {
+    if (!this.abierta('coliseo')) return;
+    const panel = this.paneles.get('coliseo');
+    const x = panel.querySelector('.llave')?.scrollLeft ?? 0;
+    this.pintar('coliseo');
+    const llave = panel.querySelector('.llave');
+    if (llave) llave.scrollLeft = x;
+  }
+
+  // ---- Comercio
+  // ---- Comercio (C): el tablón de ofertas (publico/mercado.js); un intercambio directo con un amigo (desde Amigos)
+  // se hace en esta misma ventana mientras está abierto
+  pintar_comercio(c) {
+    if (this.notaComercio) c.append(el('p', 'nota-comercio', this.notaComercio));
+    if (this.trato) { this.paneles.get('comercio').classList.remove('centro'); this.pintarTrato(c); return; }
+    this.paneles.get('comercio').classList.add('centro');
+    this.notaComercio = '';
+    this.mercado.pintar(c);
+  }
+
+  descripcionSet(s) {
+    if (!s || typeof s !== 'object') return ['—'];
+    const lineas = [`${this.nombreEspecie(s.especie)} · Nv. ${entero(s.nivel, 1, 100) ? s.nivel : '?'}`];
+    if (entero(s.naturaleza, 0, 24)) lineas.push(describirNaturaleza(s.naturaleza));
+    const movs = (Array.isArray(s.movimientos) ? s.movimientos : []).filter((m) => entero(m, 1, 4095));
+    if (movs.length) lineas.push(`${movs.length} movimiento(s)`);
+    if (entero(s.objeto, 1, 4095)) lineas.push(`Lleva ${texto(this.datos?.objetos[s.objeto]?.n, 24) || 'un objeto'}`);
+    return lineas;
+  }
+
+  pintarTrato(c) {
+    const t = this.trato, yoLado = t.lado, otroLado = 1 - t.lado;
+    c.append(el('h3', 'titulo-seccion', `Intercambio con ${t.con.nombre}`));
+    const mesa = el('div', 'mesa-trato'), especies = this.datos?.especies ?? [];
+    // tu equipo: eliges qué ofreces
+    const mio = el('div', 'lado-trato');
+    mio.append(el('h4', null, t.ok[yoLado] ? 'Tú ofreces (confirmado)' : 'Tú ofreces'));
+    const equipo = this.equipo() || [];
+    equipo.slice(0, 6).forEach((s, i) => {
+      mio.append(ranura(s, especies[s.especie], { elegida: t.ofertas[yoLado]?.i === i, alClic: () => this.enviar({ t: 'trato_ofrecer', i }) }));
+    });
+    const suyo = el('div', 'lado-trato');
+    suyo.append(el('h4', null, t.ok[otroLado] ? `${t.con.nombre} ofrece (confirmado)` : `${t.con.nombre} ofrece`));
+    const oferta = t.ofertas[otroLado], carta = el('div', 'oferta');
+    const s = oferta?.set;
+    if (s && entero(s.especie, 1, 4095) && entero(s.nivel, 1, 100)) {
+      const r = ranura(s, especies[s.especie], { elegida: true });
+      r.disabled = true;
+      carta.append(r);
+      for (const l of this.descripcionSet(s).slice(1)) carta.append(el('span', null, l));
+    } else carta.append(el('span', null, 'Todavía no elige.'));
+    suyo.append(carta);
+    mesa.append(mio, suyo);
+    const listos = t.ofertas[0] && t.ofertas[1];
+    const confirmar = boton(t.ok[yoLado] ? 'Esperando al otro...' : 'Confirmar intercambio', () => this.enviar({ t: 'trato_confirmar' }));
+    confirmar.disabled = !listos || t.ok[yoLado];
+    const cancelar = boton('Cancelar', () => this.enviar({ t: 'trato_cancelar' }), 'secundario');
+    const pie = el('div', 'pie');
+    pie.append(confirmar, cancelar);
+    c.append(mesa, el('p', 'nota', 'Si cambias tu oferta, los dos tienen que volver a confirmar. Algunos Pokémon evolucionan al intercambiarlos.'), pie);
+  }
+
+  // ---- Amigos
+  pintar_amigos(c) {
+    const a = this.amigos;
+    if (!a) { c.append(el('p', 'cargando', 'Cargando tus amigos...')); return; }
+    if (a.invitado) { c.append(el('p', 'vacio', 'Los invitados no tienen lista de amigos. Crea una cuenta (en la pantalla de inicio) para guardar amigos, tu Pokédex y tu personaje.')); return; }
+    const forma = el('form', 'agregar-amigo');
+    const nombre = el('input');
+    nombre.maxLength = 16; nombre.placeholder = 'Nombre de su cuenta'; nombre.autocomplete = 'off';
+    nombre.setAttribute('aria-label', 'Nombre de la cuenta de tu amigo');
+    forma.append(nombre, boton('Pedir amistad', () => forma.requestSubmit()));
+    forma.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = limpiarNombre(nombre.value);
+      if (!n) { this.nota('Escribe un nombre válido.', true); return; }
+      this.enviar({ t: 'amigo_pedir', nombre: n });
+      nombre.value = '';
+    });
+    c.append(forma);
+    if (a.solicitudes.length) {
+      c.append(el('h3', 'titulo-seccion', 'Te piden amistad'));
+      const ul = el('ul', 'lista-gente');
+      for (const n of a.solicitudes) {
+        const li = el('li');
+        li.append(el('span', 'luz'), el('b', 'quien', n),
+          boton('Aceptar', () => this.enviar({ t: 'amigo_responder', nombre: n, si: true })),
+          boton('Rechazar', () => this.enviar({ t: 'amigo_responder', nombre: n, si: false }), 'secundario'));
+        ul.append(li);
+      }
+      c.append(ul);
+    }
+    c.append(el('h3', 'titulo-seccion', `Tus amigos (${a.amigos.length})`));
+    const ul = el('ul', 'lista-gente');
+    const orden = [...a.amigos].sort((x, y) => Number(y.conectado) - Number(x.conectado) || x.nombre.localeCompare(y.nombre, 'es'));
+    for (const f of orden) {
+      const li = el('li', f.conectado ? 'conectado' : 'desconectado');
+      const info = el('span', 'quien');
+      info.append(el('b', null, f.nombre), el('small', null, f.conectado ? `Conectado${f.lugar ? ` · ${f.lugar}` : ''}` : 'Desconectado'));
+      const comerciar = boton('Intercambiar', () => { this.enviar({ t: 'trato_pedir', id: f.id }); this.nota(`Esperando a ${f.nombre}...`); });
+      comerciar.disabled = !f.conectado || !f.id;
+      const quitar = boton('Quitar', () => {
+        if (this.quitando !== f.nombre) { this.quitando = f.nombre; this.nota(`Pulsa «Quitar» otra vez para quitar a ${f.nombre}.`); return; }
+        this.quitando = null;
+        this.enviar({ t: 'amigo_quitar', nombre: f.nombre });
+      }, 'secundario');
+      li.append(el('span', 'luz'), info, comerciar, quitar);
+      ul.append(li);
+    }
+    if (!a.amigos.length) ul.append(el('li', 'vacio', 'Aún no tienes amigos agregados. Pide amistad con el nombre de su cuenta.'));
+    c.append(ul);
+    if (a.enviadas.length) c.append(el('p', 'nota', `Esperando respuesta de: ${a.enviadas.join(', ')}`));
+    c.append(boton('Actualizar', () => this.enviar({ t: 'amigos' }), 'secundario'));
+  }
+}

@@ -1,0 +1,1763 @@
+{
+ "version": 1,
+ "region": "johto",
+ "campana": "johto-a9",
+ "nombre": "Johto",
+ "primera": "Johto",
+ "regalos": {
+  "1": [
+   "HM06"
+  ],
+  "2": [
+   "HM01"
+  ],
+  "3": [
+   "HM04",
+   "Mega Ring"
+  ],
+  "4": [
+   "HM03",
+   "Z-Power Ring"
+  ],
+  "6": [
+   "Tera Orb"
+  ],
+  "7": [
+   "Dynamax Band"
+  ],
+  "8": [
+   "HM07"
+  ]
+ },
+ "ocultar": {
+  "34.41": [
+   2
+  ],
+  "34.59": [
+   4
+  ],
+  "34.72": [
+   0,
+   2
+  ],
+  "34.86": [
+   0
+  ],
+  "34.103": [
+   1
+  ],
+  "34.124": [
+   0,
+   1
+  ],
+  "35.1": [
+   0,
+   1
+  ],
+  "35.3": [
+   1
+  ],
+  "35.9": [
+   6,
+   7
+  ],
+  "35.107": [
+   1
+  ],
+  "35.36": [
+   0,
+   1
+  ],
+  "34.83": [
+   0
+  ],
+  "34.94": [
+   1
+  ]
+ },
+ "puntos": {
+  "casa": {
+   "mapa": "35.2",
+   "x": 5,
+   "y": 4,
+   "dir": 1
+  }
+ },
+ "fin": {
+  "titulo": "Hall de la Fama",
+  "objetivo": "¡Has ganado la Liga de Johto! Tu equipo está en el Hall de la Fama. Puedes volver a explorar la región."
+ },
+ "cerrados": {
+  "34.0": 2,
+  "34.59": 3,
+  "34.36": 4,
+  "34.6": 4,
+  "35.3": 5,
+  "35.13": 5,
+  "34.22": 5,
+  "34.105": 7,
+  "34.7": 8,
+  "35.103": {
+   "paso": "sabio",
+   "aviso": "El reto de PEGASO aún no está disponible. Sube a la cima de la TORRE BELLSPROUT de MALVA."
+  },
+  "34.1": {
+   "paso": "proton",
+   "aviso": "El reto de ANTÓN aún no está disponible. Baja al POZO SLOWPOKE y detén a PROTÓN."
+  },
+  "34.74": {
+   "paso": "radio",
+   "aviso": "El reto de BLANCA aún no está disponible. Pásate por la TORRE RADIO de CIUDAD TRIGAL."
+  },
+  "34.37": {
+   "paso": "bestias",
+   "aviso": "El reto de MORTI aún no está disponible. Baja al sótano y acércate a los tres POKéMON."
+  },
+  "34.23": {
+   "paso": "farmacia",
+   "aviso": "El reto de ANÍBAL aún no está disponible. Cruza el mar y pide la medicina en CIUDAD ORQUÍDEA."
+  },
+  "35.5": {
+   "paso": "amphi",
+   "aviso": "El reto de YASMINA aún no está disponible. Lleva la POCIÓN SECRETA a AMPHI, en el FARO DE OLIVO."
+  },
+  "34.101": {
+   "paso": "generador",
+   "aviso": "El reto de FREDO aún no está disponible. Desconecta el generador junto a LANCE."
+  },
+  "34.8": {
+   "paso": "dragon",
+   "aviso": "El reto de DÉBORA aún no está disponible. Busca al maestro en la GUARIDA DRAGÓN al norte de ENDRINO."
+  }
+ },
+ "actores": {
+  "familia": {
+   "nombre": "MAMÁ",
+   "mapa": "35.1",
+   "x": 8,
+   "y": 5,
+   "dir": 1,
+   "g": 20,
+   "charla": [
+    "MAMÁ: ¡Estás en casa! Descansa un poco."
+   ]
+  },
+  "bolsa": {
+   "nombre": "PROF. ELM",
+   "mapa": "35.0",
+   "x": 6,
+   "y": 3,
+   "dir": 1,
+   "g": 16042,
+   "charla": [
+    "PROF. ELM: El SR. POKéMON ha encontrado algo increíble. ¿Irías a verlo por mí? Llévate a uno de estos POKéMON de viaje."
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "mudanza",
+   "fin": "bolsa"
+  },
+  "huevo": {
+   "nombre": "SR. POKéMON",
+   "mapa": "35.36",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "g": 48,
+   "charla": [
+    "SR. POKéMON: ¡Por fin! Mis amigos de la guardería encontraron esto. ¿Qué saldrá de este HUEVO MISTERIOSO?"
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "bolsa",
+   "fin": "huevo"
+  },
+  "primer-duelo": {
+   "nombre": "PLATA",
+   "mapa": "34.16",
+   "x": 64,
+   "y": 10,
+   "dir": 1,
+   "g": 16053,
+   "charla": [
+    "PLATA: ¿Tienes un POKéMON del laboratorio? ¡Qué desperdicio! Te enseñaré lo que es la fuerza."
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "huevo",
+   "fin": "primer-duelo"
+  },
+  "pokedex": {
+   "nombre": "PROF. ELM",
+   "mapa": "35.0",
+   "x": 6,
+   "y": 4,
+   "dir": 1,
+   "g": 16042,
+   "charla": [
+    "PROF. ELM: ¡Alguien robó uno de los POKéMON! ¿PLATA, dices? Informaré a la policía."
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "primer-duelo",
+   "fin": "pokedex"
+  },
+  "sabio": {
+   "nombre": "MAESTRO LI",
+   "mapa": "35.81",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "g": 16036,
+   "charla": [
+    "MAESTRO LI: Mira cómo se mece la columna. Hasta lo más fuerte ha de saber ceder. ¡Enséñame cómo entrenas!"
+   ],
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "pokedex",
+   "fin": "sabio"
+  },
+  "cesar": {
+   "nombre": "CÉSAR",
+   "mapa": "34.0",
+   "x": 13,
+   "y": 12,
+   "dir": 1,
+   "g": 16067,
+   "charla": [
+    "CÉSAR: ¡El TEAM ROCKET está cortando colas de SLOWPOKE para venderlas! ¡Me voy al pozo!"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "medalla-1",
+   "fin": "cesar"
+  },
+  "proton": {
+   "nombre": "PROTÓN",
+   "mapa": "35.77",
+   "x": 15,
+   "y": 4,
+   "dir": 1,
+   "g": 16044,
+   "charla": [
+    "PROTÓN: Creías que el TEAM ROCKET había desaparecido, ¿verdad? ¡Nos hemos reorganizado!"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "cesar",
+   "fin": "proton"
+  },
+  "azalea": {
+   "nombre": "PLATA",
+   "mapa": "34.0",
+   "x": 19,
+   "y": 16,
+   "dir": 1,
+   "g": 16053,
+   "charla": [
+    "PLATA: ¿Tú derrotaste al TEAM ROCKET? No te creo. ¡Demuéstralo!"
+   ],
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "medalla-2",
+   "fin": "azalea"
+  },
+  "pato": {
+   "nombre": "FARFETCH’D",
+   "mapa": "34.94",
+   "x": 31,
+   "y": 35,
+   "dir": 1,
+   "pk": "Farfetch’d",
+   "charla": [
+    "FARFETCH’D: ¡Cuaaa! El FARFETCH’D se asusta al pisar una rama. Te acercas por detrás y lo devuelves a su aprendiz."
+   ],
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "azalea",
+   "fin": "pato",
+   "animacion": "salto"
+  },
+  "radio": {
+   "nombre": "LOCUTORA",
+   "mapa": "34.59",
+   "x": 14,
+   "y": 22,
+   "dir": 1,
+   "g": 16029,
+   "charla": [
+    "LOCUTORA: ¡Última pregunta! ¿Se fabrican POKé BALL con bonguris?"
+   ],
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "pato",
+   "fin": "radio"
+  },
+  "regadera": {
+   "nombre": "FLORISTA",
+   "mapa": "34.59",
+   "x": 21,
+   "y": 13,
+   "dir": 1,
+   "g": 16039,
+   "charla": [
+    "FLORISTA: ¿Has visto el árbol que baila en la RUTA 36? Mi hermana intentó regarlo y salió corriendo. Toma la REGADERA."
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "medalla-3",
+   "fin": "regadera"
+  },
+  "arbol": {
+   "nombre": "SUDOWOODO",
+   "mapa": "34.58",
+   "x": 9,
+   "y": 4,
+   "dir": 1,
+   "pk": "Sudowoodo",
+   "charla": [
+    "SUDOWOODO: ¡Las ramas se agitan! ¡No es un árbol, es un SUDOWOODO!"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "regadera",
+   "fin": "arbol",
+   "animacion": "temblar"
+  },
+  "quemada": {
+   "nombre": "PLATA",
+   "mapa": "34.14",
+   "x": 17,
+   "y": 13,
+   "dir": 1,
+   "g": 16053,
+   "charla": [
+    "PLATA: He venido en busca de los POKéMON legendarios. ¡No me estorbes!"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "arbol",
+   "fin": "quemada"
+  },
+  "bestias": {
+   "nombre": "SUICUNE",
+   "mapa": "34.15",
+   "x": 14,
+   "y": 11,
+   "dir": 1,
+   "pk": "Suicune",
+   "charla": [
+    "SUICUNE: El suelo tiembla. ¡RAIKOU y ENTEI se despiertan!"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "quemada",
+   "fin": "bestias",
+   "animacion": "salto"
+  },
+  "entei": {
+   "nombre": "ENTEI",
+   "mapa": "34.15",
+   "x": 13,
+   "y": 11,
+   "dir": 1,
+   "pk": "Entei",
+   "charla": [
+    "…"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "quemada",
+   "fin": "bestias",
+   "animacion": "salto"
+  },
+  "raikou": {
+   "nombre": "RAIKOU",
+   "mapa": "34.15",
+   "x": 17,
+   "y": 11,
+   "dir": 1,
+   "pk": "Raikou",
+   "charla": [
+    "…"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "quemada",
+   "fin": "bestias",
+   "animacion": "salto"
+  },
+  "faro": {
+   "nombre": "YASMINA",
+   "mapa": "35.9",
+   "x": 137,
+   "y": 9,
+   "dir": 1,
+   "g": 16026,
+   "charla": [
+    "YASMINA: AMPHI está enfermo. Lleva años iluminando el mar. No puedo dejarlo solo… ¿Cruzarías hasta ORQUÍDEA a buscar la medicina?"
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "medalla-4",
+   "fin": "faro"
+  },
+  "farmacia": {
+   "nombre": "FARMACÉUTICO",
+   "mapa": "34.22",
+   "x": 17,
+   "y": 20,
+   "dir": 1,
+   "g": 48,
+   "charla": [
+    "FARMACÉUTICO: ¿Es para el AMPHAROS del faro? Toma la POCIÓN SECRETA. ¡Es muy fuerte! Solo necesita unas gotas."
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "faro",
+   "fin": "farmacia"
+  },
+  "amphi": {
+   "nombre": "AMPHI",
+   "mapa": "35.9",
+   "x": 136,
+   "y": 9,
+   "dir": 1,
+   "pk": "Ampharos",
+   "charla": [
+    "AMPHI: AMPHI bebe la medicina… ¡Paraaa!"
+   ],
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "medalla-5",
+   "fin": "amphi",
+   "animacion": "destello"
+  },
+  "furia": {
+   "nombre": "GYARADOS",
+   "mapa": "34.97",
+   "x": 32,
+   "y": 35,
+   "dir": 1,
+   "pk": "Gyarados",
+   "charla": [
+    "GYARADOS: ¡Un rugido sacude el lago! ¡El GYARADOS rojo se revuelve!"
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "medalla-6",
+   "fin": "furia",
+   "animacion": "salto",
+   "shiny": true
+  },
+  "lance": {
+   "nombre": "LANCE",
+   "mapa": "34.97",
+   "x": 30,
+   "y": 37,
+   "dir": 1,
+   "g": 16032,
+   "charla": [
+    "LANCE: Una señal de radio está forzando a los MAGIKARP a evolucionar. Viene de la tienda de CAOBA. ¡Vamos, DRAGONITE!"
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "furia",
+   "fin": "lance"
+  },
+  "petrel": {
+   "nombre": "PETREL",
+   "mapa": "35.23",
+   "x": 10,
+   "y": 3,
+   "dir": 1,
+   "g": 16023,
+   "charla": [
+    "PETREL: ¡Ja, ja! ¿Pensabas que era GIOVANNI? Soy un maestro del disfraz."
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "lance",
+   "fin": "petrel"
+  },
+  "ariana": {
+   "nombre": "ARIANA",
+   "mapa": "35.22",
+   "x": 15,
+   "y": 27,
+   "dir": 1,
+   "g": 16001,
+   "charla": [
+    "ARIANA: ¿Crees que puedes entrar aquí sin permiso? ¡Tendrás que vértelas conmigo!"
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "petrel",
+   "fin": "ariana"
+  },
+  "generador": {
+   "nombre": "ELECTRODE",
+   "mapa": "35.22",
+   "x": 20,
+   "y": 21,
+   "dir": 1,
+   "pk": "Electrode",
+   "charla": [
+    "ELECTRODE: ¡El ELECTRODE que alimenta la señal se agita!"
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "ariana",
+   "fin": "generador",
+   "animacion": "temblar"
+  },
+  "doble": {
+   "nombre": "FALSO DIRECTOR",
+   "mapa": "34.83",
+   "x": 11,
+   "y": 8,
+   "dir": 1,
+   "g": 48,
+   "charla": [
+    "FALSO DIRECTOR: ¡Atención, GIOVANNI! ¡El TEAM ROCKET ha vuelto! …¿Que dónde está el director de verdad?"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "medalla-7",
+   "fin": "doble"
+  },
+  "subterraneo": {
+   "nombre": "PLATA",
+   "mapa": "34.87",
+   "x": 35,
+   "y": 4,
+   "dir": 1,
+   "g": 16053,
+   "charla": [
+    "PLATA: Te he estado siguiendo para encontrar a LANCE. ¡Esta vez no voy a perder!"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "doble",
+   "fin": "subterraneo"
+  },
+  "director": {
+   "nombre": "DIRECTOR",
+   "mapa": "34.86",
+   "x": 13,
+   "y": 8,
+   "dir": 1,
+   "g": 48,
+   "charla": [
+    "DIRECTOR: ¡Gracias! Esta TARJETA abre la persiana de la TORRE RADIO. ¡Detén la emisión!"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "subterraneo",
+   "fin": "director"
+  },
+  "radio-proton": {
+   "nombre": "PROTÓN",
+   "mapa": "34.82",
+   "x": 28,
+   "y": 9,
+   "dir": 1,
+   "g": 16044,
+   "charla": [
+    "PROTÓN: ¡Tú otra vez! No pienso repetir lo que ocurrió en el pozo."
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "director",
+   "fin": "radio-proton"
+  },
+  "radio-ariana": {
+   "nombre": "ARIANA",
+   "mapa": "34.83",
+   "x": 28,
+   "y": 10,
+   "dir": 1,
+   "g": 16001,
+   "charla": [
+    "ARIANA: ¡Nos volvemos a ver! Esta vez LANCE no vendrá a rescatarte."
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "radio-proton",
+   "fin": "radio-ariana"
+  },
+  "archer": {
+   "nombre": "ARCHER",
+   "mapa": "34.83",
+   "x": 25,
+   "y": 12,
+   "dir": 1,
+   "g": 16000,
+   "charla": [
+    "ARCHER: ¡Basta con que el jefe oiga nuestra emisión! ¡El TEAM ROCKET renacerá!"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "radio-ariana",
+   "fin": "archer"
+  },
+  "helada": {
+   "nombre": "VIAJERO",
+   "mapa": "34.89",
+   "x": 27,
+   "y": 14,
+   "dir": 1,
+   "g": 44,
+   "charla": [
+    "VIAJERO: ¡Cuidado con el hielo! Busca apoyo en las rocas y recoge CASCADA antes de salir."
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "archer",
+   "fin": "helada"
+  },
+  "dragon": {
+   "nombre": "MAESTRO",
+   "mapa": "34.33",
+   "x": 26,
+   "y": 40,
+   "dir": 1,
+   "g": 16036,
+   "charla": [
+    "MAESTRO: ¿Qué te hace falta para vencer? ¿Fuerza, estrategia… o confianza en tus compañeros?"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "helada",
+   "fin": "dragon"
+  },
+  "kimono": {
+   "nombre": "SAYO",
+   "mapa": "35.91",
+   "x": 9,
+   "y": 11,
+   "dir": 1,
+   "g": 16029,
+   "charla": [
+    "SAYO: Hemos seguido tu viaje desde PRIMAVERA. Ahora, al son de las campanas, eleva el ALA ARCOÍRIS."
+   ],
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "medalla-8",
+   "fin": "kimono"
+  },
+  "arcoiris": {
+   "nombre": "HO-OH",
+   "mapa": "35.91",
+   "x": 10,
+   "y": 7,
+   "dir": 1,
+   "pk": "Ho-Oh",
+   "charla": [
+    "¡Kraaaa!"
+   ],
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "kimono",
+   "fin": "arcoiris",
+   "animacion": "volar"
+  },
+  "victoria": {
+   "nombre": "PLATA",
+   "mapa": "35.99",
+   "x": 19,
+   "y": 11,
+   "dir": 1,
+   "g": 16053,
+   "charla": [
+    "PLATA: He aprendido que no basta con hacerse fuerte. ¡Mira cómo luchamos juntos!"
+   ],
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "arcoiris",
+   "fin": "victoria"
+  }
+ },
+ "equipos": {
+  "primer-duelo": {
+   "nombre": "PLATA",
+   "entrenadorRom": 4347,
+   "equipo": [
+    {
+     "especie": "Zubat",
+     "nivel": 5
+    },
+    {
+     "especie": "Houndour",
+     "nivel": 5
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 5
+    }
+   ],
+   "foto": 122,
+   "estilo": "rival"
+  },
+  "sabio": {
+   "nombre": "MAESTRO LI",
+   "entrenadorRom": 4461,
+   "equipo": [
+    {
+     "especie": "Litwick",
+     "nivel": 7
+    },
+    {
+     "especie": "Chingling",
+     "nivel": 8
+    },
+    {
+     "especie": "Bronzor",
+     "nivel": 9
+    }
+   ],
+   "foto": 217,
+   "estilo": "malo"
+  },
+  "proton": {
+   "nombre": "PROTÓN",
+   "entrenadorRom": 4958,
+   "equipo": [
+    {
+     "especie": "Zubat",
+     "nivel": 12
+    },
+    {
+     "especie": "Koffing",
+     "nivel": 13
+    },
+    {
+     "especie": "Houndour",
+     "nivel": 15
+    }
+   ],
+   "foto": 220,
+   "estilo": "malo"
+  },
+  "azalea": {
+   "nombre": "PLATA",
+   "entrenadorRom": 4348,
+   "equipo": [
+    {
+     "especie": "Zubat",
+     "nivel": 15
+    },
+    {
+     "especie": "Houndour",
+     "nivel": 15
+    },
+    {
+     "especie": "Gastly",
+     "nivel": 16
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 18
+    }
+   ],
+   "foto": 122,
+   "estilo": "rival"
+  },
+  "quemada": {
+   "nombre": "PLATA",
+   "entrenadorRom": 4349,
+   "equipo": [
+    {
+     "especie": "Houndoom",
+     "nivel": 22
+    },
+    {
+     "especie": "Haunter",
+     "nivel": 22
+    },
+    {
+     "especie": "Magneton",
+     "nivel": 23
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 22
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 24
+    }
+   ],
+   "foto": 122,
+   "estilo": "rival"
+  },
+  "petrel": {
+   "nombre": "PETREL",
+   "entrenadorRom": 4563,
+   "equipo": [
+    {
+     "especie": "Zoroark",
+     "nivel": 30
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 30
+    },
+    {
+     "especie": "Electrode",
+     "nivel": 30
+    },
+    {
+     "especie": "Forretress",
+     "nivel": 30
+    }
+   ],
+   "foto": 218,
+   "estilo": "malo"
+  },
+  "ariana": {
+   "nombre": "ARIANA",
+   "entrenadorRom": 4223,
+   "equipo": [
+    {
+     "especie": "Arbok",
+     "nivel": 31
+    },
+    {
+     "especie": "Honchkrow",
+     "nivel": 30
+    },
+    {
+     "especie": "Vileplume",
+     "nivel": 30
+    }
+   ],
+   "foto": 203,
+   "estilo": "malo"
+  },
+  "doble": {
+   "nombre": "FALSO DIRECTOR",
+   "entrenadorRom": 4374,
+   "equipo": [
+    {
+     "especie": "Zoroark",
+     "nivel": 38
+    },
+    {
+     "especie": "Electrode",
+     "nivel": 38
+    },
+    {
+     "especie": "Forretress",
+     "nivel": 39
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 38
+    }
+   ],
+   "foto": 218,
+   "estilo": "malo"
+  },
+  "subterraneo": {
+   "nombre": "PLATA",
+   "entrenadorRom": 4599,
+   "equipo": [
+    {
+     "especie": "Houndoom",
+     "nivel": 39
+    },
+    {
+     "especie": "Gengar",
+     "nivel": 39
+    },
+    {
+     "especie": "Magnezone",
+     "nivel": 39
+    },
+    {
+     "especie": "Weavile",
+     "nivel": 38
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 39
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 40
+    }
+   ],
+   "foto": 122,
+   "estilo": "rival"
+  },
+  "radio-proton": {
+   "nombre": "PROTÓN",
+   "entrenadorRom": 4375,
+   "equipo": [
+    {
+     "especie": "Crobat",
+     "nivel": 36
+    },
+    {
+     "especie": "Nidoqueen",
+     "nivel": 37
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 36
+    },
+    {
+     "especie": "Toxicroak",
+     "nivel": 37
+    },
+    {
+     "especie": "Toxtricity",
+     "nivel": 38
+    }
+   ],
+   "foto": 220,
+   "estilo": "malo"
+  },
+  "radio-ariana": {
+   "nombre": "ARIANA",
+   "entrenadorRom": 4228,
+   "equipo": [
+    {
+     "especie": "Arbok",
+     "nivel": 39
+    },
+    {
+     "especie": "Salazzle",
+     "nivel": 40
+    },
+    {
+     "especie": "Vileplume",
+     "nivel": 39
+    },
+    {
+     "especie": "Gyarados",
+     "nivel": 40
+    },
+    {
+     "especie": "Honchkrow",
+     "nivel": 40
+    }
+   ],
+   "foto": 203,
+   "estilo": "malo"
+  },
+  "archer": {
+   "nombre": "ARCHER",
+   "entrenadorRom": 4564,
+   "equipo": [
+    {
+     "especie": "Porygon-Z",
+     "nivel": 39
+    },
+    {
+     "especie": "Mabosstiff",
+     "nivel": 38
+    },
+    {
+     "especie": "Weezing",
+     "nivel": 39
+    },
+    {
+     "especie": "Kingambit",
+     "nivel": 38
+    },
+    {
+     "especie": "Houndoom",
+     "nivel": 40
+    }
+   ],
+   "foto": 202,
+   "estilo": "malo"
+  },
+  "victoria": {
+   "nombre": "PLATA",
+   "entrenadorRom": 4322,
+   "equipo": [
+    {
+     "especie": "Weavile",
+     "nivel": 45
+    },
+    {
+     "especie": "Crobat",
+     "nivel": 45
+    },
+    {
+     "especie": "Magnezone",
+     "nivel": 46
+    },
+    {
+     "especie": "Gengar",
+     "nivel": 46
+    },
+    {
+     "especie": "Houndoom",
+     "nivel": 47
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 48
+    }
+   ],
+   "foto": 122,
+   "estilo": "rival"
+  }
+ },
+ "capitulos": [
+  {
+   "n": 0,
+   "titulo": "El encargo del profesor Elm",
+   "pasos": [
+    {
+     "id": "mudanza",
+     "actor": "familia",
+     "objetivo": "Baja a hablar con MAMÁ en PUEBLO PRIMAVERA.",
+     "texto": [
+      "MAMÁ: ¡El PROF. ELM te busca! Tu POKéGEAR acaba de volver del taller. No te olvides de llamar a casa."
+     ],
+     "escena": "despertar"
+    },
+    {
+     "id": "bolsa",
+     "actor": "bolsa",
+     "objetivo": "Ve al laboratorio de ELM en PUEBLO PRIMAVERA.",
+     "texto": [
+      "PROF. ELM: El SR. POKéMON ha encontrado algo increíble. ¿Irías a verlo por mí? Llévate a uno de estos POKéMON de viaje."
+     ],
+     "elegir": "inicial",
+     "gana": [
+      "ELM: Su casa queda al norte de CEREZO, en la RUTA 30."
+     ]
+    },
+    {
+     "id": "huevo",
+     "actor": "huevo",
+     "objetivo": "Visita al SR. POKéMON en la casa del norte de la RUTA 30.",
+     "texto": [
+      "SR. POKéMON: ¡Por fin! Mis amigos de la guardería encontraron esto. ¿Qué saldrá de este HUEVO MISTERIOSO?",
+      "OAK: Soy amigo de ELM. Voy a confiarte esta POKéDEX para que registres tus hallazgos.",
+      "¡Riiing! ELM: ¡Ha ocurrido algo terrible! ¡Vuelve enseguida!"
+     ]
+    },
+    {
+     "id": "primer-duelo",
+     "actor": "primer-duelo",
+     "objetivo": "Vuelve por CEREZO hacia la RUTA 29. Un chico pelirrojo te corta el paso.",
+     "texto": [
+      "PLATA: ¿Tienes un POKéMON del laboratorio? ¡Qué desperdicio! Te enseñaré lo que es la fuerza."
+     ],
+     "pelea": "primer-duelo",
+     "gana": [
+      "¡Eh! ¡Devuélveme el carnet! …Has visto mi nombre."
+     ]
+    },
+    {
+     "id": "pokedex",
+     "actor": "pokedex",
+     "objetivo": "Regresa al laboratorio de ELM con el huevo.",
+     "texto": [
+      "PROF. ELM: ¡Alguien robó uno de los POKéMON! ¿PLATA, dices? Informaré a la policía.",
+      "¿Es un huevo de POKéMON? ¡Lo investigaré! Tú deberías intentar ganar las medallas de JOHTO. Empieza en MALVA."
+     ],
+     "da": [
+      [
+       "Poké Ball",
+       5
+      ],
+      [
+       "Potion",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titulo": "La Torre Bellsprout",
+   "pasos": [
+    {
+     "id": "sabio",
+     "actor": "sabio",
+     "objetivo": "Sube a la cima de la TORRE BELLSPROUT de MALVA.",
+     "texto": [
+      "MAESTRO LI: Mira cómo se mece la columna. Hasta lo más fuerte ha de saber ceder. ¡Enséñame cómo entrenas!"
+     ],
+     "pelea": "sabio",
+     "gana": [
+      "Te preocupas por tus POKéMON. Ojalá el muchacho de pelo rojo lo entendiera."
+     ]
+    },
+    {
+     "id": "medalla-1",
+     "gimnasio": 1,
+     "objetivo": "Derrota a PEGASO en el gimnasio de Malva para conseguir la MEDALLA CÉFIRO.",
+     "gana": [
+      "¡Tú también sabes aprovechar el viento! ¡Recibe la MEDALLA CÉFIRO!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "El Pozo Slowpoke",
+   "pasos": [
+    {
+     "id": "cesar",
+     "actor": "cesar",
+     "objetivo": "Busca a CÉSAR en PUEBLO AZALEA.",
+     "texto": [
+      "CÉSAR: ¡El TEAM ROCKET está cortando colas de SLOWPOKE para venderlas! ¡Me voy al pozo!"
+     ]
+    },
+    {
+     "id": "proton",
+     "actor": "proton",
+     "objetivo": "Baja al POZO SLOWPOKE y detén a PROTÓN.",
+     "texto": [
+      "PROTÓN: Creías que el TEAM ROCKET había desaparecido, ¿verdad? ¡Nos hemos reorganizado!"
+     ],
+     "pelea": "proton",
+     "gana": [
+      "CÉSAR: ¡Mis pobres SLOWPOKE! Ya podéis volver al pueblo."
+     ]
+    },
+    {
+     "id": "medalla-2",
+     "gimnasio": 2,
+     "objetivo": "Derrota a ANTÓN en el gimnasio de Azalea para conseguir la MEDALLA COLMENA.",
+     "gana": [
+      "¿Te has fijado en el último ataque de SCIZOR? Tendré que estudiarlo. ¡Recibe la MEDALLA COLMENA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "Del Encinar a Trigal",
+   "pasos": [
+    {
+     "id": "azalea",
+     "actor": "azalea",
+     "objetivo": "Ve hacia la salida oeste de AZALEA.",
+     "texto": [
+      "PLATA: ¿Tú derrotaste al TEAM ROCKET? No te creo. ¡Demuéstralo!"
+     ],
+     "pelea": "azalea",
+     "gana": [
+      "Los débiles siempre buscan excusas. Yo me haré más fuerte."
+     ]
+    },
+    {
+     "id": "pato",
+     "actor": "pato",
+     "objetivo": "Busca al FARFETCH’D perdido en el ENCINAR.",
+     "texto": [
+      "¡Cuaaa! El FARFETCH’D se asusta al pisar una rama. Te acercas por detrás y lo devuelves a su aprendiz.",
+      "APRENDIZ: ¡Lo has conseguido! Con CORTE puedes cruzar el bosque."
+     ]
+    },
+    {
+     "id": "radio",
+     "actor": "radio",
+     "objetivo": "Pásate por la TORRE RADIO de CIUDAD TRIGAL.",
+     "texto": [
+      "LOCUTORA: ¡Última pregunta! ¿Se fabrican POKé BALL con bonguris?",
+      "¡Correcto! BLANCA también estaba haciendo el concurso. ¡Acaba de volver al gimnasio!"
+     ]
+    },
+    {
+     "id": "medalla-3",
+     "gimnasio": 3,
+     "objetivo": "Derrota a BLANCA en el gimnasio de Trigal para conseguir la MEDALLA PLANICIE.",
+     "gana": [
+      "¡Buaaa! ¡Me has ganado! …¿La medalla? Ah, sí, se me olvidaba. ¡Recibe la MEDALLA PLANICIE!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "El árbol que se movía",
+   "pasos": [
+    {
+     "id": "regadera",
+     "actor": "regadera",
+     "objetivo": "Pide a la florista de TRIGAL una REGADERA.",
+     "texto": [
+      "FLORISTA: ¿Has visto el árbol que baila en la RUTA 36? Mi hermana intentó regarlo y salió corriendo. Toma la REGADERA."
+     ]
+    },
+    {
+     "id": "arbol",
+     "actor": "arbol",
+     "objetivo": "Riega el árbol extraño en la RUTA 36.",
+     "texto": [
+      "¡Las ramas se agitan! ¡No es un árbol, es un SUDOWOODO!"
+     ],
+     "encuentro": {
+      "especie": "Sudowoodo",
+      "nivel": 20,
+      "vencer": true
+     },
+     "gana": [
+      "Se ha despejado el camino hacia IRIS."
+     ]
+    },
+    {
+     "id": "quemada",
+     "actor": "quemada",
+     "objetivo": "Entra en la TORRE QUEMADA de CIUDAD IRIS.",
+     "texto": [
+      "PLATA: He venido en busca de los POKéMON legendarios. ¡No me estorbes!"
+     ],
+     "pelea": "quemada",
+     "gana": [
+      "No he encontrado nada. Si quieres, baja al sótano."
+     ]
+    },
+    {
+     "id": "bestias",
+     "actor": "bestias",
+     "objetivo": "Baja al sótano y acércate a los tres POKéMON.",
+     "texto": [
+      "El suelo tiembla. ¡RAIKOU y ENTEI se despiertan!",
+      "SUICUNE se detiene un instante ante ti y salta hacia la salida.",
+      "MORTI: ¡Estaban aquí de verdad! Te esperaré en el gimnasio."
+     ]
+    },
+    {
+     "id": "medalla-4",
+     "gimnasio": 4,
+     "objetivo": "Derrota a MORTI en el gimnasio de Iris para conseguir la MEDALLA NIEBLA.",
+     "gana": [
+      "Por fin lo veo. Tu futuro llegará más lejos que el mío. ¡Recibe la MEDALLA NIEBLA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "La luz del faro",
+   "pasos": [
+    {
+     "id": "faro",
+     "actor": "faro",
+     "objetivo": "Sube al FARO DE OLIVO y busca a YASMINA junto a la luz.",
+     "texto": [
+      "YASMINA: AMPHI está enfermo. Lleva años iluminando el mar. No puedo dejarlo solo… ¿Cruzarías hasta ORQUÍDEA a buscar la medicina?"
+     ]
+    },
+    {
+     "id": "farmacia",
+     "actor": "farmacia",
+     "objetivo": "Cruza el mar y pide la medicina en CIUDAD ORQUÍDEA.",
+     "texto": [
+      "FARMACÉUTICO: ¿Es para el AMPHAROS del faro? Toma la POCIÓN SECRETA. ¡Es muy fuerte! Solo necesita unas gotas."
+     ]
+    },
+    {
+     "id": "medalla-5",
+     "gimnasio": 5,
+     "objetivo": "Derrota a ANÍBAL en el gimnasio de Orquídea para conseguir la MEDALLA TORMENTA.",
+     "gana": [
+      "¡Qué puñetazos! Mi entrenamiento bajo la cascada tendrá que esperar. ¡Recibe la MEDALLA TORMENTA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "Amphi vuelve a brillar",
+   "pasos": [
+    {
+     "id": "amphi",
+     "actor": "amphi",
+     "objetivo": "Lleva la POCIÓN SECRETA a AMPHI, en el FARO DE OLIVO.",
+     "texto": [
+      "AMPHI bebe la medicina… ¡Paraaa!",
+      "La lámpara inunda de luz el puerto. YASMINA sonríe.",
+      "YASMINA: Muchas gracias. Ahora puedo volver al gimnasio."
+     ]
+    },
+    {
+     "id": "medalla-6",
+     "gimnasio": 6,
+     "objetivo": "Derrota a YASMINA en el gimnasio de Olivo para conseguir la MEDALLA MINERAL.",
+     "gana": [
+      "Gracias por cuidar de AMPHI. Hasta el acero tiene un corazón. ¡Recibe la MEDALLA MINERAL!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "La señal de Caoba",
+   "pasos": [
+    {
+     "id": "furia",
+     "actor": "furia",
+     "objetivo": "Investiga al GYARADOS rojo del LAGO DE LA FURIA, al norte de CAOBA.",
+     "texto": [
+      "¡Un rugido sacude el lago! ¡El GYARADOS rojo se revuelve!"
+     ],
+     "encuentro": {
+      "especie": "Gyarados",
+      "nivel": 30,
+      "shiny": true,
+      "vencer": true
+     },
+     "gana": [
+      "Encontraste una ESCAMA ROJA."
+     ]
+    },
+    {
+     "id": "lance",
+     "actor": "lance",
+     "objetivo": "Habla con LANCE en la orilla del lago.",
+     "texto": [
+      "LANCE: Una señal de radio está forzando a los MAGIKARP a evolucionar. Viene de la tienda de CAOBA. ¡Vamos, DRAGONITE!"
+     ]
+    },
+    {
+     "id": "petrel",
+     "actor": "petrel",
+     "objetivo": "Pide a LANCE que te abra el paso en la tienda de CAOBA. Busca a PETREL en el tercer sótano.",
+     "texto": [
+      "PETREL: ¡Ja, ja! ¿Pensabas que era GIOVANNI? Soy un maestro del disfraz."
+     ],
+     "pelea": "petrel",
+     "gana": [
+      "MURKROW: ¡Viva GIOVANNI!",
+      "La contraseña abre la sala del transmisor."
+     ]
+    },
+    {
+     "id": "ariana",
+     "actor": "ariana",
+     "objetivo": "Reúnete con LANCE en la sala del transmisor del segundo sótano.",
+     "texto": [
+      "ARIANA: ¿Crees que puedes entrar aquí sin permiso? ¡Tendrás que vértelas conmigo!"
+     ],
+     "pelea": "ariana",
+     "gana": [
+      "LANCE: El generador funciona con ELECTRODE. Yo me encargo de este lado."
+     ]
+    },
+    {
+     "id": "generador",
+     "actor": "generador",
+     "objetivo": "Desconecta el generador junto a LANCE.",
+     "texto": [
+      "¡El ELECTRODE que alimenta la señal se agita!"
+     ],
+     "encuentro": {
+      "especie": "Electrode",
+      "nivel": 30,
+      "vencer": true
+     },
+     "gana": [
+      "La radio vuelve a la normalidad. ¡El lago está a salvo!"
+     ]
+    },
+    {
+     "id": "medalla-7",
+     "gimnasio": 7,
+     "objetivo": "Derrota a FREDO en el gimnasio de Caoba para conseguir la MEDALLA GLACIAR.",
+     "gana": [
+      "El hielo se derrite… Aún puedo aprender mucho de ti. ¡Recibe la MEDALLA GLACIAR!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "La llamada del Team Rocket",
+   "pasos": [
+    {
+     "id": "doble",
+     "actor": "doble",
+     "objetivo": "¡ELM llama! Regresa a la TORRE RADIO de TRIGAL y busca al director.",
+     "texto": [
+      "FALSO DIRECTOR: ¡Atención, GIOVANNI! ¡El TEAM ROCKET ha vuelto! …¿Que dónde está el director de verdad?"
+     ],
+     "pelea": "doble",
+     "gana": [
+      "PETREL: Está encerrado en el almacén del subterráneo. ¡Toma la llave!"
+     ]
+    },
+    {
+     "id": "subterraneo",
+     "actor": "subterraneo",
+     "objetivo": "Enseña la llave al OPERARIO en el subterráneo de TRIGAL y busca a PLATA.",
+     "texto": [
+      "PLATA: Te he estado siguiendo para encontrar a LANCE. ¡Esta vez no voy a perder!"
+     ],
+     "pelea": "subterraneo",
+     "gana": [
+      "LANCE dijo que no trataba bien a mis POKéMON… ¿Eso es lo que me falta?"
+     ]
+    },
+    {
+     "id": "director",
+     "actor": "director",
+     "objetivo": "Libera al DIRECTOR en el almacén subterráneo de TRIGAL.",
+     "texto": [
+      "DIRECTOR: ¡Gracias! Esta TARJETA abre la persiana de la TORRE RADIO. ¡Detén la emisión!"
+     ]
+    },
+    {
+     "id": "radio-proton",
+     "actor": "radio-proton",
+     "objetivo": "Cruza la persiana de la TORRE RADIO.",
+     "texto": [
+      "PROTÓN: ¡Tú otra vez! No pienso repetir lo que ocurrió en el pozo."
+     ],
+     "pelea": "radio-proton",
+     "gana": [
+      "Los demás te esperan arriba."
+     ]
+    },
+    {
+     "id": "radio-ariana",
+     "actor": "radio-ariana",
+     "objetivo": "Sube hasta el estudio de emisión y frena a ARIANA.",
+     "texto": [
+      "ARIANA: ¡Nos volvemos a ver! Esta vez LANCE no vendrá a rescatarte."
+     ],
+     "pelea": "radio-ariana",
+     "gana": [
+      "Todavía queda nuestro jefe."
+     ]
+    },
+    {
+     "id": "archer",
+     "actor": "archer",
+     "objetivo": "Interrumpe el mensaje de ARCHER en lo alto de la TORRE RADIO.",
+     "texto": [
+      "ARCHER: ¡Basta con que el jefe oiga nuestra emisión! ¡El TEAM ROCKET renacerá!"
+     ],
+     "pelea": "archer",
+     "gana": [
+      "ARCHER: Se acabó. Disuelvo el TEAM ROCKET.",
+      "DIRECTOR: La radio vuelve a ser de todos. Guarda esta ALA ARCOÍRIS."
+     ]
+    },
+    {
+     "id": "helada",
+     "actor": "helada",
+     "objetivo": "Atraviesa la RUTA HELADA en dirección a ENDRINO.",
+     "texto": [
+      "VIAJERO: ¡Cuidado con el hielo! Busca apoyo en las rocas y recoge CASCADA antes de salir."
+     ]
+    },
+    {
+     "id": "dragon",
+     "actor": "dragon",
+     "objetivo": "Busca al maestro en la GUARIDA DRAGÓN al norte de ENDRINO.",
+     "texto": [
+      "MAESTRO: ¿Qué te hace falta para vencer? ¿Fuerza, estrategia… o confianza en tus compañeros?",
+      "DÉBORA: Abuelo, ya entiendo. Te esperaré en mi gimnasio."
+     ]
+    },
+    {
+     "id": "medalla-8",
+     "gimnasio": 8,
+     "objetivo": "Derrota a DÉBORA en el gimnasio de Endrino para conseguir la MEDALLA DRAGÓN.",
+     "gana": [
+      "El maestro tenía razón. Mereces la MEDALLA DRAGÓN. ¡Recibe la MEDALLA DRAGÓN!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titulo": "El arcoíris sobre Iris",
+   "pasos": [
+    {
+     "id": "kimono",
+     "actor": "kimono",
+     "objetivo": "Sube a la TORRE CAMPANA de CIUDAD IRIS con el ALA ARCOÍRIS.",
+     "texto": [
+      "SAYO: Hemos seguido tu viaje desde PRIMAVERA. Ahora, al son de las campanas, eleva el ALA ARCOÍRIS."
+     ]
+    },
+    {
+     "id": "arcoiris",
+     "actor": "arcoiris",
+     "objetivo": "Acércate a HO-OH en lo alto de la TORRE CAMPANA.",
+     "texto": [
+      "La luz se descompone en siete colores. ¡HO-OH desciende entre las nubes!"
+     ],
+     "encuentro": {
+      "especie": "Ho-Oh",
+      "nivel": 45,
+      "vencer": true
+     },
+     "gana": [
+      "Una pluma cae en tus manos. Es hora de volver a PRIMAVERA y hacer SURF hacia el este."
+     ]
+    },
+    {
+     "id": "victoria",
+     "actor": "victoria",
+     "objetivo": "Busca a PLATA antes de salir de la CALLE VICTORIA.",
+     "texto": [
+      "PLATA: He aprendido que no basta con hacerse fuerte. ¡Mira cómo luchamos juntos!"
+     ],
+     "pelea": "victoria",
+     "gana": [
+      "Ya sé qué tengo que mejorar. ¡No te atrevas a perder en la LIGA!"
+     ]
+    },
+    {
+     "id": "liga",
+     "campeon": true,
+     "objetivo": "Entra en la LIGA de la MESETA AÑIL. Vence al ALTO MANDO y a LANCE.",
+     "gana": [
+      "¡Has ganado la Liga de Johto! Tu equipo está en el Hall de la Fama. Puedes volver a explorar la región."
+     ]
+    }
+   ]
+  }
+ ],
+ "graficos": [
+  16019,
+  16009,
+  16060,
+  16035,
+  16012,
+  16026,
+  16045,
+  16013,
+  16061,
+  16030,
+  16008,
+  16028,
+  16032,
+  35,
+  36,
+  32,
+  31,
+  55,
+  6,
+  37,
+  16,
+  17,
+  16046,
+  45,
+  20,
+  16050,
+  44,
+  30,
+  16039,
+  16016,
+  16015
+ ],
+ "equivalencias": {
+  "MEDALLA MALVA": "MEDALLA CÉFIRO",
+  "MEDALLA AZALEA": "MEDALLA COLMENA",
+  "MEDALLA TRIGAL": "MEDALLA PLANICIE",
+  "MEDALLA IRIS": "MEDALLA NIEBLA",
+  "MEDALLA ORQUÍDEA": "MEDALLA TORMENTA",
+  "MEDALLA OLIVO": "MEDALLA MINERAL",
+  "MEDALLA CAOBA": "MEDALLA GLACIAR",
+  "MEDALLA ENDRINO": "MEDALLA DRAGÓN"
+ },
+ "climas": [],
+ "viajes": [
+  {
+   "mapa": "34.104",
+   "a": "35.21",
+   "abre": "lance",
+   "textos": [
+    {
+     "texto": [
+      "¡DRAGONITE, aparta ese mueble! La escalera está aquí."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "35.21",
+   "a": "34.104",
+   "abre": "lance",
+   "textos": [
+    {
+     "texto": [
+      "Por aquí se vuelve a la tienda."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "34.88",
+   "a": "34.87",
+   "abre": "doble",
+   "textos": [
+    {
+     "texto": [
+      "¡Esa es la llave del sótano! Te abriré el paso."
+     ]
+    }
+   ]
+  },
+  {
+   "mapa": "34.87",
+   "a": "34.88",
+   "abre": "doble",
+   "textos": [
+    {
+     "texto": [
+      "Te acompaño a la salida."
+     ]
+    }
+   ]
+  }
+ ]
+}

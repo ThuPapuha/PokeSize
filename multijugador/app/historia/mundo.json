@@ -1,0 +1,1776 @@
+{
+ "version": 1,
+ "grupo": 100,
+ "inicio": {
+  "lugar": "las-americas",
+  "x": 8,
+  "y": 12
+ },
+ "rom": [
+  "0.9",
+  "0.16",
+  "0.10",
+  "0.18",
+  "0.17",
+  "0.0",
+  "0.19",
+  "0.3",
+  "0.31",
+  "0.14",
+  "0.32",
+  "0.2",
+  "0.25",
+  "0.1",
+  "0.24",
+  "0.33",
+  "0.34",
+  "0.4",
+  "0.35",
+  "0.36",
+  "0.26",
+  "0.27",
+  "0.12",
+  "0.28",
+  "0.13",
+  "0.29",
+  "0.7",
+  "24.11",
+  "24.4",
+  "24.21",
+  "24.22",
+  "24.15",
+  "24.0",
+  "24.1",
+  "24.2",
+  "24.3",
+  "24.107",
+  "24.37",
+  "24.38",
+  "24.39",
+  "24.40",
+  "24.41",
+  "24.42",
+  "24.43",
+  "24.44",
+  "24.45",
+  "24.52",
+  "24.53",
+  "24.6",
+  "24.27",
+  "24.28",
+  "24.29",
+  "24.30",
+  "24.31",
+  "24.32",
+  "24.33",
+  "24.34",
+  "24.35",
+  "24.36",
+  "24.54",
+  "24.55",
+  "24.56",
+  "24.57",
+  "24.58",
+  "24.59",
+  "24.60",
+  "24.61",
+  "24.62",
+  "24.63",
+  "24.64",
+  "24.65",
+  "24.66",
+  "3.3",
+  "14.0",
+  "16.10"
+ ],
+ "sprites": [
+  215,
+  64,
+  105,
+  134,
+  196,
+  48,
+  219,
+  42,
+  46,
+  117,
+  118,
+  125,
+  128,
+  126,
+  218,
+  130,
+  127,
+  132,
+  129,
+  121,
+  122,
+  123,
+  124,
+  207,
+  23,
+  21,
+  19,
+  49,
+  59
+ ],
+ "mapas": [
+  {
+   "rom": "90.0",
+   "lugar": "las-americas",
+   "nombre": "Las Américas"
+  },
+  {
+   "rom": "90.1",
+   "lugar": "circuito-colonias",
+   "nombre": "Circuito Colonias"
+  },
+  {
+   "rom": "90.2",
+   "lugar": "chenku",
+   "nombre": "Chenkú"
+  },
+  {
+   "rom": "90.3",
+   "lugar": "periferico",
+   "nombre": "Periférico"
+  },
+  {
+   "rom": "90.5",
+   "lugar": "centro",
+   "nombre": "Centro · Plaza Grande"
+  },
+  {
+   "rom": "90.6",
+   "lugar": "montejo",
+   "nombre": "Paseo de Montejo"
+  },
+  {
+   "rom": "90.4",
+   "lugar": "kanasin",
+   "nombre": "Kanasín"
+  },
+  {
+   "rom": "90.7",
+   "lugar": "esperanza",
+   "nombre": "Esperanza"
+  },
+  {
+   "rom": "90.8",
+   "lugar": "sacbe-1",
+   "nombre": "Sacbé 1"
+  },
+  {
+   "rom": "90.9",
+   "lugar": "dzibilchaltun",
+   "nombre": "Dzibilchaltún"
+  },
+  {
+   "rom": "90.10",
+   "lugar": "sacbe-2",
+   "nombre": "Sacbé 2"
+  },
+  {
+   "rom": "90.11",
+   "lugar": "progreso",
+   "nombre": "Puerto Progreso"
+  },
+  {
+   "rom": "90.12",
+   "lugar": "sacbe-3",
+   "nombre": "Sacbé 3 (Costera)"
+  },
+  {
+   "rom": "90.15",
+   "lugar": "sacbe-7",
+   "nombre": "Sacbé 7"
+  },
+  {
+   "rom": "90.16",
+   "lugar": "izamal",
+   "nombre": "Izamal"
+  },
+  {
+   "rom": "90.18",
+   "lugar": "sacbe-5",
+   "nombre": "Sacbé 5"
+  },
+  {
+   "rom": "90.19",
+   "lugar": "sacbe-6",
+   "nombre": "Sacbé 6 (Manglar)"
+  },
+  {
+   "rom": "90.20",
+   "lugar": "celestun",
+   "nombre": "Celestún"
+  },
+  {
+   "rom": "90.17",
+   "lugar": "sacbe-8",
+   "nombre": "Sacbé 8"
+  },
+  {
+   "rom": "90.21",
+   "lugar": "sacbe-9",
+   "nombre": "Sacbé 9"
+  },
+  {
+   "rom": "90.22",
+   "lugar": "cuzama",
+   "nombre": "Cuzamá"
+  },
+  {
+   "rom": "90.23",
+   "lugar": "sacbe-10",
+   "nombre": "Sacbé 10 (Ruta Puuc)"
+  },
+  {
+   "rom": "90.24",
+   "lugar": "uxmal",
+   "nombre": "Uxmal"
+  },
+  {
+   "rom": "90.14",
+   "lugar": "sacbe-12",
+   "nombre": "Sacbé 12 (Tierra del Impacto)"
+  },
+  {
+   "rom": "90.13",
+   "lugar": "chicxulub",
+   "nombre": "Chicxulub"
+  },
+  {
+   "rom": "24.21",
+   "lugar": "chichen-itza",
+   "nombre": "Chichén Itzá · Gran Explanada"
+  },
+  {
+   "rom": "24.27",
+   "lugar": "xibalba",
+   "nombre": "Xibalbá · Boca del inframundo"
+  },
+  {
+   "rom": "24.54",
+   "lugar": "alacranes",
+   "nombre": "Arrecife Alacranes · Barco encallado"
+  }
+ ],
+ "extra": [
+  "16.14@liga",
+  "24.52"
+ ],
+ "interiores": {
+  "1.0": {
+   "nombre": "Tu casa"
+  },
+  "1.1": {
+   "nombre": "Tu cuarto"
+  },
+  "1.2": {
+   "nombre": "Casa de [RIVAL]"
+  },
+  "1.3": {
+   "nombre": "Cuarto de [RIVAL]"
+  },
+  "1.4": {
+   "lugar": "gran-museo",
+   "nombre": "Gran Museo del Mundo Maya"
+  },
+  "11.3@gym-chenku": {
+   "nombre": "Gimnasio de Chenkú · Vivero"
+  },
+  "8.0": {
+   "nombre": "Casona de la Fundación Sac-Nicté"
+  },
+  "8.1": {
+   "nombre": "Gimnasio de Montejo · La Casona"
+  },
+  "24.11": {
+   "lugar": "kanasin",
+   "nombre": "Monte de Kanasín"
+  },
+  "17.1": {
+   "nombre": "Cocina económica de Kanasín"
+  },
+  "3.3@gym-esperanza": {
+   "nombre": "Gimnasio de Esperanza · Arena del barrio"
+  },
+  "11.0": {
+   "nombre": "Mercado de Esperanza"
+  },
+  "24.4": {
+   "lugar": "sacbe-1",
+   "nombre": "Túnel del Sacbé 1"
+  },
+  "24.43@liga": {
+   "lugar": "camino-de-la-luz",
+   "nombre": "Camino de la Luz"
+  },
+  "16.10@liga": {
+   "lugar": "dzibilchaltun",
+   "nombre": "Liga Dzibilchaltún · Vestíbulo"
+  },
+  "16.9@liga": {
+   "lugar": "dzibilchaltun",
+   "nombre": "Liga · Pasillo de las Estelas"
+  },
+  "16.0@liga": {
+   "lugar": "dzibilchaltun",
+   "nombre": "Liga · Sala del Alto Mando"
+  },
+  "16.14@liga": {
+   "lugar": "dzibilchaltun",
+   "nombre": "Templo de las Siete Muñecas"
+  },
+  "15.0@gym-progreso": {
+   "nombre": "Gimnasio de Progreso · El Faro"
+  },
+  "9.9": {
+   "nombre": "Muelle de Progreso · Barco La Ceiba"
+  },
+  "24.52": {
+   "lugar": "izamal",
+   "nombre": "Central eléctrica de Izamal"
+  },
+  "24.53": {
+   "lugar": "izamal",
+   "nombre": "Central eléctrica · Generadores"
+  },
+  "32.0": {
+   "lugar": "hacienda-yaxche",
+   "nombre": "Hacienda Yaxché"
+  },
+  "32.1": {
+   "lugar": "hacienda-yaxche",
+   "nombre": "Hacienda Yaxché · Bodegas"
+  },
+  "12.1": {
+   "nombre": "Gimnasio de Celestún · Torre del manglar"
+  },
+  "10.0": {
+   "nombre": "Gimnasio de Izamal · Convento"
+  },
+  "24.15": {
+   "lugar": "chichen-itza",
+   "nombre": "Chichén Itzá · Templo de los Guerreros"
+  },
+  "24.22": {
+   "nombre": "Chichén Itzá · Cima de El Castillo"
+  },
+  "24.0@anillo": {
+   "lugar": "anillo-cenotes",
+   "nombre": "Anillo de Cenotes"
+  },
+  "14.0@gym-uxmal": {
+   "nombre": "Gimnasio de Uxmal · Casa del Adivino"
+  },
+  "15.0": {
+   "nombre": "Gimnasio de Chicxulub · Borde del cráter"
+  },
+  "24.37": {
+   "lugar": "crater",
+   "nombre": "Cráter de Chicxulub · Galerías"
+  },
+  "24.38": {
+   "lugar": "crater",
+   "nombre": "Cráter de Chicxulub · Perforadoras"
+  },
+  "24.42": {
+   "lugar": "corazon-chicxulub",
+   "nombre": "Corazón de Chicxulub"
+  },
+  "24.34": {
+   "nombre": "Xibalbá · Lago de las sombras"
+  },
+  "2.2@*": {
+   "nombre": "Centro Pokémon · {lugar}"
+  },
+  "2.3@*": {
+   "nombre": "Centro Pokémon · {lugar} · Club de enlace"
+  },
+  "2.4@*": {
+   "nombre": "Tienda · {lugar}"
+  },
+  "22.0": {
+   "nombre": "Guardería Pokémon"
+  },
+  "90.26": {
+   "nombre": "Palacio de Gobierno · Salón de los murales"
+  },
+  "90.27": {
+   "nombre": "Casa de Montejo · Museo"
+  }
+ },
+ "enlaces": [
+  {
+   "en": "90.9",
+   "warp": 0,
+   "a": "24.43@liga",
+   "w": 0
+  },
+  {
+   "en": "24.43@liga",
+   "warp": 1,
+   "a": "16.10@liga",
+   "w": 0
+  },
+  {
+   "en": "16.10@liga",
+   "warp": 0,
+   "a": "24.43@liga",
+   "w": 1
+  },
+  {
+   "en": "16.10@liga",
+   "warp": 1,
+   "a": "24.43@liga",
+   "w": 1
+  },
+  {
+   "en": "16.10@liga",
+   "warp": 4,
+   "a": null
+  },
+  {
+   "en": "24.52",
+   "warp": 0,
+   "a": null
+  },
+  {
+   "en": "90.22",
+   "warp": 0,
+   "a": "24.0@anillo",
+   "w": 1
+  },
+  {
+   "en": "24.0@anillo",
+   "warp": 0,
+   "a": "90.14",
+   "w": 0
+  }
+ ],
+ "cortes": [],
+ "capitulos": {
+  "las-americas": 0,
+  "gran-museo": 0,
+  "circuito-colonias": 0,
+  "chenku": 0,
+  "periferico": 0,
+  "centro": 2,
+  "montejo": 2,
+  "kanasin": 3,
+  "esperanza": 3,
+  "sacbe-1": 4,
+  "dzibilchaltun": 4,
+  "sacbe-7": 4,
+  "izamal": 4,
+  "sacbe-2": 4,
+  "progreso": 4,
+  "sacbe-3": 4,
+  "sacbe-5": 5,
+  "sacbe-6": 5,
+  "hacienda-yaxche": 5,
+  "celestun": 5,
+  "sacbe-8": 7,
+  "chichen-itza": 8,
+  "sacbe-9": 9,
+  "cuzama": 9,
+  "anillo-cenotes": 9,
+  "sacbe-10": 9,
+  "uxmal": 9,
+  "sacbe-12": 10,
+  "chicxulub": 10,
+  "crater": 10,
+  "camino-de-la-luz": 11,
+  "corazon-chicxulub": 13,
+  "xibalba": 15,
+  "alacranes": 15
+ },
+ "niveles": {
+  "circuito-colonias": [
+   3,
+   5
+  ],
+  "periferico": [
+   4,
+   6
+  ],
+  "centro": [
+   9,
+   12
+  ],
+  "kanasin": [
+   13,
+   16
+  ],
+  "sacbe-1": [
+   19,
+   22
+  ],
+  "sacbe-7": [
+   21,
+   24
+  ],
+  "sacbe-2": [
+   23,
+   26
+  ],
+  "sacbe-3": [
+   25,
+   28
+  ],
+  "sacbe-5": [
+   29,
+   32
+  ],
+  "sacbe-6": [
+   31,
+   34
+  ],
+  "sacbe-8": [
+   38,
+   41
+  ],
+  "chichen-itza": [
+   42,
+   45
+  ],
+  "sacbe-9": [
+   43,
+   46
+  ],
+  "anillo-cenotes": [
+   45,
+   48
+  ],
+  "sacbe-10": [
+   46,
+   49
+  ],
+  "sacbe-12": [
+   50,
+   53
+  ],
+  "crater": [
+   52,
+   55
+  ],
+  "camino-de-la-luz": [
+   56,
+   60
+  ],
+  "xibalba": [
+   65,
+   70
+  ],
+  "alacranes": [
+   62,
+   68
+  ]
+ },
+ "reemplazos": [
+  [
+   "VILLA RAÍZ",
+   "LAS AMÉRICAS"
+  ],
+  [
+   "Villa Raíz",
+   "Las Américas"
+  ],
+  [
+   "PUEBLO ESCASO",
+   "CHENKÚ"
+  ],
+  [
+   "Pueblo Escaso",
+   "Chenkú"
+  ],
+  [
+   "CIUDAD PETALIA",
+   "MONTEJO"
+  ],
+  [
+   "Ciudad Petalia",
+   "Montejo"
+  ],
+  [
+   "BOSQUE PETALIA",
+   "MONTE DE KANASÍN"
+  ],
+  [
+   "CIUDAD FÉRRICA",
+   "ESPERANZA"
+  ],
+  [
+   "Ciudad Férrica",
+   "Esperanza"
+  ],
+  [
+   "PUEBLO VERDEGAL",
+   "DZIBILCHALTÚN"
+  ],
+  [
+   "Pueblo Verdegal",
+   "Dzibilchaltún"
+  ],
+  [
+   "CIUDAD MALVALONA",
+   "IZAMAL"
+  ],
+  [
+   "Ciudad Malvalona",
+   "Izamal"
+  ],
+  [
+   "MALVALANOVA",
+   "LA CENTRAL"
+  ],
+  [
+   "CIUDAD PORTUAL",
+   "PROGRESO"
+  ],
+  [
+   "Ciudad Portual",
+   "Progreso"
+  ],
+  [
+   "CIUDAD ARBORADA",
+   "CELESTÚN"
+  ],
+  [
+   "Ciudad Arborada",
+   "Celestún"
+  ],
+  [
+   "PUEBLO LAVACALDA",
+   "CUZAMÁ"
+  ],
+  [
+   "Pueblo Lavacalda",
+   "Cuzamá"
+  ],
+  [
+   "PUEBLO PARDAL",
+   "UXMAL"
+  ],
+  [
+   "Pueblo Pardal",
+   "Uxmal"
+  ],
+  [
+   "ARRECÍPOLIS",
+   "CHICXULUB"
+  ],
+  [
+   "Arrecípolis",
+   "Chicxulub"
+  ],
+  [
+   "CIUDAD COLOSALIA",
+   "DZIBILCHALTÚN"
+  ],
+  [
+   "MONTE PÍRICO",
+   "CHICHÉN ITZÁ"
+  ],
+  [
+   "CASCADA METEORO",
+   "ANILLO DE CENOTES"
+  ],
+  [
+   "CALLE VICTORIA",
+   "CAMINO DE LA LUZ"
+  ],
+  [
+   "CUEVA ANCESTRAL",
+   "CORAZÓN DE CHICXULUB"
+  ],
+  [
+   "HOENN",
+   "MAYAB"
+  ],
+  [
+   "Hoenn",
+   "Mayab"
+  ],
+  [
+   "EQUIPO AQUA",
+   "XTABAY"
+  ],
+  [
+   "EQUIPO MAGMA",
+   "XTABAY"
+  ],
+  [
+   "PROF. ABEDUL",
+   "[PROFESOR/A]"
+  ],
+  [
+   "PROFESOR ABEDUL",
+   "[PROFESOR/A]"
+  ],
+  [
+   "DEVON S.A.",
+   "la FUNDACIÓN"
+  ],
+  [
+   "DEVON",
+   "la FUNDACIÓN"
+  ]
+ ],
+ "prohibidas": [
+  "PAPÁ",
+  "NORMAN",
+  "PETRA",
+  "MARCIAL",
+  "ERICO",
+  "CANDELA",
+  "ALANA",
+  "VITO",
+  "LETI",
+  "PLUBIO",
+  "GALANO",
+  "MÁXIMO",
+  "COZMO",
+  "BLASCO",
+  "ARENQUE",
+  "BABOR",
+  "AQUILES",
+  "MAGNO",
+  "ESFERA",
+  "KANTO",
+  "JOHTO",
+  "SINNOH",
+  "AQUA",
+  "MAGMA",
+  "BRUNO",
+  "AURA",
+  "When ",
+  "The ",
+  "Es una roca",
+  "CORTAR este árbol",
+  "puedes CORTAR"
+ ],
+ "quitar": {
+  "1.0": "todos",
+  "1.1": "todos",
+  "1.2": "todos",
+  "1.3": "todos",
+  "1.4": "todos",
+  "11.3@gym-chenku": "todos",
+  "8.0": "todos",
+  "8.1": "todos",
+  "3.3@gym-esperanza": "todos",
+  "11.0": "todos",
+  "15.0@gym-progreso": "todos",
+  "9.9": "todos",
+  "32.0": "todos",
+  "32.1": "todos",
+  "12.1": "todos",
+  "10.0": "todos",
+  "24.53": "todos",
+  "24.52": "todos",
+  "24.21": "todos",
+  "24.22": "todos",
+  "24.15": "todos",
+  "14.0@gym-uxmal": "todos",
+  "15.0": "todos",
+  "24.37": "todos",
+  "24.38": "todos",
+  "24.42": "todos",
+  "16.10@liga": "todos",
+  "16.9@liga": "todos",
+  "16.0@liga": "todos",
+  "16.14@liga": "todos",
+  "24.0@anillo": "todos",
+  "24.36": "todos",
+  "24.27": "todos",
+  "24.43@liga": "todos",
+  "24.44@liga": "todos",
+  "24.45@liga": "todos"
+ },
+ "actores": [
+  {
+   "id": "familia",
+   "en": "1.0",
+   "x": 6,
+   "y": 5,
+   "dir": 1,
+   "sprite": 215
+  },
+  {
+   "id": "profesor",
+   "en": "1.4",
+   "x": 6,
+   "y": 4,
+   "dir": 1,
+   "sprite": 64
+  },
+  {
+   "id": "rival-periferico",
+   "en": "90.3",
+   "x": 12,
+   "y": 11,
+   "dir": 3,
+   "sprite": 105
+  },
+  {
+   "id": "recluta-chenku",
+   "en": "90.2",
+   "x": 16,
+   "y": 10,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "lider1",
+   "en": "11.3@gym-chenku",
+   "x": 5,
+   "y": 2,
+   "dir": 1,
+   "sprite": 125
+  },
+  {
+   "id": "mecenas-centro",
+   "en": "90.5",
+   "x": 26,
+   "y": 16,
+   "dir": 1,
+   "sprite": 196
+  },
+  {
+   "id": "rival-centro",
+   "en": "90.5",
+   "x": 29,
+   "y": 16,
+   "dir": 3,
+   "sprite": 105
+  },
+  {
+   "id": "lider2",
+   "en": "8.1",
+   "x": 4,
+   "y": 107,
+   "dir": 1,
+   "sprite": 128
+  },
+  {
+   "id": "recluta-casona",
+   "en": "8.0",
+   "x": 3,
+   "y": 2,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "campeon-casona",
+   "en": "8.0",
+   "x": 8,
+   "y": 3,
+   "dir": 3,
+   "sprite": 134
+  },
+  {
+   "id": "lider3-mercado",
+   "en": "11.0",
+   "x": 9,
+   "y": 6,
+   "dir": 1,
+   "sprite": 126
+  },
+  {
+   "id": "recluta-mercado",
+   "en": "11.0",
+   "x": 14,
+   "y": 5,
+   "dir": 3,
+   "sprite": 117
+  },
+  {
+   "id": "admin1-mercado",
+   "en": "11.0",
+   "x": 14,
+   "y": 3,
+   "dir": 1,
+   "sprite": 48
+  },
+  {
+   "id": "lider3",
+   "en": "3.3@gym-esperanza",
+   "x": 4,
+   "y": 3,
+   "dir": 1,
+   "sprite": 126
+  },
+  {
+   "id": "guardia-liga",
+   "en": "90.9",
+   "x": 26,
+   "y": 9,
+   "dir": 1,
+   "sprite": 49
+  },
+  {
+   "id": "estibador",
+   "en": "90.11",
+   "x": 35,
+   "y": 19,
+   "dir": 1,
+   "sprite": 49
+  },
+  {
+   "id": "lider4-muelle",
+   "en": "9.9",
+   "x": 4,
+   "y": 12,
+   "dir": 4,
+   "sprite": 218
+  },
+  {
+   "id": "admin2-ceiba",
+   "en": "9.9",
+   "x": 8,
+   "y": 10,
+   "dir": 1,
+   "sprite": 219
+  },
+  {
+   "id": "lider4",
+   "en": "15.0@gym-progreso",
+   "x": 8,
+   "y": 2,
+   "dir": 1,
+   "sprite": 218
+  },
+  {
+   "id": "lider1-hacienda",
+   "en": "90.19",
+   "x": 18,
+   "y": 12,
+   "dir": 1,
+   "sprite": 125
+  },
+  {
+   "id": "rival-hacienda",
+   "en": "32.0",
+   "x": 10,
+   "y": 6,
+   "dir": 1,
+   "sprite": 105
+  },
+  {
+   "id": "admin1-hacienda",
+   "en": "32.1",
+   "x": 10,
+   "y": 8,
+   "dir": 1,
+   "sprite": 48
+  },
+  {
+   "id": "planos",
+   "en": "32.1",
+   "x": 18,
+   "y": 6,
+   "dir": 1,
+   "sprite": 59,
+   "alt": 49
+  },
+  {
+   "id": "furtivo",
+   "en": "90.20",
+   "x": 8,
+   "y": 20,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "admin3",
+   "en": "90.20",
+   "x": 9,
+   "y": 24,
+   "dir": 1,
+   "sprite": 42
+  },
+  {
+   "id": "lider5",
+   "en": "12.1",
+   "x": 15,
+   "y": 2,
+   "dir": 1,
+   "sprite": 130
+  },
+  {
+   "id": "lider6",
+   "en": "10.0",
+   "x": 8,
+   "y": 8,
+   "dir": 1,
+   "sprite": 127
+  },
+  {
+   "id": "recluta-central",
+   "en": "24.53",
+   "x": 28,
+   "y": 36,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "generador",
+   "en": "24.53",
+   "x": 34,
+   "y": 38,
+   "dir": 1,
+   "sprite": 59,
+   "alt": 49
+  },
+  {
+   "id": "profesor-chichen",
+   "en": "24.22",
+   "x": 26,
+   "y": 9,
+   "dir": 3,
+   "sprite": 64
+  },
+  {
+   "id": "jefe-chichen",
+   "en": "24.22",
+   "x": 23,
+   "y": 7,
+   "dir": 1,
+   "sprite": 196
+  },
+  {
+   "id": "campeon-chichen",
+   "en": "24.22",
+   "x": 20,
+   "y": 9,
+   "dir": 4,
+   "sprite": 134
+  },
+  {
+   "id": "rayquaza-cielo",
+   "en": "24.22",
+   "x": 20,
+   "y": 3,
+   "dir": 1,
+   "sprite": 207
+  },
+  {
+   "id": "truckitero",
+   "en": "90.22",
+   "x": 31,
+   "y": 8,
+   "dir": 3,
+   "sprite": 19
+  },
+  {
+   "id": "recluta-anillo-1",
+   "en": "24.0@anillo",
+   "x": 13,
+   "y": 23,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "recluta-anillo-2",
+   "en": "24.0@anillo",
+   "x": 20,
+   "y": 18,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "admin4",
+   "en": "90.24",
+   "x": 26,
+   "y": 10,
+   "dir": 1,
+   "sprite": 46
+  },
+  {
+   "id": "lider7",
+   "en": "14.0@gym-uxmal",
+   "x": 23,
+   "y": 7,
+   "dir": 1,
+   "sprite": 132
+  },
+  {
+   "id": "recluta-crater",
+   "en": "24.38",
+   "x": 5,
+   "y": 13,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "campeon-crater",
+   "en": "24.38",
+   "x": 15,
+   "y": 15,
+   "dir": 3,
+   "sprite": 134
+  },
+  {
+   "id": "lider8",
+   "en": "15.0",
+   "x": 8,
+   "y": 2,
+   "dir": 1,
+   "sprite": 129
+  },
+  {
+   "id": "rival-liga",
+   "en": "16.10@liga",
+   "x": 13,
+   "y": 3,
+   "dir": 3,
+   "sprite": 105
+  },
+  {
+   "id": "am1",
+   "en": "16.0@liga",
+   "x": 3,
+   "y": 5,
+   "dir": 1,
+   "sprite": 121
+  },
+  {
+   "id": "am2",
+   "en": "16.0@liga",
+   "x": 5,
+   "y": 5,
+   "dir": 1,
+   "sprite": 122
+  },
+  {
+   "id": "am3",
+   "en": "16.0@liga",
+   "x": 7,
+   "y": 5,
+   "dir": 1,
+   "sprite": 123
+  },
+  {
+   "id": "am4",
+   "en": "16.0@liga",
+   "x": 9,
+   "y": 5,
+   "dir": 1,
+   "sprite": 124
+  },
+  {
+   "id": "campeon-templo",
+   "en": "16.14@liga",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "sprite": 134
+  },
+  {
+   "id": "profesor-salon",
+   "en": "16.14@liga",
+   "x": 10,
+   "y": 5,
+   "dir": 1,
+   "sprite": 64
+  },
+  {
+   "id": "nodo-1",
+   "en": "90.2",
+   "x": 26,
+   "y": 18,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "nodo-2",
+   "en": "90.6",
+   "x": 14,
+   "y": 20,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "nodo-3",
+   "en": "90.7",
+   "x": 20,
+   "y": 30,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "nodo-4",
+   "en": "90.11",
+   "x": 24,
+   "y": 30,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "nodo-5",
+   "en": "90.20",
+   "x": 32,
+   "y": 16,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "nodo-6",
+   "en": "90.16",
+   "x": 30,
+   "y": 9,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "nodo-7",
+   "en": "90.24",
+   "x": 20,
+   "y": 12,
+   "dir": 1,
+   "sprite": 117
+  },
+  {
+   "id": "nodo-8",
+   "en": "90.13",
+   "x": 44,
+   "y": 25,
+   "dir": 1,
+   "sprite": 118
+  },
+  {
+   "id": "campeon-chicxulub",
+   "en": "90.13",
+   "x": 22,
+   "y": 30,
+   "dir": 1,
+   "sprite": 134
+  },
+  {
+   "id": "campeon-corazon",
+   "en": "24.42",
+   "x": 8,
+   "y": 4,
+   "dir": 1,
+   "sprite": 134
+  },
+  {
+   "id": "rival-corazon",
+   "en": "24.42",
+   "x": 10,
+   "y": 4,
+   "dir": 1,
+   "sprite": 105
+  },
+  {
+   "id": "admins-nucleo",
+   "en": "24.42",
+   "x": 5,
+   "y": 11,
+   "dir": 4,
+   "sprite": 42
+  },
+  {
+   "id": "jefe-final",
+   "en": "24.42",
+   "x": 12,
+   "y": 12,
+   "dir": 1,
+   "sprite": 196
+  },
+  {
+   "id": "rayquaza-corazon",
+   "en": "24.42",
+   "x": 9,
+   "y": 13,
+   "dir": 2,
+   "sprite": 207
+  },
+  {
+   "id": "sombra-xibalba",
+   "en": "24.34",
+   "x": 6,
+   "y": 21,
+   "dir": 1,
+   "sprite": 59,
+   "alt": 207
+  }
+ ],
+ "paradas": [
+  {
+   "id": "las-americas",
+   "red": "colectivo",
+   "en": "90.0",
+   "chofer": [
+    12,
+    16,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    12,
+    17,
+    1
+   ],
+   "cap": 2,
+   "nombre": "Las Américas"
+  },
+  {
+   "id": "chenku",
+   "red": "colectivo",
+   "en": "90.2",
+   "chofer": [
+    16,
+    19,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    16,
+    20,
+    1
+   ],
+   "cap": 2,
+   "nombre": "Chenkú"
+  },
+  {
+   "id": "montejo",
+   "red": "colectivo",
+   "en": "90.6",
+   "chofer": [
+    13,
+    26,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    13,
+    27,
+    1
+   ],
+   "cap": 2,
+   "nombre": "Paseo de Montejo"
+  },
+  {
+   "id": "esperanza",
+   "red": "colectivo",
+   "en": "90.7",
+   "chofer": [
+    23,
+    20,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    23,
+    21,
+    1
+   ],
+   "cap": 3,
+   "nombre": "Esperanza"
+  },
+  {
+   "id": "dzibilchaltun",
+   "red": "colectivo",
+   "en": "90.9",
+   "chofer": [
+    15,
+    28,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    15,
+    29,
+    1
+   ],
+   "cap": 4,
+   "nombre": "Dzibilchaltún"
+  },
+  {
+   "id": "progreso",
+   "red": "colectivo",
+   "en": "90.11",
+   "chofer": [
+    16,
+    36,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    16,
+    37,
+    1
+   ],
+   "cap": 4,
+   "nombre": "Puerto Progreso"
+  },
+  {
+   "id": "izamal",
+   "red": "colectivo",
+   "en": "90.16",
+   "chofer": [
+    11,
+    16,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    11,
+    17,
+    1
+   ],
+   "cap": 4,
+   "nombre": "Izamal"
+  },
+  {
+   "id": "celestun",
+   "red": "colectivo",
+   "en": "90.20",
+   "chofer": [
+    10,
+    18,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    10,
+    19,
+    1
+   ],
+   "cap": 5,
+   "nombre": "Celestún",
+   "abierta": true
+  },
+  {
+   "id": "combi",
+   "red": "colectivo",
+   "en": "90.17",
+   "chofer": [
+    39,
+    10,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    39,
+    11,
+    1
+   ],
+   "cap": 7,
+   "nombre": "Sacbé 8 (combi)"
+  },
+  {
+   "id": "chichen-itza",
+   "red": "colectivo",
+   "en": "24.21",
+   "chofer": [
+    8,
+    44,
+    4
+   ],
+   "sprite": 23,
+   "llegada": [
+    10,
+    44,
+    3
+   ],
+   "cap": 8,
+   "abierta": true,
+   "nombre": "Chichén Itzá"
+  },
+  {
+   "id": "cuzama",
+   "red": "colectivo",
+   "en": "90.22",
+   "chofer": [
+    24,
+    16,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    24,
+    17,
+    1
+   ],
+   "cap": 9,
+   "nombre": "Cuzamá",
+   "abierta": true
+  },
+  {
+   "id": "uxmal",
+   "red": "colectivo",
+   "en": "90.24",
+   "chofer": [
+    15,
+    19,
+    1
+   ],
+   "sprite": 23,
+   "llegada": [
+    15,
+    20,
+    1
+   ],
+   "cap": 9,
+   "nombre": "Uxmal"
+  },
+  {
+   "id": "truckito",
+   "red": "colectivo",
+   "en": "90.14",
+   "chofer": [
+    33,
+    10,
+    1
+   ],
+   "sprite": 19,
+   "llegada": [
+    33,
+    11,
+    1
+   ],
+   "cap": 10,
+   "nombre": "Sacbé 12 (truckito)"
+  },
+  {
+   "id": "chicxulub",
+   "red": "colectivo",
+   "en": "90.13",
+   "chofer": [
+    45,
+    31,
+    1
+   ],
+   "sprite": 19,
+   "llegada": [
+    45,
+    32,
+    1
+   ],
+   "cap": 10,
+   "abierta": true,
+   "nombre": "Chicxulub"
+  },
+  {
+   "id": "muelle",
+   "red": "lancha",
+   "en": "9.9",
+   "chofer": [
+    12,
+    12,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    13,
+    11,
+    1
+   ],
+   "cap": 15,
+   "nombre": "Muelle de Progreso"
+  },
+  {
+   "id": "alacranes",
+   "red": "lancha",
+   "en": "24.54",
+   "chofer": [
+    11,
+    10,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    12,
+    10,
+    1
+   ],
+   "cap": 15,
+   "abierta": true,
+   "nombre": "Arrecife Alacranes"
+  },
+  {
+   "id": "xibalba",
+   "red": "lancha",
+   "en": "24.27",
+   "chofer": [
+    9,
+    10,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    10,
+    10,
+    1
+   ],
+   "cap": 15,
+   "abierta": true,
+   "nombre": "Cenote de Xibalbá"
+  },
+  {
+   "id": "lago-muelle",
+   "red": "cenote",
+   "en": "90.13",
+   "chofer": [
+    19,
+    28,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    19,
+    29,
+    1
+   ],
+   "cap": 10,
+   "abierta": true,
+   "nombre": "Muelle del cenote"
+  },
+  {
+   "id": "lago-gimnasio",
+   "red": "cenote",
+   "en": "90.13",
+   "chofer": [
+    40,
+    13,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    40,
+    14,
+    1
+   ],
+   "cap": 10,
+   "abierta": true,
+   "nombre": "Isla del gimnasio"
+  },
+  {
+   "id": "lago-crater",
+   "red": "cenote",
+   "en": "90.13",
+   "chofer": [
+    40,
+    24,
+    1
+   ],
+   "sprite": 21,
+   "llegada": [
+    40,
+    25,
+    1
+   ],
+   "cap": 10,
+   "abierta": true,
+   "nombre": "Entrada del cráter"
+  },
+  {
+   "id": "central",
+   "red": "colectivo",
+   "en": "24.52",
+   "chofer": [
+    2,
+    4,
+    4
+   ],
+   "sprite": 23,
+   "llegada": [
+    4,
+    4,
+    2
+   ],
+   "cap": 7,
+   "abierta": true,
+   "nombre": "Central eléctrica (Izamal)"
+  },
+  {
+   "id": "camino-entrada",
+   "red": "camino",
+   "en": "24.43@liga",
+   "chofer": [
+    13,
+    38,
+    1
+   ],
+   "sprite": 49,
+   "llegada": [
+    14,
+    38,
+    1
+   ],
+   "cap": 11,
+   "abierta": true,
+   "nombre": "Entrada del Camino de la Luz"
+  },
+  {
+   "id": "camino-salida",
+   "red": "camino",
+   "en": "24.43@liga",
+   "chofer": [
+    33,
+    4,
+    1
+   ],
+   "sprite": 49,
+   "llegada": [
+    34,
+    4,
+    4
+   ],
+   "cap": 11,
+   "abierta": true,
+   "nombre": "Salida hacia la Liga"
+  }
+ ],
+ "puntos": {
+  "templo": {
+   "en": "16.14@liga",
+   "x": 7,
+   "y": 7,
+   "dir": 2
+  },
+  "salida-corazon": {
+   "en": "90.22",
+   "x": 30,
+   "y": 8,
+   "dir": 1
+  },
+  "casa": {
+   "en": "1.1",
+   "x": 3,
+   "y": 4,
+   "dir": 3
+  }
+ },
+ "tipos": [
+  {
+   "en": "16.9@liga",
+   "warp": 0,
+   "tipo": "flecha",
+   "dir": 1
+  },
+  {
+   "en": "16.9@liga",
+   "warp": 2,
+   "tipo": "flecha",
+   "dir": 1
+  },
+  {
+   "en": "16.9@liga",
+   "warp": 3,
+   "tipo": "flecha",
+   "dir": 1
+  },
+  {
+   "en": "16.0@liga",
+   "warp": 0,
+   "tipo": "flecha",
+   "dir": 1
+  }
+ ]
+}

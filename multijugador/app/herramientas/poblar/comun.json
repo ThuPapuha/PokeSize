@@ -1,0 +1,577 @@
+{
+ "version": 1,
+ "nota": "Lo que comparten las recetas de todas las regiones (herramientas/poblar.mjs): cuántos por mapa, clases por ambiente, lo que dicen y sus nombres. Una receta de región (hoenn.json, kanto.json...) puede traer cualquiera de estas cosas y gana la suya. En los textos, {region} se cambia por el nombre de la región.",
+ "porMapa": {
+  "cada": 150,
+  "max": 6,
+  "minimo": 50,
+  "espacio": 6
+ },
+ "vista": [
+  3,
+  5
+ ],
+ "ocultarOriginales": true,
+ "ambientes": {
+  "ruta": [
+   "JOVEN",
+   "CHICO",
+   "CHICA",
+   "NIÑO",
+   "NIÑA",
+   "CAMPISTA",
+   "CAZABICHOS",
+   "POKéFAN",
+   "COLEGIAL",
+   "ATLETA",
+   "CICLISTA",
+   "BELLEZA",
+   "EXPERTO",
+   "EXPERTA",
+   "DAMA",
+   "CABALLERO",
+   "CIENTÍFICO",
+   "NIÑO RICO",
+   "MANIACO"
+  ],
+  "costa": [
+   "PESCADOR",
+   "MARINERO",
+   "BELLEZA",
+   "CHICA",
+   "JOVEN",
+   "ATLETA",
+   "NIÑO",
+   "NIÑA",
+   "POKéFAN",
+   "COCINERO"
+  ],
+  "bosque": [
+   "CAZABICHOS",
+   "CAMPISTA",
+   "NIÑO",
+   "NIÑA",
+   "MÍSTICA",
+   "PSÍQUICO",
+   "COLEGIAL"
+  ],
+  "cueva": [
+   "MONTAÑERO",
+   "KARATECA",
+   "PSÍQUICO",
+   "MÍSTICA",
+   "CAMPISTA",
+   "MANIACO",
+   "NINJA",
+   "CIENTÍFICO"
+  ],
+  "monte": [
+   "MONTAÑERO",
+   "KARATECA",
+   "EXPERTO",
+   "EXPERTA",
+   "COCINERO",
+   "MÍSTICA",
+   "CAMPISTA",
+   "ATLETA"
+  ],
+  "desierto": [
+   "MONTAÑERO",
+   "CAMPISTA",
+   "KARATECA",
+   "CIENTÍFICO",
+   "ATLETA",
+   "JOVEN",
+   "CHICA"
+  ],
+  "fantasma": [
+   "MÍSTICA",
+   "PSÍQUICO",
+   "ANCIANA",
+   "ANCIANO",
+   "NINJA"
+  ],
+  "final": [
+   "DOMADRAGÓN",
+   "EXPERTO",
+   "EXPERTA",
+   "CABALLERO",
+   "DAMA",
+   "KARATECA",
+   "PSÍQUICO",
+   "MÍSTICA",
+   "ATLETA",
+   "CIENTÍFICO"
+  ],
+  "ciclovia": [
+   "CICLISTA",
+   "ATLETA",
+   "JOVEN",
+   "CHICO",
+   "CHICA",
+   "COLEGIAL"
+  ],
+  "ruinas": [
+   "CIENTÍFICO",
+   "MÍSTICA",
+   "PSÍQUICO",
+   "MANIACO",
+   "EXPERTO",
+   "EXPERTA",
+   "CAMPISTA"
+  ]
+ },
+ "clases": {
+  "CAZABICHOS": {
+   "tipos": [
+    "Bicho"
+   ],
+   "reto": [
+    "¡Mi red y yo te estábamos esperando! ¡A ver si aguantas a mis bichos!",
+    "¡Shhh! Espantaste a un BICHO rarísimo... ¡Me las vas a pagar!"
+   ],
+   "vencido": [
+    "Voy a volver al pasto a buscar bichos más fuertes.",
+    "Hasta los bichos más chiquitos se hacen grandes. Ya verás."
+   ]
+  },
+  "CAMPISTA": {
+   "tipos": [
+    "Planta",
+    "Bicho",
+    "Normal",
+    "Tierra"
+   ],
+   "reto": [
+    "Llevo tres días acampando aquí. ¡Por fin alguien con quien pelear!",
+    "¿Vienes de paso? ¡Nadie pasa por mi campamento sin una pelea!"
+   ],
+   "vencido": [
+    "Me voy a quedar otra noche aquí a entrenar.",
+    "Uf... creo que mejor prendo la fogata y descanso."
+   ]
+  },
+  "MONTAÑERO": {
+   "tipos": [
+    "Roca",
+    "Tierra",
+    "Lucha"
+   ],
+   "reto": [
+    "¡Las piedras de este lugar hacen fuertes a mis POKéMON! ¡Compruébalo!",
+    "Subo y bajo estos caminos todos los días. ¡Tengo piernas y POKéMON de acero!"
+   ],
+   "vencido": [
+    "Como una roca que rueda... me fui hasta abajo.",
+    "Tendré que escalar más alto para alcanzarte."
+   ]
+  },
+  "KARATECA": {
+   "tipos": [
+    "Lucha"
+   ],
+   "reto": [
+    "¡Hiaaa! ¡Mi entrenamiento no termina hasta vencer a alguien como tú!",
+    "Cien golpes al día. ¡Hoy toca probarlos contigo!"
+   ],
+   "vencido": [
+    "Mi cinturón todavía no es lo bastante negro...",
+    "Un buen luchador sabe cuándo perdió. Y perdí."
+   ]
+  },
+  "PSÍQUICO": {
+   "tipos": [
+    "Psíquico"
+   ],
+   "reto": [
+    "Ya sabía que vendrías por aquí. Lo que no sé es cómo termina esto...",
+    "Mis POKéMON leyeron tu mente. ¡Estás pensando en pelear!"
+   ],
+   "vencido": [
+    "Eso no lo vi venir. Literal.",
+    "Mi bola de cristal necesita una limpiada."
+   ]
+  },
+  "MÍSTICA": {
+   "tipos": [
+    "Fantasma",
+    "Psíquico",
+    "Hada"
+   ],
+   "reto": [
+    "Los espíritus de este lugar me dijeron tu nombre...",
+    "Siento una energía rara en ti. ¡Déjame verla de cerca!"
+   ],
+   "vencido": [
+    "Los espíritus se ríen de mí... qué pena.",
+    "Tu energía es más fuerte de lo que sentí."
+   ]
+  },
+  "NINJA": {
+   "tipos": [
+    "Veneno",
+    "Siniestro",
+    "Bicho"
+   ],
+   "reto": [
+    "¡No me viste, pero yo a ti sí! ¡Ninjutsu POKéMON!",
+    "Las sombras de este lugar son mi casa. ¡Pelea!"
+   ],
+   "vencido": [
+    "Desaparezco con mi vergüenza... ¡puf!",
+    "Necesito un escondite mejor."
+   ]
+  },
+  "CIENTÍFICO": {
+   "tipos": [
+    "Eléctrico",
+    "Acero",
+    "Veneno"
+   ],
+   "reto": [
+    "Hipótesis: mis POKéMON son más fuertes que los tuyos. ¡A experimentar!",
+    "Estoy tomando datos de batalla. ¿Me ayudas?"
+   ],
+   "vencido": [
+    "Hipótesis rechazada. Interesante...",
+    "Los datos no mienten: ganaste tú."
+   ]
+  },
+  "PESCADOR": {
+   "tipos": [
+    "Agua"
+   ],
+   "reto": [
+    "¡Por estar platicando contigo se me fue el pez! ¡A pelear!",
+    "Hoy no pica nada... ¡pero tú sí caíste en mi anzuelo!"
+   ],
+   "vencido": [
+    "Se me fue la pesca y la pelea. Qué día...",
+    "Mejor regreso a mi caña. Ahí no pierdo tanto."
+   ]
+  },
+  "MARINERO": {
+   "tipos": [
+    "Agua",
+    "Lucha"
+   ],
+   "reto": [
+    "¡Ahoy! ¡En el puerto no hay nadie que me gane!",
+    "¡Llevo años en el mar! ¡Una pelea en tierra no me asusta!"
+   ],
+   "vencido": [
+    "¡Hombre al agua! ¡O sea, yo!",
+    "Hasta el mejor barco se hunde a veces."
+   ]
+  },
+  "BELLEZA": {
+   "tipos": [
+    "Hada",
+    "Agua",
+    "Normal"
+   ],
+   "reto": [
+    "Mis POKéMON son tan lindos como fuertes. ¿Lo dudas?",
+    "¿Me estabas viendo? Ahora tienes que pelear conmigo."
+   ],
+   "vencido": [
+    "Perdí, pero con estilo.",
+    "Mis POKéMON necesitan un día de spa."
+   ]
+  },
+  "CICLISTA": {
+   "tipos": [
+    "Normal",
+    "Volador",
+    "Eléctrico"
+   ],
+   "reto": [
+    "¡Frena ahí! ¡Nadie me rebasa sin pelear!",
+    "¡Voy a toda velocidad y mis POKéMON también!"
+   ],
+   "vencido": [
+    "Se me ponchó la llanta del orgullo.",
+    "Voy a pedalear un rato para olvidarlo."
+   ]
+  },
+  "ATLETA": {
+   "tipos": [
+    "Lucha",
+    "Normal",
+    "Volador"
+   ],
+   "reto": [
+    "¡Calentamiento listo! ¡Ahora tú eres mi ejercicio!",
+    "Corro diez kilómetros diarios. ¡Mis POKéMON entrenan conmigo!"
+   ],
+   "vencido": [
+    "Me faltó condición...",
+    "¡Mañana entreno el doble!"
+   ]
+  },
+  "DOMADRAGÓN": {
+   "tipos": [
+    "Dragón"
+   ],
+   "reto": [
+    "Los dragones solo respetan a los fuertes. ¡Demuéstralo!",
+    "Mi clan cría dragones desde hace siglos. ¡Ríndete!"
+   ],
+   "vencido": [
+    "Mis dragones te reconocen. Yo también.",
+    "Incluso un dragón puede caer..."
+   ]
+  },
+  "COCINERO": {
+   "tipos": [
+    "Fuego",
+    "Normal"
+   ],
+   "reto": [
+    "¡Estoy preparando una receta de batalla bien picante!",
+    "¡Mis POKéMON comen bien y pelean mejor!"
+   ],
+   "vencido": [
+    "Se me quemó la receta...",
+    "Le faltó sal a mi estrategia."
+   ]
+  },
+  "POKéFAN": {
+   "tipos": [
+    "Normal",
+    "Hada"
+   ],
+   "reto": [
+    "¡Mira qué bonitos son mis POKéMON! ¡Y además pelean!",
+    "¡Les compré moños nuevos a mis POKéMON! ¡Que los vea el mundo!"
+   ],
+   "vencido": [
+    "¡Mis bebés! ¿Están bien?",
+    "Aun perdiendo se ven preciosos."
+   ]
+  },
+  "MANIACO": {
+   "tipos": [
+    "Tierra",
+    "Roca",
+    "Eléctrico"
+   ],
+   "reto": [
+    "¡Colecciono POKéMON raros! ¡Y tú pareces tener alguno!",
+    "Jejeje... ¡nadie entiende a mis POKéMON como yo!"
+   ],
+   "vencido": [
+    "Mi colección no estaba completa...",
+    "Jejeje... bueno, eso dolió."
+   ]
+  },
+  "NIÑO RICO": {
+   "tipos": [
+    "Normal",
+    "Hada"
+   ],
+   "reto": [
+    "Mis POKéMON costaron más que tu casa. ¡Pelea!",
+    "Papá dice que gane siempre. ¡Así que voy a ganar!"
+   ],
+   "vencido": [
+    "¡No es justo! ¡Le voy a decir a papá!",
+    "El dinero no compra batallas, ¿eh?"
+   ]
+  },
+  "ANCIANO": {
+   "tipos": [
+    "Fantasma",
+    "Normal"
+   ],
+   "reto": [
+    "En mis tiempos peleábamos mejor. ¡Te lo voy a enseñar!",
+    "Estos huesos todavía aguantan una batalla."
+   ],
+   "vencido": [
+    "Ay, mis rodillas... y mis POKéMON.",
+    "Me recuerdas a mí de joven."
+   ]
+  },
+  "ANCIANA": {
+   "tipos": [
+    "Fantasma",
+    "Normal"
+   ],
+   "reto": [
+    "Mijo, siéntate... ¡pero primero pelea conmigo!",
+    "Mis POKéMON y yo tenemos muchos años juntos."
+   ],
+   "vencido": [
+    "Qué fuerza tienes. Cuídate mucho.",
+    "Ya no estoy para estos trotes."
+   ]
+  },
+  "EXPERTO": {
+   "tipos": [],
+   "reto": [
+    "He viajado por todo {region}. ¡Veamos qué aprendiste tú!",
+    "Un viajero como tú no debe pasar sin una lección."
+   ],
+   "vencido": [
+    "La lección me la diste tú.",
+    "{region} tiene nuevos talentos."
+   ]
+  },
+  "EXPERTA": {
+   "tipos": [],
+   "reto": [
+    "He visto muchos entrenadores pasar. ¿Serás diferente?",
+    "Te ves prometedor. ¡Vamos a comprobarlo!"
+   ],
+   "vencido": [
+    "Sí eras diferente. Me alegra.",
+    "Vas por buen camino."
+   ]
+  },
+  "DAMA": {
+   "tipos": [
+    "Hada",
+    "Normal"
+   ],
+   "reto": [
+    "Una dama nunca rechaza un duelo elegante.",
+    "Prepárate para una batalla con clase."
+   ],
+   "vencido": [
+    "Qué descortés... ¡ganar tan rápido!",
+    "Perder también tiene su elegancia."
+   ]
+  },
+  "CABALLERO": {
+   "tipos": [
+    "Acero",
+    "Normal"
+   ],
+   "reto": [
+    "Un caballero acepta todos los retos. ¡En guardia!",
+    "Por mi honor, ¡esta batalla es mía!"
+   ],
+   "vencido": [
+    "Mi honor queda intacto, pero mi equipo no.",
+    "Fue una batalla digna."
+   ]
+  }
+ },
+ "generico": {
+  "reto": [
+   "¡Nuestras miradas se cruzaron! ¡Ya sabes lo que eso significa!",
+   "¡Alto ahí! ¡Por este camino no pasas sin pelear!",
+   "¡Por fin alguien! ¡Llevo horas esperando un reto!",
+   "¿Eres entrenador? ¡Enséñame lo que tienes!",
+   "¡Mis POKéMON y yo entrenamos todo el día para esto!",
+   "¡Hey, tú! ¡Te reto a una batalla!",
+   "Dicen que hay entrenadores muy fuertes en {region}. ¿Eres uno?",
+   "¡No te vayas! ¡Peleemos un rato!",
+   "¡Hoy siento que es mi día de suerte!",
+   "¡Mis POKéMON tienen hambre de victoria!",
+   "¡Te vi desde lejos! ¡No te escapas!",
+   "Mi POKéMON favorito quiere conocer al tuyo. ¡A pelear!"
+  ],
+  "vencido": [
+   "¡Qué fuerte eres!",
+   "No puede ser... ¡y eso que entrené mucho!",
+   "Bueno, por lo menos fue divertido.",
+   "Voy a entrenar más. ¡La próxima no se te hace!",
+   "Ahora entiendo por qué llegaste hasta aquí.",
+   "Mis POKéMON dieron todo. Gracias por la pelea.",
+   "Me ganaste limpio. ¡Suerte en tu viaje!",
+   "¡Ay! Mejor me regreso a casa a pensar.",
+   "Eres de los buenos. Se nota.",
+   "Algún día te voy a alcanzar.",
+   "¡Qué pelea! Todavía me tiemblan las manos.",
+   "Perdí... pero aprendí algo."
+  ]
+ },
+ "nombres": {
+  "el": [
+   "Andrés",
+   "Bruno",
+   "Carlos",
+   "Diego",
+   "Emilio",
+   "Fabián",
+   "Gael",
+   "Hugo",
+   "Iván",
+   "Joel",
+   "Kevin",
+   "Leo",
+   "Mateo",
+   "Nico",
+   "Omar",
+   "Pablo",
+   "Raúl",
+   "Saúl",
+   "Tomás",
+   "Uriel",
+   "Víctor",
+   "Ximo",
+   "Yael",
+   "Zeus",
+   "Abel",
+   "Beto",
+   "César",
+   "Darío",
+   "Efraín",
+   "Fede",
+   "Germán",
+   "Héctor",
+   "Ismael",
+   "Julio",
+   "Lalo",
+   "Memo",
+   "Nacho",
+   "Pepe",
+   "Rubén",
+   "Toño"
+  ],
+  "ella": [
+   "Alma",
+   "Bety",
+   "Carla",
+   "Daniela",
+   "Elena",
+   "Frida",
+   "Gaby",
+   "Hilda",
+   "Inés",
+   "Julia",
+   "Karen",
+   "Lupita",
+   "Mara",
+   "Nadia",
+   "Olga",
+   "Paola",
+   "Rocío",
+   "Sofía",
+   "Tania",
+   "Úrsula",
+   "Vero",
+   "Wendy",
+   "Yara",
+   "Zoe",
+   "Alba",
+   "Brenda",
+   "Cata",
+   "Dulce",
+   "Esme",
+   "Flor",
+   "Gloria",
+   "Irene",
+   "Jimena",
+   "Lili",
+   "Maite",
+   "Nora",
+   "Perla",
+   "Rosa",
+   "Susana",
+   "Tere"
+  ]
+ }
+}

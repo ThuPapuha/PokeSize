@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor de entrenadores · Quetzal Online</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <header id="cabeza">
+    <h1>Editor de entrenadores</h1>
+    <label class="campo-cabeza">Proyecto <select id="proyecto"></select></label>
+    <button id="nuevo" type="button">Nuevo proyecto</button>
+    <a href="/isla" class="enlace" title="Pinta el mapa de la Isla Coliseo con las piezas de su tileset">Pintar la Isla Coliseo</a>
+    <span id="region-proyecto" class="suave"></span>
+    <span class="relleno"></span>
+    <span id="estado" class="suave"></span>
+    <button id="guardar" type="button" class="primario" title="Ctrl+S">Guardar</button>
+  </header>
+
+  <main id="cuerpo">
+    <aside id="izq">
+      <div class="filtros">
+        <input id="buscar" type="search" placeholder="Buscar mapa (nombre o número)" autocomplete="off">
+        <select id="filtro-region"></select>
+        <label class="chico"><input id="solo-con" type="checkbox"> Solo mapas con entrenadores</label>
+      </div>
+      <ul id="mapas" class="lista-mapas"></ul>
+    </aside>
+
+    <section id="centro">
+      <div id="barra-mapa">
+        <strong id="nombre-mapa">Elige un mapa</strong>
+        <span class="grupo" id="herramientas">
+          <button type="button" data-herr="elegir" class="activo" title="Elegir y arrastrar (Esc)">Elegir / mover</button>
+          <button type="button" data-herr="ruta" title="Clic en el mapa para ponerlo">+ Entrenador</button>
+          <button type="button" data-herr="lider" title="Clic en el mapa para ponerlo">+ Líder</button>
+        </span>
+        <span class="grupo">
+          <label class="chico"><input id="ver-rejilla" type="checkbox" checked> Rejilla</label>
+          <label class="chico"><input id="ver-paso" type="checkbox"> Dónde no se camina</label>
+          <label class="chico"><input id="ver-vista" type="checkbox" checked> Lo que ven</label>
+        </span>
+        <span class="grupo">
+          <button type="button" id="menos" title="Alejar (-)">−</button>
+          <span id="zoom">x2</span>
+          <button type="button" id="mas" title="Acercar (+)">+</button>
+        </span>
+      </div>
+      <div id="lienzo-caja"><canvas id="lienzo" width="16" height="16"></canvas></div>
+      <div id="pista" class="suave">Elige un proyecto y un mapa de la izquierda.</div>
+    </section>
+
+    <aside id="der">
+      <section>
+        <h2>En este mapa</h2>
+        <ul id="lista" class="lista-ents"></ul>
+      </section>
+      <section id="ficha"></section>
+      <section>
+        <h2>Avisos al guardar</h2>
+        <ul id="avisos" class="avisos"><li class="suave">Nada por ahora.</li></ul>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="dlg-sprites">
+    <form method="dialog" class="dlg">
+      <h2>Elige cómo se ve</h2>
+      <div id="rejilla-sprites" class="rejilla-sprites"></div>
+      <menu><button value="cancelar">Cerrar</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-nuevo">
+    <form method="dialog" class="dlg" id="form-nuevo">
+      <h2>Proyecto nuevo</h2>
+      <label>Región de base <select id="nuevo-region"></select></label>
+      <label>Nombre del archivo <input id="nuevo-nombre" required pattern="[a-z0-9][a-z0-9\-]{0,31}" maxlength="32" autocomplete="off"></label>
+      <p class="suave chico">Minúsculas, números y guiones. Si se llama como la región (<code>hoenn</code>, <code>kanto</code>,
+        <code>johto</code>), el servidor de esa región lo carga solo.</p>
+      <p id="nuevo-error" class="error"></p>
+      <menu><button value="cancelar" formnovalidate>Cancelar</button><button value="crear" class="primario">Crear</button></menu>
+    </form>
+  </dialog>
+
+  <datalist id="lista-especies"></datalist>
+</body>
+</html>

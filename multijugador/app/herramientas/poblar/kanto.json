@@ -1,0 +1,496 @@
+{
+ "version": 1,
+ "nota": "Entrenadores de ruta automáticos para un proyecto de Kanto (herramientas/poblar.mjs). Los niveles siguen a los Pokémon salvajes de cada ruta en Quetzal; cámbialos para que sigan el orden de TU historia, y luego: node herramientas/poblar.mjs kanto. Los que pones tú en el editor no se tocan. Lo que comparten todas las regiones (clases, textos, nombres) está en comun.json. Guía: EDITOR.md.",
+ "nombre": "Kanto",
+ "proyecto": "kanto",
+ "region": "kanto",
+ "lugares": [
+  {
+   "lugar": "Ruta 1",
+   "niveles": [
+    3,
+    4
+   ],
+   "ambiente": "ruta",
+   "cuantos": 1
+  },
+  {
+   "lugar": "Ruta 22",
+   "niveles": [
+    4,
+    6
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 2",
+   "niveles": [
+    4,
+    6
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Bosque Verde",
+   "niveles": [
+    5,
+    7
+   ],
+   "ambiente": "bosque"
+  },
+  {
+   "lugar": "Ruta 3",
+   "niveles": [
+    8,
+    11
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Mt. Moon",
+   "niveles": [
+    10,
+    13
+   ],
+   "ambiente": "cueva",
+   "cuantos": 4
+  },
+  {
+   "lugar": "Ruta 4",
+   "niveles": [
+    11,
+    13
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 24",
+   "niveles": [
+    13,
+    15
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 25",
+   "niveles": [
+    13,
+    16
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 5",
+   "niveles": [
+    14,
+    16
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 6",
+   "niveles": [
+    15,
+    17
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 11",
+   "niveles": [
+    16,
+    18
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Cueva Diglett",
+   "niveles": [
+    17,
+    19
+   ],
+   "ambiente": "cueva"
+  },
+  {
+   "lugar": "Ruta 9",
+   "niveles": [
+    18,
+    20
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 10",
+   "niveles": [
+    18,
+    21
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Túnel Roca",
+   "niveles": [
+    19,
+    22
+   ],
+   "ambiente": "cueva",
+   "cuantos": 5
+  },
+  {
+   "lugar": "Ruta 8",
+   "niveles": [
+    20,
+    23
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 7",
+   "niveles": [
+    20,
+    23
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 16",
+   "niveles": [
+    22,
+    25
+   ],
+   "ambiente": "ciclovia"
+  },
+  {
+   "lugar": [
+    "Ruta 17",
+    "Ruta 18"
+   ],
+   "niveles": [
+    24,
+    27
+   ],
+   "ambiente": "ciclovia"
+  },
+  {
+   "lugar": "Ruta 12",
+   "niveles": [
+    24,
+    27
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": [
+    "Ruta 13",
+    "Ruta 14"
+   ],
+   "niveles": [
+    25,
+    28
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": "Ruta 15",
+   "niveles": [
+    26,
+    29
+   ],
+   "ambiente": "ruta"
+  },
+  {
+   "lugar": [
+    "Ruta 19",
+    "Ruta 20"
+   ],
+   "niveles": [
+    30,
+    33
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 21",
+   "niveles": [
+    33,
+    36
+   ],
+   "ambiente": "costa"
+  },
+  {
+   "lugar": "Ruta 23",
+   "niveles": [
+    36,
+    40
+   ],
+   "ambiente": "final"
+  },
+  {
+   "lugar": "Calle Victoria",
+   "niveles": [
+    40,
+    45
+   ],
+   "ambiente": "final"
+  }
+ ],
+ "notaLiga": "El proyecto jugable conserva las fichas de Quetzal Alpha 9 (entrenadorRom), los retratos y la ubicación de cada reto. Genera en otro archivo para probar otras poblaciones.",
+ "mo": {
+  "corte": 2,
+  "golpe": 6,
+  "fuerza": 4,
+  "surf": 5,
+  "cascada": 7
+ },
+ "gimnasios": [
+  {
+   "mapas": [
+    "38.5"
+   ],
+   "ciudad": "Plateada",
+   "tipos": [
+    "Roca"
+   ],
+   "niveles": [
+    12,
+    14
+   ],
+   "lider": "LÍDER BROCK",
+   "entrenador": 8606,
+   "medalla": "MEDALLA ROCA"
+  },
+  {
+   "mapas": [
+    "38.16"
+   ],
+   "ciudad": "Celeste",
+   "tipos": [
+    "Agua"
+   ],
+   "niveles": [
+    18,
+    21
+   ],
+   "lider": "LÍDER MISTY",
+   "entrenador": 8607,
+   "medalla": "MEDALLA CASCADA"
+  },
+  {
+   "mapas": [
+    "38.33"
+   ],
+   "ciudad": "Carmín",
+   "tipos": [
+    "Eléctrico"
+   ],
+   "niveles": [
+    18,
+    24
+   ],
+   "lider": "LÍDER LT. SURGE",
+   "entrenador": 8608,
+   "medalla": "MEDALLA TRUENO"
+  },
+  {
+   "mapas": [
+    "38.51"
+   ],
+   "ciudad": "Azulona",
+   "tipos": [
+    "Planta"
+   ],
+   "niveles": [
+    24,
+    29
+   ],
+   "lider": "LÍDER ERIKA",
+   "entrenador": 8609,
+   "medalla": "MEDALLA ARCOÍRIS"
+  },
+  {
+   "mapas": [
+    "38.58"
+   ],
+   "ciudad": "Fucsia",
+   "tipos": [
+    "Veneno"
+   ],
+   "niveles": [
+    37,
+    43
+   ],
+   "lider": "LÍDER KOGA",
+   "entrenador": 8610,
+   "medalla": "MEDALLA ALMA"
+  },
+  {
+   "mapas": [
+    "38.78"
+   ],
+   "ciudad": "Azafrán",
+   "tipos": [
+    "Psíquico"
+   ],
+   "niveles": [
+    37,
+    43
+   ],
+   "lider": "LÍDER SABRINA",
+   "entrenador": 8612,
+   "medalla": "MEDALLA PANTANO"
+  },
+  {
+   "mapas": [
+    "38.65"
+   ],
+   "ciudad": "Canela",
+   "tipos": [
+    "Fuego"
+   ],
+   "niveles": [
+    40,
+    47
+   ],
+   "lider": "LÍDER BLAINE",
+   "entrenador": 8611,
+   "medalla": "MEDALLA VOLCÁN"
+  },
+  {
+   "mapas": [
+    "37.124"
+   ],
+   "ciudad": "Verde",
+   "tipos": [
+    "Tierra"
+   ],
+   "niveles": [
+    42,
+    50
+   ],
+   "lider": "LÍDER GIOVANNI",
+   "entrenador": 8542,
+   "medalla": "MEDALLA TIERRA"
+  }
+ ],
+ "liga": {
+  "vestibulo": "38.73",
+  "salida": [
+   4,
+   3,
+   2
+  ],
+  "guardias": [
+   [
+    4,
+    2,
+    1
+   ]
+  ],
+  "sprite": 27,
+  "salas": [
+   {
+    "mapa": "36.75",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO LORELEI",
+    "entrenador": 8602
+   },
+   {
+    "mapa": "36.76",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO BRUNO",
+    "entrenador": 8603
+   },
+   {
+    "mapa": "36.77",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     10
+    ],
+    "nombre": "ALTO MANDO AGATHA",
+    "entrenador": 8604
+   },
+   {
+    "mapa": "36.78",
+    "en": [
+     6,
+     7
+    ],
+    "llegada": [
+     6,
+     12
+    ],
+    "nombre": "ALTO MANDO LANCE",
+    "entrenador": 8605
+   },
+   {
+    "mapa": "36.79",
+    "en": [
+     6,
+     4
+    ],
+    "llegada": [
+     6,
+     16
+    ],
+    "campeon": true,
+    "nombre": "CAMPEÓN AZUL",
+    "entrenador": 8630
+   }
+  ],
+  "niveles": [
+   [
+    51,
+    54
+   ],
+   [
+    51,
+    56
+   ],
+   [
+    53,
+    58
+   ],
+   [
+    54,
+    60
+   ],
+   [
+    57,
+    63
+   ]
+  ],
+  "tipos": [
+   [
+    "Hielo"
+   ],
+   [
+    "Lucha"
+   ],
+   [
+    "Fantasma"
+   ],
+   [
+    "Dragón"
+   ],
+   []
+  ]
+ }
+}

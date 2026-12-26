@@ -1,0 +1,7 @@
+{
+  "_nota": "Identificaciones que mapear.mjs no puede sacar solo (Quetzal usa otra rutina que pokeemerald-expansion 1.13.2). Cada una se dedujo por la posición de la función en la ROM entre dos funciones ya conocidas del mismo archivo fuente.",
+  "callbacks": {
+    "81898c1": "AnimSkyDropBallUp"
+  },
+  "tareas": {}
+}

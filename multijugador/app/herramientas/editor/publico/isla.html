@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pintar la Isla Coliseo · Quetzal Online</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/isla.js"></script>
+</head>
+<body class="pintar">
+  <header id="cabeza">
+    <h1>Pintar la Isla Coliseo</h1>
+    <a href="/" class="enlace">← Editor de entrenadores</a>
+    <span class="relleno"></span>
+    <span id="estado" class="suave"></span>
+    <button id="deshacer" type="button" title="Deshacer (Ctrl+Z)">↶</button>
+    <button id="rehacer" type="button" title="Rehacer (Ctrl+Y)">↷</button>
+    <button id="guardar" type="button" title="Ctrl+S">Guardar</button>
+    <button id="aplicar" type="button" class="primario" title="Guarda y rehace la isla con tu ROM">Aplicar al juego</button>
+  </header>
+
+  <main id="cuerpo">
+    <aside id="izq">
+      <div class="filtros">
+        <h2>Pieza elegida</h2>
+        <div class="elegida"><canvas id="elegida" width="16" height="16"></canvas><span id="elegida-texto" class="chico suave">Elige una pieza de abajo (o clic derecho en el mapa).</span></div>
+        <h2>Usadas hace poco</h2>
+        <div id="recientes" class="recientes"></div>
+        <div class="grupo">
+          <h2 class="sin-margen">Piezas</h2>
+          <span class="relleno"></span>
+          <button type="button" id="paleta-zoom" class="chico" title="Más grandes o más chicas">x1</button>
+        </div>
+      </div>
+      <div id="paleta-caja" class="paleta-caja"><canvas id="paleta" width="16" height="16"></canvas></div>
+    </aside>
+
+    <section id="centro">
+      <div id="barra-mapa">
+        <span class="grupo" id="herramientas">
+          <button type="button" data-herr="pincel" class="activo" title="Pinta la pieza elegida (B). Con Shift, un rectángulo">Pincel</button>
+          <button type="button" data-herr="cuentagotas" title="Toma la pieza de una casilla (I o clic derecho)">Cuentagotas</button>
+          <button type="button" data-herr="paredes" title="Dónde se camina y dónde no (W)">Paredes</button>
+          <button type="button" data-herr="borrar" title="Regresa la casilla a como era (E)">Borrar</button>
+        </span>
+        <span class="grupo">
+          <label class="chico"><input id="ver-rejilla" type="checkbox" checked> Rejilla</label>
+          <label class="chico"><input id="ver-paredes" type="checkbox"> Dónde no se camina</label>
+          <label class="chico"><input id="ver-rings" type="checkbox" checked> Rings</label>
+          <label class="chico"><input id="ver-npcs" type="checkbox" checked> NPCs</label>
+        </span>
+        <span class="grupo">
+          <button type="button" id="menos" title="Alejar (-)">−</button>
+          <span id="zoom">x3</span>
+          <button type="button" id="mas" title="Acercar (+)">+</button>
+        </span>
+      </div>
+      <div id="lienzo-caja"><canvas id="lienzo" width="16" height="16"></canvas></div>
+      <div id="pista" class="suave">Cargando la isla…</div>
+    </section>
+
+    <aside id="der">
+      <section class="ayuda">
+        <strong>Cómo se usa</strong>
+        <ol>
+          <li>Elige una pieza a la izquierda (o <b>clic derecho</b> en el mapa para tomar la que hay ahí).</li>
+          <li><b>Pincel</b>: pinta arrastrando; con <b>Shift</b> arrastras un rectángulo.</li>
+          <li><b>Paredes</b>: clic donde quieras que no se camine (o al revés). Actívale "Dónde no se camina" para verlas en rojo.</li>
+          <li><b>Borrar</b> regresa la casilla a como estaba (mar).</li>
+          <li>⚓ es donde te deja el barco, ⚔ donde se paran los peleadores y ! los NPCs del torneo: en verde o azul están bien, en rojo falta suelo.</li>
+          <li><b>Guardar</b> lo deja en <code>herramientas/disenos/isla-coliseo.pintado.json</code>.</li>
+          <li><b>Aplicar al juego</b> rehace la isla con tu ROM (solo la lee). Luego reinicia el servidor del juego.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Cambios</h2>
+        <p id="cuenta" class="chico">—</p>
+      </section>
+      <section>
+        <h2>Para que se pueda jugar</h2>
+        <ul id="avisos" class="avisos"><li class="suave">Nada por ahora.</li></ul>
+      </section>
+      <section>
+        <h2>Tu ROM</h2>
+        <p class="chico suave">Para "Aplicar al juego". Se lee donde está; no se copia.</p>
+        <div class="grupo ancho"><input id="rom" type="text" placeholder="C:\ruta\a\PokemonQuetzal.gba" autocomplete="off" spellcheck="false"><button type="button" id="usar-rom">Usar</button></div>
+        <p id="rom-estado" class="chico suave"></p>
+      </section>
+      <section>
+        <h2>Lo que dijo el extractor</h2>
+        <pre id="salida" class="salida suave">—</pre>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

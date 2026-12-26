@@ -1,0 +1,2053 @@
+{
+ "version": 1,
+ "region": "kanto",
+ "campana": "kanto-a9",
+ "nombre": "Kanto",
+ "primera": "Kanto",
+ "regalos": {
+  "2": [
+   "HM01"
+  ],
+  "4": [
+   "HM04",
+   "Mega Ring"
+  ],
+  "5": [
+   "HM03",
+   "Z-Power Ring"
+  ],
+  "6": [
+   "HM06",
+   "Tera Orb"
+  ],
+  "7": [
+   "HM07",
+   "Dynamax Band"
+  ]
+ },
+ "ocultar": {
+  "38.36": [
+   3
+  ],
+  "38.73": [
+   4,
+   5
+  ]
+ },
+ "puntos": {
+  "casa": {
+   "mapa": "37.120",
+   "x": 5,
+   "y": 4,
+   "dir": 1
+  }
+ },
+ "fin": {
+  "titulo": "Hall de la Fama",
+  "objetivo": "¡Has ganado la Liga de Kanto! Tu equipo está en el Hall de la Fama. Puedes volver a explorar la región."
+ },
+ "cerrados": {
+  "37.60": 2,
+  "37.62": 3,
+  "37.63": 4,
+  "37.64": 5,
+  "37.67": 6,
+  "37.68": 6,
+  "37.65": 7,
+  "39.35": 7,
+  "38.5": {
+   "paso": "bosque",
+   "aviso": "El reto de BROCK aún no está disponible. Cruza el BOSQUE VERDE hacia CIUDAD PLATEADA."
+  },
+  "38.16": {
+   "paso": "billete",
+   "aviso": "El reto de MISTY aún no está disponible. Recoge el billete de BILL en su casa."
+  },
+  "38.33": {
+   "paso": "capitan",
+   "aviso": "El reto de LT. SURGE aún no está disponible. Ayuda al CAPITÁN en su camarote del S.S. ANNE."
+  },
+  "38.51": {
+   "paso": "jefe",
+   "aviso": "El reto de ERIKA aún no está disponible. Baja hasta el despacho de GIOVANNI en la GUARIDA ROCKET."
+  },
+  "38.58": {
+   "paso": "flauta",
+   "aviso": "El reto de KOGA aún no está disponible. Despierta al SNORLAX de la RUTA 12 al sur de LAVANDA."
+  },
+  "38.78": {
+   "paso": "presidente",
+   "aviso": "El reto de SABRINA aún no está disponible. Habla con el presidente de SILPH S. A."
+  },
+  "38.65": {
+   "paso": "llave",
+   "aviso": "El reto de BLAINE aún no está disponible. Encuentra la LLAVE SECRETA en el sótano de la mansión."
+  },
+  "37.124": {
+   "paso": "verde",
+   "aviso": "El reto de GIOVANNI aún no está disponible. Regresa al gimnasio de CIUDAD VERDE."
+  }
+ },
+ "actores": {
+  "familia": {
+   "nombre": "MAMÁ",
+   "mapa": "37.119",
+   "x": 6,
+   "y": 6,
+   "dir": 1,
+   "g": 16117,
+   "charla": [
+    "MAMÁ: ¡Estás en casa! Descansa un poco."
+   ]
+  },
+  "oak": {
+   "nombre": "PROF. OAK",
+   "mapa": "37.57",
+   "x": 10,
+   "y": 8,
+   "dir": 1,
+   "g": 16184,
+   "charla": [
+    "PROF. OAK: ¡Eh! ¡Alto! En la hierba viven POKéMON salvajes. Sin un compañero no puedes defenderte."
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "mudanza",
+   "fin": "oak"
+  },
+  "bolsa": {
+   "nombre": "PROF. OAK",
+   "mapa": "37.122",
+   "x": 6,
+   "y": 3,
+   "dir": 1,
+   "g": 16184,
+   "charla": [
+    "PROF. OAK: Antes viajaba con mis POKéMON. Ahora quiero que seas tú quien explore el mundo con uno de ellos. ¡Elige!"
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "oak",
+   "fin": "bolsa"
+  },
+  "primer-duelo": {
+   "nombre": "AZUL",
+   "mapa": "37.122",
+   "x": 5,
+   "y": 5,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¡Espera, {JUGADOR}! ¡Vamos a probar nuestros POKéMON!"
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "bolsa",
+   "fin": "primer-duelo"
+  },
+  "paquete": {
+   "nombre": "DEPENDIENTE",
+   "mapa": "38.0",
+   "x": 4,
+   "y": 4,
+   "dir": 1,
+   "g": 16122,
+   "charla": [
+    "DEPENDIENTE: ¿Vienes de PALETA? Ha llegado la POKé BALL que encargó el profesor. ¿Se la llevas?"
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "primer-duelo",
+   "fin": "paquete"
+  },
+  "pokedex": {
+   "nombre": "PROF. OAK",
+   "mapa": "37.122",
+   "x": 5,
+   "y": 3,
+   "dir": 1,
+   "g": 16184,
+   "charla": [
+    "PROF. OAK: ¡Mi pedido! Ahora os toca a AZUL y a ti. Este aparato registra los datos de los POKéMON que conozcáis."
+   ],
+   "ver": [
+    [
+     0,
+     0
+    ]
+   ],
+   "desde": "paquete",
+   "fin": "pokedex"
+  },
+  "oeste": {
+   "nombre": "AZUL",
+   "mapa": "37.98",
+   "x": 18,
+   "y": 9,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¿Vas a la LIGA? El guardia no me dejó pasar sin medallas. ¡Veamos cómo te va a ti!"
+   ],
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "pokedex",
+   "fin": "oeste"
+  },
+  "bosque": {
+   "nombre": "CAZABICHOS",
+   "mapa": "36.0",
+   "x": 27,
+   "y": 44,
+   "dir": 1,
+   "g": 16115,
+   "charla": [
+    "CAZABICHOS: ¿Ves las telarañas al trasluz? Es la señal de que estás cerca de la salida. BROCK te espera al norte."
+   ],
+   "ver": [
+    [
+     1,
+     1
+    ]
+   ],
+   "desde": "oeste",
+   "fin": "bosque"
+  },
+  "fosiles": {
+   "nombre": "SOLDADO ROCKET",
+   "mapa": "36.3",
+   "x": 18,
+   "y": 27,
+   "dir": 1,
+   "g": 16189,
+   "charla": [
+    "SOLDADO ROCKET: ¡Los fósiles son del TEAM ROCKET! ¡De aquí no pasas!"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "medalla-1",
+   "fin": "fosiles"
+  },
+  "miguel": {
+   "nombre": "MIGUEL",
+   "mapa": "36.3",
+   "x": 13,
+   "y": 11,
+   "dir": 1,
+   "g": 16195,
+   "charla": [
+    "MIGUEL: ¡No toques eso! ¡He encontrado yo los dos fósiles!"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "fosiles",
+   "fin": "miguel"
+  },
+  "pepita": {
+   "nombre": "AZUL",
+   "mapa": "37.100",
+   "x": 10,
+   "y": 25,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¡He ido a ver a BILL! Sabe un montón de POKéMON. ¿Y tú, cuánto has aprendido?"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "miguel",
+   "fin": "pepita"
+  },
+  "mezcla": {
+   "nombre": "BILL",
+   "mapa": "38.111",
+   "x": 7,
+   "y": 5,
+   "dir": 1,
+   "pk": "Clefairy",
+   "charla": [
+    "BILL: ¡No soy un POKéMON! ¡Soy BILL! Mezclé mis células con las de un POKéMON en el teletransportador. ¡Activa el PC!"
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "pepita",
+   "fin": "mezcla",
+   "animacion": "salto"
+  },
+  "billete": {
+   "nombre": "BILL",
+   "mapa": "38.111",
+   "x": 10,
+   "y": 6,
+   "dir": 1,
+   "g": 16106,
+   "charla": [
+    "BILL: ¡Menudo alivio! Gracias por separarnos. Toma mi billete para el S.S. ANNE de CARMÍN. A mí me marean los barcos."
+   ],
+   "ver": [
+    [
+     2,
+     2
+    ]
+   ],
+   "desde": "mezcla",
+   "fin": "billete"
+  },
+  "anne": {
+   "nombre": "AZUL",
+   "mapa": "36.6",
+   "x": 30,
+   "y": 5,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¡Bonjour! ¿Te han invitado a la fiesta? ¡A ver si tu equipo está en forma!"
+   ],
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "medalla-2",
+   "fin": "anne"
+  },
+  "capitan": {
+   "nombre": "CAPITÁN",
+   "mapa": "36.11",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "g": 16116,
+   "charla": [
+    "CAPITÁN: ¡Puaj! Menudo vaivén…"
+   ],
+   "ver": [
+    [
+     3,
+     3
+    ]
+   ],
+   "desde": "anne",
+   "fin": "capitan"
+  },
+  "cartel": {
+   "nombre": "SOLDADO ROCKET",
+   "mapa": "36.42",
+   "x": 4,
+   "y": 9,
+   "dir": 1,
+   "g": 16189,
+   "charla": [
+    "SOLDADO ROCKET: ¡Te vi tocar el interruptor de detrás del cartel!"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "medalla-3",
+   "fin": "cartel"
+  },
+  "jefe": {
+   "nombre": "GIOVANNI",
+   "mapa": "36.45",
+   "x": 12,
+   "y": 5,
+   "dir": 1,
+   "g": 16138,
+   "charla": [
+    "GIOVANNI: El TEAM ROCKET usa a los POKéMON para hacer negocios. ¿Vas a impedírmelo tú?"
+   ],
+   "ver": [
+    [
+     4,
+     4
+    ]
+   ],
+   "desde": "cartel",
+   "fin": "jefe"
+  },
+  "lavanda": {
+   "nombre": "AZUL",
+   "mapa": "36.89",
+   "x": 10,
+   "y": 9,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¿Qué haces aquí? Tus POKéMON no parecen fantasmas. ¡Compruébalo!"
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "medalla-4",
+   "fin": "lavanda"
+  },
+  "fantasma": {
+   "nombre": "MAROWAK",
+   "mapa": "36.93",
+   "x": 10,
+   "y": 8,
+   "dir": 1,
+   "pk": "Marowak",
+   "charla": [
+    "MAROWAK: ¡Fuera de aquí!"
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "lavanda",
+   "fin": "fantasma",
+   "animacion": "flotar"
+  },
+  "torre": {
+   "nombre": "SOLDADO ROCKET",
+   "mapa": "36.94",
+   "x": 9,
+   "y": 10,
+   "dir": 1,
+   "g": 16189,
+   "charla": [
+    "SOLDADO ROCKET: El viejo ha venido a quejarse por lo de CUBONE. ¡No te metas!"
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "fantasma",
+   "fin": "torre"
+  },
+  "fuji": {
+   "nombre": "SR. FUJI",
+   "mapa": "36.94",
+   "x": 11,
+   "y": 4,
+   "dir": 1,
+   "g": 16166,
+   "charla": [
+    "SR. FUJI: Gracias por calmar a la madre de CUBONE. Toma la POKé FLAUTA. Despertará a cualquier POKéMON dormido."
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "torre",
+   "fin": "fuji"
+  },
+  "flauta": {
+   "nombre": "SNORLAX",
+   "mapa": "37.87",
+   "x": 9,
+   "y": 39,
+   "dir": 1,
+   "pk": "Snorlax",
+   "charla": [
+    "SNORLAX: Tocas la POKé FLAUTA. SNORLAX abre un ojo… ¡y ataca!"
+   ],
+   "ver": [
+    [
+     5,
+     5
+    ]
+   ],
+   "desde": "fuji",
+   "fin": "flauta",
+   "animacion": "dormir"
+  },
+  "silph": {
+   "nombre": "AZUL",
+   "mapa": "36.53",
+   "x": 3,
+   "y": 8,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¡Por fin! Me preguntaba si llegarías entre tantos teletransportadores."
+   ],
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "medalla-5",
+   "fin": "silph"
+  },
+  "silph-jefe": {
+   "nombre": "GIOVANNI",
+   "mapa": "36.57",
+   "x": 6,
+   "y": 11,
+   "dir": 1,
+   "g": 16138,
+   "charla": [
+    "GIOVANNI: ¡Otra vez tú! ¡Estoy en plena negociación! El futuro de SILPH depende de este combate."
+   ],
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "silph",
+   "fin": "silph-jefe"
+  },
+  "presidente": {
+   "nombre": "PRESIDENTE",
+   "mapa": "36.57",
+   "x": 9,
+   "y": 9,
+   "dir": 1,
+   "g": 16173,
+   "charla": [
+    "PRESIDENTE: ¡Has salvado la empresa! Quiero que pruebes nuestro prototipo. Esta MASTER BALL atrapa a cualquier POKéMON salvaje."
+   ],
+   "ver": [
+    [
+     6,
+     6
+    ]
+   ],
+   "desde": "silph-jefe",
+   "fin": "presidente"
+  },
+  "diario": {
+   "nombre": "INVESTIGADOR",
+   "mapa": "36.59",
+   "x": 9,
+   "y": 9,
+   "dir": 1,
+   "g": 16195,
+   "charla": [
+    "INVESTIGADOR: El diario habla de MEW. La última página está chamuscada…"
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "medalla-6",
+   "fin": "diario"
+  },
+  "llave": {
+   "nombre": "INVESTIGADORA",
+   "mapa": "36.61",
+   "x": 19,
+   "y": 10,
+   "dir": 1,
+   "g": 16127,
+   "charla": [
+    "INVESTIGADORA: Mira bajo esos papeles. ¡Es la LLAVE SECRETA! BLAINE dejó cerrado el gimnasio. Prueba a abrirlo."
+   ],
+   "ver": [
+    [
+     7,
+     7
+    ]
+   ],
+   "desde": "diario",
+   "fin": "llave"
+  },
+  "verde": {
+   "nombre": "GUÍA",
+   "mapa": "37.58",
+   "x": 26,
+   "y": 7,
+   "dir": 1,
+   "g": 16137,
+   "charla": [
+    "GUÍA: ¡El líder ha vuelto! Nadie sabe adónde va cuando cierra. ¿Que ya conoces a GIOVANNI?"
+   ],
+   "ver": [
+    [
+     8,
+     8
+    ]
+   ],
+   "desde": "medalla-7",
+   "fin": "verde"
+  },
+  "victoria": {
+   "nombre": "AZUL",
+   "mapa": "37.98",
+   "x": 16,
+   "y": 7,
+   "dir": 1,
+   "g": 16109,
+   "charla": [
+    "AZUL: ¡Ocho medallas! ¿Quién llegará primero a la cima?"
+   ],
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "medalla-8",
+   "fin": "victoria"
+  },
+  "control": {
+   "nombre": "GUARDIA",
+   "mapa": "37.99",
+   "x": 12,
+   "y": 78,
+   "dir": 1,
+   "g": 16137,
+   "charla": [
+    "GUARDIA: ROCA, CASCADA, TRUENO… ¡Las ocho! Al otro lado de la CALLE VICTORIA encontrarás la LIGA."
+   ],
+   "ver": [
+    [
+     9,
+     9
+    ]
+   ],
+   "desde": "victoria",
+   "fin": "control"
+  }
+ },
+ "equipos": {
+  "primer-duelo": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8518,
+   "equipo": [
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 2
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Squirtle",
+        "nivel": 2
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Bulbasaur",
+        "nivel": 5
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Charmander",
+        "nivel": 5
+       }
+      ]
+     }
+    }
+   }
+  },
+  "oeste": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8521,
+   "equipo": [
+    {
+     "especie": "Pidgey",
+     "nivel": 9
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 9
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Pidgey",
+        "nivel": 9
+       },
+       {
+        "especie": "Squirtle",
+        "nivel": 9
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgey",
+        "nivel": 9
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 9
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgey",
+        "nivel": 9
+       },
+       {
+        "especie": "Charmander",
+        "nivel": 9
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fosiles": {
+   "nombre": "SOLDADO ROCKET",
+   "entrenadorRom": 8544,
+   "equipo": [
+    {
+     "especie": "Sandshrew",
+     "nivel": 11
+    },
+    {
+     "especie": "Purrloin",
+     "nivel": 11
+    },
+    {
+     "especie": "Zubat",
+     "nivel": 11
+    }
+   ],
+   "foto": 106,
+   "estilo": "malo"
+  },
+  "miguel": {
+   "nombre": "MIGUEL",
+   "entrenadorRom": 8362,
+   "equipo": [
+    {
+     "especie": "Bronzor",
+     "nivel": 12
+    },
+    {
+     "especie": "Voltorb",
+     "nivel": 12
+    },
+    {
+     "especie": "Koffing",
+     "nivel": 12
+    }
+   ],
+   "foto": 10,
+   "estilo": "malo"
+  },
+  "pepita": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8524,
+   "equipo": [
+    {
+     "especie": "Pidgeotto",
+     "nivel": 17
+    },
+    {
+     "especie": "Kadabra",
+     "nivel": 16
+    },
+    {
+     "especie": "Rockruff",
+     "nivel": 15
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 18
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 17
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 16
+       },
+       {
+        "especie": "Rockruff",
+        "nivel": 15
+       },
+       {
+        "especie": "Wartortle",
+        "nivel": 18
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 17
+       },
+       {
+        "especie": "Abra",
+        "nivel": 16
+       },
+       {
+        "especie": "Rattata",
+        "nivel": 15
+       },
+       {
+        "especie": "Bulbasaur",
+        "nivel": 18
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 17
+       },
+       {
+        "especie": "Abra",
+        "nivel": 16
+       },
+       {
+        "especie": "Rattata",
+        "nivel": 15
+       },
+       {
+        "especie": "Charmander",
+        "nivel": 18
+       }
+      ]
+     }
+    }
+   }
+  },
+  "anne": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8618,
+   "equipo": [
+    {
+     "especie": "Pidgeotto",
+     "nivel": 19
+    },
+    {
+     "especie": "Rockruff",
+     "nivel": 16
+    },
+    {
+     "especie": "Kadabra",
+     "nivel": 18
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 20
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 19
+       },
+       {
+        "especie": "Rockruff",
+        "nivel": 16
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 18
+       },
+       {
+        "especie": "Wartortle",
+        "nivel": 20
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 19
+       },
+       {
+        "especie": "Raticate",
+        "nivel": 16
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 18
+       },
+       {
+        "especie": "Ivysaur",
+        "nivel": 20
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 19
+       },
+       {
+        "especie": "Raticate",
+        "nivel": 16
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 18
+       },
+       {
+        "especie": "Charmeleon",
+        "nivel": 20
+       }
+      ]
+     }
+    }
+   }
+  },
+  "cartel": {
+   "nombre": "SOLDADO ROCKET",
+   "entrenadorRom": 8551,
+   "equipo": [
+    {
+     "especie": "Raticate",
+     "nivel": 21
+    },
+    {
+     "especie": "Purrloin",
+     "nivel": 21
+    }
+   ],
+   "foto": 106,
+   "estilo": "malo"
+  },
+  "jefe": {
+   "nombre": "GIOVANNI",
+   "entrenadorRom": 8540,
+   "equipo": [
+    {
+     "especie": "Krookodile",
+     "nivel": 25
+    },
+    {
+     "especie": "Nidoking",
+     "nivel": 24
+    },
+    {
+     "especie": "Kangaskhan",
+     "nivel": 29
+    }
+   ],
+   "foto": 254,
+   "estilo": "jefe"
+  },
+  "lavanda": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8621,
+   "equipo": [
+    {
+     "especie": "Pidgeotto",
+     "nivel": 25
+    },
+    {
+     "especie": "Lycanroc",
+     "nivel": 23
+    },
+    {
+     "especie": "Exeggutor",
+     "nivel": 22
+    },
+    {
+     "especie": "Kadabra",
+     "nivel": 20
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 25
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 25
+       },
+       {
+        "especie": "Lycanroc",
+        "nivel": 23
+       },
+       {
+        "especie": "Exeggutor",
+        "nivel": 22
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 20
+       },
+       {
+        "especie": "Wartortle",
+        "nivel": 25
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 25
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 23
+       },
+       {
+        "especie": "Growlithe",
+        "nivel": 22
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 20
+       },
+       {
+        "especie": "Ivysaur",
+        "nivel": 25
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgeotto",
+        "nivel": 25
+       },
+       {
+        "especie": "Exeggcute",
+        "nivel": 23
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 22
+       },
+       {
+        "especie": "Kadabra",
+        "nivel": 20
+       },
+       {
+        "especie": "Charmeleon",
+        "nivel": 25
+       }
+      ]
+     }
+    }
+   }
+  },
+  "torre": {
+   "nombre": "SOLDADO ROCKET",
+   "entrenadorRom": 8561,
+   "equipo": [
+    {
+     "especie": "Golbat",
+     "nivel": 25
+    },
+    {
+     "especie": "Murkrow",
+     "nivel": 25
+    },
+    {
+     "especie": "Golbat",
+     "nivel": 25
+    }
+   ],
+   "foto": 106,
+   "estilo": "malo"
+  },
+  "silph": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8624,
+   "equipo": [
+    {
+     "especie": "Pidgeot",
+     "nivel": 37
+    },
+    {
+     "especie": "Lycanroc",
+     "nivel": 38
+    },
+    {
+     "especie": "Exeggutor",
+     "nivel": 35
+    },
+    {
+     "especie": "Alakazam",
+     "nivel": 35
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 40
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Pidgeot",
+        "nivel": 37
+       },
+       {
+        "especie": "Lycanroc",
+        "nivel": 38
+       },
+       {
+        "especie": "Exeggutor",
+        "nivel": 35
+       },
+       {
+        "especie": "Alakazam",
+        "nivel": 35
+       },
+       {
+        "especie": "Blastoise",
+        "nivel": 40
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgeot",
+        "nivel": 37
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 38
+       },
+       {
+        "especie": "Growlithe",
+        "nivel": 35
+       },
+       {
+        "especie": "Alakazam",
+        "nivel": 35
+       },
+       {
+        "especie": "Venusaur",
+        "nivel": 40
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgeot",
+        "nivel": 37
+       },
+       {
+        "especie": "Exeggcute",
+        "nivel": 38
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 35
+       },
+       {
+        "especie": "Alakazam",
+        "nivel": 35
+       },
+       {
+        "especie": "Charizard",
+        "nivel": 40
+       }
+      ]
+     }
+    }
+   }
+  },
+  "silph-jefe": {
+   "nombre": "GIOVANNI",
+   "entrenadorRom": 8541,
+   "equipo": [
+    {
+     "especie": "Krookodile",
+     "nivel": 37
+    },
+    {
+     "especie": "Kangaskhan",
+     "nivel": 35
+    },
+    {
+     "especie": "Honchkrow",
+     "nivel": 37
+    },
+    {
+     "especie": "Nidoqueen",
+     "nivel": 41
+    }
+   ],
+   "foto": 254,
+   "estilo": "jefe"
+  },
+  "victoria": {
+   "nombre": "AZUL",
+   "entrenadorRom": 8627,
+   "equipo": [
+    {
+     "especie": "Alakazam",
+     "nivel": 47
+    },
+    {
+     "especie": "Lycanroc",
+     "nivel": 45
+    },
+    {
+     "especie": "Arcanine",
+     "nivel": 45
+    },
+    {
+     "especie": "Exeggutor",
+     "nivel": 45
+    },
+    {
+     "especie": "Pidgeot",
+     "nivel": 47
+    },
+    {
+     "especie": "INICIAL_RIVAL",
+     "nivel": 53
+    }
+   ],
+   "foto": 110,
+   "estilo": "rival",
+   "variantes": {
+    "AZUL": {
+     "Squirtle": {
+      "equipo": [
+       {
+        "especie": "Alakazam",
+        "nivel": 47
+       },
+       {
+        "especie": "Lycanroc",
+        "nivel": 45
+       },
+       {
+        "especie": "Arcanine",
+        "nivel": 45
+       },
+       {
+        "especie": "Exeggutor",
+        "nivel": 45
+       },
+       {
+        "especie": "Pidgeot",
+        "nivel": 47
+       },
+       {
+        "especie": "Blastoise",
+        "nivel": 53
+       }
+      ]
+     },
+     "Bulbasaur": {
+      "equipo": [
+       {
+        "especie": "Pidgeot",
+        "nivel": 47
+       },
+       {
+        "especie": "Rhyhorn",
+        "nivel": 45
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 45
+       },
+       {
+        "especie": "Growlithe",
+        "nivel": 45
+       },
+       {
+        "especie": "Alakazam",
+        "nivel": 47
+       },
+       {
+        "especie": "Venusaur",
+        "nivel": 53
+       }
+      ]
+     },
+     "Charmander": {
+      "equipo": [
+       {
+        "especie": "Pidgeot",
+        "nivel": 47
+       },
+       {
+        "especie": "Rhyhorn",
+        "nivel": 45
+       },
+       {
+        "especie": "Exeggcute",
+        "nivel": 45
+       },
+       {
+        "especie": "Gyarados",
+        "nivel": 45
+       },
+       {
+        "especie": "Alakazam",
+        "nivel": 47
+       },
+       {
+        "especie": "Charizard",
+        "nivel": 53
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "capitulos": [
+  {
+   "n": 0,
+   "titulo": "La hierba alta de Pueblo Paleta",
+   "pasos": [
+    {
+     "id": "mudanza",
+     "actor": "familia",
+     "objetivo": "Habla con MAMÁ en PUEBLO PALETA.",
+     "texto": [
+      "MAMÁ: El PROF. OAK lleva toda la mañana preguntando por ti. Echa un vistazo al camino del norte."
+     ],
+     "escena": "despertar"
+    },
+    {
+     "id": "oak",
+     "actor": "oak",
+     "objetivo": "Ve a la salida norte de PUEBLO PALETA.",
+     "texto": [
+      "PROF. OAK: ¡Eh! ¡Alto! En la hierba viven POKéMON salvajes. Sin un compañero no puedes defenderte.",
+      "Ven a mi laboratorio. Mi nieto AZUL ya debe de estar esperando."
+     ]
+    },
+    {
+     "id": "bolsa",
+     "actor": "bolsa",
+     "objetivo": "Elige un compañero en el laboratorio de OAK.",
+     "texto": [
+      "PROF. OAK: Antes viajaba con mis POKéMON. Ahora quiero que seas tú quien explore el mundo con uno de ellos. ¡Elige!"
+     ],
+     "elegir": "inicial",
+     "gana": [
+      "AZUL: ¡Entonces yo me quedo con este!"
+     ]
+    },
+    {
+     "id": "primer-duelo",
+     "actor": "primer-duelo",
+     "objetivo": "Reta a AZUL antes de salir del laboratorio.",
+     "texto": [
+      "AZUL: ¡Espera, {JUGADOR}! ¡Vamos a probar nuestros POKéMON!"
+     ],
+     "pelea": "primer-duelo",
+     "gana": [
+      "AZUL: ¿Cómo? ¡Tendré que entrenar más!"
+     ]
+    },
+    {
+     "id": "paquete",
+     "actor": "paquete",
+     "objetivo": "Recoge el pedido de OAK en la tienda de CIUDAD VERDE, al norte de la RUTA 1.",
+     "texto": [
+      "DEPENDIENTE: ¿Vienes de PALETA? Ha llegado la POKé BALL que encargó el profesor. ¿Se la llevas?",
+      "Recibiste el PAQUETE DE OAK."
+     ]
+    },
+    {
+     "id": "pokedex",
+     "actor": "pokedex",
+     "objetivo": "Lleva el paquete al laboratorio de PUEBLO PALETA.",
+     "texto": [
+      "PROF. OAK: ¡Mi pedido! Ahora os toca a AZUL y a ti. Este aparato registra los datos de los POKéMON que conozcáis.",
+      "Recibiste la POKéDEX. ¡Y unas POKé BALL para empezar!"
+     ],
+     "da": [
+      [
+       "Poké Ball",
+       5
+      ],
+      [
+       "Potion",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titulo": "El camino a Plateada",
+   "pasos": [
+    {
+     "id": "oeste",
+     "actor": "oeste",
+     "objetivo": "Busca a AZUL al oeste de CIUDAD VERDE, en la RUTA 22.",
+     "texto": [
+      "AZUL: ¿Vas a la LIGA? El guardia no me dejó pasar sin medallas. ¡Veamos cómo te va a ti!"
+     ],
+     "pelea": "oeste",
+     "gana": [
+      "AZUL: Prueba en PLATEADA. Hay que cruzar el BOSQUE VERDE."
+     ]
+    },
+    {
+     "id": "bosque",
+     "actor": "bosque",
+     "objetivo": "Cruza el BOSQUE VERDE hacia CIUDAD PLATEADA.",
+     "texto": [
+      "CAZABICHOS: ¿Ves las telarañas al trasluz? Es la señal de que estás cerca de la salida. BROCK te espera al norte."
+     ]
+    },
+    {
+     "id": "medalla-1",
+     "gimnasio": 1,
+     "objetivo": "Derrota a BROCK en el gimnasio de Plateada para conseguir la MEDALLA ROCA.",
+     "gana": [
+      "Tus POKéMON han roto mi defensa de roca. ¡Recibe la MEDALLA ROCA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "Los fósiles del Monte Moon",
+   "pasos": [
+    {
+     "id": "fosiles",
+     "actor": "fosiles",
+     "objetivo": "Detén al TEAM ROCKET en el sótano del MONTE MOON.",
+     "texto": [
+      "SOLDADO ROCKET: ¡Los fósiles son del TEAM ROCKET! ¡De aquí no pasas!"
+     ],
+     "pelea": "fosiles",
+     "gana": [
+      "¡Ese científico se los va a quedar todos!"
+     ]
+    },
+    {
+     "id": "miguel",
+     "actor": "miguel",
+     "objetivo": "Habla con MIGUEL junto a los fósiles del MONTE MOON.",
+     "texto": [
+      "MIGUEL: ¡No toques eso! ¡He encontrado yo los dos fósiles!"
+     ],
+     "pelea": "miguel",
+     "gana": [
+      "Está bien. Uno para cada uno. Sigue por aquí para llegar a CELESTE."
+     ]
+    },
+    {
+     "id": "pepita",
+     "actor": "pepita",
+     "objetivo": "Encuentra a AZUL en el PUENTE PEPITA de la RUTA 24, al norte de CELESTE.",
+     "texto": [
+      "AZUL: ¡He ido a ver a BILL! Sabe un montón de POKéMON. ¿Y tú, cuánto has aprendido?"
+     ],
+     "pelea": "pepita",
+     "gana": [
+      "AZUL: BILL vive al final de la RUTA 25."
+     ]
+    },
+    {
+     "id": "mezcla",
+     "actor": "mezcla",
+     "objetivo": "Visita la casa de BILL al final de la RUTA 25.",
+     "texto": [
+      "¡No soy un POKéMON! ¡Soy BILL! Mezclé mis células con las de un POKéMON en el teletransportador. ¡Activa el PC!",
+      "… El separador celular se pone en marcha."
+     ]
+    },
+    {
+     "id": "billete",
+     "actor": "billete",
+     "objetivo": "Recoge el billete de BILL en su casa.",
+     "texto": [
+      "BILL: ¡Menudo alivio! Gracias por separarnos. Toma mi billete para el S.S. ANNE de CARMÍN. A mí me marean los barcos."
+     ]
+    },
+    {
+     "id": "medalla-2",
+     "gimnasio": 2,
+     "objetivo": "Derrota a MISTY en el gimnasio de Celeste para conseguir la MEDALLA CASCADA.",
+     "gana": [
+      "¡Vaya! Tú también sabes nadar contra corriente. ¡Recibe la MEDALLA CASCADA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "El S.S. Anne",
+   "pasos": [
+    {
+     "id": "anne",
+     "actor": "anne",
+     "objetivo": "Sube al S.S. ANNE en CARMÍN. Busca a AZUL junto al camarote del capitán.",
+     "texto": [
+      "AZUL: ¡Bonjour! ¿Te han invitado a la fiesta? ¡A ver si tu equipo está en forma!"
+     ],
+     "pelea": "anne",
+     "gana": [
+      "El capitán no ha salido de su camarote. ¡Se ha mareado!"
+     ]
+    },
+    {
+     "id": "capitan",
+     "actor": "capitan",
+     "objetivo": "Ayuda al CAPITÁN en su camarote del S.S. ANNE.",
+     "texto": [
+      "CAPITÁN: ¡Puaj! Menudo vaivén…",
+      "Le das un masaje en la espalda al CAPITÁN.",
+      "¡Ya estoy mejor! Con CORTE podrás abrirte paso hacia el gimnasio de LT. SURGE."
+     ]
+    },
+    {
+     "id": "medalla-3",
+     "gimnasio": 3,
+     "objetivo": "Derrota a LT. SURGE en el gimnasio de Carmín para conseguir la MEDALLA TRUENO.",
+     "gana": [
+      "¡Menuda descarga! Un combate digno de un soldado. ¡Recibe la MEDALLA TRUENO!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "El escondite de Azulona",
+   "pasos": [
+    {
+     "id": "cartel",
+     "actor": "cartel",
+     "objetivo": "Entra en la GUARIDA ROCKET bajo el casino de AZULONA.",
+     "texto": [
+      "SOLDADO ROCKET: ¡Te vi tocar el interruptor de detrás del cartel!"
+     ],
+     "pelea": "cartel",
+     "gana": [
+      "¿Buscas al jefe? La llave del ascensor está más abajo."
+     ]
+    },
+    {
+     "id": "jefe",
+     "actor": "jefe",
+     "objetivo": "Baja hasta el despacho de GIOVANNI en la GUARIDA ROCKET.",
+     "texto": [
+      "GIOVANNI: El TEAM ROCKET usa a los POKéMON para hacer negocios. ¿Vas a impedírmelo tú?"
+     ],
+     "pelea": "jefe",
+     "gana": [
+      "GIOVANNI: Volveremos a vernos.",
+      "Al marcharse dejó el SCOPE SILPH. ¡Permite identificar fantasmas!"
+     ]
+    },
+    {
+     "id": "medalla-4",
+     "gimnasio": 4,
+     "objetivo": "Derrota a ERIKA en el gimnasio de Azulona para conseguir la MEDALLA ARCOÍRIS.",
+     "gana": [
+      "¡Qué maravilla! Ni el perfume de mis flores ha podido distraerte. ¡Recibe la MEDALLA ARCOÍRIS!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "El fantasma de Lavanda",
+   "pasos": [
+    {
+     "id": "lavanda",
+     "actor": "lavanda",
+     "objetivo": "Sube al segundo piso de la TORRE POKéMON de LAVANDA.",
+     "texto": [
+      "AZUL: ¿Qué haces aquí? Tus POKéMON no parecen fantasmas. ¡Compruébalo!"
+     ],
+     "pelea": "lavanda",
+     "gana": [
+      "Por aquí no hay más que GASTLY y una sombra que impide el paso."
+     ]
+    },
+    {
+     "id": "fantasma",
+     "actor": "fantasma",
+     "objetivo": "Usa el SCOPE SILPH ante el fantasma que custodia la última escalera.",
+     "texto": [
+      "¡Fuera de aquí!",
+      "El SCOPE SILPH revela la figura de la madre de CUBONE."
+     ],
+     "encuentro": {
+      "especie": "Marowak",
+      "nivel": 30,
+      "vencer": true
+     },
+     "gana": [
+      "El espíritu de MAROWAK descansa en paz."
+     ]
+    },
+    {
+     "id": "torre",
+     "actor": "torre",
+     "objetivo": "Expulsa al último ROCKET de la cima de la torre.",
+     "texto": [
+      "SOLDADO ROCKET: El viejo ha venido a quejarse por lo de CUBONE. ¡No te metas!"
+     ],
+     "pelea": "torre",
+     "gana": [
+      "¡Nos retiramos a SILPH!"
+     ]
+    },
+    {
+     "id": "fuji",
+     "actor": "fuji",
+     "objetivo": "Habla con el SR. FUJI en lo alto de la TORRE POKéMON.",
+     "texto": [
+      "SR. FUJI: Gracias por calmar a la madre de CUBONE. Toma la POKé FLAUTA. Despertará a cualquier POKéMON dormido."
+     ]
+    },
+    {
+     "id": "flauta",
+     "actor": "flauta",
+     "objetivo": "Despierta al SNORLAX de la RUTA 12 al sur de LAVANDA.",
+     "texto": [
+      "Tocas la POKé FLAUTA. SNORLAX abre un ojo… ¡y ataca!"
+     ],
+     "encuentro": {
+      "especie": "Snorlax",
+      "nivel": 30,
+      "vencer": true
+     },
+     "gana": [
+      "¡El camino a FUCSIA está libre!"
+     ]
+    },
+    {
+     "id": "medalla-5",
+     "gimnasio": 5,
+     "objetivo": "Derrota a KOGA en el gimnasio de Fucsia para conseguir la MEDALLA ALMA.",
+     "gana": [
+      "Has visto a través de mis trucos de ninja. ¡Recibe la MEDALLA ALMA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "Silph S. A.",
+   "pasos": [
+    {
+     "id": "silph",
+     "actor": "silph",
+     "objetivo": "Busca a AZUL en el séptimo piso de SILPH S. A., en AZAFRÁN.",
+     "texto": [
+      "AZUL: ¡Por fin! Me preguntaba si llegarías entre tantos teletransportadores."
+     ],
+     "pelea": "silph",
+     "gana": [
+      "El presidente está atrapado en el último piso. ¡Ve!"
+     ]
+    },
+    {
+     "id": "silph-jefe",
+     "actor": "silph-jefe",
+     "objetivo": "Libera al presidente en el último piso de SILPH S. A.",
+     "texto": [
+      "GIOVANNI: ¡Otra vez tú! ¡Estoy en plena negociación! El futuro de SILPH depende de este combate."
+     ],
+     "pelea": "silph-jefe",
+     "gana": [
+      "¡Has frustrado mis planes! Por ahora, me retiro."
+     ]
+    },
+    {
+     "id": "presidente",
+     "actor": "presidente",
+     "objetivo": "Habla con el presidente de SILPH S. A.",
+     "texto": [
+      "PRESIDENTE: ¡Has salvado la empresa! Quiero que pruebes nuestro prototipo. Esta MASTER BALL atrapa a cualquier POKéMON salvaje."
+     ],
+     "da": [
+      "Master Ball"
+     ]
+    },
+    {
+     "id": "medalla-6",
+     "gimnasio": 6,
+     "objetivo": "Derrota a SABRINA en el gimnasio de Azafrán para conseguir la MEDALLA PANTANO.",
+     "gana": [
+      "No pude prever hasta dónde llegaba nuestro vínculo con los POKéMON. ¡Recibe la MEDALLA PANTANO!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "Los diarios de Isla Canela",
+   "pasos": [
+    {
+     "id": "diario",
+     "actor": "diario",
+     "objetivo": "Investiga los diarios de la MANSIÓN POKéMON de ISLA CANELA.",
+     "texto": [
+      "INVESTIGADOR: El diario habla de MEW. La última página está chamuscada…",
+      "«MEWTWO es demasiado fuerte. No podemos controlar sus instintos.»"
+     ]
+    },
+    {
+     "id": "llave",
+     "actor": "llave",
+     "objetivo": "Encuentra la LLAVE SECRETA en el sótano de la mansión.",
+     "texto": [
+      "INVESTIGADORA: Mira bajo esos papeles. ¡Es la LLAVE SECRETA! BLAINE dejó cerrado el gimnasio. Prueba a abrirlo."
+     ]
+    },
+    {
+     "id": "medalla-7",
+     "gimnasio": 7,
+     "objetivo": "Derrota a BLAINE en el gimnasio de Canela para conseguir la MEDALLA VOLCÁN.",
+     "gana": [
+      "¡Me has dejado hecho cenizas! ¡Recibe la MEDALLA VOLCÁN!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "El último líder",
+   "pasos": [
+    {
+     "id": "verde",
+     "actor": "verde",
+     "objetivo": "Regresa al gimnasio de CIUDAD VERDE.",
+     "texto": [
+      "GUÍA: ¡El líder ha vuelto! Nadie sabe adónde va cuando cierra. ¿Que ya conoces a GIOVANNI?"
+     ]
+    },
+    {
+     "id": "medalla-8",
+     "gimnasio": 8,
+     "objetivo": "Derrota a GIOVANNI en el gimnasio de Verde para conseguir la MEDALLA TIERRA.",
+     "gana": [
+      "¡He perdido! Disuelvo el TEAM ROCKET. Entrenaré de nuevo, lejos de aquí. ¡Recibe la MEDALLA TIERRA!"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "titulo": "La Meseta Añil",
+   "pasos": [
+    {
+     "id": "victoria",
+     "actor": "victoria",
+     "objetivo": "Cruza de nuevo la RUTA 22 rumbo a la LIGA.",
+     "texto": [
+      "AZUL: ¡Ocho medallas! ¿Quién llegará primero a la cima?"
+     ],
+     "pelea": "victoria",
+     "gana": [
+      "¡Me adelanto! Nos vemos en la MESETA AÑIL."
+     ]
+    },
+    {
+     "id": "control",
+     "actor": "control",
+     "objetivo": "Presenta tus medallas al guardia de la RUTA 23.",
+     "texto": [
+      "GUARDIA: ROCA, CASCADA, TRUENO… ¡Las ocho! Al otro lado de la CALLE VICTORIA encontrarás la LIGA."
+     ]
+    },
+    {
+     "id": "liga",
+     "campeon": true,
+     "objetivo": "Entra en la LIGA de la MESETA AÑIL. Vence al ALTO MANDO y a AZUL.",
+     "gana": [
+      "¡Has ganado la Liga de Kanto! Tu equipo está en el Hall de la Fama. Puedes volver a explorar la región."
+     ]
+    }
+   ]
+  }
+ ],
+ "graficos": [
+  16111,
+  16163,
+  16154,
+  16131,
+  16146,
+  16192,
+  16108,
+  16138,
+  16153,
+  16112,
+  16100,
+  16147,
+  16109,
+  16150,
+  16195,
+  16189,
+  16220,
+  16140,
+  16187,
+  16125,
+  16158,
+  16107,
+  16115,
+  16177,
+  16207,
+  16102,
+  16193,
+  16137,
+  16104,
+  16118,
+  16203
+ ],
+ "equivalencias": {
+  "MEDALLA PLATEADA": "MEDALLA ROCA",
+  "MEDALLA CELESTE": "MEDALLA CASCADA",
+  "MEDALLA CARMÍN": "MEDALLA TRUENO",
+  "MEDALLA AZULONA": "MEDALLA ARCOÍRIS",
+  "MEDALLA FUCSIA": "MEDALLA ALMA",
+  "MEDALLA AZAFRÁN": "MEDALLA PANTANO",
+  "MEDALLA CANELA": "MEDALLA VOLCÁN",
+  "MEDALLA VERDE": "MEDALLA TIERRA"
+ },
+ "climas": [],
+ "variantesLiga": {
+  "auto-liga-5": {
+   "Bulbasaur": {
+    "entrenadorRom": 8631,
+    "sets": [
+     {
+      "especie": 18,
+      "nivel": 59,
+      "movs": [
+       290,
+       413,
+       211,
+       98
+      ],
+      "naturaleza": 13,
+      "objeto": "Focus Sash"
+     },
+     {
+      "especie": 65,
+      "nivel": 57,
+      "movs": [
+       94,
+       247,
+       347,
+       351
+      ],
+      "naturaleza": 10,
+      "objeto": "Focus Sash"
+     },
+     {
+      "especie": 112,
+      "nivel": 59,
+      "movs": [
+       89,
+       444,
+       359,
+       92
+      ],
+      "naturaleza": 3,
+      "objeto": "Life Orb"
+     },
+     {
+      "especie": 130,
+      "nivel": 59,
+      "movs": [
+       127,
+       542,
+       89,
+       242
+      ],
+      "naturaleza": 13,
+      "objeto": "Sitrus Berry"
+     },
+     {
+      "especie": 59,
+      "nivel": 61,
+      "movs": [
+       394,
+       583,
+       336,
+       245
+      ],
+      "naturaleza": 14,
+      "objeto": "Life Orb"
+     },
+     {
+      "especie": 3,
+      "nivel": 63,
+      "movs": [
+       202,
+       482,
+       89,
+       79
+      ],
+      "naturaleza": 10,
+      "truco": "mega",
+      "objeto": "Venusaurite"
+     }
+    ]
+   },
+   "Charmander": {
+    "entrenadorRom": 8632,
+    "sets": [
+     {
+      "especie": 18,
+      "nivel": 59,
+      "movs": [
+       290,
+       413,
+       211,
+       98
+      ],
+      "naturaleza": 13,
+      "objeto": "Focus Sash"
+     },
+     {
+      "especie": 65,
+      "nivel": 57,
+      "movs": [
+       94,
+       247,
+       347,
+       351
+      ],
+      "naturaleza": 10,
+      "objeto": "Focus Sash"
+     },
+     {
+      "especie": 112,
+      "nivel": 59,
+      "movs": [
+       89,
+       444,
+       359,
+       92
+      ],
+      "naturaleza": 3,
+      "objeto": "Life Orb"
+     },
+     {
+      "especie": 103,
+      "nivel": 59,
+      "movs": [
+       437,
+       94,
+       188,
+       347
+      ],
+      "naturaleza": 15,
+      "objeto": "Sitrus Berry"
+     },
+     {
+      "especie": 130,
+      "nivel": 61,
+      "movs": [
+       127,
+       542,
+       89,
+       242
+      ],
+      "naturaleza": 13,
+      "objeto": "Life Orb"
+     },
+     {
+      "especie": 6,
+      "nivel": 63,
+      "movs": [
+       315,
+       403,
+       89,
+       280
+      ],
+      "naturaleza": 10,
+      "truco": "mega",
+      "objeto": "Charizardite X"
+     }
+    ]
+   }
+  }
+ }
+}
