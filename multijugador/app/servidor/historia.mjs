@@ -9,7 +9,7 @@
 // El navegador solo manda "hablé con el NPC n" y "seguir" (con la opción elegida): todo lo demás se decide aquí.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Azar, validarEquipo, sanearMovimientos, curvaDe, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
+import { Azar, validarEquipo, sanearMovimientos, curvaDe, conservarPP, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { T } from './combate/datos.mjs';
 import { expParaNivel, NUM_NATURALEZAS } from '../publico/crecimiento.js';
 import { rivalEsBruno, casillaDeEnfrente, celda, puedePisar } from '../publico/reglas.js';
@@ -718,7 +718,7 @@ export class Historia {
     const paso = this.actuales(j).find((p) => p.actor === n.actor);
     if (paso) { this.empezarPaso(j, paso); return true; }
     this.dialogo(j, a?.charla ?? ['…']);
-    if (n.actor === 'familia' && this.activa(j) && j.equipo.some((x) => x.ps !== undefined || x.estado)) { // en casa se descansa
+    if (n.actor === 'familia' && this.activa(j) && j.equipo.some((x) => x.ps !== undefined || x.estado || x.pp)) { // en casa se descansa
       this.juego.mochila?.curar(j);
       this.dialogo(j, ['¡Te ves cansado! Descansa un poco...', '¡Listo! Tus POKéMON están como nuevos.']);
     }
@@ -931,6 +931,7 @@ export class Historia {
       if (antes?.shiny) s.shiny = true;
       if (antes?.ps !== undefined) s.ps = antes.ps;
       if (antes?.estado) s.estado = antes.estado;
+      conservarPP(this.datos, s, antes?.pp);
       return s;
     });
   }

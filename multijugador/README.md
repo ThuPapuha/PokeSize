@@ -17,7 +17,10 @@ Abre la web del servidor privado desde el navegador. Para jugar la historia y gu
 - En el login, **Cambiar usuario o contraseña** pide los datos actuales. Puedes dejar vacío el campo que quieras conservar. Cierra antes las demás pestañas que estén jugando con tu cuenta. Al guardar, vuelve a entrar en cada dispositivo. El nombre original se reserva para identificar permisos y entregas pendientes.
 - **Retar** o **R** abre la elección entre **Individual** y **Doble**. Para dobles, cada entrenador necesita al menos dos Pokémon. Elige una acción por Pokémon, un objetivo cuando corresponda y un relevo cuando caiga uno. Los movimientos de área alcanzan a varios. Los cambios por movimientos de pivote usan la primera reserva disponible.
 - Tu combate activo se puede mover, pero solo se puede cerrar o minimizar al terminar. Los espectadores pueden dejar de mirar en cualquier momento. Durante la espera puedes retirar un reto o una invitación de intercambio.
-- El equipo y la pantalla de combate muestran la XP. La eficacia indicada es la de los tipos del movimiento normal contra el rival actual. No predice cambios de forma, habilidades de absorción ni la cantidad de daño. El género se deriva de la proporción de cada especie y de los IV y naturaleza del Pokémon. Las especies sin género no llevan símbolo.
+- **G** abre el mapa de la región actual. Toca un pueblo o una ruta para ver su nombre. La cabeza del entrenador indica la sección actual cuando la ROM tiene coordenadas para ella. La Isla Coliseo muestra el escenario local.
+- **H** muestra todos los encuentros de hierba de la zona con nombre, icono, tipos, niveles y probabilidad. Consultar la lista no registra avistamientos en la Pokédex.
+- La barra azul bajo los PS muestra el progreso al siguiente nivel. El equipo muestra la XP numérica. En la historia, los PP restantes persisten tras los combates y se recuperan al descansar o visitar el Centro Pokémon. Los duelos entre jugadores y los torneos usan una copia con los PP completos.
+- La eficacia indicada es la de los tipos del movimiento normal contra el rival actual. No predice cambios de forma, habilidades de absorción ni la cantidad de daño. El género se deriva de la proporción de cada especie y de los IV y naturaleza del Pokémon. Las especies sin género no llevan símbolo.
 - En la historia, el saldo aparece sobre el mapa. La primera medalla de cualquier región abre el comercio y el intercambio directo entre dos cuentas que hayan alcanzado ese requisito. Los invitados mantienen sus equipos separados.
 
 ## Antes de publicar
@@ -40,7 +43,7 @@ ssh-keygen -t ed25519 -f "$HOME/.ssh/pokesize-ci" -C quetzal-actions
 .\multijugador\vps\enviar.ps1 -Servidor IP_DEL_VPS -Dominio juego.cmnsorg.tech
 ```
 
-`preparar.ps1` funciona sin VPS. Empaqueta el commit local y comprueba el archivo privado de recursos en `../Quetzal-privado`. Para reconstruirlo desde la extracción actual utiliza `-RegenerarDatos`. Con otra ruta de recursos ejecuta `node multijugador/vps/recursos.mjs RUTA_A_DATOS`. El paquete inicial se prepara con el código ya confirmado en Git.
+`preparar.ps1` funciona sin VPS. Empaqueta el commit local y comprueba el archivo privado de recursos en `../Quetzal-privado`. Para reconstruirlo con los mapas regionales utiliza `node multijugador/vps/recursos.mjs ../Quetzal-privado/datos`. La opción `-RegenerarDatos` toma los archivos de la carpeta anterior y solo debe usarse si esa extracción incluye `interfaz/atlas.json` y los tres PNG regionales. Con otra ruta de recursos ejecuta `node multijugador/vps/recursos.mjs RUTA_A_DATOS`. El paquete inicial se prepara con el código ya confirmado en Git.
 
 `enviar.ps1` admite `-WhatIf`. Transfiere por SCP solo los archivos necesarios y la clave pública del despliegue. No sube tus cuentas locales. El instalador instala Node 24.24.0 verificado, Caddy, servicios de systemd y una clave SSH limitada a recibir versiones. Si se interrumpe, revisa el directorio de instalación en /root. La comprobación de instalación previa evita pisar servicios o partidas.
 

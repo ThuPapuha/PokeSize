@@ -49,6 +49,7 @@ import { banderasIniciales } from './guiones.mjs';
 import { generarMayab } from './mayab.mjs';
 import { escribirHabitat } from './habitat.mjs';
 import { escribirAnimMapa, escribirIndiceAnimados } from './animMapas.mjs';
+import { escribirAtlas } from './atlas.mjs';
 import { leerSecciones, catalogoRegiones, nombreLugar } from './regiones.mjs';
 import { armarDisenos, ISLAS, GRUPO_ISLAS } from './disenos/index.mjs';
 import { prepararMapa, puedePisar } from '../publico/reglas.js';
@@ -584,6 +585,7 @@ function escribirRegion(rom, indice) {
   if (!r) return;
   const carpeta = path.join(DATOS, 'interfaz');
   fs.mkdirSync(carpeta, { recursive: true });
+  escribirAtlas(rom, carpeta);
   for (const [nombre, datosArchivo] of [['region.png', r.mapa.png()], ['region-cursor.png', r.cursor.png()], ['region.json', JSON.stringify(r.info)]]) {
     const destino = path.join(carpeta, nombre);
     fs.writeFileSync(`${destino}.tmp`, datosArchivo);

@@ -81,8 +81,7 @@ function usarOtro(b, p, id) {
     sec: d.s, ar: d.ar, golpes: d.g || 1, objetivo: d.o,
   });
   b.t(`¡${b.Nombre(p)} usó ${d.n}!`);
-  b.ev.push({ e: 'usa', l: p.lado, m: d.n, t: uso.tipo, c: uso.cat, a: id });
-  return b.resolverMovimiento(p, uso);
+  return b.resolverConAnimacion(p, uso);
 }
 
 function forzarCambio(b, p, r) {

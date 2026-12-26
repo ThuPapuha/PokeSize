@@ -6,6 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cargarDatos, T } from '../servidor/combate/datos.mjs';
 import { BatallaDoble } from '../servidor/combate/dobles.mjs';
+import { Historia } from '../servidor/historia.mjs';
+import { Mochila } from '../servidor/mochila.mjs';
+import { repartirExp } from '../servidor/combate/objetos.mjs';
 import { Batalla } from '../servidor/combate/motor.mjs';
 import { Azar, validarEquipo, revisarMovimientos, sanearMovimientos, equipoInicial, crearPokemon } from '../servidor/combate/pokemon.mjs';
 import { limpiarAccion, MAX_ESPECTADORES } from '../servidor/peleas.mjs';
@@ -557,4 +560,43 @@ test('retirar un reto impide aceptarlo y un nuevo doble espera dos órdenes por 
     assert.equal(turno.estado.lados[0].pareja.length,2);
     assert.ok(turno.eventos.some(e=>e.e==='usa'));
   }
+});
+
+test('un fallo gasta el último PP sin animar el ataque y un acierto se anima antes del daño', { skip: sin }, () => {
+  const id = mv('Quick Attack'), accion = { tipo: 'mov', i: 0 };
+  const { bt } = pelea([set('Pikachu', ['Quick Attack', 'Thunderbolt'], { pp: { [id]: 1 } })], [set('Eevee', ['Tackle'])]);
+  bt.acierta = p => p.lado !== 0;
+  const ev = turno(bt, accion, accion);
+  assert.ok(textos(ev).some(t => t.includes('falló')));
+  assert.ok(!ev.some(e => e.e === 'usa' && e.l === 0));
+  const acierto = ev.findIndex(e => e.e === 'usa' && e.l === 1);
+  assert.ok(acierto >= 0 && acierto < ev.findIndex(e => e.e === 'ps' && e.l === 0));
+  assert.equal(bt.peticion(0).movs[0].pp, 0);
+  assert.ok(bt.elegir(0, accion).error);
+  const guardado = validarEquipo(datos, JSON.parse(JSON.stringify(bt.equipoFinal(0)))).equipo;
+  assert.equal(guardado[0].pp[id], 0);
+  const editado = { ...guardado[0], pp: {}, movimientos: [...guardado[0].movimientos].reverse() };
+  const equipo = Historia.prototype.conSalud.call({ datos }, { equipo: guardado }, [editado]);
+  assert.equal(crearPokemon(datos, equipo[0]).movs[1].pp, 0);
+  delete equipo[0].ps;
+  const j = { equipo };
+  let curado;
+  Mochila.prototype.curar.call({ juego: { historiaDe: () => null, enviar: (_, m) => { curado = m.equipo; } } }, j);
+  assert.equal(curado[0].pp, undefined);
+  const mov = crearPokemon(datos, curado[0]).movs[1];
+  assert.equal(mov.pp, mov.max);
+});
+
+test('XP animada solo para el activo, un tramo por nivel y el sobrante', { skip: sin }, () => {
+  const { bt } = pelea([set('Pikachu', ['Thunderbolt'], { nivel: 5 }), set('Eevee', ['Tackle'])], [set('Chansey', ['Pound'])]);
+  repartirExp(bt, 0);
+  const tramos = bt.ev.filter(e => e.e === 'xp');
+  assert.ok(tramos.length > 2);
+  assert.equal(tramos.length, bt.activo(0).nivel - 5 + 1);
+  for (const [k, t] of tramos.entries()) {
+    assert.equal(t.nv, k + 5);
+    if (k) assert.equal(t.inicioXp, tramos[k - 1].xp);
+    if (k < tramos.length - 1) assert.equal(t.siguienteXp, t.xp);
+  }
+  assert.equal(tramos.at(-1).xp, bt.equipoFinal(0)[0].exp);
 });

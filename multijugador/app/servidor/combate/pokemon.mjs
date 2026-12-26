@@ -1,4 +1,5 @@
 // Pokémon en combate: estadísticas, equipos (validación) y Pokémon salvajes.
+import { ppMaximos } from '../../publico/movimientos.js';
 import { T, esTipo } from './datos.mjs';
 import {
   calcularStats as statsReales, esNaturaleza, ivsValidos, evsValidos, expParaNivel, expValida, curvaValida, NUM_NATURALEZAS,
@@ -34,8 +35,8 @@ const SIN_EVS = [0, 0, 0, 0, 0, 0];
 // Curva de experiencia de una especie (los datos viejos no la traen: media rápida)
 export const curvaDe = (e) => curvaValida(e?.cr);
 
-// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, estado?, shiny? } (ya
-// validado). ps y estado: lo que le quedó de la pelea anterior (en la historia); sin ellos, como nuevo.
+// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, pp?, estado?, shiny? } (ya
+// validado). PS, PP y estado: lo que le quedó de la pelea anterior (en la historia); sin ellos, como nuevo.
 // Las opciones ivs/evs son para los que no las traen en el set (los salvajes de antes).
 export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) {
   const e = datos.especie(set.especie);
@@ -51,8 +52,8 @@ export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) 
     movsBase: [...set.movimientos], aprendidos: [], evoluciona: null, visto: false,
     movs: set.movimientos.map((id) => {
       const m = datos.mov(id);
-      const max = Math.max(1, Math.floor((m.pp * 8) / 5));
-      return { id, pp: max, max };
+      const max = ppMaximos(m);
+      return { id, pp: set.pp?.[id] ?? max, max };
     }),
     teraTipo: esTipo(set.tera) ? set.tera : e.t[0],
     tera: false, mega: false, dmax: 0, gmax: false,
@@ -84,6 +85,14 @@ export function aplicarEspecie(datos, p, sp, conservarPs = true) {
 // ---------------------------------------------------------------- equipos
 
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+
+// Solo se guardan movimientos gastados. Las partidas anteriores empiezan con todos los PP.
+export function conservarPP(datos, set, pp) {
+  if (!pp) return;
+  for (const id of set.movimientos) {
+    if (esEntero(pp[id], 0, ppMaximos(datos.mov(id)) - 1)) (set.pp ??= {})[id] = pp[id];
+  }
+}
 
 // Valida y limpia un equipo que manda un jugador. Devuelve { equipo } o { error }.
 export function validarEquipo(datos, crudo) {
@@ -118,6 +127,7 @@ export function validarEquipo(datos, crudo) {
     const exp = s.exp ?? expParaNivel(curva, s.nivel);
     if (!expValida(curva, s.nivel, exp)) return { error: `${pos}: esa experiencia no es de nivel ${s.nivel}.` };
     const set = { especie: s.especie, nivel: s.nivel, movimientos: movs, habilidad, objeto, tera, naturaleza, ivs: [...ivs], evs: [...evs], exp };
+    conservarPP(datos, set, s.pp);
     if (esEntero(s.ps, 0, 999)) set.ps = s.ps; // lo que le quedó (en la historia lo pone el servidor; ver sinSalud)
     if (ESTADOS.has(s.estado) && set.ps !== 0) set.estado = s.estado;
     if (s.shiny === true) set.shiny = true; // de otros colores (servidor/shiny.mjs); en la historia lo decide el servidor
@@ -157,8 +167,8 @@ export function sanearMovimientos(datos, s, mochila = null) {
   return { ...s, movimientos };
 }
 
-// El mismo equipo como nuevo (sin PS ni estado guardados): los invitados y las peleas entre jugadores
-export const sinSalud = (equipo) => equipo.map(({ ps, estado, ...s }) => s);
+// El mismo equipo como nuevo (sin PS, PP ni estado guardados): los invitados y las peleas entre jugadores
+export const sinSalud = (equipo) => equipo.map(({ ps, pp, estado, ...s }) => s);
 // ¿Le queda alguien que pueda pelear?
 export const puedePelear = (equipo) => equipo.some((s) => s.ps !== 0);
 

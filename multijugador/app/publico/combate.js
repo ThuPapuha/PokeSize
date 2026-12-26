@@ -111,6 +111,18 @@ const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 // Valor de una tabla por una clave que manda el servidor (sin caer en las del prototipo, como "constructor")
 const de = (tabla, k) => (typeof k === 'string' && Object.hasOwn(tabla, k) ? tabla[k] : undefined);
 
+function fraccionXp(p) {
+  if (!Number.isFinite(p.xp)) return 0;
+  if (!p.siguienteXp) return 1;
+  return limitar((p.xp - p.inicioXp) / Math.max(1, p.siguienteXp - p.inicioXp), 0, 1);
+}
+
+function pintarXp(g, x, y, fraccion) {
+  // En la caja de PS del jugador, ocho baldosas de 8 px, color 11 de la paleta.
+  g.fillStyle = '#42ceff';
+  g.fillRect(x, y, fraccion > 0 ? Math.max(1, Math.floor(64 * fraccion)) : 0, 2);
+}
+
 // Pokémon visible (lo que manda el servidor en "entra"/"forma"/estado), ya limpio
 function pokemonDe(p) {
   if (!p || typeof p !== 'object') return null;
@@ -574,7 +586,7 @@ export class VentanaCombate {
     if (this.tiro) return true;
     if (this.brillos.length) return true;
     if (this.msg && !this.msg.listo) return true;
-    return this.vista.some((v) => v.retraso > 0 || (v.p && Math.abs(v.ps - v.p.ps) > 0.01) || (v.ef && v.ef.k < v.ef.dur));
+    return this.vista.some((v) => v.barraXp || v.retraso > 0 || (v.p && Math.abs(v.ps - v.p.ps) > 0.01) || (v.ef && v.ef.k < v.ef.dur));
   }
 
   aplicar(ev) {
@@ -628,6 +640,16 @@ export class VentanaCombate {
         const pant = this.pantallaDe(ev.l);
         this.animGba([{ tabla: 'especial', id: pant === 1 ? ANIM_ESPECIAL.VUELVE_JUGADOR : ANIM_ESPECIAL.VUELVE_RIVAL, pant }]);
         v.ef = { tipo: 'sale', k: 0, dur: 16 };
+        return;
+      }
+      case 'xp': {
+        const v = vistaDe(ev.l);
+        if (!v?.p || !entero(ev.nv, 1, 100) || !Number.isFinite(ev.xp)) return;
+        const desde = v.p.nv === ev.nv ? fraccionXp(v.p) : 0;
+        const { nv, xp, inicioXp, siguienteXp } = ev;
+        Object.assign(v.p, { nv, xp, inicioXp, siguienteXp });
+        const hasta = fraccionXp(v.p);
+        if (hasta > desde) v.barraXp = { desde, hasta, proximo: ev.proximo, k: 0, dur: Math.max(12, Math.ceil(64 * (hasta - desde))) };
         return;
       }
       case 'ps': {
@@ -798,6 +820,15 @@ export class VentanaCombate {
     this.pasoLanzar();
     this.pasoBrillos();
     for (const v of this.vista) {
+      const barra = v.barraXp;
+      if (barra && ++barra.k > barra.dur) {
+        v.barraXp = null;
+        if (v.p && barra.hasta === 1 && v.p.nv < 100) {
+          v.p.nv++;
+          v.p.inicioXp = v.p.xp;
+          v.p.siguienteXp = barra.proximo ?? null;
+        }
+      }
       if (v.ef && v.ef.k < v.ef.dur) {
         v.ef.k++;
         if (v.ef.k >= v.ef.dur && (v.ef.tipo === 'sale' || v.ef.tipo === 'cae')) v.oculto = true;
@@ -995,8 +1026,8 @@ export class VentanaCombate {
     g.drawImage(this.img.fondos,0,this.terreno*160,240,160,0,0,240,160);
     if (this.menu?.modo !== 'movs' && this.parejas[1].length) {
       g.fillStyle = '#10243e'; g.fillRect(0,50,240,13);
-      const xp = this.parejas[1].map((p,k) => (k+1)+'  XP '+p.xp+' · '+p.ps+'/'+p.max+' PS').join('    ');
-      this.fuente.escribir(g,xp,120,49,{ fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
+      const salud = this.parejas[1].map((p,k) => (k+1)+' · '+p.ps+'/'+p.max+' PS').join('    ');
+      this.fuente.escribir(g,salud,120,49,{ fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
     }
     for (const [pant, pareja] of this.parejas.entries()) pareja.forEach((p,k) => {
       if (!p?.ps) return;
@@ -1012,6 +1043,10 @@ export class VentanaCombate {
       g.fillStyle = '#3a4852'; g.fillRect(x+4,y+14,95,4);
       g.fillStyle = p.ps*4<=p.max ? '#ee5750' : p.ps*2<=p.max ? '#e5b13b' : '#36bf75';
       g.fillRect(x+4,y+14,Math.ceil(95*p.ps/p.max),4);
+      if (pant) {
+        g.drawImage(this.img.ps,16,34,80,4,x+12,y+18,80,4);
+        pintarXp(g, x+28, y+19, fraccionXp(p));
+      }
       const s = spriteDe(p.sp,p.shiny);
       if (!s.listo) return;
       const ataca = this.impulso?.pant === pant && this.impulso.puesto === k;
@@ -1060,12 +1095,9 @@ export class VentanaCombate {
       g.drawImage(ps, 16 + col * 16, 96, 8, 8, bx + 16 + t * 8, by, 8, 8);
       if (k) g.drawImage(ps, 24 + col * 16, 96, k, 8, bx + 16 + t * 8, by, k, 8);
     }
-    if (i === 1 && Number.isFinite(p.xp)) {
-      const fr = p.siguienteXp ? (p.xp - p.inicioXp) / Math.max(1,p.siguienteXp-p.inicioXp) : 1;
-      g.fillStyle = '#10243e'; g.fillRect(0,0,112,13);
-      g.fillStyle = '#334f64'; g.fillRect(61,4,46,5);
-      g.fillStyle = '#42caff'; g.fillRect(61,4,Math.round(46*limitar(fr,0,1)),5);
-      F.escribir(g, 'XP '+p.xp, 4, -1, { fuente:'pequena', colores:this.colores.mensaje });
+    if (i === 1) {
+      const b = v.barraXp;
+      pintarXp(g, c.x + 32, c.y + 35, b ? b.desde + (b.hasta - b.desde) * b.k / b.dur : fraccionXp(p));
     }
     if (i === 1) F.escribir(g, `${Math.ceil(v.ps)}/${p.max}`, bx + 64, c.y + 20, { fuente: 'pequena', colores: oscuro, alinear: 'derecha' });
   }

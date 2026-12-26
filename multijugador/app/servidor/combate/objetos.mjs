@@ -4,6 +4,7 @@
 // de todo sin límite.
 // También aquí: la experiencia, los EVs, los niveles, los movimientos nuevos y la evolución al ganar.
 import { expGanada, sumarEvs, nivelPorExp, expParaNivel, NIVEL_MAX } from '../../publico/crecimiento.js';
+import { ppMaximos } from '../../publico/movimientos.js';
 import { curvaDe, aplicarEspecie, calcularStats } from './pokemon.mjs';
 
 // Poké Balls: multiplicador fijo o una regla
@@ -154,6 +155,9 @@ export function setDe(b, p, { capturado = false } = {}) {
     objeto: capturado ? 0 : p.objetoOriginal, tera: p.teraTipo, naturaleza: p.naturaleza, ivs: [...p.ivs],
     evs: capturado ? [0, 0, 0, 0, 0, 0] : [...p.evs], exp: capturado ? expParaNivel(curvaDe(e), p.nivel) : p.exp,
   };
+  for (const m of p.movs) {
+    if (m.pp < m.max && set.movimientos.includes(m.id)) (set.pp ??= {})[m.id] = m.pp;
+  }
   if (p.shiny) set.shiny = true;
   // lo que le queda de PS (en proporción: si evolucionó o subió de nivel, sus PS máximos cambian) y su estado
   const max = calcularStats(b.datos.especie(especie).b, set.nivel, set.ivs, set.evs, set.naturaleza).ps;
@@ -178,21 +182,31 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     p.evs = sumarEvs(p.evs, er.y);
     b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);
     const nuevo = nivelPorExp(curva, p.exp);
-    if (nuevo <= p.nivel) return;
+    // Una barra por nivel para que la vista pueda llenarla antes de anunciar la subida.
+    const barra = () => {
+      if (k !== lado.activo) return;
+      const siguienteXp = p.nivel < NIVEL_MAX ? expParaNivel(curva, p.nivel + 1) : null;
+      b.ev.push({ e: 'xp', l: li, nv: p.nivel, inicioXp: expParaNivel(curva, p.nivel),
+        siguienteXp, xp: Math.min(p.exp, siguienteXp ?? p.exp),
+        ...(p.nivel < nuevo && p.nivel + 1 < NIVEL_MAX ? { proximo: expParaNivel(curva, p.nivel + 2) } : {}) });
+    };
+    if (nuevo <= p.nivel) return barra();
     while (p.nivel < nuevo) {
+      barra();
       p.nivel++;
       b.t(`¡${n()} subió al nivel ${p.nivel}!`);
       for (const [m, nv] of e.nv || []) {
         if (nv !== p.nivel || !(m > 0) || p.movs.some((x) => x.id === m) || !b.datos.mov(m)) continue;
         const nombre = b.datos.nombreMov(m);
         if (p.movsBase.length + p.aprendidos.length < 4) {
-          const max = Math.max(1, Math.floor((b.datos.mov(m).pp * 8) / 5));
+          const max = ppMaximos(b.datos.mov(m));
           p.movs.push({ id: m, pp: max, max });
           p.aprendidos.push(m);
           b.t(`¡${n()} aprendió ${nombre}!`);
         } else b.t(`${n()} quiere aprender ${nombre}, pero ya conoce cuatro movimientos. Puedes cambiarlos en el editor (E).`);
       }
     }
+    barra();
     const ps = p.ps, max = p.stats.ps;
     aplicarEspecie(b.datos, p, p.especie, false);
     p.ps = Math.max(1, Math.min(p.stats.ps, ps + (p.stats.ps - max)));

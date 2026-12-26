@@ -10,7 +10,7 @@ import {
   NATURALEZAS, STATS, MAX_IV, MAX_EV, MAX_EV_TOTAL, esNaturaleza, efectoNaturaleza, describirNaturaleza,
   ivsValidos, evsValidos, calcularStats, curvaValida, expParaNivel, expValida,
 } from './crecimiento.js';
-import { Aprendizaje, MAX_MOVS, fichaMov } from './movimientos.js';
+import { Aprendizaje, MAX_MOVS, ppMaximos, fichaMov } from './movimientos.js';
 import { el, boton, barraVentana, iconoPk, iconoObjeto, dibujoPk, insigniaTipo, tiposDe, barra, ranura, barraMov, marcaShiny, ESTADOS_PK } from './piezas.js';
 
 const GUARDADO = 'quetzal-online-equipo';
@@ -55,11 +55,17 @@ function copiaSet(s) {
   if (entero(s.exp, 0, 2 ** 31)) c.exp = s.exp;
   if (s.shiny === true) c.shiny = true; // de otros colores (en la historia lo decide el servidor)
   if (entero(s.ps, 0, 999)) c.ps = s.ps;
+  if (s.pp) c.pp = { ...s.pp };
   if (typeof s.estado === 'string' && ESTADOS_PK[s.estado]) c.estado = s.estado;
   return c;
 }
 
-const sinSalud = ({ ps, estado, ...s }) => s;
+function conPP(mov, s, id) {
+  if (!mov || !s.movimientos.includes(id)) return mov;
+  const max = ppMaximos(mov);
+  return { ...mov, ppTexto: (s.pp?.[id] ?? max) + '/' + max };
+}
+const sinSalud = ({ ps, pp, estado, ...s }) => s;
 
 export function equipoGuardado() {
   try {
@@ -270,7 +276,7 @@ export class EditorEquipo {
     this.recordar(equipo);
     if (!this.reloj) { // (si ya cambiaste otra cosa, lo tuyo va en camino)
       // en su sitio: lo que está a la vista sigue apuntando a estos mismos sets
-      if (equipo.length === this.actual.length) equipo.forEach((n, i) => { const a = this.actual[i]; delete a.ps; delete a.estado; Object.assign(a, copiaSet(n)); });
+      if (equipo.length === this.actual.length) equipo.forEach((n, i) => { const a = this.actual[i]; delete a.ps; delete a.pp; delete a.estado; Object.assign(a, copiaSet(n)); });
       else { this.actual = equipo.map(copiaSet); if (this.abierto && this.datos) this.pintar(); }
     }
     this.mostrar(this.aviso ? `${this.aviso} Guardado.` : 'Equipo guardado.');
@@ -525,7 +531,7 @@ export class EditorEquipo {
     }
     // lo que sabe, de un vistazo (se cambian en su pestaña)
     const movs = el('div', 'resumen-movs');
-    for (const m of s.movimientos) movs.append(barraMov(d.movs[m], { alClic: () => { this.pestana = 'movs'; this.pintar(); } }));
+    for (const m of s.movimientos) movs.append(barraMov(conPP(d.movs[m], s, m), { alClic: () => { this.pestana = 'movs'; this.pintar(); } }));
     c.append(datos, el('h3', 'titulo-seccion', 'Movimientos'), movs, acciones);
     if (libre) c.append(el('p', 'nota pie-stats', 'De invitado armas el equipo que quieras. Las megapiedras, los cristales Z y el teratipo se usan dentro de la pelea.'));
   }
@@ -593,7 +599,7 @@ export class EditorEquipo {
     const detalle = el('div', 'detalle-mov');
     detalle.setAttribute('aria-live', 'polite');
     const mirar = (mov) => this.pintarDetalleMov(detalle, mov);
-    s.movimientos.forEach((m, k) => sabe.append(barraMov(d.movs[m], { origen: origen(m), alClic: () => this.tocarSabido(s, k), clase: k === this.movSel ? ' elegido' : '', alMirar: mirar })));
+    s.movimientos.forEach((m, k) => sabe.append(barraMov(conPP(d.movs[m], s, m), { origen: origen(m), alClic: () => this.tocarSabido(s, k), clase: k === this.movSel ? ' elegido' : '', alMirar: mirar })));
     for (let k = s.movimientos.length; k < MAX_MOVS; k++) sabe.append(el('div', 'mov hueco', 'Vacío'));
     const acciones = el('div', 'acciones-mov');
     const olvidar = boton('Olvidar', () => this.olvidar(s), 'boton chico peligro');
@@ -604,7 +610,7 @@ export class EditorEquipo {
     bajar.disabled = !hay || this.movSel >= s.movimientos.length - 1;
     acciones.append(olvidar, subir, bajar);
     const visto = this.porAprender ?? s.movimientos[hay ? this.movSel : 0];
-    mirar(d.movs[visto]);
+    mirar(conPP(d.movs[visto], s, visto));
     sabe.append(acciones, detalle, el('p', 'nota', 'Como en el juego: lo que aprende por nivel lo puede recordar cuando quieras; lo demás, con su MT. Pasa el ratón por un movimiento para ver qué hace.'));
     // lo que puede aprender ahora: primero por nivel, luego con MT
     const lista = [...opciones].filter(([m]) => !s.movimientos.includes(m) && d.movs[m])
@@ -638,7 +644,7 @@ export class EditorEquipo {
     const cabeza = el('div', 'cabeza-mov');
     cabeza.append(insigniaTipo(Number.isInteger(mov.t) && mov.t >= 0 && mov.t <= 18 ? mov.t : 0), el('b', 'nombre', f.nombre));
     const cifras = [f.clase, `Potencia ${f.potencia}`, `Precisión ${f.precision}`];
-    if (f.pp) cifras.push(`PP ${f.pp}`);
+    if (f.pp) cifras.push(`PP ${mov.ppTexto ?? f.pp}`);
     if (f.prioridad) cifras.push(`Prioridad ${f.prioridad}`);
     if (f.contacto) cifras.push('Hace contacto');
     caja.replaceChildren(cabeza, el('p', 'cifras', cifras.join(' · ')), el('p', 'texto', f.descripcion || 'Sin descripción.'));

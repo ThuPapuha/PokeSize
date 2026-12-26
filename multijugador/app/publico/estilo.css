@@ -1073,19 +1073,6 @@ legend + * { clear: both; }
 }
 .fila-zona.visto, .fila-zona.atrapado { color: #fff; }
 .fila-zona .icono-pk { margin: calc(-8 * var(--p)) calc(-4 * var(--p)) calc(-4 * var(--p)); }
-/* uno que nunca te ha salido: un «?» en vez de su icono */
-.fila-zona .incognito {
-  display: grid;
-  place-items: center;
-  width: calc(18 * var(--p));
-  height: calc(18 * var(--p));
-  margin: 0 auto;
-  border: var(--p) dashed var(--suave);
-  border-radius: 50%;
-  color: var(--suave);
-  font: var(--t)/1 var(--letra-titulo);
-}
-.fila-zona.sin-ver .nombre { letter-spacing: calc(var(--p) / 2); }
 .fila-zona .quien { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p) calc(2 * var(--p)); min-width: 0; }
 .fila-zona .nombre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fila-zona .nv { white-space: nowrap; }

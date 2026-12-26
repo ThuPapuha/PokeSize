@@ -277,7 +277,6 @@ export class MenusMMO {
       case 'dex': {
         const lista = (v) => new Set((Array.isArray(v) ? v : []).filter((x) => entero(x, 1, 2047)).slice(0, 2048));
         this.dex = { vistos: lista(m.vistos), atrapados: lista(m.atrapados) };
-        this.dexListo = true;
         this.pintar('pokedex');
         this.pintar('salvajes');
         return true;
@@ -553,12 +552,12 @@ export class MenusMMO {
   // Cambiaste de mapa: si está abierto el panel de la zona, que enseñe la nueva
   cambioDeMapa() {
     this.pintar('salvajes');
+    this.pintar('mapa');
   }
 
   // ---- Pokémon de la zona (H): los de la hierba alta del mapa donde estás, de los más comunes a los más raros,
   // con su probabilidad y los niveles a los que te pueden salir (las mismas reglas que el servidor, en reglas.js).
-  // Como en la Pokédex, una marca dice si ya lo atrapaste o lo viste; los que nunca te han salido son un «?»
-  // (ni su nombre, ni su icono, ni sus tipos: solo cuánto sale y a qué nivel).
+  // Las marcas reflejan la Pokédex sin ocultar encuentros ni registrar descubrimientos.
   pintar_salvajes(c) {
     const mapa = this.contexto()?.mundo?.mapa, tabla = mapa?.encuentros;
     const enHistoria = this.historia()?.activa === true;
@@ -577,7 +576,7 @@ export class MenusMMO {
     const amuleto = this.pm?.amuletoQueda ?? 0;
     if (amuleto) c.append(el('p', 'ayuda amuleto-activo', `✦ Amuleto Iris activo: shiny ×3 (le quedan ${minutosAmuleto(amuleto)}).`));
     const d = this.datos;
-    if (!d || !this.dexListo) { c.append(el('p', 'cargando', 'Buscando en tu Pokédex...')); return; }
+    if (!d) { c.append(el('p', 'cargando', 'Buscando en tu Pokédex...')); return; }
     const filas = el('div', 'lista-zona');
     filas.setAttribute('role', 'list');
     let sinVer = 0;
@@ -586,23 +585,20 @@ export class MenusMMO {
       const formas = (e && d.porNum.get(e.num)) || [s.especie]; // otra forma de la misma especie también cuenta
       const atrapado = formas.some((i) => this.dex.atrapados.has(i));
       const visto = atrapado || formas.some((i) => this.dex.vistos.has(i));
-      const nombre = visto ? this.nombreEspecie(s.especie) : '???';
+      const nombre = this.nombreEspecie(s.especie);
       const f = el('div', `fila-zona${atrapado ? ' atrapado' : visto ? ' visto' : ' sin-ver'}`);
       f.setAttribute('role', 'listitem');
       const quien = el('span', 'quien');
       quien.append(el('span', 'nombre', nombre));
-      if (visto && e) quien.append(tiposDe(e.t));
+      if (e) quien.append(tiposDe(e.t));
       if (!visto) sinVer++;
-      const icono = visto ? iconoPk(s.especie) : el('span', 'incognito', '?');
-      if (!visto) icono.setAttribute('aria-hidden', 'true');
+      const icono = iconoPk(s.especie);
       f.append(icono, quien, el('span', 'nv', s.min === s.max ? `Nv. ${s.min}` : `Nv. ${s.min}-${s.max}`), el('span', 'prob', `${s.prob} %`), el('span', 'marca'));
-      f.title = visto
-        ? `${nombre}: ${s.prob} % de los encuentros · ${atrapado ? 'Atrapado' : 'Visto'}`
-        : `Un Pokémon que no has visto: ${s.prob} % de los encuentros`;
+      f.title = `${nombre}: ${s.prob} % de los encuentros · ${atrapado ? 'Atrapado' : visto ? 'Visto' : 'Sin ver'}`;
       filas.append(f);
     }
     c.append(filas);
-    if (sinVer) c.append(el('p', 'ayuda', `${sinVer === lista.length ? 'Ninguno te ha salido todavía' : sinVer === 1 ? 'Te falta ver 1' : `Te faltan ver ${sinVer}`}: los «?» se descubren cuando te salen en la hierba.`));
+    if (sinVer) c.append(el('p', 'ayuda', `${sinVer === lista.length ? 'Ninguno te ha salido todavía' : sinVer === 1 ? 'Te falta ver 1' : `Te faltan ver ${sinVer}`}.`));
     if (guia > Math.min(...tabla.ranuras.map((r) => r[0]))) {
       c.append(el('p', 'ayuda', `Fuera de la historia, los de nivel más bajo salen cerca del de tu primer Pokémon (Nv. ${guia}).`));
     }
@@ -740,15 +736,17 @@ export class MenusMMO {
     ficha.append(filas);
   }
 
-  // ---- Mapa: el de la región de Mayab, hecho con las piezas del mapa de la ROM (datos/interfaz/region.png, del
-  // extractor). Solo se ve tu cabeza (la de tu personaje) donde estás: a los demás jugadores no se les ve en el
-  // mapa. Pasa el ratón por un pueblo para ver su nombre. Si el extractor no lo sacó, queda el dibujo de la página.
+  // El mapa sigue al personaje aunque la ventana permanezca abierta al viajar.
   pintar_mapa(c) {
+    const { mapa } = this.contexto().mundo;
+    const region = mapa.region || (mapa.lugar ? 'mayab' : null);
+    const nombre = REGIONES_DEX[region] || mapa.nombre;
     const lienzo = el('canvas', 'region-rom');
     lienzo.width = ANCHO_GBA;
     lienzo.height = 160;
     lienzo.setAttribute('role', 'img');
-    lienzo.setAttribute('aria-label', 'Mapa de la región de Mayab: Mérida al centro, la costa con Progreso y Chicxulub al norte, Celestún al oeste, Izamal y Chichén Itzá al este, Cuzamá y Uxmal al sur.');
+    lienzo.setAttribute('aria-label', 'Mapa de ' + nombre + ' · ' + mapa.nombre);
+    this.regionLista = null;
     c.append(lienzo);
     Object.assign(this, { lienzoRegion: lienzo, sobreRegion: null });
     const sobre = (e) => {
@@ -757,11 +755,13 @@ export class MenusMMO {
       this.sobreRegion = [Math.floor((e.clientX - r.left) / r.width * 30), Math.floor((e.clientY - r.top) / r.height * 20)];
       this.pintarRegionLienzo();
     };
+    lienzo.addEventListener('pointerdown', sobre);
     lienzo.addEventListener('mousemove', sobre);
     lienzo.addEventListener('mouseleave', () => { this.sobreRegion = null; this.pintarRegionLienzo(); });
-    this.cargarRegion().then((r) => {
+    this.cargarRegion(region).then((r) => {
       if (this.lienzoRegion !== lienzo) return;
-      if (r) { this.pintarRegionLienzo(); return; }
+      this.regionLista = r;
+      if (r || region !== 'mayab') { this.pintarRegionLienzo(); return; }
       const img = el('img', 'mapa-region'); // sin el mapa de la ROM: el dibujo de la página
       img.src = '/region/mayab.svg';
       img.alt = lienzo.getAttribute('aria-label');
@@ -770,9 +770,23 @@ export class MenusMMO {
     });
   }
 
-  cargarRegion() {
+  cargarRegion(region) {
+    const imagen = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+    if (region !== 'mayab') {
+      if (!['kanto', 'johto', 'hoenn'].includes(region)) return Promise.resolve(null);
+      this.atlas ??= fetch('/datos/interfaz/atlas.json').then(r => r.json()).catch(() => { this.atlas = null; return null; });
+      this.fondos ??= new Map();
+      if (!this.fondos.has(region)) {
+        const carga = Promise.all([this.atlas, imagen('/datos/interfaz/atlas-' + region + '.png'), imagen('/datos/interfaz/region-cursor.png')])
+          .then(([atlas, mapa, cursor]) => {
+            const { zonas, mapas } = atlas[region];
+            return { zonas, mapas, mapa, cursor, nombre: REGIONES_DEX[region] };
+          }).catch(() => { this.fondos.delete(region); return null; });
+        this.fondos.set(region, carga);
+      }
+      return this.fondos.get(region);
+    }
     if (!this.region) {
-      const imagen = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
       this.region = Promise.all([
         fetch('/datos/interfaz/region.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('sin región')))),
         imagen('/datos/interfaz/region.png'), imagen('/datos/interfaz/region-cursor.png'),
@@ -783,8 +797,7 @@ export class MenusMMO {
         const pueblos = (Array.isArray(info?.pueblos) ? info.pueblos : []).slice(0, 40)
           .map((p) => ({ n: texto(p?.n, 40), celdas: (Array.isArray(p?.celdas) ? p.celdas : []).slice(0, 4).map(celda).filter(Boolean) }))
           .filter((p) => p.n && p.celdas.length);
-        this.regionLista = { casillas, pueblos, mapa, cursor };
-        return this.regionLista;
+        return { casillas, pueblos, mapa, cursor, nombre: 'Mayab' };
       }).catch(() => null);
     }
     return this.region;
@@ -827,23 +840,36 @@ export class MenusMMO {
 
   pintarRegionLienzo() {
     const lienzo = this.lienzoRegion, r = this.regionLista;
-    if (!lienzo?.isConnected || !r || !this.abierta('mapa')) return;
+    if (!lienzo?.isConnected || !this.abierta('mapa')) return;
     const g = lienzo.getContext('2d');
     g.imageSmoothingEnabled = false;
-    g.drawImage(r.mapa, 0, 0);
-    // el cursor del juego sobre el pueblo bajo el ratón
-    const s = this.sobreRegion;
-    if (s && Math.floor(performance.now() / 500) % 2 === 0) g.drawImage(r.cursor, s[0] * 8 - 4, s[1] * 8 - 4);
-    // tu cabeza donde estás
-    const m = this.contexto().mundo?.mapa;
-    const aqui = r.casillas.get(zona(m?.lugar)), cab = aqui ? this.cabeza() : null;
-    if (cab) g.drawImage(cab, aqui[0] * 8 + 4 - 9, aqui[1] * 8 + 4 - 11);
-    // abajo a la izquierda, en una ventana del juego: dónde estás, o el pueblo bajo el ratón
-    let t = texto(m?.nombre, 40) || 'Mayab';
-    if (s) {
-      const p = r.pueblos.find((q) => q.celdas.some(([x, y]) => x === s[0] && y === s[1]));
-      if (p) t = p.n;
+    const { mundo, yo } = this.contexto(), m = mundo.mapa, s = this.sobreRegion;
+    const fr = (pos, total) => Math.max(0, Math.min(0.999, ((pos ?? 0) + 0.5) / total));
+    const fx = fr(yo?.x, m.ancho), fy = fr(yo?.y, m.alto);
+    let t = texto(m.nombre, 40), donde;
+    if (r) {
+      g.drawImage(r.mapa, 0, 0);
+      if (s && Math.floor(performance.now() / 500) % 2 === 0) g.drawImage(r.cursor, s[0] * 8 - 4, s[1] * 8 - 4);
+      const z = r.zonas?.[r.mapas[m.id]];
+      const celda = z ? [z.x + Math.floor(fx * z.w), z.y + Math.floor(fy * z.h)] : r.casillas?.get(zona(m.lugar));
+      if (celda) donde = celda.map(n => n * 8 + 4);
+      if (s) {
+        const p = r.zonas ? Object.values(r.zonas).find(q => s[0] >= q.x && s[0] < q.x + q.w && s[1] >= q.y && s[1] < q.y + q.h)
+          : r.pueblos.find(q => q.celdas.some(([x, y]) => x === s[0] && y === s[1]));
+        if (p) t = p.n;
+      }
+      t = r.nombre + ' · ' + t;
+    } else {
+      // Isla Coliseo y paquetes sin atlas. Usar las dos capas del escenario actual.
+      const escala = Math.min(236 / m.ancho, 132 / m.alto);
+      const w = Math.round(m.ancho * escala), h = Math.round(m.alto * escala);
+      const x = Math.floor((240 - w) / 2), y = Math.floor((136 - h) / 2), margen = m.margen * 16;
+      g.fillStyle = '#193553'; g.fillRect(0, 0, 240, 160);
+      for (const img of [mundo.abajo, mundo.arriba]) g.drawImage(img, margen, margen, m.ancho * 16, m.alto * 16, x, y, w, h);
+      donde = [Math.round(x + fx * w), Math.round(y + fy * h)];
     }
+    const cab = donde && this.cabeza();
+    if (cab) g.drawImage(cab, donde[0] - 9, donde[1] - 11);
     const f = this.dibujo?.fuente, marcos = this.dibujo?.marcos;
     if (f?.listo && marcos?.listo) {
       let corto = t;

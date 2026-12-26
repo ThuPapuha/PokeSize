@@ -49,10 +49,14 @@ function buscarTabla(rom, [primero, segundo]) {
 }
 
 // { principal: [nombre o null por sección], johto: [...] } (en mayúsculas, como en la ROM; null si no está la tabla)
-export function leerSecciones(rom) {
+export function leerSecciones(rom, posiciones = null) {
   const r = {};
   for (const [clave, primeros] of Object.entries(TABLAS)) {
     const o = buscarTabla(rom, primeros);
+    if (posiciones && o >= 4) posiciones[clave] = Array.from({ length: SECCIONES }, (_, k) => {
+      const a = o - 4 + k * 8;
+      return [rom.u8(a) + 1, rom.u8(a + 1) + 2, rom.u8(a + 2), rom.u8(a + 3)];
+    });
     r[clave] = o < 0 ? null : Array.from({ length: SECCIONES }, (_, k) => nombreEs(rom, rom.u32(o + k * 8)));
   }
   return r;

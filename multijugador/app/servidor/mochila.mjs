@@ -258,7 +258,7 @@ export class Mochila {
 
   // Cura a todo el equipo (y lo que está en la caja ya está curado)
   curar(j) {
-    if (!j.equipo.some((s) => s.ps !== undefined || s.estado)) return;
+    if (!j.equipo.some((s) => s.ps !== undefined || s.estado || s.pp)) return;
     j.equipo = sinSalud(j.equipo);
     this.juego.historiaDe(j)?.guardarEquipo(j);
     this.juego.enviar(j, { t: 'equipo_ok', equipo: j.equipo, desde: 'curar' });

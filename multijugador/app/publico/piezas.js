@@ -170,6 +170,6 @@ export function barraMov(mov, { origen = '', alClic = null, clase = '', alMirar 
   const nombre = typeof mov?.n === 'string' ? mov.n.slice(0, 24) : '???';
   const potencia = entero(mov?.p, 2, 999) ? String(mov.p) : '—', precision = entero(mov?.a, 1, 100) ? String(mov.a) : '—';
   b.append(el('span', `clase${extra}`, corta), el('span', 'nombre', nombre), el('span', 'origen', origen),
-    el('span', 'cifras', `${TIPOS[t]} · Pot ${potencia} · Pre ${precision} · PP ${entero(mov?.pp, 1, 99) ? mov.pp : '—'}`));
+    el('span', 'cifras', `${TIPOS[t]} · Pot ${potencia} · Pre ${precision} · PP ${mov?.ppTexto ?? (entero(mov?.pp, 1, 99) ? mov.pp : '—')}`));
   return b;
 }

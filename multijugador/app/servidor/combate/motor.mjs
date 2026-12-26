@@ -1058,7 +1058,6 @@ export class Batalla {
     }
     v.cargando = null;
     v.semi = null;
-    this.ev.push({ e: 'usa', l: p.lado, puesto:this.lado(p).puestos?.indexOf(this.lado(p).activo), m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
     if (!uso.z && !uso.max) { v.ultimoMovAnterior = v.ultimoMov; v.ultimoMov = uso.id; }
     if (['Choice Band', 'Choice Specs', 'Choice Scarf'].includes(this.obj(p)) && !p.dmax) v.eleccion = uso.id;
     if (this.hab(p) === 'Protean' || this.hab(p) === 'Libero') {
@@ -1067,7 +1066,7 @@ export class Batalla {
         this.t(`¡${this.Nombre(p)} ahora es de tipo ${TIPOS[uso.tipo]}!`);
       }
     }
-    const exito = this.resolverMovimiento(p, uso);
+    const exito = this.resolverConAnimacion(p, uso);
     v.fallo = !exito;
     if (bloqueado) {
       v.bloqueado.turnos--;
@@ -1134,6 +1133,14 @@ export class Batalla {
   }
 
   // Devuelve true si el movimiento "funcionó" (para Puño Furia y Pataleta)
+  resolverConAnimacion(p, uso) {
+    // Resolver una sola vez y anteponer la animación a sus efectos solo si acertó.
+    const inicio = this.ev.length, lado = this.lado(p), puesto = lado.puestos?.indexOf(lado.activo);
+    const exito = this.resolverMovimiento(p, uso);
+    if (exito) this.ev.splice(inicio, 0, { e: 'usa', l: p.lado, puesto, m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
+    return exito;
+  }
+
   resolverMovimiento(p, uso, r = this.rival(p)) {
     const d = uso.base;
     const autoObjetivo = uso.objetivo & OBJETIVO.USUARIO || [0x1, 0x40, 0x80, 0x100].includes(uso.objetivo);

@@ -136,3 +136,6 @@ export function lineaMov(m) {
   const datos = [f.clase, `Pot. ${f.potencia}`, `Prec. ${f.precision}`, ...(f.prioridad ? [`Prioridad ${f.prioridad}`] : [])].join(' · ');
   return `${f.nombre} (${datos})${f.descripcion ? `: ${f.descripcion}` : ''}`;
 }
+
+// El motor usa los PP máximos con los tres aumentos.
+export const ppMaximos = (mov) => Math.max(1, Math.floor((mov.pp * 8) / 5));
