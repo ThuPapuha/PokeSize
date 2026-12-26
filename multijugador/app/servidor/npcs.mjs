@@ -107,6 +107,7 @@ export class Npcs {
         s.dir = dir;
         if (this.libre(mapa, lista, s, x, y)) { s.x = x; s.y = y; }
         this.avisar(mapa, i, s);
+        if (s.n.ruta) this.juego.entrenadores?.alGirar(mapa, i, s);
       });
     }
   }
@@ -127,6 +128,7 @@ export class Npcs {
   libre(mapa, lista, s, x, y) {
     const rx = esEntero(s.n.rx, 0, 15) ? s.n.rx : 0, ry = esEntero(s.n.ry, 0, 15) ? s.n.ry : 0;
     if (Math.abs(x - s.x0) > rx || Math.abs(y - s.y0) > ry) return false;
+    if (s.n.ruta && mapa.warps?.some(w => w?.x === x && w.y === y)) return false;
     if (!puedePisar(mapa, x, y, s.n.e ?? 0) || mapa.mostradoresSet.has(y * mapa.ancho + x)) return false;
     if (lista.some((o) => o && o !== s && !o.quitado && o.x === x && o.y === y)) return false;
     for (const j of this.juego.jugadores.values()) if (j.mapa === mapa.id && j.x === x && j.y === y) return false;

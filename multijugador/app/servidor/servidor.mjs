@@ -337,6 +337,7 @@ export class Juego {
     if (m.t === 'paso') return this.paso(j, m);
     if (m.t === 'pasar') return this.pasar(j, m);
     if (m.t === 'hablar') {
+      if (this.historiaDe(j)?.hoenn?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
       if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
@@ -492,7 +493,7 @@ export class Juego {
     historia?.cargar(j);
     this.mochila.cargar(j);
     const ap = historia?.aparicion(j);
-    if (ap) Object.assign(j, { mapa: ap.mapa.id, x: ap.x, y: ap.y, dir: ap.dir, elev: celda(ap.mapa, ap.x, ap.y) & 15 });
+    if (ap) Object.assign(j, { surf: esAgua(ap.mapa, ap.x, ap.y), mapa: ap.mapa.id, x: ap.x, y: ap.y, dir: ap.dir, elev: celda(ap.mapa, ap.x, ap.y) & 15 });
     this.jugadores.set(j.id, j);
     this.social.alEntrar(j);
     this.enviar(j, {
@@ -538,6 +539,8 @@ export class Juego {
       || (m.correr !== undefined && typeof m.correr !== 'boolean')) {
       return this.error(j, 'mensaje_malo', 'Paso inválido.');
     }
+    const eventos = this.historiaDe(j)?.hoenn;
+    if (eventos?.enEscena(j)) return this.corregir(j);
     if (x === j.x && y === j.y) { // solo gira
       if (dir !== j.dir) { j.dir = dir; this.difundirEn(j.mapa, { t: 'gira', id: j.id, dir }, j); }
       return;
@@ -552,10 +555,12 @@ export class Juego {
     const mapa = this.mapaDe(j);
     const [dx, dy] = DIRECCIONES[dir];
     if (x !== j.x + dx || y !== j.y + dy || !j.pasos.tomar()) return this.corregir(j);
+    if (celda(mapa, x, y) === null && eventos?.rescate(j) && eventos.bloquea(j, x, y)) return this.corregir(j);
     if (celda(mapa, x, y) === null) return j.pelea ? this.corregir(j) : this.cruzar(j, mapa, x, y, dir, m.correr === true);
     // las mismas reglas que el navegador: SURF, CASCADA y bordillos (en un bordillo se salta a la casilla de después)
     const r = pasoPosible(mapa, j.x, j.y, x, y, dir, { elev: j.elev, surf: Boolean(j.surf) }, this.mo.puede(j));
     if (!r || this.npcs.en(mapa, r.x, r.y, j)) return this.corregir(j);
+    if (eventos?.bloquea(j, r.x, r.y)) return this.corregir(j);
     if (j.pelea && warpEn(mapa, r.x, r.y, r.elev, w => w.tipo === 'pisar') >= 0) return this.corregir(j);
     Object.assign(j, { x: r.x, y: r.y, dir, elev: r.elev, surf: r.surf });
     // dentro de los edificios no se corre (como en el juego)
@@ -606,6 +611,8 @@ export class Juego {
   teletransportar(j, idMapa, x, y, dir = 1) {
     const destino = this.mapas.get(idMapa);
     if (!destino || j.pelea || celda(destino, x, y) === null) return false;
+    const h = this.historiaDe(j);
+    if (h?.hoenn?.rescate(j) && destino.id !== j.mapa && j.equipo.some(s => s.ps !== 0)) return false;
     if (this.otraRegion(j, destino)) { this.aviso(j, this.avisoRegion(j)); return false; }
     this.difundirEn(j.mapa, { t: 'se_va', id: j.id, como: 'puerta' }, j);
     j.vuelta = null;
@@ -621,6 +628,7 @@ export class Juego {
   // parado, o una puerta delante si empujas hacia arriba. Igual que TryArrowWarp y TryDoorWarp del juego.
   pasar(j, m) {
     if (!esEntero(m.dir, 1, 4)) return this.error(j, 'mensaje_malo', 'Dirección inválida.');
+    if (this.historiaDe(j)?.hoenn?.enEscena(j)) return this.error(j, 'viaje', 'Termina la escena antes de salir.');
     if (j.pelea) return this.error(j, 'viaje', 'No puedes irte en plena pelea.');
     if (!j.viajes.tomar()) return this.error(j, 'viaje', 'Espera un momento.');
     const mapa = this.mapaDe(j);

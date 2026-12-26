@@ -29,7 +29,8 @@ function armar(region) {
   const h = cargarHistoriaRegion(leerJson('historia', `${region}.json`), { proyecto: region, dirDatos: DATOS, datos });
   ponerActores(crudos, h);
   const porId = new Map(crudos.map((m) => [m.id, prepararMapa(m)]));
-  return { r, h, porId, historia: new Historia({}, h, datos) };
+  const juego = { mapas: porId, proyectoDe: () => ({ id: region, inicio: indice.regiones[region].inicio }) };
+  return { r, h, porId, historia: new Historia(juego, h, datos) };
 }
 
 // Recorre la historia de la región paso por paso: para cada uno, fn({ paso, cap, j, k, llega, lugares }) con lo que se
@@ -75,6 +76,7 @@ const junto = (porId, llega, mapa, x, y) => {
 
 // a qué hay que llegar en el paso: junto al personaje, al lugar, junto al líder o junto al transporte
 function llegaA({ paso, llega, lugares, porId, h, r }) {
+  if (paso.interaccion === 'reloj') return llega.get('1.1')?.has(2 * porId.get('1.1').ancho + 5);
   if (paso.actor) {
     const a = h.sitios.actores[paso.actor];
     return a ? junto(porId, llega, a.mapa, a.x, a.y) : true; // las paradas
@@ -118,6 +120,14 @@ for (const region of ['kanto', 'johto', 'hoenn']) {
     porPaso(region, (e) => {
       if (e.paso.actor) assert.ok(e.historia.visible(e.j, e.paso.actor), e.paso.id);
       assert.ok(llegaA(e), `capítulo ${e.cap}, ${e.paso.id} (con ${e.k} medallas): no se llega a lo que toca`);
+    });
+  });
+}
+
+for (const region of ['kanto', 'johto', 'hoenn']) {
+  test(`${region}: a donde se llega siempre hay regreso (ahí se puede volver a aparecer)`, { skip: hay(region) && datos ? false : 'faltan datos' }, () => {
+    porPaso(region, (e) => {
+      for (const id of e.llega.keys()) assert.ok(e.historia.conectado(e.j, e.porId.get(id)), `${e.paso.id}: ${e.porId.get(id).nombre} (${id}) quedaría sin salida`);
     });
   });
 }

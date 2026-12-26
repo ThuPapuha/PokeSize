@@ -1237,7 +1237,7 @@ function abrirDialogoServidor(d) {
   const jugador = estado.yo?.nombre ?? '';
   const ancho = Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 18;
   const textos = d.textos.map((t) => {
-    const limpio = t.replaceAll('{JUGADOR}', jugador);
+    const limpio = t.replaceAll('{JUGADOR}', jugador).replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
     return (fuente.listo ? fuente.partir(limpio, ancho) : partirLetras(limpio, 34)).join('\n');
   });
   abrirDialogo(textos, null);
@@ -2467,6 +2467,10 @@ function hablar() {
     return;
   }
   const [dx, dy] = DIRECCIONES[yo.dir];
+  if (mapa.id === '1.1' && estado.historia?.activa && yo.x === 5 && yo.y === 2 && yo.dir === 2) {
+    enviar({ t: 'historia_reloj' });
+    return;
+  }
   const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
   if (c && c.textos.length) abrirDialogo(c.textos, null);

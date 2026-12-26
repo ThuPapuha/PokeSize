@@ -119,14 +119,15 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
       if (estricto) continue;
     }
     const lider = t.tipo === 'lider', liga = t.tipo === 'liga';
-    const mov = t.mov === 'mirar' ? 'mirar' : 'quieto';
+    const mov = t.mov === 'mirar' || (t.mov === 'pasear' && !lider && !liga) ? t.mov : 'quieto';
     const dir = esEntero(t.dir, 1, 4) ? t.dir : 1;
-    const dirs = mov === 'mirar' ? [...new Set((Array.isArray(t.dirs) ? t.dirs : []).filter((d) => esEntero(d, 1, 4)))] : [];
+    const dirs = mov !== 'quieto' ? [...new Set((Array.isArray(t.dirs) ? t.dirs : []).filter((d) => esEntero(d, 1, 4)))] : [];
     const e = {
       ...(esEntero(t.foto, 0, 255) ? { foto: t.foto } : {}),
       ...(esEntero(t.entrenadorRom, 1, 65535) ? { entrenadorRom: t.entrenadorRom } : {}),
       clave: t.clave, tipo: lider ? 'lider' : liga ? 'liga' : 'ruta', mapa: m.id, x: t.x, y: t.y, s, dir, mov,
-      ...(mov === 'mirar' ? { dirs: dirs.length >= 2 ? dirs : [1, 2, 3, 4] } : {}),
+      ...(mov !== 'quieto' ? { dirs: dirs.length >= 2 ? dirs : [1, 2, 3, 4] } : {}),
+      ...(mov === 'pasear' ? { rx: esEntero(t.rx,0,15) ? t.rx : 0, ry: esEntero(t.ry,0,15) ? t.ry : 0 } : {}),
       ...(t.alerta === true && !lider && !liga ? { alerta: true } : {}), // te ve por cualquier lado y se voltea
       vista: esEntero(t.vista, 0, VISTA_MAX) ? t.vista : lider || liga ? 0 : 4,
       nombre: limpiarTexto(typeof t.nombre === 'string' ? t.nombre : '', LARGO_NOMBRE) || (lider ? 'LÍDER' : liga ? 'ALTO MANDO' : 'ENTRENADOR'),
@@ -223,6 +224,7 @@ export function npcDe(m, e) {
   const el = celda(m, e.x, e.y) & 15;
   return {
     x: e.x, y: e.y, e: el === 15 ? 0 : el, s: e.s, mov: e.mov, dir: e.dir, ...(e.dirs ? { dirs: e.dirs } : {}),
+    ...(e.mov === 'pasear' ? { rx: e.rx, ry: e.ry } : {}),
     ...(e.alerta ? { alerta: true } : {}),
     ...(Number.isInteger(e.foto) ? { foto: e.foto } : {}),
     textos: e.reto, ruta: e.clave, entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido,

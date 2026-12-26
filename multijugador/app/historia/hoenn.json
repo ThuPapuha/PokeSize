@@ -81,11 +81,162 @@
   "16.0": {
    "paso": "rival-victoria",
    "aviso": "BLASCO quiere medirse contigo en CALLE VICTORIA."
+  },
+  "1.2": {
+   "paso": "television",
+   "aviso": "MAMÁ quiere enseñarte algo en la tele. Entra en casa primero."
+  },
+  "1.3": {
+   "paso": "television",
+   "aviso": "MAMÁ quiere enseñarte algo en la tele. Entra en casa primero."
+  },
+  "0.16": {
+   "paso": "vecino",
+   "aviso": "¡Fuera hay POKéMON que dan miedo! Visita primero a tus vecinos de VILLA RAÍZ."
+  },
+  "0.10": {
+   "paso": "laboratorio",
+   "aviso": "El PROF. ABEDUL te espera en el LABORATORIO de VILLA RAÍZ."
+  },
+  "0.18": {
+   "paso": "laboratorio",
+   "aviso": "El PROF. ABEDUL te espera en el LABORATORIO de VILLA RAÍZ."
+  },
+  "0.17": {
+   "paso": "deportivas",
+   "aviso": "Antes de continuar, vuelve a VILLA RAÍZ. MAMÁ quiere despedirse."
+  },
+  "0.0": {
+   "paso": "deportivas",
+   "aviso": "Antes de continuar, vuelve a VILLA RAÍZ. MAMÁ quiere despedirse."
+  },
+  "0.19": {
+   "paso": "ralts",
+   "aviso": "BLASCO necesita que lo acompañes a la RUTA 102. Habla primero con PAPÁ en PETALIA."
+  },
+  "24.11": {
+   "paso": "ralts",
+   "aviso": "BLASCO necesita que lo acompañes a la RUTA 102. Habla primero con PAPÁ en PETALIA."
+  },
+  "0.3": {
+   "paso": "recluta-bosque",
+   "aviso": "¡Un empleado de DEVON está en apuros en el BOSQUE PETALIA!"
+  },
+  "0.31": {
+   "paso": "recluta-bosque",
+   "aviso": "¡Un empleado de DEVON está en apuros en el BOSQUE PETALIA!"
+  },
+  "24.4": {
+   "paso": "arenque",
+   "aviso": "El SR. ARENQUE busca a PEEKO junto a la entrada del túnel de la RUTA 116."
+  },
+  "11.1": {
+   "paso": "recluta-tunel",
+   "aviso": "¡Los de DEVON están buscando las PIEZAS! Investiga el TÚNEL FERVERGAL."
+  },
+  "11.2": {
+   "paso": "recluta-tunel",
+   "aviso": "¡Los de DEVON están buscando las PIEZAS! Investiga el TÚNEL FERVERGAL."
+  },
+  "0.25": {
+   "paso": "recluta-museo-dos",
+   "aviso": "El EQUIPO AQUA ocupa la salida. Busca al CAP. Babor en el MUSEO OCEÁNICO de PORTUAL."
+  },
+  "0.2": {
+   "paso": "rival-110",
+   "aviso": "Tu rival espera en la RUTA 110, entre PORTUAL y MALVALONA."
+  },
+  "0.32": {
+   "paso": "rival-110",
+   "aviso": "Tu rival espera en la RUTA 110, entre PORTUAL y MALVALONA."
+  },
+  "19.0": {
+   "paso": "cozmo",
+   "aviso": "El EQUIPO MAGMA bloquea el teleférico. Busca al PROF. COZMO en CASCADA METEORO."
+  },
+  "19.1": {
+   "paso": "cozmo",
+   "aviso": "El EQUIPO MAGMA bloquea el teleférico. Busca al PROF. COZMO en CASCADA METEORO."
+  },
+  "24.12": {
+   "paso": "cozmo",
+   "aviso": "El EQUIPO MAGMA bloquea el teleférico. Busca al PROF. COZMO en CASCADA METEORO."
+  },
+  "0.12": {
+   "paso": "jefe-cenizo",
+   "aviso": "¡Detén a MAGNO en el MONTE CENIZO antes de bajar a LAVACALDA!"
+  },
+  "0.34": {
+   "paso": "rio",
+   "aviso": "Cruza el río de la RUTA 118 y habla con MÁXIMO."
+  },
+  "32.0": {
+   "paso": "rio",
+   "aviso": "Cruza el río de la RUTA 118 y habla con MÁXIMO."
+  },
+  "32.1": {
+   "paso": "rio",
+   "aviso": "Cruza el río de la RUTA 118 y habla con MÁXIMO."
+  },
+  "0.4": {
+   "paso": "rival-119",
+   "aviso": "Libera el INSTITUTO METEOROLÓGICO y busca a tu rival junto al puente de la RUTA 119."
+  },
+  "0.35": {
+   "paso": "rival-119",
+   "aviso": "Libera el INSTITUTO METEOROLÓGICO y busca a tu rival junto al puente de la RUTA 119."
+  },
+  "0.36": {
+   "paso": "medalla-6",
+   "aviso": "Visita primero el GIMNASIO de ARBORADA tras despejar el paso con el DETECTOR DEVON."
+  },
+  "0.5": {
+   "paso": "medalla-6",
+   "aviso": "Visita primero el GIMNASIO de ARBORADA tras despejar el paso con el DETECTOR DEVON."
+  },
+  "0.39": {
+   "paso": "submarino",
+   "aviso": "Los WAILMER bloquean la salida. Investiga el puerto de PORTUAL."
+  },
+  "0.6": {
+   "paso": "admin-tolo",
+   "aviso": "Los WAILMER siguen bloqueando el paso. Investiga la GUARIDA AQUA de CALAGUA."
+  },
+  "14.9": {
+   "paso": "medalla-7",
+   "aviso": "Primero debes ganar la medalla de ALGARIA."
+  },
+  "14.10": {
+   "paso": "medalla-7",
+   "aviso": "Primero debes ganar la medalla de ALGARIA."
+  },
+  "24.85": {
+   "paso": "plubio",
+   "aviso": "PLUBIO te espera en la CUEVA ANCESTRAL."
+  },
+  "24.43": {
+   "paso": "medalla-8",
+   "aviso": "Para recorrer la CALLE VICTORIA necesitas las ocho medallas de HOENN."
+  },
+  "24.44": {
+   "paso": "medalla-8",
+   "aviso": "Para recorrer la CALLE VICTORIA necesitas las ocho medallas de HOENN."
+  },
+  "24.45": {
+   "paso": "medalla-8",
+   "aviso": "Para recorrer la CALLE VICTORIA necesitas las ocho medallas de HOENN."
+  },
+  "16.10": {
+   "paso": "medalla-8",
+   "aviso": "Para recorrer la CALLE VICTORIA necesitas las ocho medallas de HOENN."
   }
  },
  "ocultar": {
   "9.0": [
    0
+  ],
+  "0.10": [
+   2
   ]
  },
  "puntos": {
@@ -94,6 +245,12 @@
    "x": 4,
    "y": 10,
    "dir": 4
+  },
+  "lab": {
+   "mapa": "1.4",
+   "x": 6,
+   "y": 5,
+   "dir": 2
   }
  },
  "fin": {
@@ -377,6 +534,13 @@
    "g": 215,
    "charla": [
     "MAMÁ: ¡Hola, {JUGADOR}! ¿Qué tal va la aventura? Ven a descansar siempre que quieras."
+   ],
+   "cambio": "reloj",
+   "antes": [
+    "MAMÁ: Sube a tu cuarto y pon en hora el RELOJ que te ha regalado PAPÁ."
+   ],
+   "despues": [
+    "MAMÁ: ¡Hola, {JUGADOR}! ¿Qué tal va la aventura? Ven a descansar siempre que quieras."
    ]
   },
   "vecino": {
@@ -392,10 +556,10 @@
      0
     ]
    ],
-   "desde": "mudanza",
+   "desde": "television",
    "fin": "vecino",
    "charla": [
-    "{RIVAL}: ¡Eh! ¡Esa POKé BALL es mía! Ah, tú debes de ser {JUGADOR}. Mi padre me ha hablado de ti."
+    "{RIVAL}: ¡Hola! ¿Ya has ido a ver a mi padre?"
    ],
    "rival": true
   },
@@ -423,7 +587,7 @@
    "mapa": "0.16",
    "x": 9,
    "y": 14,
-   "dir": 1,
+   "dir": 4,
    "g": 64,
    "ver": [
     [
@@ -442,7 +606,7 @@
    "mapa": "0.16",
    "x": 10,
    "y": 14,
-   "dir": 1,
+   "dir": 3,
    "ver": [
     [
      0,
@@ -472,6 +636,13 @@
      0,
      12
     ]
+   ],
+   "cambio": "pokedex",
+   "antes": [
+    "PROF. ABEDUL: Busca a {RIVAL} en la RUTA 103, al norte de PUEBLO ESCASO."
+   ],
+   "despues": [
+    "PROF. ABEDUL: ¡Innumerables POKéMON te esperan! ¡Y a mí me espera mi trabajo de campo!"
    ]
   },
   "rival-103": {
@@ -1065,7 +1236,8 @@
    "fin": "submarino",
    "charla": [
     "CAP. BABOR: ¡Hemos descubierto una caverna submarina en la RUTA 128!"
-   ]
+   ],
+   "barrera": true
   },
   "admin-tolo": {
    "nombre": "TOLO",
@@ -1103,7 +1275,8 @@
    "fin": "jefe-espacial",
    "charla": [
     "MÁXIMO: EQUIPO MAGMA… ¿Por qué queréis robar el combustible del cohete?"
-   ]
+   ],
+   "barrera": true
   },
   "buceo": {
    "nombre": "MÁXIMO",
@@ -1552,6 +1725,1778 @@
    ],
    "charla": [
     "LETI: ¡Combatimos juntos! Habla con mi hermano para desafiarnos."
+   ]
+  },
+  "rival-lab": {
+   "nombre": "{RIVAL}",
+   "mapa": "1.4",
+   "x": 7,
+   "y": 4,
+   "dir": 1,
+   "g": 7,
+   "rival": true,
+   "desde": "rival-103",
+   "fin": "pokedex",
+   "charla": [
+    "{RIVAL}: ¡Enseña tus POKéMON a mi padre!"
+   ]
+  },
+  "mama-salida": {
+   "nombre": "MAMÁ",
+   "mapa": "0.9",
+   "x": 6,
+   "y": 9,
+   "dir": 1,
+   "g": 215,
+   "desde": "pokedex",
+   "fin": "deportivas",
+   "charla": [
+    "MAMÁ: Espera, {JUGADOR}."
+   ]
+  },
+  "evento-1-0-2": {
+   "nombre": "VIGOROTH",
+   "mapa": "1.0",
+   "x": 1,
+   "y": 3,
+   "g": 95,
+   "dir": 4,
+   "eventoRom": 2,
+   "desde": "mudanza",
+   "fin": "reloj",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Goro, goro-goro…"
+   ],
+   "animacion": "mudanza"
+  },
+  "evento-1-0-3": {
+   "nombre": "VIGOROTH",
+   "mapa": "1.0",
+   "x": 4,
+   "y": 5,
+   "g": 96,
+   "dir": 2,
+   "eventoRom": 3,
+   "desde": "mudanza",
+   "fin": "reloj",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Vigoró, vigoró!"
+   ],
+   "animacion": "mudanza"
+  },
+  "evento-1-2-4": {
+   "nombre": "MADRE DE {RIVAL}",
+   "mapa": "1.2",
+   "x": 8,
+   "y": 7,
+   "g": 26,
+   "dir": 3,
+   "eventoRom": 4,
+   "desde": "television",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Hola! Tú debes de ser {JUGADOR}. Soy la esposa del PROF. ABEDUL. ¡Sube a saludar a {RIVAL}!"
+   ]
+  },
+  "evento-1-2-6": {
+   "nombre": "VECINO",
+   "mapa": "1.2",
+   "x": 9,
+   "y": 5,
+   "g": 5,
+   "dir": 3,
+   "eventoRom": 6,
+   "desde": "television",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Anda, hola! ¿Ya tienes tu propio POKéMON?"
+   ]
+  },
+  "evento-1-4-1": {
+   "nombre": "AYUDANTE",
+   "mapa": "1.4",
+   "x": 9,
+   "y": 8,
+   "g": 46,
+   "dir": 1,
+   "eventoRom": 1,
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Cómo? ¿El PROF. ABEDUL? El PROFESOR ha ido a hacer un trabajo de campo. Vamos, que no está. Déjame que te explique qué es un trabajo de campo. Se trata de estudiar las cosas en su entorno natural: en el campo o la montaña, en vez de en el laboratorio. El PROFESOR no es de los que se quedan pegados a la mesa. Él prefiere salir y experimentar cosas. No le basta con leer sobre ellas en los libros."
+   ],
+   "mov": "mirar",
+   "cambio": "rescate",
+   "despues": [
+    "El PROF. ABEDUL sale al campo para estudiar a los POKéMON en su hábitat. ¡A veces se mete en cada lío!"
+   ]
+  },
+  "evento-0-9-3": {
+   "nombre": "VECINO",
+   "mapa": "0.9",
+   "x": 14,
+   "y": 17,
+   "g": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "El PROF. ABEDUL se pasa los días metido en el LABORATORIO, pero a veces sale a investigar sobre el terreno. ¿Cuándo se va a su casa, digo yo?…"
+   ],
+   "mov": "mirar"
+  },
+  "evento-0-9-2": {
+   "nombre": "VECINA",
+   "mapa": "0.9",
+   "x": 12,
+   "y": 13,
+   "g": 17,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "deportivas",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Sabes que puedes guardar objetos y POKéMON en un PC? ¡La ciencia avanza que es una barbaridad!"
+   ],
+   "mov": "mirar"
+  },
+  "evento-0-16-6": {
+   "nombre": "VECINO",
+   "mapa": "0.16",
+   "x": 2,
+   "y": 13,
+   "g": 9,
+   "dir": 3,
+   "eventoRom": 6,
+   "desde": "rescate",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Los POKéMON salvajes te atacarán en las zonas de hierba alta. Si quieres atrapar POKéMON, ve donde haya hierba alta y busca."
+   ]
+  },
+  "evento-0-10-4": {
+   "nombre": "{RIVAL}",
+   "mapa": "0.10",
+   "x": 11,
+   "y": 19,
+   "g": 7,
+   "dir": 2,
+   "eventoRom": 4,
+   "desde": "rival-103",
+   "fin": "pokedex",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "{RIVAL}: ¡{JUGADOR}…! ¡Ven aquí, deprisa! ¡Vamos al LABORATORIO!"
+   ],
+   "rival": true
+  },
+  "evento-24-11-4": {
+   "nombre": "INVESTIGADOR DE DEVON",
+   "mapa": "24.11",
+   "x": 26,
+   "y": 20,
+   "g": 23,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "ralts",
+   "fin": "recluta-bosque",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Hola, ¿has visto a un POKéMON llamado SHROOMISH por aquí? Me encanta ese POKéMON…"
+   ],
+   "inicia": "recluta-bosque"
+  },
+  "evento-0-3-10": {
+   "nombre": "SOLDADO AQUA",
+   "mapa": "0.3",
+   "x": 13,
+   "y": 21,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 10,
+   "desde": "medalla-1",
+   "fin": "robo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Fuera! ¡Apártate de mi camino!"
+   ]
+  },
+  "evento-0-31-19": {
+   "nombre": "INVESTIGADOR DE DEVON",
+   "mapa": "0.31",
+   "x": 46,
+   "y": 11,
+   "g": 23,
+   "dir": 1,
+   "eventoRom": 19,
+   "desde": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Recuerdo bien que me ayudaste en el BOSQUE PETALIA, recuperaste el paquete y lo llevaste a CIUDAD PORTUAL! ¡Muchas gracias!"
+   ]
+  },
+  "evento-0-1-5": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 31,
+   "y": 27,
+   "g": 118,
+   "dir": 2,
+   "eventoRom": 5,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Oye, tú! ¡No te cueles! ¿No ves que hay una cola?"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-17": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 30,
+   "y": 27,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 17,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "El EQUIPO AQUA suele reunirse en los lugares donde van a realizar alguna operación."
+   ],
+   "barrera": true
+  },
+  "evento-0-1-18": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 29,
+   "y": 27,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 18,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Nuestro JEFE es un genio. ¿Qué querrá hacer con un MUSEO?"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-23": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 22,
+   "y": 27,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 23,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Cuál será el nuevo plan? Nuestro JEFE da miedo cuando se enfada, así que mejor procuro no meter la pata."
+   ],
+   "barrera": true
+  },
+  "evento-0-1-24": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 23,
+   "y": 27,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 24,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Si hay algo que nos interesa en el MUSEO, deberíamos llevárnoslo entero!"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-25": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 24,
+   "y": 27,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 25,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Oye, tú! ¡Aquí no pintas nada! ¡Aire!"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-26": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 21,
+   "y": 26,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 26,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Vaya cola, ¿eh? Me recuerda a aquellos tiempos cuando hacía cola en la tienda de videojuegos para comprar la última novedad."
+   ],
+   "barrera": true
+  },
+  "evento-0-1-27": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 20,
+   "y": 26,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 27,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Y por qué hacemos cola y pagamos entrada y todo? ¡Deberíamos colarnos!"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-28": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 26,
+   "y": 27,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 28,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Qué? ¿Qué quieres?",
+    "¿Quieres leer este cartel? ¡Deja, ya lo hago yo!",
+    "Vamos a ver… Mmm… Creo que pone esto: “La vida en el mar es infinita”. Sí, sí, segurísimo que pone eso."
+   ],
+   "barrera": true
+  },
+  "evento-0-1-29": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 28,
+   "y": 27,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 29,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Ufff… Cómo me aburro… Debería haberme traído mi consola Game Boy Advance. Dónde tendré la cabeza…"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-30": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.1",
+   "x": 25,
+   "y": 27,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 30,
+   "desde": "portual",
+   "fin": "astillero",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Cuando esto acabe, el JEFE nos va a llevar de excursión! Lo ha prometido. ¡Qué ganas tengo!"
+   ],
+   "barrera": true
+  },
+  "evento-9-7-2": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 18,
+   "y": 5,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 2,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Si birlara todas las cosas que hay aquí, ¿me haría rico?"
+   ]
+  },
+  "evento-9-7-3": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 12,
+   "y": 2,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 3,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Todo lo que aprenda aquí puedo aplicarlo con fines malvados…"
+   ]
+  },
+  "evento-9-7-4": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 2,
+   "y": 8,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 4,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Nos dijeron que viniéramos aquí y eso hemos hecho, pero… Nuestro JEFE no está y sin él no somos nada."
+   ]
+  },
+  "evento-9-7-5": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 3,
+   "y": 4,
+   "g": 118,
+   "dir": 3,
+   "eventoRom": 5,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Nosotros, el EQUIPO AQUA, existimos por el bien de la humanidad!"
+   ]
+  },
+  "evento-9-7-6": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 14,
+   "y": 4,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 6,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Si nuestro matón no la hubiera pifiado en CIUDAD FÉRRICA, no tendríamos que estar aquí!"
+   ]
+  },
+  "evento-9-7-8": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 8,
+   "y": 3,
+   "g": 117,
+   "dir": 1,
+   "eventoRom": 8,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Yo no tenía 50$, así que tuve que burlar a la recepcionista para entrar. ¡No fue nada fácil!"
+   ]
+  },
+  "evento-9-7-13": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "9.7",
+   "x": 9,
+   "y": 4,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 13,
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Aaaaah! ¿Qué haces aquí? ¿Yo? Soy el miembro del EQUIPO AQUA al que diste una paliza en el TÚNEL FERVERGAL, ¿recuerdas? ¡Hala, toma! ¡Y espero que me perdones!",
+    "Esa MT va más contigo que conmigo. ¡Hasta nunca, espero! ¡Jua, ja, ja, ja!"
+   ]
+  },
+  "evento-0-25-22": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.25",
+   "x": 7,
+   "y": 83,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 22,
+   "desde": "portual",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Las actividades del EQUIPO AQUA deben permanecer secretas por ahora."
+   ],
+   "barrera": true
+  },
+  "evento-0-25-23": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.25",
+   "x": 8,
+   "y": 83,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 23,
+   "desde": "portual",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Quiero ir a CIUDAD PORTUAL a montar un buen jaleo!"
+   ],
+   "barrera": true
+  },
+  "evento-0-25-24": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.25",
+   "x": 9,
+   "y": 83,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 24,
+   "desde": "portual",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Es mi primer trabajillo como miembro del EQUIPO AQUA. ¡Qué nervios!"
+   ],
+   "barrera": true
+  },
+  "evento-0-25-25": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.25",
+   "x": 10,
+   "y": 83,
+   "g": 117,
+   "dir": 2,
+   "eventoRom": 25,
+   "desde": "portual",
+   "fin": "recluta-museo-dos",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡El EQUIPO AQUA debería hacer feliz a la gente!"
+   ],
+   "barrera": true
+  },
+  "evento-0-27-1": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "0.27",
+   "x": 26,
+   "y": 30,
+   "g": 119,
+   "dir": 2,
+   "eventoRom": 1,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Eh, ¿tú crees que nuestro líder va a despertar de verdad a esa cosa?",
+    "Eso parece, colega, pero se ve que necesita un METEORITO para hacerlo.",
+    "Ah, ya lo pillo. Por eso los demás han tirado para PUEBLO PARDAL.",
+    "Afirmativo. Y, hasta que vuelvan, por aquí no pasa nadie."
+   ],
+   "barrera": true
+  },
+  "evento-0-27-6": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "0.27",
+   "x": 27,
+   "y": 30,
+   "g": 119,
+   "dir": 2,
+   "eventoRom": 6,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Eh, ¿tú crees que nuestro líder va a despertar de verdad a esa cosa?",
+    "Eso parece, colega, pero se ve que necesita un METEORITO para hacerlo.",
+    "Ah, ya lo pillo. Por eso los demás han tirado para PUEBLO PARDAL.",
+    "Afirmativo. Y, hasta que vuelvan, por aquí no pasa nadie."
+   ],
+   "barrera": true
+  },
+  "evento-0-26-13": {
+   "nombre": "REPORTEROS",
+   "mapa": "0.26",
+   "x": 14,
+   "y": 86,
+   "g": 110,
+   "dir": 1,
+   "eventoRom": 13,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TEO: ¡Eh, mira aquí! ¡Qué suerte, encontrar una estrella justo aquí! ¡Estoy listo para grabar!"
+   ]
+  },
+  "evento-0-26-14": {
+   "nombre": "REPORTEROS",
+   "mapa": "0.26",
+   "x": 13,
+   "y": 86,
+   "g": 68,
+   "dir": 1,
+   "eventoRom": 14,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "GABI: ¡Precisamente aquí hemos ido a encontrar una estrella como tú! ¡Mira a la cámara! ¡Vamos a hacerte una entrevista de alto voltaje!"
+   ]
+  },
+  "evento-24-0-5": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.0",
+   "x": 12,
+   "y": 20,
+   "g": 119,
+   "dir": 1,
+   "eventoRom": 5,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Con este METEORITO, el JEFE podrá llevar a cabo su plan en el MONTE CENIZO!"
+   ]
+  },
+  "evento-24-0-6": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.0",
+   "x": 14,
+   "y": 21,
+   "g": 119,
+   "dir": 3,
+   "eventoRom": 6,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Con este METEORITO, el JEFE podrá llevar a cabo su plan en el MONTE CENIZO!"
+   ]
+  },
+  "evento-24-0-7": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.0",
+   "x": 6,
+   "y": 20,
+   "g": 195,
+   "dir": 4,
+   "eventoRom": 7,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Vamos tras el EQUIPO MAGMA!"
+   ]
+  },
+  "evento-24-0-9": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.0",
+   "x": 6,
+   "y": 21,
+   "g": 117,
+   "dir": 1,
+   "eventoRom": 9,
+   "desde": "medalla-3",
+   "fin": "cozmo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Vamos tras el EQUIPO MAGMA!"
+   ]
+  },
+  "evento-24-12-1": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 24,
+   "y": 19,
+   "g": 195,
+   "dir": 3,
+   "eventoRom": 1,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "AQUILES: ¡{JUGADOR}, grrrr! ¡Tendría que haberlo supuesto! ¡Ya puedes ver hasta dónde llega la locura del EQUIPO MAGMA! ¡Están intentando transmitir el poder del METEORITO robado al volcán! ¡Eso provocará que el volcán entre en erupción!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-4": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 28,
+   "y": 12,
+   "g": 119,
+   "dir": 4,
+   "eventoRom": 4,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Somos el EQUIPO MAGMA! ¡Ellos son el EQUIPO AQUA! ¡Me fastidia mogollón que casi nos copien el nombre!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-5": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 19,
+   "y": 39,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Si expanden la tierra, el hábitat de los POKéMON de tipo AGUA se reducirá."
+   ],
+   "barrera": true
+  },
+  "evento-24-12-6": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 31,
+   "y": 12,
+   "g": 117,
+   "dir": 3,
+   "eventoRom": 6,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Somos el EQUIPO AQUA! ¡Ellos son el EQUIPO MAGMA! ¡Me fastidia mogollón que casi nos copien el nombre!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-8": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 22,
+   "y": 39,
+   "g": 119,
+   "dir": 3,
+   "eventoRom": 8,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Seguiremos luchando por expandir la tierra firme!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-9": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 23,
+   "y": 19,
+   "g": 220,
+   "dir": 3,
+   "eventoRom": 9,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guau, guau, guau!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-10": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 23,
+   "y": 18,
+   "g": 220,
+   "dir": 1,
+   "eventoRom": 10,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guaguaguauuuu!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-11": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 23,
+   "y": 17,
+   "g": 119,
+   "dir": 1,
+   "eventoRom": 11,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Los METEORITOS contienen un poder inmenso!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-12": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 23,
+   "y": 20,
+   "g": 220,
+   "dir": 2,
+   "eventoRom": 12,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guaguaguauuuu!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-13": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 22,
+   "y": 19,
+   "g": 220,
+   "dir": 4,
+   "eventoRom": 13,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guaguaguauuuu!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-14": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 23,
+   "y": 21,
+   "g": 119,
+   "dir": 2,
+   "eventoRom": 14,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Será mejor que no nos busques las cosquillas! ¡Queremos despertar a esa cosa en beneficio de todos!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-15": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 21,
+   "y": 19,
+   "g": 119,
+   "dir": 4,
+   "eventoRom": 15,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Esos plastas del EQUIPO AQUA… ¡Siempre se meten en todo!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-16": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 30,
+   "y": 12,
+   "g": 220,
+   "dir": 3,
+   "eventoRom": 16,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guau, guau, guau!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-17": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 29,
+   "y": 12,
+   "g": 220,
+   "dir": 4,
+   "eventoRom": 17,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guaguaguauuuu!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-19": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 20,
+   "y": 39,
+   "g": 220,
+   "dir": 4,
+   "eventoRom": 19,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guau, guau, guau!"
+   ],
+   "barrera": true
+  },
+  "evento-24-12-20": {
+   "nombre": "ENFRENTAMIENTO",
+   "mapa": "24.12",
+   "x": 21,
+   "y": 39,
+   "g": 220,
+   "dir": 3,
+   "eventoRom": 20,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Guaguaguauuuu!"
+   ],
+   "barrera": true
+  },
+  "evento-24-13-5": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.13",
+   "x": 16,
+   "y": 19,
+   "g": 119,
+   "dir": 2,
+   "eventoRom": 5,
+   "desde": "cozmo",
+   "fin": "jefe-cenizo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Oye! ¿Qué haces tú aquí? Ya puestos, ¿qué hago yo aquí? Pero, sobre todo, ¿qué haces tú?"
+   ],
+   "barrera": true
+  },
+  "evento-0-34-23": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.34",
+   "x": 13,
+   "y": 33,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 23,
+   "desde": "rio",
+   "fin": "admin-silvina",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Aquí estamos, al acecho. ¡Oye, tú! No te acerques al INSTITUTO METEOROLÓGICO. Es malo para la salud."
+   ],
+   "barrera": true
+  },
+  "evento-0-34-24": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.34",
+   "x": 13,
+   "y": 34,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 24,
+   "desde": "rio",
+   "fin": "admin-silvina",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Cómo me aburro acechando… ¡Oye, tú! No te acerques al INSTITUTO METEOROLÓGICO. Es una advertencia."
+   ],
+   "barrera": true
+  },
+  "evento-24-22-1": {
+   "nombre": "GUARDIANES",
+   "mapa": "24.22",
+   "x": 22,
+   "y": 5,
+   "g": 29,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "rival-calagua",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "El MONTE PÍRICO es donde descansan los espíritus de los POKéMON que han partido… Desde aquí se puede ver todo HOENN. Eso debe de ayudar a las almas de los POKéMON a encontrar reposo. Qué coincidencia que estés aquí… ¿Quieres oír un cuento muy antiguo de la región de HOENN?",
+    "Ah… Bueno, pues vale…"
+   ]
+  },
+  "evento-24-22-3": {
+   "nombre": "GUARDIANES",
+   "mapa": "24.22",
+   "x": 23,
+   "y": 5,
+   "g": 22,
+   "dir": 1,
+   "eventoRom": 3,
+   "desde": "rival-calagua",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Esos villanos se han llevado la ESFERA AZUL y la ESFERA ROJA… Y las ESFERAS deben permanecer unidas… Me temo que va a suceder algo horrible…"
+   ]
+  },
+  "evento-0-1-9": {
+   "nombre": "REPORTEROS",
+   "mapa": "0.1",
+   "x": 29,
+   "y": 13,
+   "g": 110,
+   "dir": 3,
+   "eventoRom": 9,
+   "desde": "jefe-guarida",
+   "fin": "submarino",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "TEO: ¡CAP. BABOR, regale una gran sonrisa a nuestros telespectadores!"
+   ],
+   "barrera": true
+  },
+  "evento-0-1-10": {
+   "nombre": "REPORTEROS",
+   "mapa": "0.1",
+   "x": 28,
+   "y": 14,
+   "g": 68,
+   "dir": 2,
+   "eventoRom": 10,
+   "desde": "jefe-guarida",
+   "fin": "submarino",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "GABI: Ya veo… Ha sido una experiencia inolvidable…"
+   ],
+   "barrera": true
+  },
+  "evento-0-5-10": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.5",
+   "x": 73,
+   "y": 15,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 10,
+   "desde": "medalla-6",
+   "fin": "admin-tolo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Eh! ¡WAILMER! ¡Salid del agua ahora mismo!",
+    "¿Mmm? ¿Qué quieres? Estás fastidiando el entrenamiento, así que ¿por qué no te pierdes?"
+   ],
+   "barrera": true
+  },
+  "evento-0-5-12": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.5",
+   "x": 43,
+   "y": 18,
+   "g": 117,
+   "dir": 3,
+   "eventoRom": 12,
+   "desde": "medalla-6",
+   "fin": "admin-tolo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Si los del EQUIPO AQUA nos apoderamos del mundo entero, será un lugar mejor para todos, POKéMON incluidos."
+   ],
+   "barrera": true
+  },
+  "evento-0-5-13": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.5",
+   "x": 46,
+   "y": 12,
+   "g": 117,
+   "dir": 3,
+   "eventoRom": 13,
+   "desde": "medalla-6",
+   "fin": "admin-tolo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Jua, jua, jua… Hoy hemos llevado más botín a nuestra GUARIDA secreta… ¡¿Qui-quién eres tú?! ¡Yo no he dicho nada!"
+   ],
+   "barrera": true
+  },
+  "evento-0-5-14": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.5",
+   "x": 45,
+   "y": 12,
+   "g": 117,
+   "dir": 4,
+   "eventoRom": 14,
+   "desde": "medalla-6",
+   "fin": "admin-tolo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "Soy sólo un SOLDADO, así que no sé nada de los planes del JEFE… ¡Pero, siendo parte del EQUIPO AQUA, sé que vamos a hacer grandes cosas! ¡¿Qui-quién eres tú?! ¡Yo no he dicho nada!"
+   ],
+   "barrera": true
+  },
+  "evento-0-5-15": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "0.5",
+   "x": 38,
+   "y": 9,
+   "g": 117,
+   "dir": 3,
+   "eventoRom": 15,
+   "desde": "medalla-6",
+   "fin": "admin-tolo",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Eh, tú! ¡Ni se te ocurra acercarte a la cueva que hay en la ensenada! ¿Por qué? ¡Porque lo digo yo! ¡Soy mayor que tú, así que obedece!"
+   ],
+   "barrera": true
+  },
+  "evento-24-23-1": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.23",
+   "x": 13,
+   "y": 11,
+   "g": 117,
+   "dir": 1,
+   "eventoRom": 1,
+   "desde": "medalla-6",
+   "fin": "submarino",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Qué haces aquí? ¿Por qué vienes a dar la lata al EQUIPO AQUA? ¡Nuestro JEFE no está aquí! ¡Ha ido a birlar algo muy importante! ¿Qué? ¿Que adónde ha ido? ¡Jua, jua, jua! ¿Pero tú crees que te diría algo tan sumamente importante?"
+   ],
+   "barrera": true
+  },
+  "evento-24-23-2": {
+   "nombre": "EQUIPO AQUA",
+   "mapa": "24.23",
+   "x": 14,
+   "y": 11,
+   "g": 117,
+   "dir": 1,
+   "eventoRom": 2,
+   "desde": "medalla-6",
+   "fin": "submarino",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¿Qué haces aquí? ¿Por qué vienes a dar la lata al EQUIPO AQUA? ¡Nuestro JEFE no está aquí! ¡Está en la RUTA 122, de camino al MONTE PÍRICO! ¿Qué? ¿Que por qué se ha ido? ¡Jua, jua, jua! ¿Pero tú crees que te diría algo tan sumamente importante?"
+   ],
+   "barrera": true
+  },
+  "evento-14-10-4": {
+   "nombre": "MÁXIMO",
+   "mapa": "14.10",
+   "x": 1,
+   "y": 8,
+   "g": 134,
+   "dir": 1,
+   "eventoRom": 4,
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "MÁXIMO: EQUIPO MAGMA… ¿Por qué queréis robar el combustible del cohete?",
+    "MAGNO: Je, je, je… Ya que tanto te interesa, te lo voy a explicar. ¡Vamos a echarlo todo, todito, todo en el MONTE CENIZO! ¡Ahora que GROUDON ya no está, no necesitamos esa estúpida montaña! ¡Vamos a usar el combustible para que el volcán entre en erupción! ¡Va a ser bestial!"
+   ],
+   "barrera": true
+  },
+  "evento-14-10-5": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.10",
+   "x": 12,
+   "y": 2,
+   "g": 119,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "SOLDADO MAGMA: ¡Somos tres! ¡No vas a poder detenernos!"
+   ],
+   "barrera": true
+  },
+  "evento-14-10-6": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.10",
+   "x": 13,
+   "y": 5,
+   "g": 119,
+   "dir": 2,
+   "eventoRom": 6,
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "SOLDADO MAGMA: ¡Somos tres! ¡No vas a poder detenernos!"
+   ],
+   "barrera": true
+  },
+  "evento-14-10-7": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.10",
+   "x": 14,
+   "y": 2,
+   "g": 119,
+   "dir": 3,
+   "eventoRom": 7,
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "SOLDADO MAGMA: ¡Somos tres! ¡No vas a poder detenernos!"
+   ],
+   "barrera": true
+  },
+  "evento-14-10-8": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "14.10",
+   "x": 0,
+   "y": 8,
+   "g": 119,
+   "dir": 4,
+   "eventoRom": 8,
+   "desde": "medalla-7",
+   "fin": "jefe-espacial",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡Je, je, je! ¡Hemos venido hasta aquí en busca del combustible y todo son problemas! ¡Si quieres desbaratar nuestros planes, tendremos que darte una lección!"
+   ],
+   "barrera": true
+  },
+  "evento-24-36-3": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.36",
+   "x": 9,
+   "y": 42,
+   "g": 196,
+   "dir": 4,
+   "eventoRom": 3,
+   "desde": "buceo",
+   "fin": "jefe-abisal",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
+   ],
+   "barrera": true
+  },
+  "evento-24-36-4": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.36",
+   "x": 8,
+   "y": 41,
+   "g": 119,
+   "dir": 4,
+   "eventoRom": 4,
+   "desde": "buceo",
+   "fin": "jefe-abisal",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
+   ],
+   "barrera": true
+  },
+  "evento-24-36-5": {
+   "nombre": "EQUIPO MAGMA",
+   "mapa": "24.36",
+   "x": 8,
+   "y": 42,
+   "g": 120,
+   "dir": 4,
+   "eventoRom": 5,
+   "desde": "buceo",
+   "fin": "jefe-abisal",
+   "ver": [
+    [
+     0,
+     12
+    ]
+   ],
+   "charla": [
+    "¡AQUILES! ¡Si despiertas a KYOGRE nos pondrás a todos en peligro!"
+   ],
+   "barrera": true
+  },
+  "blasco-petalia": {
+   "mapa": "0.0",
+   "x": 16,
+   "y": 10,
+   "g": 135,
+   "dir": 3,
+   "nombre": "BLASCO",
+   "desde": "deportivas",
+   "fin": "norman",
+   "inicia": "norman",
+   "charla": [
+    "BLASCO: Perdón… ¿Está el LÍDER del GIMNASIO?"
+   ]
+  },
+  "ralts-hierba": {
+   "mapa": "0.17",
+   "x": 11,
+   "y": 10,
+   "pk": "Ralts",
+   "dir": 3,
+   "nombre": "RALTS",
+   "desde": "norman",
+   "fin": "ralts",
+   "inicia": "ralts",
+   "charla": [
+    "¡Ralts!"
+   ],
+   "animacion": "salto"
+  },
+  "zigzagoon-blasco": {
+   "mapa": "0.17",
+   "x": 9,
+   "y": 9,
+   "g": 98,
+   "dir": 2,
+   "nombre": "ZIGZAGOON",
+   "desde": "norman",
+   "fin": "ralts",
+   "charla": [
+    "¡Zigzaaaa!"
+   ]
+  },
+  "cap-babor": {
+   "mapa": "9.8",
+   "x": 14,
+   "y": 6,
+   "g": 46,
+   "dir": 3,
+   "nombre": "CAP. BABOR",
+   "desde": "astillero",
+   "fin": "recluta-museo-dos",
+   "charla": [
+    "CAP. BABOR: ¡Esas son las PIEZAS de DEVON! ¡Cuidado, vienen a por ellas!"
+   ]
+  },
+  "huellas": {
+   "mapa": "0.10",
+   "x": 1,
+   "y": 10,
+   "g": 39,
+   "dir": 3,
+   "nombre": "INVESTIGADOR",
+   "fin": "pokedex",
+   "charla": [
+    "¡Nooooo! ¡No te muevas! ¡Ni se te ocurra pisar aquí! Acabo de descubrir las huellas de un POKéMON raro. Espera hasta que termine de hacer mi bosquejo, ¿vale?"
+   ],
+   "barrera": true
+  },
+  "huellas-fin": {
+   "mapa": "0.10",
+   "x": 8,
+   "y": 9,
+   "g": 39,
+   "dir": 4,
+   "nombre": "INVESTIGADOR",
+   "desde": "pokedex",
+   "charla": [
+    "¡Resulta que eran mis propias huellas!"
    ]
   }
  },
@@ -2677,22 +4622,43 @@
      "escena": "camioneta"
     },
     {
+     "id": "reloj",
+     "objetivo": "Sube a tu cuarto. Mira el RELOJ de la pared, a la izquierda de las escaleras, y pulsa A.",
+     "texto": [
+      "El reloj de PAPÁ ya está en hora. Son las {HORA}.",
+      "MAMÁ: ¿Cómo está tu cuarto? ¡Los de la mudanza ya han terminado! Baja a ver la tele."
+     ],
+     "interaccion": "reloj"
+    },
+    {
      "id": "television",
      "actor": "familia",
-     "objetivo": "Entra en tu casa de VILLA RAÍZ y habla con MAMÁ junto al televisor.",
+     "objetivo": "Baja a ver la televisión con MAMÁ en la planta baja.",
      "texto": [
       "MAMÁ: ¡Ven deprisa! ¡Sale el GIMNASIO de PETALIA en la tele!",
       "…Y hasta aquí nuestro reportaje desde CIUDAD PETALIA.",
       "MAMÁ: ¡Vaya! No hemos llegado a ver a PAPÁ. Su amigo, el PROF. ABEDUL, vive al lado. ¡Ve a presentarte!"
+     ],
+     "disparador": [
+      7,
+      2,
+      9,
+      4
      ]
     },
     {
      "id": "vecino",
-     "objetivo": "Sube al cuarto de la casa de al lado, al este de VILLA RAÍZ.",
+     "objetivo": "Visita la casa del este de VILLA RAÍZ. Mira la POKé BALL en el cuarto de arriba.",
      "actor": "vecino",
      "texto": [
       "{RIVAL}: ¡Eh! ¡Esa POKé BALL es mía! Ah, tú debes de ser {JUGADOR}. Mi padre me ha hablado de ti.",
       "{RIVAL}: ¡Me voy a la RUTA 103 a buscar POKéMON! Si buscas al PROF. ABEDUL, ha salido a estudiar la hierba alta."
+     ],
+     "disparador": [
+      4,
+      3,
+      6,
+      5
      ]
     },
     {
@@ -2704,7 +4670,7 @@
      ],
      "elegir": "inicial",
      "gana": [
-      "¡Un ZIGZAGOON salvaje persigue al profesor! ¡Acércate a él!"
+      "¡El ZIGZAGOON se abalanza sobre vosotros!"
      ],
      "quieto": true
     },
@@ -2723,11 +4689,12 @@
      },
      "gana": [
       "PROF. ABEDUL: Uf… Estaba en la zona de hierba alta estudiando POKéMON salvajes cuando me atacó uno… Me has salvado. ¡Muchísimas gracias! ¡Anda! ¡Si eres {JUGADOR}…! Éste no es lugar para charlas, así que vente conmigo a mi LABORATORIO POKéMON, ¿vale?"
-     ]
+     ],
+     "lleva": "lab"
     },
     {
      "id": "laboratorio",
-     "objetivo": "Vuelve al LABORATORIO del sur de VILLA RAÍZ.",
+     "objetivo": "Habla con el PROF. ABEDUL en el LABORATORIO de VILLA RAÍZ.",
      "actor": "laboratorio",
      "texto": [
       "PROF. ABEDUL: Tu padre me ha hablado mucho de ti. ¡Y mira qué bien te has desenvuelto con tu primer POKéMON! Quiero que te lo quedes.",
@@ -2766,6 +4733,24 @@
        5
       ]
      ]
+    },
+    {
+     "id": "deportivas",
+     "actor": "mama-salida",
+     "objetivo": "Despídete de MAMÁ en la puerta de casa antes de salir hacia la RUTA 102.",
+     "texto": [
+      "MAMÁ: Espera, {JUGADOR}.",
+      "MAMÁ: ¡Qué POKéMON tan bonito! ¿Te lo ha dado el PROFESOR? ¡Qué majo!",
+      "MAMÁ: Si vas a irte de aventuras, toma estas DEPORTIVAS. ¡Con ellas, más que correr, volarás!",
+      "{JUGADOR} se ha puesto las DEPORTIVAS.",
+      "MAMÁ: Usa el botón de correr. ¡Pero ten cuidado y pasa por casa cuando quieras!"
+     ],
+     "disparador": [
+      8,
+      9,
+      11,
+      9
+     ]
     }
    ]
   },
@@ -2799,13 +4784,21 @@
      "objetivo": "Cruza la RUTA 104 y defiende al empleado de DEVON en el BOSQUE PETALIA.",
      "actor": "recluta-bosque",
      "texto": [
-      "EMPLEADO: ¿Has visto algún SHROOMISH por aquí?",
-      "SOLDADO AQUA: ¡Por fin te encuentro! ¡Dame esos papeles de DEVON!"
+      "INVESTIGADOR: Mmmm… Ni uno… No hay ni uno…",
+      "INVESTIGADOR: Hola, ¿has visto a un POKéMON llamado SHROOMISH por aquí? Me encanta ese POKéMON…",
+      "SOLDADO AQUA: Iba a tenderte una emboscada, pero tú tenías que eternizarte haciendo el tonto en el BOSQUE PETALIA, ¿no? Ya me he cansado de esperar, así que ¡aquí estoy!",
+      "SOLDADO AQUA: ¡Tú! ¡INVESTIGADOR de DEVON! ¡Suelta esos papeles!"
      ],
      "pelea": "recluta-bosque",
      "gana": [
       "SOLDADO AQUA: ¡Me las pagarás! ¡Tenemos un asunto en CIUDAD FÉRRICA!",
       "EMPLEADO: ¡Menudo susto! ¿Ha dicho FÉRRICA? ¡Tengo que avisar a DEVON!"
+     ],
+     "disparador": [
+      26,
+      23,
+      27,
+      23
      ]
     },
     {
@@ -2823,6 +4816,12 @@
      "texto": [
       "Ah, eres tú. Tú fuiste quien me ayudó en el BOSQUE PETALIA, ¿a que sí? ¡Ayúdame otra vez! ¡El EQUIPO AQUA me ha robado las PIEZAS DEVON! Si no las recupero…, voy a tener problemas graves.",
       "¡Ha huido por la RUTA 116, hacia el TÚNEL FERVERGAL!"
+     ],
+     "disparador": [
+      23,
+      20,
+      23,
+      24
      ]
     },
     {
@@ -2831,6 +4830,12 @@
      "actor": "arenque",
      "texto": [
       "SR. ARENQUE: ¡Mi PEEKO! ¡Un malandrín se ha llevado a mi PEEKO al túnel!"
+     ],
+     "disparador": [
+      47,
+      9,
+      47,
+      9
      ]
     },
     {
@@ -2844,6 +4849,12 @@
      "gana": [
       "¡Recuperaste las PIEZAS DEVON!",
       "SR. ARENQUE: ¡PEEKO! ¡Me has devuelto a mi querido PEEKO! Si necesitas un barco, ven a la playa de la RUTA 104."
+     ],
+     "disparador": [
+      9,
+      4,
+      9,
+      5
      ]
     },
     {
@@ -2955,6 +4966,12 @@
      "pelea": "rival-110",
      "gana": [
       "{RIVAL}: ¡Qué entrenamiento! Descansa en MALVALONA, al norte de aquí."
+     ],
+     "disparador": [
+      33,
+      56,
+      35,
+      56
      ]
     },
     {
@@ -2991,6 +5008,12 @@
      "texto": [
       "PROF. COZMO: ¡Me han engañado! Encontré un METEORITO y el EQUIPO MAGMA se lo ha llevado.",
       "AQUILES: ¡Van a activar el volcán! Nosotros los detendremos. ¡Al TELEFÉRICO de la RUTA 112!"
+     ],
+     "disparador": [
+      14,
+      18,
+      14,
+      18
      ]
     },
     {
@@ -3055,6 +5078,12 @@
      "actor": "rio",
      "texto": [
       "MÁXIMO: ¿Entrenas a tus favoritos o escoges a los más fuertes? Me interesaría saberlo. Por cierto, vi al EQUIPO AQUA camino de la RUTA 119."
+     ],
+     "disparador": [
+      43,
+      11,
+      45,
+      11
      ]
     },
     {
@@ -3094,6 +5123,12 @@
      "pelea": "rival-119",
      "gana": [
       "{RIVAL}: ¡Has ganado! Toma la MO VUELO. Cuando consigas la MEDALLA PLUMA podrás volver a las ciudades que hayas visitado."
+     ],
+     "disparador": [
+      25,
+      31,
+      26,
+      31
      ]
     },
     {
@@ -3305,7 +5340,13 @@
       "¡RAYQUAZA ha despertado! Extiende sus anillos y se pierde entre las nubes, rumbo a ARRECÍPOLIS."
      ],
      "quieto": true,
-     "guia": "auto-viaje-11"
+     "guia": "auto-viaje-11",
+     "disparador": [
+      14,
+      9,
+      14,
+      9
+     ]
     },
     {
      "id": "paz",
@@ -3344,6 +5385,12 @@
      "pelea": "rival-victoria",
      "gana": [
       "BLASCO: No me rendiré. ¡Algún día te alcanzaré! Te deseo mucha suerte en la LIGA."
+     ],
+     "disparador": [
+      2,
+      23,
+      3,
+      23
      ]
     }
    ]
@@ -3376,5 +5423,23 @@
   "MEDALLA ARBORADA": "MEDALLA PLUMA",
   "MEDALLA ALGARIA": "MEDALLA MENTE",
   "MEDALLA ARRECÍPOLIS": "MEDALLA LLUVIA"
+ },
+ "retiradas": {
+  "24.22": "signo",
+  "32.0": "admin-silvina",
+  "32.1": "admin-silvina",
+  "24.12": "jefe-cenizo",
+  "24.28": "jefe-abisal",
+  "24.30": "jefe-abisal",
+  "24.31": "jefe-abisal",
+  "24.23": "admin-tolo",
+  "24.24": "admin-tolo",
+  "24.25": "admin-tolo",
+  "24.86": "jefe-guarida",
+  "24.87": "jefe-guarida",
+  "24.88": "jefe-guarida",
+  "24.89": "jefe-guarida",
+  "24.90": "jefe-guarida",
+  "24.91": "jefe-guarida"
  }
 }

@@ -91,6 +91,7 @@ export function cargarHistoriaRegion(crudo, { proyecto, dirDatos = null, datos =
     puntos: crudo.puntos ?? {},
     paradas: crudo.paradas && typeof crudo.paradas === 'object' ? crudo.paradas : {},
     ocultar: crudo.ocultar ?? {},
+    retiradas: crudo.retiradas ?? {},
   };
 }
 
@@ -141,6 +142,19 @@ export function ponerActores(mapas, h) {
     });
     h.sitios.actores[id] = { mapa: m.id, x: a.x, y: a.y };
     cambiados.add(m.id);
+  }
+  // Los soldados ya son entrenadores del proyecto. Darles visibilidad por jugador
+  // en su misma fila evita crear un segundo NPC y conserva las victorias guardadas.
+  for (const [id, fin] of Object.entries(h.retiradas ?? {})) {
+    const m = porId.get(id);
+    if (!m) continue;
+    for (const n of m.npcs ?? []) {
+      if (!n?.ruta || !/^EQUIPO (AQUA|MAGMA) /.test(n.nombre)) continue;
+      n.actor = 'soldado-' + n.ruta;
+      h.guion.actores[n.actor] = { mapa:id, x:n.x, y:n.y, fin, entrenador:true };
+      h.sitios.actores[n.actor] = { mapa:id, x:n.x, y:n.y };
+      cambiados.add(id);
+    }
   }
   for (const [id, p] of Object.entries(h.puntos)) {
     const pm = p && typeof p.mapa === 'string' ? preparado(p.mapa) : null;

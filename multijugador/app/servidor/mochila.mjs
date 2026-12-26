@@ -531,9 +531,16 @@ export class Mochila {
 
   // ¿Se puede aparecer en ese Centro guardado? (el mapa sigue siendo de ese lugar y ya se puede entrar)
   centroVale(j, c) {
-    const m = c && typeof c.mapa === 'string' ? this.juego.mapas.get(c.mapa) : null;
+    const m = c && typeof c.mapa === 'string' ? this.juego.mapas.get(c.mapa) : null, h = this.juego.historiaDe(j);
     return Boolean(m && c.lugar === m.lugar && esEntero(c.x, 0, m.ancho - 1) && esEntero(c.y, 0, m.alto - 1) && puedePisar(m, c.x, c.y, 0)
-      && this.juego.historiaDe(j)?.puedeEntrar(j, m) !== false);
+      && h?.puedeEntrar(j, m) !== false && h?.conectado(j, m) !== false);
+  }
+
+  // El último Centro al que se puede volver: el anotado o el del último pueblo que conociste (null si ninguno)
+  ultimoCentro(j) {
+    const c = j.cuenta?.centro;
+    if (this.centroVale(j, c)) return c;
+    return [...(j.historia?.visitados ?? [])].reverse().map((l) => this.centroDe(l)).find((q) => this.centroVale(j, q)) ?? null;
   }
 
   // Sin Pokémon: se curan y apareces en el último Centro Pokémon donde estuviste (o el del último pueblo con
@@ -542,10 +549,7 @@ export class Mochila {
   apagon(j, textos = []) {
     this.curar(j);
     const h = this.juego.historiaDe(j);
-    let c = j.cuenta.centro;
-    if (!this.centroVale(j, c)) {
-      c = [...(j.historia?.visitados ?? [])].reverse().map((l) => this.centroDe(l)).find((q) => this.centroVale(j, q)) ?? null;
-    }
+    const c = this.ultimoCentro(j);
     const m = c ? this.juego.mapas.get(c.mapa) : null;
     const vale = Boolean(m);
     if (vale) this.juego.teletransportar(j, m.id, c.x, c.y, esEntero(c.dir, 1, 4) ? c.dir : 2);

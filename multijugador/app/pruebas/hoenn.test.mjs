@@ -54,7 +54,7 @@ test('el guion de Hoenn cuadra: personajes, combates, lugares, medallas y regalo
   const lugares = new Set(crudos.map((m) => lugarDe(m.nombre)));
   let gimnasio = 0;
   for (const p of pasos) {
-    const que = ['actor', 'llegar', 'gimnasio', 'campeon', 'viaje'].filter((k) => p[k] !== undefined);
+    const que = ['actor', 'llegar', 'gimnasio', 'campeon', 'viaje', 'interaccion'].filter((k) => p[k] !== undefined);
     assert.equal(que.length, 1, `${p.id}: un paso es de hablar, de llegar, de ganar una medalla, de ganar la liga o de hablarle a un transporte`);
     if (p.jefe) {
       assert.ok(especie(p.jefe.especie) > 0 && Number.isInteger(p.jefe.nivel), `${p.id}: el jefe ${p.jefe.especie} está en la ROM`);
@@ -109,14 +109,21 @@ test('a cada personaje se le habla con las medallas de su capítulo y ninguno ta
   const mo = r.proyecto.mo ?? {};
   const m0 = porId.get(indice.regiones.hoenn.inicio);
   const alcance = (k, conActores) => recorrerRegion(porId, [m0.id, ...m0.inicio],
-    (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear' && !(n.mo && (mo[n.mo] ?? 0) <= k) && (conActores || !n.actor)),
+    (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear' && !(n.mo && (mo[n.mo] ?? 0) <= k) && (!n.actor || (conActores && esta(n.actor, k) && !h.guion.actores[n.actor]?.barrera && !h.guion.actores[n.actor]?.entrenador) || h.guion.actores[n.actor]?.entrenador)),
     { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k }, (r.proyecto.transportes || []).filter((t) => (t.requiere ?? 0) <= k));
   // las medallas que tienes al llegar a cada personaje: las del gimnasio anterior a su paso (o, si no tiene paso, las
   // que tienes al empezar el primer capítulo en el que se ve)
-  const medallas = new Map(), alEmpezar = [];
+  const medallas = new Map(), alEmpezar = [], alHacer = new Map();
   let k = 0;
-  for (const c of h.guion.capitulos) { alEmpezar[c.n] = k; for (const p of c.pasos) { if (p.actor && !medallas.has(p.actor)) medallas.set(p.actor, k); if (p.gimnasio) k = p.gimnasio; } }
-  for (const [id, a] of Object.entries(h.guion.actores)) if (!medallas.has(id) && a.ver) medallas.set(id, alEmpezar[a.ver[0][0]] ?? 0);
+  for (const c of h.guion.capitulos) { alEmpezar[c.n] = k; for (const p of c.pasos) { if (p.actor && !medallas.has(p.actor)) medallas.set(p.actor, k); if (p.gimnasio) k = p.gimnasio; alHacer.set(p.id, k); } }
+  for (const [id, a] of Object.entries(h.guion.actores)) if (!medallas.has(id) && (a.desde || a.ver)) medallas.set(id, Math.max(alHacer.get(a.desde) ?? 0, alEmpezar[a.ver?.[0][0]] ?? 0));
+  // con qué medallas puede estar ahí: desde que sale hasta que se va
+  function esta(id, n) {
+    const a = h.guion.actores[id];
+    const desde = Math.max(alHacer.get(a?.desde) ?? 0, alEmpezar[a?.ver?.[0][0]] ?? 0);
+    const hasta = Math.min(alHacer.get(a?.fin) ?? 8, alEmpezar[(a?.ver?.at(-1)[1] ?? 99) + 1] ?? 8);
+    return n >= desde && n <= hasta;
+  }
   for (const n of new Set([0, ...medallas.values(), 8])) {
     const sinEllos = alcance(n, false), conEllos = alcance(n, true);
     for (const [id, ya] of sinEllos) {
@@ -126,6 +133,7 @@ test('a cada personaje se le habla con las medallas de su capítulo y ninguno ta
     }
   }
   for (const [id, a] of Object.entries(h.sitios.actores)) {
+    if (h.guion.actores[id].entrenador || h.guion.actores[id].barrera) continue; // el alcance por etapa se comprueba en cierres.test.mjs
     const n = medallas.get(id) ?? 0, m = porId.get(a.mapa), ya = alcance(n, true).get(a.mapa) ?? new Set();
     assert.ok(Object.values(DIRECCIONES).some(([dx, dy]) => ya.has((a.y + dy) * m.ancho + a.x + dx)), `a ${id} (${m.nombre}) se llega con ${n} medallas`);
   }
@@ -221,7 +229,7 @@ async function hablarCon(c, quien) {
   await c.hasta('viaje');
   assert.deepEqual(casillaDeEnfrente(m, c.j.x, c.j.y, c.j.dir), [o.x, o.y]);
   c.enviar({ t: 'hablar', i });
-  return c.hasta('dialogo');
+  return c.hasta('dialogo', 4000, m => quien !== 'bolsa' || m.iniciales);
 }
 
 // Juega un combate eligiendo siempre el primer movimiento que se pueda; devuelve el combate_fin
@@ -261,6 +269,14 @@ async function combatir(c, clave) {
   assert.equal((await pelear(c)).ganador, 0, clave);
 }
 
+async function ponerReloj(c) {
+  s.juego.teletransportar(c.j, '1.1', 5, 2, 2);
+  await c.hasta('viaje');
+  c.enviar({ t:'historia_reloj' });
+  await c.hasta('dialogo',4000,m => m.textos[0].includes('reloj'));
+  await c.hasta('historia');
+}
+
 async function navegar(c, clave, destino) {
   let d = await hablarCon(c, clave);
   if (!d.seguir) d = await c.hasta('dialogo');
@@ -287,7 +303,16 @@ test('Hoenn por WebSocket desde la mudanza hasta Plubio, sin conceder pasos, med
       assert.ok(hoenn.visible(a.j, paso.actor), paso.id);
       assert.ok(hoenn.puedeEntrar(a.j, s.juego.mapas.get(crudo.actores[paso.actor].mapa)), paso.id);
     }
-    if (paso.elegir) {
+    if (paso.interaccion === 'reloj') {
+      await ponerReloj(a);
+    } else if (paso.id === 'rescate') {
+      await a.hasta('dialogo',4000,m => m.seguir);
+      a.enviar({t:'historia_seguir'});
+      const inicio = await a.hasta('combate');
+      assert.equal(inicio.caminar, false);
+      assert.equal((await pelear(a,inicio)).ganador,0);
+      assert.equal((await a.hasta('viaje')).mapa,'1.4');
+    } else if (paso.elegir) {
       const d = await hablarCon(a, paso.actor);
       assert.equal(d.iniciales[0][0], 'Hoenn');
       assert.deepEqual(d.opciones, ['Treecko', 'Torchic', 'Mudkip']);
@@ -454,6 +479,7 @@ test('otra persona elige un inicial de otra página y no activa ni oculta la esc
   const sol = await conectar('Sol'), luz = await conectar('Luz');
   sol.enviar({ t: 'historia_escena' });
   await sol.hasta('historia');
+  await ponerReloj(sol);
   await hablarCon(sol, 'familia');
   await hablarCon(sol, 'vecino');
   const oferta = await hablarCon(sol, 'bolsa');
@@ -470,7 +496,7 @@ test('otra persona elige un inicial de otra página y no activa ni oculta la esc
   assert.ok(hoenn.visible(sol.j, 'rescate'));
   assert.ok(!hoenn.visible(luz.j, 'rescate'));
   assert.equal(luz.j.equipo.length, 0);
-  assert.match((await hablarCon(sol, 'auto-viaje-1')).textos[0], /PEEKO/);
+  assert.equal(s.juego.teletransportar(sol.j, '0.19', 15, 58, 2),false);
   await cerrar(sol);
   const otra = await conectar('Sol');
   assert.equal(hoenn.actuales(otra.j)[0].id, 'rescate');
@@ -510,7 +536,44 @@ test('la escena de TV respeta la mudanza ya vista y la pendiente al reconectar',
     }
     const c = await conectar(nombre);
     assert.equal(c.yo.escena, undefined);
-    assert.equal(hoenn.actuales(c.j)[0].id, n ? 'vecino' : 'television');
+    assert.equal(hoenn.actuales(c.j)[0].id, n ? 'vecino' : 'reloj');
+    await cerrar(c);
+  }
+});
+
+test('una partida ya avanzada que quedó en un lugar ahora cerrado aparece en su último Centro abierto, no en Villa Raíz', { skip: sin }, async () => {
+  const hasta = (id) => { const l = crudo.capitulos.flatMap((c) => c.pasos.map((p) => [p.id, c.n])); const k = l.findIndex(([p]) => p === id); return { hechos: l.slice(0, k + 1).map(([p]) => p), cap: l[k + 1][1] }; };
+  const casos = [
+    // paso hecho, medallas, dónde quedó, centro anotado, lugares visitados, dónde aparece
+    ['norman', 0, { mapa: '0.3' }, null, ['villa-raiz', 'pueblo-escaso', 'ciudad-petalia', 'ciudad-ferrica'], 'ciudad-petalia'],
+    ['norman', 0, 'centro:ciudad-ferrica', 'ciudad-ferrica', ['villa-raiz', 'pueblo-escaso', 'ciudad-petalia', 'ciudad-ferrica'], 'ciudad-petalia'],
+    ['recluta-museo', 2, { mapa: '0.2' }, 'ciudad-portual', ['ciudad-petalia', 'ciudad-portual', 'ciudad-malvalona'], 'ciudad-portual'],
+    ['medalla-5', 5, 'centro:ciudad-arborada', 'ciudad-arborada', ['ciudad-petalia', 'ciudad-malvalona', 'ciudad-arborada'], 'ciudad-malvalona'],
+    ['maximo-carta', 2, 'centro:pueblo-azuliza', 'pueblo-azuliza', ['ciudad-petalia', 'pueblo-azuliza'], 'pueblo-azuliza'], // aquí sí se queda
+  ];
+  const centroDe = (l) => s.juego.mochila.centroDe(l);
+  for (const [i, [paso, nMed, donde, centro, visitados, sale]] of casos.entries()) {
+    const nombre = `Vieja${i}`;
+    pases[nombre] = (await cuentas.crear(nombre, 'secreto1', { base: 'chica', colores: {} }, `10.0.7.${i + 1}`)).token;
+    const cuenta = cuentas.cuenta(nombre), prueba = {};
+    prepararCombate(prueba);
+    cuenta.equipo = prueba.equipo.slice(0, 1);
+    const lugar = typeof donde === 'string' ? { ...centroDe(donde.slice(7)) } : { ...donde, dir: 1 };
+    if (lugar.x === undefined) { // cualquier casilla de esa ciudad
+      const m = s.juego.mapas.get(lugar.mapa);
+      const k = m.celdas.findIndex((c, i) => puedePisar(m, i % m.ancho, Math.floor(i / m.ancho), 0) && i > m.ancho * 10);
+      Object.assign(lugar, { x: k % m.ancho, y: Math.floor(k / m.ancho) });
+    }
+    cuenta.centro = centro ? { ...centroDe(centro) } : null;
+    const h = hasta(paso);
+    cuenta.proyectos = { hoenn: {
+      historia: { ...h, inicial: 'Torchic', rival: especie('Mudkip'), visitados, campana: 'quetzal-a9', versionEscenas: 2 },
+      medallas: Object.values(crudo.equivalencias).slice(0, nMed), lugar,
+    } };
+    const c = await conectar(nombre);
+    assert.equal(s.juego.mapas.get(c.j.mapa).lugar, sale, `${paso}: aparece en ${c.j.mapa}`);
+    assert.ok(hoenn.conectado(c.j, s.juego.mapaDe(c.j)), paso);
+    assert.equal(c.j.equipo.length, 1);
     await cerrar(c);
   }
 });

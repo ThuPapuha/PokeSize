@@ -205,12 +205,13 @@ export class Entrenadores {
 
   // ¿Este NPC es un entrenador que a j todavía le falta?
   pendiente(j, n) {
-    return Boolean(n?.ruta) && !this.vencidos(j).has(n.ruta) && (Boolean(this.juego.proyectoDe(j)) || this.juego.historiaDe(j)?.visible(j, n.actor) !== false);
+    return Boolean(n?.ruta) && !this.vencidos(j).has(n.ruta) && (!n.actor || this.juego.historiaDe(j)?.visible(j, n.actor) !== false);
   }
 
   // Si el entrenador s, mirando hacia donde está volteado, ve a j: cuántos pasos da para llegar a su lado. Si no, -1.
   pasosHasta(mapa, lista, s, j) {
-    const ve = casillasQueVe(mapa, s.n, s.x, s.y, s.dir, (x, y) => lista.some((o) => o && o !== s && !o.quitado && o.x === x && o.y === y));
+    const ve = casillasQueVe(mapa, s.n, s.x, s.y, s.dir, (x, y) => lista.some((o) => o && o !== s && !o.quitado && o.x === x && o.y === y
+      && (!o.n.actor || this.juego.historiaDe(j)?.visible(j, o.n.actor) !== false)));
     return ve.findIndex(([x, y]) => x === j.x && y === j.y);
   }
 
@@ -268,6 +269,7 @@ export class Entrenadores {
     const s = this.juego.npcs.de(this.juego.mapaDe(j))[i], n = s?.n;
     if (n?.transporte) return this.transporte(j, n);
     if (!n?.ruta) return false;
+    if (n.actor && this.juego.historiaDe(j)?.visible(j, n.actor) === false) return true;
     const nombre = n.nombre ?? 'ENTRENADOR';
     if (!this.activa(j)) { this.dialogo(j, [`${nombre}: ¡Cuando tengas tu propia aventura, ven a retarme!`]); return true; }
     if (j.pelea) return true;
