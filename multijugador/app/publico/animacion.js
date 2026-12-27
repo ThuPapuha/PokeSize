@@ -345,7 +345,7 @@ export class Animador {
     if (c) return c;
     c = document.createElement('canvas');
     c.width = w; c.height = h;
-    const cg = c.getContext('2d');
+    const cg = c.getContext('2d', { willReadFrequently: true });
     const tw = w / 8, porFila = Math.max(1, img.width / 8);
     for (let t = 0; t < tw * (h / 8); t++) {
       const i = inicio + t, sx = (i % porFila) * 8, sy = Math.floor(i / porFila) * 8;

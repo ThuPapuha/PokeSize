@@ -189,7 +189,7 @@ export class Clima {
 function texturaNiebla(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true });
   for (let i = 0; i < 26; i++) {
     const x = azar(i, 11) * w, y = azar(i, 12) * h, r = 18 + azar(i, 13) * 34;
     for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {

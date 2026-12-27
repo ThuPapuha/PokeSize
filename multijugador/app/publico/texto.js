@@ -56,7 +56,9 @@ export class Fuente {
     return w;
   }
 
-  // Copia de la hoja de letras pintada con [color, sombra] (RGB)
+  // Copia de la hoja de letras pintada con [color, sombra] (RGB). Como todo lienzo que se pinta una vez y se guarda, va
+  // en memoria normal (willReadFrequently): los de la tarjeta gráfica quedan en blanco si el celular la libera estando
+  // en otra app, y al volver el juego se quedaba sin letras.
   tintada(colores) {
     const clave = JSON.stringify(colores);
     let lienzo = this.tintadas.get(clave);
@@ -64,7 +66,7 @@ export class Fuente {
     lienzo = document.createElement('canvas');
     lienzo.width = this.img.width;
     lienzo.height = this.img.height;
-    const g = lienzo.getContext('2d');
+    const g = lienzo.getContext('2d', { willReadFrequently: true });
     g.drawImage(this.img, 0, 0);
     const datos = g.getImageData(0, 0, lienzo.width, lienzo.height);
     const d = datos.data;

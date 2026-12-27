@@ -615,7 +615,7 @@ async function cargarPersonajes(indice) {
 
 // Sprites con los colores elegidos: la fila del personaje en el atlas con su paleta cambiada. Se guardan hechos
 // (los últimos 80) para no repintarlos en cada cuadro.
-const hojas = new Map(); // "id|colores" -> canvas
+const hojas = new Map(); // "id|colores" -> canvas (en memoria normal: ver tintada en texto.js)
 const filasOriginales = new Map(); // id -> ImageData de su fila en el atlas
 function hojaDe(id, colores) {
   const p = estado.personajes.get(id);
@@ -648,7 +648,7 @@ function hojaDe(id, colores) {
   }
   hoja = document.createElement('canvas');
   hoja.width = datos.width; hoja.height = 32;
-  hoja.getContext('2d').putImageData(px, 0, 0);
+  hoja.getContext('2d', { willReadFrequently: true }).putImageData(px, 0, 0);
   hojas.set(k, hoja);
   if (hojas.size > 80) hojas.delete(hojas.keys().next().value);
   return hoja;
@@ -663,7 +663,7 @@ function hojaPropia(a) {
   const { ancho, alto, px } = dibujarPropio(limpio);
   hoja = document.createElement('canvas');
   hoja.width = ancho; hoja.height = alto;
-  hoja.getContext('2d').putImageData(new ImageData(px, ancho, alto), 0, 0);
+  hoja.getContext('2d', { willReadFrequently: true }).putImageData(new ImageData(px, ancho, alto), 0, 0);
   hojas.set(k, hoja);
   if (hojas.size > 80) hojas.delete(hojas.keys().next().value);
   return hoja;
@@ -1231,6 +1231,15 @@ function conexionPerdida() {
   estado.reintentoEn = performance.now() + espera * 1000;
   estado.reintento = setTimeout(conectar, espera * 1000);
 }
+
+// Al volver de otra app (o cuando regresa la red) no se espera la cuenta atrás: se reconecta de una vez
+function reconectarYa() {
+  if (document.hidden || estado.fase !== 'perdido' || estado.ws) return;
+  estado.intentos = 0;
+  conectar();
+}
+document.addEventListener('visibilitychange', reconectarYa);
+for (const ev of ['pageshow', 'online']) window.addEventListener(ev, reconectarYa);
 
 const entero = (v) => Number.isInteger(v) && Math.abs(v) < 4096;
 const dirValida = (d) => Number.isInteger(d) && d >= 1 && d <= 4;
@@ -3145,7 +3154,7 @@ function dibujarNombres(lista, cx, cy, ahora) {
   estado.zonas = [];
   const conNombres = menus.ajustes.nombres;
   for (const p of lista) {
-    if (p === estado.yo || p instanceof Npc) continue;
+    if (p === estado.yo || !(p instanceof Personaje) || p instanceof Npc) continue; // solo los jugadores (en la lista también hay Poké Balls y bayas)
     if (!conNombres && !p.pelea) continue; // sin nombres solo queda la etiqueta de «Peleando»
     // quien se salió de la pantalla no deja su nombre pegado en el borde
     const sx = Math.round(p.px) - cx, sy = Math.round(p.py) - cy - 16;
@@ -3482,18 +3491,40 @@ let ultimo = performance.now(), acumulado = 0, ultimoCuadro = performance.now();
 function ponerseAlDia(ahora, tope) {
   acumulado += Math.min(tope, Math.max(0, ahora - ultimo));
   ultimo = Math.max(ultimo, ahora);
-  while (acumulado >= PASO_MS) { tick(); acumulado -= PASO_MS; }
+  while (acumulado >= PASO_MS) { acumulado -= PASO_MS; try { tick(); } catch (e) { fallo('al avanzar', e); } }
 }
+// Un error en un cuadro no puede dejar la pantalla congelada con el juego andando detrás: se anota y se sigue
+const fallos = new Set();
+function fallo(donde, e) {
+  const texto = `${donde}: ${e?.stack ?? e}`;
+  if (fallos.has(texto) || fallos.size > 30) return; // cada uno, una vez
+  fallos.add(texto);
+  console.error(texto);
+}
+let cuadroPedido = 0;
 function bucle(ahora) {
+  cuadroPedido = requestAnimationFrame(bucle); // primero el siguiente: pase lo que pase en este, sigue habiendo cuadros
   ultimoCuadro = performance.now();
   ponerseAlDia(ahora, 250);
-  dibujar(ahora);
-  if (!form.hidden) dibujarVista(ahora);
-  requestAnimationFrame(bucle);
+  try {
+    dibujar(ahora);
+    if (!form.hidden) dibujarVista(ahora);
+  } catch (e) {
+    fallo('al dibujar', e);
+    for (const c of [ctx, g]) { // sin escalas ni transparencias a medias (lo ya dibujado se queda)
+      for (let k = 0; k < 8; k++) c.restore();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      Object.assign(c, { globalAlpha: 1, globalCompositeOperation: 'source-over', filter: 'none' });
+    }
+  }
 }
 function pulso() {
   const ahora = performance.now();
   if (ahora - ultimoCuadro < 250) return; // hay cuadros: el bucle se encarga
+  if (!document.hidden && ahora - ultimoCuadro > 2000) { // a la vista y sin cuadros (algunos celulares los pierden al volver de otra app)
+    cancelAnimationFrame(cuadroPedido);
+    cuadroPedido = requestAnimationFrame(bucle);
+  }
   ponerseAlDia(ahora, 60000);
   ventana.avanzar(ahora, false);
 }
@@ -3509,7 +3540,7 @@ async function iniciar() {
   leerGuardado();
   aplicarMarco();
   ajustar();
-  requestAnimationFrame(bucle);
+  cuadroPedido = requestAnimationFrame(bucle);
   try {
     const r = await fetch('/info');
     const info = await r.json();

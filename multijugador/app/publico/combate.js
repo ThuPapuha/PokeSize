@@ -159,7 +159,7 @@ function spriteDe(sp, shiny = false) {
       for (const lado of [0, 1]) {
         const c = document.createElement('canvas');
         c.width = 64; c.height = 64;
-        const g = c.getContext('2d');
+        const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(s.img, lado ? 64 : 0, 0, 64, 64, 0, 0, 64, 64);
         const d = g.getImageData(0, 0, 64, 64).data;
         let abajo = 63;

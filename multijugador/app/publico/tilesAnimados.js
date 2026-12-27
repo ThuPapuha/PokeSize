@@ -56,7 +56,7 @@ export class TilesAnimados {
     if (this.cache.size > 4000) this.cache.clear();
     c = document.createElement('canvas');
     c.width = c.height = 16;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true });
     if (capa === 0) { g.fillStyle = this.fondo; g.fillRect(0, 0, 16, 16); }
     for (const [t, i0, p] of capa === 0 ? bl.a : bl.r) {
       const i = p === undefined ? i0 : i0 + this.cuadros[p];
@@ -92,7 +92,7 @@ export class TilesAnimados {
     const c = document.createElement('canvas');
     c.width = arriba.width;
     c.height = arriba.height;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(arriba, 0, 0);
     for (const [y, f] of this.filas) {
       for (let i = 0; i < f.length; i += 2) if (this.bloques[f[i + 1]].r) g.clearRect(f[i] * 16, y * 16, 16, 16);
