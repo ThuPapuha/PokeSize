@@ -25,6 +25,7 @@ import { LETRAS_BRAILLE } from '../publico/braille.js';
 import { animarMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { buscarTablaGraficos } from './npcs.mjs';
 import { treta } from './treta.mjs';
+import { basesDe, prepararInterior, escribirBases, esInterior } from './bases.mjs';
 
 export const REGIONES_ACERTIJOS = ['hoenn', 'kanto', 'johto'];
 const SOLIDO = 0xC00;
@@ -436,9 +437,9 @@ export function acertijoDe(rom, grupos, m, id) {
   if (Object.keys(empujes).length) r.empujes = empujes;
   const giros = girosDeMapa(rom, id);
   if (giros) r.giros = giros;
-  if (!hacer) return r;
-  const p = new Piezas(rom, m);
-  r.acertijo = hacer({ rom, grupos, m, p, id, g: guionesDe(rom, grupos, m) });
+  const p = new Piezas(rom, m), bases = hacer ? null : basesDe(rom, m, id, p);
+  if (!hacer && !bases) return r;
+  r.acertijo = bases ?? hacer({ rom, grupos, m, p, id, g: guionesDe(rom, grupos, m) });
   if (p.ids.length) { r.acertijo.piezas = p.ids.length; Object.assign(r, p.dibujar()); }
   return r;
 }
@@ -479,6 +480,7 @@ export function acertijarMapas(rom, carpeta) {
     let m;
     try { m = leerMapa(rom, grupos, ...id.split('.').map(Number)); } catch { continue; }
     if (m.ancho !== datos.ancho || m.alto !== datos.alto) continue;
+    if (esInterior(id)) prepararInterior(rom, m, datos, fila);
     acertijar(rom, grupos, m, datos, carpeta, fila);
     if (datos.empujes || datos.acertijo || datos.giros || datos.rocas) hechos.push(id);
     const texto = JSON.stringify(datos);
@@ -489,6 +491,7 @@ export function acertijarMapas(rom, carpeta) {
   escribirIndiceAnimados(carpeta); // (las piezas que se mueven también van en la lista)
   const interfaz = path.join(carpeta, '..', 'interfaz');
   fs.mkdirSync(interfaz, { recursive: true });
+  if (hechos.includes('25.0')) escribirBases(rom, grupos, path.join(carpeta, '..'));
   fs.writeFileSync(path.join(interfaz, 'giros.png'), dibujarGiros(rom).png());
   return hechos;
 }

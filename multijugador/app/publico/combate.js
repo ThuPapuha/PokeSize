@@ -344,7 +344,7 @@ export class VentanaCombate {
     if (this.tipo === 'jugadores') try { personaje = this.personajeDe?.(nombres[1 - this.lado]) ?? null; } catch { /* sin dibujo */ }
     const conFoto = this.tipo === 'entrenador' || (this.tipo === 'jugadores' && tieneFoto(this.rivales?.info, personaje));
     this.entrenadorRival = conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
-      ? { foto: m.npc?.foto, g: entero(g, 0, 65535) ? g : null, personaje: this.tipo === 'jugadores' ? personaje : null, nombre: nombres[1 - this.lado] ?? '', k: 0, sale: null } : null;
+      ? { foto: m.npc?.foto, g: entero(g, 0, 65535) ? g : null, personaje: this.tipo === 'jugadores' ? personaje : typeof m.npc?.personaje === 'string' ? m.npc.personaje : null, nombre: nombres[1 - this.lado] ?? '', k: 0, sale: null } : null;
     if (eventos.length) this.cola.push(...eventos.slice(0, 500), { e: '_estado', estado: m.estado });
     else {
       this.sincronizar(m.estado);

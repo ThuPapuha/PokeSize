@@ -228,7 +228,7 @@ export class Social {
 
   // ------------------------------------------------------------ comercio
 
-  ocupado(o) { return o.pelea || o.mira || o.trato; }
+  ocupado(o) { return o.pelea || o.mira || o.trato || o.concurso; }
 
   pedirTrato(j, m) {
     if (!this.datos) return this.juego.error(j, 'sin_combate', 'Este servidor no tiene Pokémon (faltan los datos de combate).');

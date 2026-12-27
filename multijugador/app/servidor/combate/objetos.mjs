@@ -186,6 +186,8 @@ export function setDe(b, p, { capturado = false } = {}) {
   if (p.mote) set.mote = p.mote;
   if (p.eo) set.eo = p.eo;
   if (p.genero) set.genero = p.genero;
+  if (p.cc) set.cc = p.cc;
+  if (p.ci) set.ci = p.ci;
   // lo que le queda de PS (en proporción: si subió de nivel, sus PS máximos cambian) y su estado
   const max = calcularStats(b.datos.especie(especie).b, set.nivel, set.ivs, set.evs, set.naturaleza).ps;
   const frac = p.stats.ps > 0 ? Math.max(0, p.ps) / p.stats.ps : 1;

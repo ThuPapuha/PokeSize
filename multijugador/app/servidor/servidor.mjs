@@ -34,6 +34,9 @@ import { Entrenadores } from './entrenadores.mjs';
 import { Mo } from './mo.mjs';
 import { Acertijos } from './acertijos.mjs';
 import { Partidas } from './partidas.mjs';
+import { Concursos } from './concursos.mjs';
+import { Licuadoras } from './licuadora.mjs';
+import { Bases } from './bases.mjs';
 import { Vuelo, TIPOS_VUELO } from './vuelo.mjs';
 import { Evoluciones } from './evoluciones.mjs';
 import { Casino } from './casino.mjs';
@@ -97,6 +100,7 @@ function igualSeguro(a, b) {
 const esEntero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const limpiarIp = (ip) => String(ip || '?').replace(/^::ffff:/, '');
 
+const EN_CONCURSO = new Set(['concurso', 'chat', 'historia_seguir', 'admin']);
 const ID_MAPA = /^\d{1,3}\.\d{1,3}$/;
 
 export class Juego {
@@ -151,6 +155,9 @@ export class Juego {
     this.crianza = new Crianza(this, combate); // la GUARDERÍA y los HUEVOS
     this.oficios = new Oficios(this, combate); // los que cambian POKéMON, los FÓSILES, la LOTERÍA y los MOTES
     this.partidas = new Partidas(this, combate, hallazgos); // el SAFARI, el concurso de bichos: juegos con sus reglas aparte
+    this.concursos = new Concursos(this, combate, hallazgos?.concursos); // los CONCURSOS POKéMON, el museo y los POKéCUBOS
+    this.licuadora = new Licuadoras(this, combate, hallazgos?.concursos, hallazgos?.bayas); // la LICUABAYAS
+    this.bases = new Bases(this, combate, hallazgos?.bases); // las BASES SECRETAS
     this.vuelo = new Vuelo(this, combate); // VUELO: a los pueblos que ya conoces, desde el mapa (tecla G)
     this.admin = new Admin(this, admin ?? {}); // el panel de admin (tecla K) y la probabilidad de los shiny
     // la Isla Coliseo (tecla J): torneos entre los campeones de las ligas, con gradas, anuncios y salón de campeones
@@ -228,7 +235,7 @@ export class Juego {
   guardarLugar(j) {
     const pr = this.proyectoDe(j);
     if (!pr || !j.cuenta || !j.id || !this.mapas.has(j.mapa)) return;
-    let lugar = this.partidas.lugar(j) ?? { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir };
+    let lugar = this.partidas.lugar(j) ?? this.bases.lugar(j) ?? { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir };
     const liga = pr.resumen?.liga;
     if (liga?.salas?.includes(j.mapa) && liga.salida) {
       lugar = { ...liga.salida };
@@ -299,7 +306,7 @@ export class Juego {
   mapaDe(j) { return (j.vista?.mapa.id === j.mapa ? j.vista.mapa : this.mapas.get(j.mapa)) ?? this.mapa; }
 
   // los demás jugadores del mapa de j
-  vecinos(j) { return [...this.jugadores.values()].filter((o) => o !== j && o.mapa === j.mapa); }
+  vecinos(j) { return [...this.jugadores.values()].filter((o) => o !== j && o.mapa === j.mapa && this.bases.juntos(j, o)); }
 
   enviar(j, msg) {
     j.con.enviar(JSON.stringify(msg));
@@ -366,7 +373,7 @@ export class Juego {
   // solo a quienes están en ese mapa
   difundirEn(idMapa, msg, excepto) {
     const s = JSON.stringify(msg);
-    for (const j of this.jugadores.values()) if (j !== excepto && j.mapa === idMapa) j.con.enviar(s);
+    for (const j of this.jugadores.values()) if (j !== excepto && j.mapa === idMapa && (!excepto || !this.bases.es(idMapa) || j.base === excepto.base)) j.con.enviar(s);
   }
 
   conectar(con, ip) {
@@ -407,18 +414,19 @@ export class Juego {
       if (m.t === 'region' && j.eligiendo) return this.elegirRegion(j, m);
       return m.t === 'hola' && !j.eligiendo ? this.hola(j, m) : this.error(j, 'primero_hola', 'Primero hay que saludar.');
     }
+    if (j.concurso && !EN_CONCURSO.has(m.t)) return m.t === 'paso' ? this.corregir(j) : undefined; // en plena función no se hace otra cosa
     if (m.t === 'paso') return this.paso(j, m);
     if (m.t === 'pasar') return this.pasar(j, m);
     if (m.t === 'hablar') {
       if (this.historiaDe(j)?.eventos?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
-      if (this.npcs.hablar(j, m.i) && !this.acertijos.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.casino.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
+      if (this.npcs.hablar(j, m.i) && !this.acertijos.hablar(j, m.i) && !this.bases.hablar(j, m.i) && !this.concursos.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.casino.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
       return undefined;
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
       if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
-      if (!this.acertijos.buscar(j) && !this.hallazgos.buscar(j)) this.mo.bucear(j);
+      if (!this.acertijos.buscar(j) && !this.concursos.buscar(j) && !this.hallazgos.buscar(j)) this.mo.bucear(j);
       return undefined;
     }
     if (m.t === 'bucear') { // bajas al fondo del mar, o sales (tecla U)
@@ -485,6 +493,8 @@ export class Juego {
     }
     if (m.t === 'mote') return j.acciones.tomar() ? this.oficios.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
     if (m.t === 'evolucionar') return j.acciones.tomar() ? this.evoluciones.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+    if (m.t === 'base') return j.acciones.tomar() ? this.bases.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+    if (m.t === 'concurso' || m.t === 'licua') return j.acciones.tomar() ? (m.t === 'licua' ? this.licuadora : this.concursos).mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
     if (m.t === 'casino' || m.t === 'guarderia') {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
       if (this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
@@ -719,9 +729,16 @@ export class Juego {
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false && !r.surf }, j);
     historia?.alLlegar(j, destino);
     this.partidas.alLlegar(j, destino);
+    this.dejarSalas(j);
     this.crianza.alPisar(j);
     if (this.partidas.alPisar(j)) return;
     if (!this.historiaDe(j)?.alPisar(j) && !this.entrenadores.alPisar(j)) this.peleas.alPisar(j);
+  }
+
+  // Se fue a otro mapa: ni el concurso ni la LICUABAYAS lo esperan
+  dejarSalas(j) {
+    if (j.licua) this.licuadora.mensaje(j, { accion: 'salir' });
+    this.concursos.alSalir(j);
   }
 
   // Avisos que se repiten (empujar contra un lugar cerrado): uno cada 3 s como mucho
@@ -748,6 +765,7 @@ export class Juego {
     this.log(`${j.nombre} viaja a ${destino.nombre} (${destino.id})`);
     this.historiaDe(j)?.alLlegar(j, destino);
     this.partidas.alLlegar(j, destino);
+    this.dejarSalas(j);
     return true;
   }
 
@@ -769,6 +787,7 @@ export class Juego {
   // Lleva a j por el warp número `i` de `origen` al warp de llegada de su mapa destino. Ahí mira hacia donde dice
   // el warp de llegada y, si es una puerta o escalera de casa, sale un paso (como Task_ExitDoor).
   viajar(j, origen, i) {
+    if (this.bases.es(origen.id) && this.bases.salir(j)) return undefined;
     const w = origen.warps[i];
     let idDestino = w.a, llegada = w.w;
     if (idDestino === '*') { // MAP_DYNAMIC: de vuelta por donde entraste
@@ -802,6 +821,7 @@ export class Juego {
     this.log(`${j.nombre} pasa a ${destino.nombre}${destino.interior ? ' (interior)' : ''} (${destino.id})`);
     historia?.alLlegar(j, destino);
     this.partidas.alLlegar(j, destino);
+    this.dejarSalas(j);
   }
 
   charlar(j, m) {
@@ -828,6 +848,8 @@ export class Juego {
       this.mercado.alSalir(j);
       this.coliseo.alSalir(j);
       this.partidas.alSalir(j);
+      this.licuadora.alSalir(j);
+      this.concursos.alSalir(j);
       this.jugadores.delete(j.id);
       this.difundir({ t: 'sale', id: j.id, nombre: j.nombre, total: this.jugadores.size });
       this.log(`sale ${j.nombre} (#${j.id}); ${this.jugadores.size} conectados`);
@@ -846,6 +868,8 @@ export class Juego {
     this.npcs.cerrar();
     this.mo.cerrar();
     this.partidas.cerrar();
+    this.licuadora.cerrarTodo();
+    this.concursos.cerrarTodo();
     for (const j of this.jugadores.values()) { this.historiaDe(j)?.alSalir(j); this.guardarLugar(j); } // dónde se quedó cada uno, antes de escribir
     this.cuentas?.cerrar();
     this.peleas.cerrarTodo();
@@ -924,9 +948,11 @@ function leerArchivo(archivo, st, ext, aceptaGzip, listo) {
   });
 }
 
-const HALLAZGOS = 'hallazgos.json'; // de herramientas/hallazgos.mjs
+const HALLAZGOS = 'hallazgos.json', CONCURSOS = 'concursos.json', BASES = 'bases.json'; // de herramientas/hallazgos.mjs, concursos.mjs y bases.mjs
 export function leerHallazgos(carpeta) {
-  try { return JSON.parse(fs.readFileSync(path.join(carpeta, HALLAZGOS), 'utf8')); } catch { return null; } // sin él, no hay objetos en el suelo
+  const leer = (f) => { try { return JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8')); } catch { return null; } };
+  const h = leer(HALLAZGOS); // sin él, no hay objetos en el suelo
+  return h && { ...h, concursos: leer(CONCURSOS), bases: leer(BASES) };
 }
 
 export function crearServidor({ puerto = 7380, host = '0.0.0.0', mapa, mapas = null, clave = '', max = 10, personajes, log = console.log, combate = null, opcionesPelea, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null, hallazgos = null }) {

@@ -22,6 +22,7 @@ export const PASOS = [
   ['gente.mjs'], // la gente de Kanto y Johto en cada momento
   ['entrenadoresRom.mjs'], // sus entrenadores (los escribe en proyectos/)
   ['hallazgos.mjs'], // objetos, bayas, regalos y tiendas
+  ['concursos.mjs'], // los CONCURSOS POKéMON y la LICUABAYAS
   ['extraer.mjs', '--solo-audio'], // lo que suena en las escenas
 ];
 

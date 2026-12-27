@@ -11,6 +11,8 @@ import {
   ivsValidos, evsValidos, calcularStats, curvaValida, expParaNivel, expValida,
 } from './crecimiento.js';
 import { Aprendizaje, MAX_MOVS, ppMaximos, fichaMov } from './movimientos.js';
+import { limpiarConcurso, cuboValido, MAX_CUBOS } from './concursoReglas.js';
+import { pintarCondicion } from './concurso.js';
 import { el, boton, barraVentana, iconoPk, iconoObjeto, dibujoPk, insigniaTipo, tiposDe, barra, ranura, barraMov, marcaShiny, nombrePk, ESTADOS_PK } from './piezas.js';
 
 const GUARDADO = 'quetzal-online-equipo';
@@ -58,6 +60,7 @@ function copiaSet(s) {
   if (mote) c.mote = mote;
   if (eo) c.eo = eo;
   if (['♀', '♂'].includes(s.genero)) c.genero = s.genero;
+  limpiarConcurso(s, c); // su condición y sus CINTAS de los concursos
   if (entero(s.ps, 0, 999)) c.ps = s.ps;
   if (s.pp) c.pp = { ...s.pp };
   if (typeof s.estado === 'string' && ESTADOS_PK[s.estado]) c.estado = s.estado;
@@ -413,7 +416,7 @@ export class EditorEquipo {
     const pestanas = el('div', 'pestanas');
     pestanas.setAttribute('role', 'tablist');
     const lista = [['datos', 'Datos'], ['stats', 'Caract.'], ['movs', 'Movimientos']];
-    if (this.historia) lista.push(['caja', `Caja (${this.caja.length})`]);
+    if (this.historia) lista.push(['concurso', 'Concurso'], ['caja', `Caja (${this.caja.length})`]);
     for (const [id, t] of lista) {
       const b = boton(t, () => { this.pestana = id; this.porAprender = null; this.pintar(); }, null);
       b.setAttribute('role', 'tab');
@@ -623,6 +626,20 @@ export class EditorEquipo {
     c.append(tabla, pie, el('p', 'nota pie-stats', libre
       ? `IV de 0 a ${MAX_IV}. EV hasta ${MAX_EV} por característica y ${MAX_EV_TOTAL} en total.`
       : 'Al vencer a otros Pokémon los tuyos ganan experiencia y EV.'));
+  }
+
+  // ---- Concurso: su condición, sus CINTAS y los POKéCUBOS (publico/concurso.js)
+  pintar_concurso(c, s) {
+    if (!this.cubos) { this.cubos = []; this.enviar({ t: 'concurso', accion: 'cubos' }); }
+    pintarCondicion(c, s, this.cubos, {
+      dar: (k) => this.enviar({ t: 'concurso', accion: 'dar', i: this.actual.indexOf(s), c: k }), tirar: (k) => this.enviar({ t: 'concurso', accion: 'tirar', c: k }),
+    });
+  }
+
+  recibirCubos(m) {
+    this.cubos = (Array.isArray(m.cubos) ? m.cubos : []).slice(0, MAX_CUBOS).filter(cuboValido);
+    if (this.abierto && this.datos && this.pestana === 'concurso') this.pintar();
+    if (typeof m.dice === 'string') this.mostrar(m.dice.slice(0, 160));
   }
 
   // ---- Movimientos: los que sabe y los que puede aprender ahora (por nivel o con tus MT)

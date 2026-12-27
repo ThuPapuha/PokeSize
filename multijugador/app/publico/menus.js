@@ -11,6 +11,8 @@ import { PanelMercado } from './mercado.js';
 import { PanelAdmin } from './admin.js';
 import { PanelColiseo, ICONO_COLISEO } from './coliseo.js';
 import { PanelCasino } from './casino.js';
+import { PanelConcurso } from './concurso.js';
+import { PanelBase } from './base.js';
 import { PanelPiezas } from './paneles.js';
 import { PanelGuarderia } from './crianza.js';
 import { el, boton, barraVentana, iconoPk, dibujoPk, tiposDe, barra, ranura } from './piezas.js';
@@ -41,7 +43,7 @@ const ICONO_BUCEO = 9; // Buceo Ball
 const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
 // Paneles sin botón: los abre el servidor (hablar con alguien de una tienda o del casino; la guardería, desde la Caja)
 const OTROS = [{ id: 'tienda', nombre: 'Tienda' }, { id: 'casino', nombre: 'Casino' }, { id: 'guarderia', nombre: 'Guardería' },
-  { id: 'paneles', nombre: 'Paneles' }];
+  { id: 'paneles', nombre: 'Paneles' }, { id: 'concurso', nombre: 'Concurso' }, { id: 'base', nombre: 'Base secreta' }];
 const CON_TECLA = [...BOTONES, BOTON_ZONA, BOTON_ADMIN];
 const panelDe = (id) => [...CON_TECLA, ...OTROS].find((b) => b.id === id);
 // Cómo evoluciona (los métodos de la ROM, ver servidor/evoluciones.mjs): (parámetro, quién) => texto. quién.pk, .obj y .mov
@@ -117,6 +119,11 @@ export class MenusMMO {
     });
     this.piezas = new PanelPiezas({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('paneles')) this.pintar('paneles'); }, cerrar: () => this.cerrar('paneles') });
     this.casino = new PanelCasino({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('casino')) this.pintar('casino'); } });
+    this.concurso = new PanelConcurso({
+      enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('concurso')) this.pintar('concurso'); },
+      cerrar: () => this.cerrar('concurso'), nombreObjeto: (o) => this.datos?.objetos?.[o]?.n ?? `BAYA ${o}`,
+    });
+    this.base = new PanelBase({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('base')) this.pintar('base'); }, mundo: () => this.contexto()?.mundo });
     this.guarderia = new PanelGuarderia({ enviar: (m) => this.enviar(m), equipo: () => this.equipo() ?? [], caja, nombre: (sp) => this.nombreEspecie(sp) });
     this.construirBarra();
   }
@@ -262,6 +269,10 @@ export class MenusMMO {
       return;
     }
     if (!this.abierta(id)) return;
+    if (id === 'concurso') {
+      if (this.concurso.ocupado) { this.nota(this.concurso.f && this.concurso.fase !== 'gira' ? 'Termina el concurso, o pulsa Abandonar.' : 'La licuadora está girando.', true, id); return; }
+      this.concurso.alCerrar();
+    }
     clearInterval(this.relojes.get(id));
     this.relojes.delete(id);
     if (id === 'comercio') this.mercado.cerrar();
@@ -284,6 +295,7 @@ export class MenusMMO {
   tecla(e,id) {
     if (!this.abierta(id)) return false;
     if (e.code === 'Escape') { this.cerrar(id); return true; }
+    if (id === 'concurso') return this.concurso.tecla(e);
     if (id === 'ajustes') return this.teclaOpciones(e);
     if (id === 'mochila') return this.pantallaMochila.tecla(e);
     if (id === 'tienda') return this.tienda.tecla(e);
@@ -354,6 +366,19 @@ export class MenusMMO {
         if (this.casino.recibir(m)) this.abrir('casino');
         this.pintar('casino');
         return true;
+      case 'concurso': case 'licua': {
+        const abre = this.concurso.recibir(m);
+        if (abre === false) { this.cerrar('concurso'); return true; }
+        if (abre) { this.abrir('concurso'); this.cargarDatos().then(() => { if (this.concurso.fase === 'elige') this.pintar('concurso'); }).catch(() => {}); }
+        if (abre) this.pintar('concurso');
+        return true;
+      }
+      case 'base': {
+        const abre = this.base.recibir(m);
+        if (abre === false) this.cerrar('base');
+        else { if (abre) this.abrir('base'); if (this.abierta('base')) this.pintar('base'); }
+        return true;
+      }
       case 'guarderia':
         this.guarderia.recibir(m);
         if (m.abrir === true) { this.abrir('guarderia'); this.cargarDatos().then(() => this.pintar('guarderia')).catch(() => {}); }
@@ -617,7 +642,8 @@ export class MenusMMO {
 
   // Cambiaste de mapa: si está abierto el panel de la zona, que enseñe la nueva
   cambioDeMapa() {
-    for (const id of ['casino', 'paneles']) if (this.abierta(id)) this.cerrar(id); // (se quedaron allá)
+    if (this.abierta('concurso') && ['elige', 'cubo', 'cuadro', 'sala'].includes(this.concurso.fase)) this.cerrar('concurso');
+    for (const id of ['casino', 'paneles', 'base']) if (this.abierta(id)) this.cerrar(id); // (se quedaron allá)
     this.pintar('salvajes');
     this.pintar('mapa');
   }
@@ -997,7 +1023,9 @@ export class MenusMMO {
 
   // ---- Casino (publico/casino.js) y Guardería (publico/crianza.js)
   pintar_casino(c) { this.casino.pintar(c); }
+  pintar_concurso(c) { this.concurso.pintar(c); } // (publico/concurso.js)
   pintar_paneles(c) { this.piezas.pintar(c); } // (publico/paneles.js)
+  pintar_base(c) { this.base.pintar(c); } // (publico/base.js)
   pintar_guarderia(c) { this.guarderia.pintar(c); }
 
   // ---- Cambiar personaje (I): de vuelta al menú del principio, preguntando antes

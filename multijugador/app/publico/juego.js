@@ -28,6 +28,8 @@ import { HudEquipo } from './hud.js';
 import { PantallaIniciales } from './iniciales.js';
 import { PantallaEvolucion } from './evolucion.js';
 import { esDelCasino, maquinaDe } from './casinoReglas.js';
+import { atiendeConcurso, licuadoraEn, marcoEn } from './concursoReglas.js';
+import { Muneco, munecosDe } from './base.js';
 import { TilesAnimados } from './tilesAnimados.js';
 import { EfectosCampo } from './efectos.js';
 import { dibujarBraille } from './braille.js';
@@ -519,10 +521,17 @@ function ponerAcertijo(m, recienLlegado = false) {
   const van = new Set(lista.map(([i]) => i));
   for (const i of a.movidos ?? []) if (!van.has(i)) { const n = mundo.npcs[i]; n.cola.length = 0; n.colocar(n.n.x, n.n.y, n.n.dir); n.quitado = false; }
   a.movidos = van;
+  ponerBase(mundo, mio);
   if (mio && !recienLlegado && typeof mio.suena === 'string') {
     sonido.efecto(mio.suena);
     if (TIEMBLA[mio.suena]) estado.tiembla = performance.now() + TIEMBLA[mio.suena];
   }
+}
+// En una BASE SECRETA: los muñecos de las mesas, y su dueño se ve como su personaje
+function ponerBase(mundo, m) {
+  mundo.munecos = munecosDe(m?.munecos);
+  const n = m?.dueno && typeof m.dueno === 'object' ? mundo.npcs[0] : null;
+  if (n && esIdPersonaje(m.dueno.base)) Object.assign(n, { persona: true, personaje: m.dueno.base, colores: m.dueno.colores && typeof m.dueno.colores === 'object' ? m.dueno.colores : {}, partes: m.dueno.partes && typeof m.dueno.partes === 'object' ? m.dueno.partes : null });
 }
 const TIEMBLA = { derrumbe: 500, terremoto: 2200 }; // ms que se mueve la pantalla
 const sacudidaSuelta = (ahora) => (ahora < (estado.tiembla ?? 0) ? [Math.floor(ahora / 66) % 2 ? 2 : -2, 0] : [0, 0]);
@@ -1798,7 +1807,7 @@ async function recibir(m) {
       }
       break;
     }
-    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles':
+    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles': case 'concurso': case 'licua': case 'base':
       menus.recibir(m);
       break;
     case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)
@@ -1856,6 +1865,7 @@ async function recibir(m) {
       if (nombre && Number.isInteger(m.id)) abrirReto(m.id, nombre, m.doble);
       break;
     }
+    case 'cubos': editor.recibirCubos(m); break; // los POKéCUBOS de tu TUBO
     case 'marcador': marcador.recibir(m); break; // el SAFARI, un concurso: cómo vas
     case 'aviso': {
       const texto = limpiarTexto(m.texto, 160);
@@ -2873,7 +2883,7 @@ function hablar() {
   const [tx, ty] = casillaDeEnfrente(mapa, yo.x, yo.y, yo.dir);
   // en la misma casilla puede haber dos (el agua del remolino y quien te cruza): contesta el de la historia
   const aqui = estado.mundo.npcs.filter((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o)), n = aqui.find((o) => o.n.actor) ?? aqui[0];
-  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da || mapa.acertijo?.hablan?.includes(n?.n.i) || (n && esDelCasino(mapa.id, n.n.i))) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
+  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da || mapa.acertijo?.hablan?.includes(n?.n.i) || (n && (esDelCasino(mapa.id, n.n.i) || atiendeConcurso(mapa.id, n.n.i)))) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
     n.cola.length = 0;
     n.dir = OPUESTA[yo.dir];
     n.quietoHasta = performance.now() + 6000;
@@ -2898,6 +2908,7 @@ function hablar() {
   }
   // la puerta de una sala de PETALIA, un bote de CARMÍN...: contesta el servidor
   if (!n && (mapa.acertijo?.mira ?? mapa.acertijo?.salas?.map((s) => s.en))?.some(([x, y]) => x === tx && y === ty)) { enviar({ t: 'buscar' }); return; }
+  if (!n && (licuadoraEn(mapa.id, yo.x + dx, yo.y + dy) || marcoEn(mapa.id, yo.x + dx, yo.y + dy) >= 0)) { enviar({ t: 'buscar' }); return; } // la LICUABAYAS y los cuadros del museo
   const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
   if (c && maquinaDe(mapa, yo.x, yo.y, yo.dir)) { enviar({ t: 'casino', accion: 'maquina' }); return; } // una máquina del CASINO
@@ -3270,11 +3281,12 @@ function dibujarSeguidor(s, cx, cy) {
 
 function dibujarPersonaje(p, cx, cy) {
   if (p instanceof Seguidor) { dibujarSeguidor(p, cx, cy); return; }
+  if (p instanceof Muneco) { p.dibujar(g, cx, cy); return; }
   if (p instanceof Cosa) { p.dibujar(cx, cy, performance.now()); return; }
   if (p instanceof Npc) {
-    if (!p.n.rival) { dibujarNpc(p, cx, cy); return; }
+    if (!p.n.rival && !p.persona) { dibujarNpc(p, cx, cy); return; }
     // El mismo actor en el mapa compartido se ve como el rival de cada jugador.
-    p.personaje = rivalEsBruno(estado.yo?.personaje) ? 'chico' : 'chica';
+    if (!p.persona) p.personaje = rivalEsBruno(estado.yo?.personaje) ? 'chico' : 'chica';
   }
   const info = estado.personajes.get(p.personaje) || estado.personajes.get(PERSONAJE_INICIAL);
   if (!info || !estado.atlas) return;
@@ -3625,7 +3637,7 @@ function dibujar(ahora) {
   dibujarPuertas(cx, cy);
   efectos.dibujarSuelo(g, cx, cy);
   if ((estado.escena?.camion || estado.cine?.camion) && camion.naturalWidth) g.drawImage(camion,80,0,48,48,16-cx,128-cy,48,48);
-  const todos = [...estado.mundo.cosas.filter((c) => c.visible), ...estado.mundo.npcs.filter((n) => n && !oculto(n)), ...(estado.escena?.npc ? [estado.escena.npc] : []), ...(cine?.actores.map((a) => a.p) ?? []), ...otrosVisibles(), ...(estado.viaje?.oculto || cine?.yoSeVe === false ? [] : [yo])].sort((a, b) => a.py - b.py || (a === yo) - (b === yo));
+  const todos = [...estado.mundo.cosas.filter((c) => c.visible), ...(estado.mundo.munecos ?? []), ...estado.mundo.npcs.filter((n) => n && !oculto(n)), ...(estado.escena?.npc ? [estado.escena.npc] : []), ...(cine?.actores.map((a) => a.p) ?? []), ...otrosVisibles(), ...(estado.viaje?.oculto || cine?.yoSeVe === false ? [] : [yo])].sort((a, b) => a.py - b.py || (a === yo) - (b === yo));
   // la gente de los mapas pegados que cabe en la pantalla, cada quien en su lugar (ver mundosVecinos)
   const lejos = new Map();
   for (const v of mundosVecinos()) {

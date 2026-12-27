@@ -1,5 +1,6 @@
 // Pokémon en combate: estadísticas, equipos (validación) y Pokémon salvajes.
 import { ppMaximos } from '../../publico/movimientos.js';
+import { limpiarConcurso } from '../../publico/concursoReglas.js';
 import { T, esTipo } from './datos.mjs';
 import {
   calcularStats as statsReales, esNaturaleza, ivsValidos, evsValidos, expParaNivel, expValida, curvaValida, NUM_NATURALEZAS,
@@ -50,7 +51,7 @@ export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) 
   const e = datos.especie(set.especie);
   if (!e) throw new Error('especie inválida');
   const p = {
-    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true, mote: set.mote ?? '', eo: set.eo ?? '', genero: set.genero ?? '',
+    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true, mote: set.mote ?? '', eo: set.eo ?? '', genero: set.genero ?? '', cc: set.cc ?? null, ci: set.ci ?? null, // (cc y ci: su condición y sus CINTAS de los concursos)
     ivs: ivsValidos(set.ivs) ? [...set.ivs] : [...ivs], evs: evsValidos(set.evs) ? [...set.evs] : [...evs],
     naturaleza: esNaturaleza(set.naturaleza) ? set.naturaleza : 0,
     exp: expValida(curvaDe(e), set.nivel, set.exp) ? set.exp : expParaNivel(curvaDe(e), set.nivel),
@@ -143,6 +144,7 @@ export function validarEquipo(datos, crudo) {
     if (mote) set.mote = mote;
     if (eo) set.eo = eo;
     if (['♀', '♂'].includes(s.genero)) set.genero = s.genero; // solo si ya no sale de sus IV y su naturaleza (servidor/mejoras.mjs)
+    limpiarConcurso(s, set); // su condición y sus CINTAS (servidor/concursos.mjs)
     equipo.push(set);
   }
   return { equipo };

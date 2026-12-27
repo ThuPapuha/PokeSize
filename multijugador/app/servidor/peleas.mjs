@@ -264,6 +264,7 @@ export class Peleas {
     if (!esEntero(m.id, 1, 2 ** 31) || !o || o === j) return this.juego.error(j, 'reto_malo', 'Ese jugador no está.');
     if (!o.equipo.length) return this.juego.error(j, 'reto_malo', `${o.nombre} todavía no tiene Pokémon.`);
     if (o.pelea) return this.juego.error(j, 'reto_ocupado', `${o.nombre} ya está peleando.`);
+    if (o.concurso) return this.juego.error(j, 'reto_ocupado', `${o.nombre} está en un CONCURSO POKéMON.`);
     if (o.mapa !== j.mapa) return this.juego.error(j, 'reto_malo', `${o.nombre} no está aquí.`);
     const ahora = Date.now();
     for (const [k, r] of this.retos) if (r.hasta < ahora) this.retos.delete(k);
@@ -284,7 +285,7 @@ export class Peleas {
     if (r) this.retirar(r);
     if (!r || r.hasta < Date.now() || this.juego.jugadores.get(r.de.id) !== r.de) return this.juego.error(j, 'reto_vencido', 'Ese reto ya no está.');
     if (m.si !== true) { this.juego.enviar(r.de, { t: 'aviso', texto: `${j.nombre} no aceptó tu reto.` }); return; }
-    if (j.pelea || r.de.pelea) return this.juego.error(j, 'reto_ocupado', 'Alguno de los dos ya está peleando.');
+    if (j.pelea || r.de.pelea || r.de.concurso) return this.juego.error(j, 'reto_ocupado', 'Alguno de los dos ya está peleando.');
     if (!j.equipo.length || !r.de.equipo.length) return this.juego.error(j, 'reto_malo', 'Los dos necesitan al menos un Pokémon.');
     if (r.doble && Math.min(j.equipo.length,r.de.equipo.length) < 2) return this.juego.error(j,'reto_malo','Necesitan dos Pokémon por lado.');
     const Motor = r.doble ? BatallaDoble : Batalla;
@@ -449,6 +450,7 @@ export class Peleas {
       const apagon = pelea.apagones?.[lado] !== undefined;
       const textos = pelea.historia && b.fase === 'fin' ? historia?.alTerminarPelea(j, pelea, lado, apagon) : null;
       if (pelea.ruta && b.fase === 'fin') this.juego.entrenadores?.alTerminar(j, pelea, lado);
+      if (pelea.enBase && b.fase === 'fin') this.juego.bases?.alTerminar(j, pelea, lado);
       this.juego.mochila?.alTerminar(j, pelea, lado, textos ?? []);
       this.juego.partidas?.trasPelea(j);
     });

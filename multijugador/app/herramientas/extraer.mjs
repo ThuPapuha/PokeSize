@@ -100,6 +100,9 @@ const EFECTOS = {
   plataforma: 32, // el de las plataformas de ENDRINO
   derrumbe: 20, // SE_BANG: se abre la pared de las ruinas de los REGI
   terremoto: 49, // SE_TRUCK_MOVE: tiembla la CÁMARA SELLADA
+  // los de las BASES SECRETAS: los tapetes de nota (SE_NOTE_C...), los globos y la bola de lodo
+  nota0: 62, nota1: 63, nota2: 64, nota3: 65, nota4: 66, nota5: 67, nota6: 68, nota7: 69,
+  globoRojo: 74, globoAzul: 75, globoAmarillo: 76, lodo: 78,
 };
 // Efectos que pide el código del juego durante las animaciones (no vienen en los guiones, así que no salen
 // de extraerAnimaciones): los botes de la Poké Ball al atrapar (SE_BALL_BOUNCE_1-4, SE_BALL_TRADE) y el de bajar

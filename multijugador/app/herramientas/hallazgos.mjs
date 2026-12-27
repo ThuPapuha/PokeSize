@@ -56,6 +56,8 @@ const DAN_POKE = {
 };
 // Las MASTER BALL solo las da la historia (el PRESIDENTE de SILPH, el PROF. ELM): ni en el suelo ni en las tiendas
 const MASTER_BALL = 4;
+// Regalos que la ROM da mal (el número del objeto es el de Esmeralda, y aquí es otro): la MT de DAÑO SECRETO, en la RUTA 111
+const EQUIVOCADOS = { '0.26#33': [[624, 1]] };
 const HUEVO_DADO = 266; // la bandera de que ya te dio el suyo
 const VISTOS = 0x8006, MUCHOS = 9999; // dónde dice el guion cuántas llevas
 export const pideAlgo = (clave) => Object.hasOwn(PIDEN, clave);
@@ -275,6 +277,7 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
       if (e0.regalos) continue; // ya los sacó gente.mjs
       const regalo = leerPoke(rom, guion, `${id}#${i}`, nombre, estado) ?? leerOficio(rom, guion, nombre, estado) ?? leerRegalo(rom, guion, `${id}#${i}`, nombre);
       if (!regalo) continue;
+      if (EQUIVOCADOS[`${id}#${i}`]) regalo.da = EQUIVOCADOS[`${id}#${i}`];
       s.regalos[i] = regalo;
       if (quien) quien.da = 1;
     }

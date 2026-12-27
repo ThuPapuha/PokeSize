@@ -717,6 +717,17 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   al encontrarlo abre la cortina de su siguiente desafío. En cada una de las ocho habitaciones hay un pergamino con el código de
   la puerta, y detrás te da un premio. Del segundo al séptimo piden de 3 a 8 medallas y el último, ser CAMPEÓN; con los ocho
   hechos eliges cuál repetir. Lo que llevas va en la cuenta (`treta`).
+- **CONCURSOS POKéMON** (CIUDAD CALAGUA, `servidor/concursos.mjs`, `servidor/concursos/`, `publico/concurso.js`; reglas y textos los
+  lee `herramientas/concursos.mjs` en `datos/concursos.json`): en un mostrador, contra la gente de la ROM (de NORMAL a EXPERTO);
+  en el otro, con amigos (se espera un minuto en la sala y la casa completa los cuatro). Votación, cinco turnos con combos,
+  público y CINTAS; con muchos puntos en EXPERTO te hacen un cuadro para el MUSEO. Los POKéCUBOS se hacen con BAYAS en la
+  **LICUABAYAS** (`servidor/licuadora.mjs`), solo o entre varios, y se dan en E → Concurso.
+- **BASES SECRETAS** (`servidor/bases.mjs`, `publico/base.js`, reglas compartidas en `publico/baseReglas.js`; las lee
+  `herramientas/bases.mjs` en `datos/bases.json`): con un POKéMON que sepa DAÑO SECRETO (la MT la regalan en la RUTA 111) abres
+  uno de los 75 lugares de Hoenn. Una por cuenta y cada lugar de quien llegó primero; los demás la ven abierta, entran y una vez
+  al día pelean con el equipo de su dueño. Se decora desde su PC (hasta 16 de 120 decoraciones), tocando el plano. Los 24
+  interiores se repiten: dentro solo ves a quien está en la misma base (`j.base`). En la ROM solo quedaron dos vendedores de
+  decoraciones (CIUDAD ARBORADA); las demás se compran en el propio PC, y los ESCUDOS y el ADORNO CRISTAL son premios.
 - **Objetos que mejoran a un POKéMON** (`servidor/mejoras.mjs`): vitaminas, plumas y mochis (EV), los de IV, CÁPSULA y PARCHE
   HABILIDAD, MENTAS, CARAMELOS EXP. (hasta el tope de nivel de tus medallas), TERALITOS y el MOCHI de borrón. Y todas las POKé
   BALLS especiales hacen lo suyo (`servidor/combate/objetos.mjs`): de noche o en cuevas, buceando, pescando, repetidas...
@@ -779,6 +790,8 @@ app/
 │   ├── oficios.mjs    ← los que cambian POKéMON, reviven fósiles, la lotería y el inspector de motes
 │   ├── partidas.mjs   ← los textos y tablas del SAFARI y del concurso de bichos
 │   ├── treta.mjs      ← la CASA TRETA: escondites, habitaciones, preguntas y premios
+│   ├── concursos.mjs  ← los CONCURSOS POKéMON, el museo y la LICUABAYAS (datos/concursos.json)
+│   ├── bases.mjs      ← las BASES SECRETAS y sus decoraciones (datos/bases.json; lo corre acertijos.mjs)
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -804,6 +817,9 @@ app/
 │   ├── mejoras.mjs    ← vitaminas, IV, habilidad, mentas, caramelos de experiencia, teralitos
 │   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos
 │   ├── treta.mjs      ← la CASA TRETA
+│   ├── concursos.mjs, concursos/ ← CONCURSOS POKéMON, salas de espera, museo, POKéCUBOS
+│   ├── licuadora.mjs  ← la LICUABAYAS
+│   ├── bases.mjs      ← las BASES SECRETAS
 │   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
 │   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
 │   ├── acertijos.mjs  ← los acertijos de los gimnasios y las cuevas, uno por jugador
@@ -1070,6 +1086,8 @@ npm test
 - 5 de las partidas (`partidas.test.mjs`): el SAFARI y el concurso de bichos enteros, y que se siga tras perder la conexión.
 - 4 de los objetos que mejoran y las POKé BALLS (`mejoras.test.mjs`).
 - 4 de la CASA TRETA (`treta.test.mjs`): que las ocho habitaciones se puedan resolver y la partida del escondite al premio.
+- 8 de los CONCURSOS y la LICUABAYAS (`concursos.test.mjs`) y 4 de las BASES SECRETAS (`bases.test.mjs`): lo de la ROM, las
+  reglas y todo jugado con el servidor.
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

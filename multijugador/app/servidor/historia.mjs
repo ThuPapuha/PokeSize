@@ -1101,7 +1101,7 @@ export class Historia {
     for (const s of j.equipo) { const k = clave(s); tenian.set(k, [...(tenian.get(k) ?? []), s]); }
     return sinSalud(nuevo).map((s) => {
       const antes = tenian.get(clave(s))?.shift();
-      for (const k of ['shiny', 'mote', 'eo', 'genero']) { delete s[k]; if (antes?.[k]) s[k] = antes[k]; }
+      for (const k of ['shiny', 'mote', 'eo', 'genero', 'cc', 'ci']) { delete s[k]; if (antes?.[k]) s[k] = antes[k]; }
       if (antes?.ps !== undefined) s.ps = antes.ps;
       if (antes?.estado) s.estado = antes.estado;
       conservarPP(this.datos, s, antes?.pp);

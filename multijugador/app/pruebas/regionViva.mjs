@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
-import { crearServidor, PROTOCOLO } from '../servidor/servidor.mjs';
+import { crearServidor, leerHallazgos, PROTOCOLO } from '../servidor/servidor.mjs';
 import { cargarHistoriaRegion, ponerActores } from '../servidor/historias.mjs';
 import { cargarProyecto } from '../servidor/proyectos.mjs';
 import { DIRECCIONES, OPUESTA, puedePisar, casillaDeEnfrente } from '../publico/reglas.js';
@@ -61,7 +61,7 @@ export function regionViva(region) {
     const hr = cargarHistoriaRegion(leerJson('historia', `${region}.json`), { proyecto: region, dirDatos: DATOS, datos });
     const puestos = ponerActores(crudos, hr);
     for (const id of puestos.cambiados) r.mapasJson.set(id, JSON.stringify(crudos.find((m) => m.id === id)));
-    const hallazgos = fs.existsSync(path.join(DATOS, 'hallazgos.json')) ? leerJson('datos', 'hallazgos.json') : undefined;
+    const hallazgos = leerHallazgos(DATOS) ?? undefined;
     s = crearServidor({
       puerto: 0, host: '127.0.0.1', mapa: crudos.find((m) => m.id === indice.regiones[region].inicio), mapas: crudos, max: 8,
       personajes: ['chica', 'chico'], cuentas, combate: datos, log: () => {}, opcionesPelea: { encuentro: 0 }, ...(hallazgos ? { hallazgos } : {}),
