@@ -399,7 +399,7 @@ export class Peleas {
   }
 
   // Lo que deja una pelea: la Pokédex (lo que viste), y contra salvajes la experiencia, los EVs, los niveles,
-  // las evoluciones y el Pokémon atrapado. Contra entrenadores (la historia) la experiencia se gana con cada Pokémon
+  // las evoluciones (se preguntan) y el Pokémon atrapado. Contra entrenadores (la historia) la experiencia se gana con cada Pokémon
   // que cae, así que el equipo se guarda aunque pierdas. El equipo nuevo se vuelve a validar y se le manda al jugador.
   alTerminar(pelea) {
     const b = pelea.b;
@@ -432,6 +432,7 @@ export class Peleas {
           }
           historia?.guardarEquipo(j);
           this.juego.enviar(j, { t: 'equipo_ok', equipo: r.equipo, desde: 'pelea', caja });
+          b.lados[lado].equipo.forEach((p, i) => { if (p.subio) this.juego.evoluciones?.ofrecer(j, i); });
           if (aCaja) this.juego.enviar(j, { t: 'aviso', texto: 'Tu equipo está lleno: el Pokémon que atrapaste se fue a tu caja.' });
         }
       }

@@ -294,7 +294,7 @@ export class EditorEquipo {
     if (Array.isArray(caja)) this.caja = caja.filter(setValido).slice(0, 120).map(copiaSet);
     this.recordar(equipo);
     this.movSel = this.porAprender = this.cajaSel = null;
-    this.mostrar({ comercio: 'Intercambio guardado en tu equipo.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.' }[desde]
+    this.mostrar({ comercio: 'Intercambio guardado en tu equipo.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.', evolucion: '¡Tu Pokémon evolucionó!', guarderia: 'Listo: equipo, caja y GUARDERÍA al día.' }[desde]
       ?? 'Tu equipo se actualizó tras la pelea.');
     if (this.abierto && this.datos) this.pintar();
     this.alCambiar?.();
@@ -693,6 +693,7 @@ export class EditorEquipo {
 
   // ---- Caja (la historia): lo que atrapas con el equipo lleno
   pintar_caja(c, s) {
+    c.append(boton('GUARDERÍA: criar POKéMON', () => this.enviar({ t: 'guarderia', accion: 'abrir' }), 'boton abrir-guarderia'));
     const d = this.datos;
     if (!this.caja.length) c.append(el('p', 'vacio', 'La caja está vacía. Lo que atrapes con el equipo lleno llega aquí.'));
     else {

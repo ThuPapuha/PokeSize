@@ -165,9 +165,11 @@ test('ganar a un salvaje: experiencia, EV, niveles, movimiento nuevo y evolució
   assert.ok(r.eventos.some((e) => e.e === 'fin' && e.motivo === 'debilitados' && e.g === 0));
   assert.ok(tx.some((t) => /Charmander ganó \d+ puntos de experiencia/.test(t)), tx.join('\n'));
   assert.ok(tx.some((t) => /subió al nivel 16/.test(t)));
-  assert.ok(tx.some((t) => /evolucionó a Charmeleon/.test(t)));
+  // la evolución se pregunta al terminar (evoluciones.test.mjs): sale de la pelea siendo el mismo
+  assert.ok(!tx.some((t) => /evolucion/i.test(t)));
+  assert.deepEqual(bt.lados[0].equipo.map((p) => p.subio), [true, bt.lados[0].equipo[1].nivel > 15]);
   const [ch, pk] = bt.equipoFinal(0);
-  assert.equal(ch.especie, sp('Charmeleon'));
+  assert.equal(ch.especie, sp('Charmander'));
   assert.ok(ch.nivel >= 16);
   assert.ok(expValida(3, ch.nivel, ch.exp), 'la experiencia cuadra con el nivel');
   const yMagikarp = datos.especie(sp('Magikarp')).y;

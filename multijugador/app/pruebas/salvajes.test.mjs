@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resumenSalvajes, probEncuentro, PESOS_RANURA } from '../publico/reglas.js';
+import { resumenSalvajes, probEncuentro, rangoNivel, NIVELES_SALVAJE, PESOS_RANURA } from '../publico/reglas.js';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { Azar, salvaje } from '../servidor/combate/pokemon.mjs';
 
@@ -21,17 +21,26 @@ const TABLA = { tasa: 20, ranuras: [[2, 3, 5], [4, 4, 7], [2, 2, 7], [3, 5, 7], 
 test('el resumen junta las ranuras de cada especie, de la más común a la más rara, con sus niveles', () => {
   assert.deepEqual(PESOS_RANURA.reduce((a, b) => a + b, 0), 100);
   assert.deepEqual(resumenSalvajes(TABLA), [
-    { especie: 7, prob: 78, min: 2, max: 6 },
-    { especie: 5, prob: 21, min: 2, max: 9 },
-    { especie: 8, prob: 1, min: 2, max: 2 },
+    { especie: 7, prob: 78, min: 1, max: 8 },
+    { especie: 5, prob: 21, min: 1, max: 11 },
+    { especie: 8, prob: 1, min: 1, max: 5 },
   ]);
   // fuera de la historia: los que saldrían por debajo de tu primer Pokémon salen a su nivel ±2
   assert.deepEqual(resumenSalvajes(TABLA, 20).map((s) => [s.especie, s.min, s.max]), [[7, 18, 22], [5, 18, 22], [8, 18, 22]]);
-  assert.deepEqual(resumenSalvajes(TABLA, 4).find((s) => s.especie === 5), { especie: 5, prob: 21, min: 2, max: 9 });
+  assert.deepEqual(resumenSalvajes(TABLA, 4).find((s) => s.especie === 5), { especie: 5, prob: 21, min: 2, max: 11 });
   assert.equal(Math.round(probEncuentro(20) * 1000) / 10, 11.1);
   // tablas que no sirven: sin nada
   for (const mala of [null, { tasa: 20, ranuras: [] }, { tasa: 20, ranuras: [...TABLA.ranuras.slice(1), [0, 2, 5]] }, { tasa: 20, ranuras: [...TABLA.ranuras.slice(1), [3, 2, 5]] }]) {
     assert.deepEqual(resumenSalvajes(mala), []);
+  }
+});
+
+test('los salvajes varían de nivel: cada ranura, al menos 5 niveles alrededor del suyo', () => {
+  assert.deepEqual([[2, 2], [3, 3], [2, 3], [7, 9], [20, 20], [5, 9], [25, 30], [100, 100], [1, 1]].map(([a, b]) => rangoNivel(a, b)),
+    [[1, 5], [1, 5], [1, 5], [6, 10], [18, 22], [5, 9], [25, 30], [96, 100], [1, 5]]);
+  for (let min = 1; min <= 100; min++) for (let max = min; max <= 100; max++) {
+    const [lo, hi] = rangoNivel(min, max);
+    assert.ok(lo >= 1 && hi <= 100 && lo <= min && hi >= max && hi - lo + 1 >= NIVELES_SALVAJE, `${min}-${max}: ${lo}-${hi}`);
   }
 });
 

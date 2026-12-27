@@ -15,6 +15,7 @@ import { Mochila } from '../servidor/mochila.mjs';
 import { Social } from '../servidor/social.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
 import { Mercado, mejorMedallas, MAX_OFERTAS_CUENTA } from '../servidor/mercado.mjs';
+import { esLegendario, ESPERA_MS } from '../servidor/tiendaPk.mjs';
 import { expParaNivel } from '../publico/crecimiento.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -228,4 +229,96 @@ test('comercio: las ofertas y lo por recoger se guardan con las cuentas y se rev
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------------------------------------------------------------- la tienda de 5 Pokémon y el GTS (servidor/tiendaPk.mjs)
+
+const num = (sp) => datos.especie(sp).num;
+
+test('tienda: 5 distintos sin legendarios, uno solo de cada uno, y a las 5 horas llegan otros', { skip: sin }, () => {
+  const g = armar(), { tienda } = g.mercado;
+  const ana = g.entra('Ana', { equipo: [pk('Mudkip', 20)], dinero: 999999 }), beto = g.entra('Beto', { equipo: [pk('Mudkip', 20)], dinero: 999999 });
+  g.mercado.mensaje(ana, { t: 'mercado' });
+  const e = ultimo(ana, 'mercado').tienda;
+  assert.equal(e.lista.length, 5);
+  assert.equal(new Set(e.lista.map((x) => num(x.set.especie))).size, 5);
+  assert.ok(e.faltan > ESPERA_MS - 5000 && e.faltan <= ESPERA_MS);
+  g.mercado.mensaje(ana, { t: 'mercado_comprar', lote: e.lote, i: 2 });
+  assert.equal(ana.dinero, 999999 - e.lista[2].precio);
+  assert.deepEqual(ana.equipo.at(-1), e.lista[2].set);
+  assert.ok(ana.dex.atrapados.has(e.lista[2].set.especie));
+  g.mercado.mensaje(beto, { t: 'mercado_comprar', lote: e.lote, i: 2 });
+  assert.match(ultimoError(beto), /ya lo compró Ana/);
+  assert.equal(beto.equipo.length, 1);
+  beto.dinero = 10;
+  g.mercado.mensaje(beto, { t: 'mercado_comprar', lote: e.lote, i: 0 });
+  assert.match(ultimoError(beto), /No te alcanza/);
+  beto.dinero = 999999; beto.equipo = Array(6).fill(pk('Mudkip', 20)); beto.caja = Array(MAX_CAJA).fill(pk('Mudkip', 5));
+  g.mercado.mensaje(beto, { t: 'mercado_comprar', lote: e.lote, i: 0 });
+  assert.match(ultimoError(beto), /No te caben/);
+  for (const i of [-1, 5, '0', 1.5]) { g.mercado.mensaje(ana, { t: 'mercado_comprar', lote: e.lote, i }); assert.match(ultimoError(ana), /ya no está/); }
+  // se guarda tal cual, y al pasar las 5 horas llegan otros (lo del lote viejo ya no vale)
+  const igual = new Mercado(g, { mercado: JSON.parse(JSON.stringify({ tienda: tienda.paraGuardar() })), guardar() {} }, datos).tienda;
+  assert.deepEqual([igual.hasta, igual.lista], [tienda.hasta, tienda.lista]);
+  tienda.hasta = Date.now() - 1;
+  g.mercado.mensaje(ana, { t: 'mercado_comprar', lote: e.lote, i: 1 });
+  assert.match(ultimoError(ana), /llegaron otros/);
+  assert.ok(tienda.lista.every((x) => !x.vendido));
+  // sin medallas no
+  const novato = g.entra('Novato', { equipo: [pk('Mudkip', 5)], medallas: 0 });
+  g.mercado.mensaje(novato, { t: 'mercado_comprar', lote: tienda.hasta, i: 0 });
+  assert.match(ultimoError(novato), /medalla/);
+});
+
+test('tienda: en muchas tandas, ni un legendario, niveles posibles, precios sensatos y algún shiny', { skip: sin }, () => {
+  const { tienda } = armar().mercado, vistos = [];
+  for (let k = 0; k < 200; k++) { tienda.hasta = 0; tienda.alDia(); vistos.push(...tienda.lista); }
+  for (const { set, precio } of vistos) {
+    assert.equal(esLegendario(num(set.especie)), false, datos.nombreEspecie(set.especie));
+    assert.ok(set.nivel >= tienda.nivelMinimo(set.especie), `${datos.nombreEspecie(set.especie)} ${set.nivel}`);
+    assert.ok(precio >= 500 && precio <= 999999);
+  }
+  const shiny = vistos.filter((x) => x.set.shiny).length;
+  assert.ok(shiny >= 1 && shiny < 60, `${shiny} shiny de ${vistos.length}`);
+  assert.ok(new Set(vistos.map((x) => num(x.set.especie))).size > 400);
+  assert.equal(tienda.nivelMinimo(especie('Charizard')), 36);
+  assert.ok(tienda.precio(pk('Garchomp', 50)) > 5 * tienda.precio(pk('Magikarp', 50)));
+  for (const n of ['Mewtwo', 'Rayquaza', 'Mew', 'Miraidon']) assert.equal(esLegendario(num(especie(n))), true, n);
+});
+
+test('GTS: das uno y llega otro parecido, una vez cada 5 horas', { skip: sin }, () => {
+  const g = armar();
+  const j = g.entra('Ana', { equipo: [pk('Mudkip', 20), { ...pk('Garchomp', 60), objeto: obj('Leftovers') }], caja: [pk('Mewtwo', 70), pk('Magikarp', 9)] });
+  g.mercado.mensaje(j, { t: 'mercado' });
+  const dar = (de, i, s = j[de][i]) => g.mercado.mensaje(j, { t: 'mercado_gts', de, i, sp: s?.especie, nv: s?.nivel });
+  dar('caja', 0);
+  assert.match(ultimoError(j), /legendario/);
+  dar('equipo', 0, j.equipo[1]);
+  assert.match(ultimoError(j), /elígelo otra vez/, 'si cambió de lugar no se da otro sin querer');
+  dar('equipo', 1);
+  assert.equal(j.equipo.length, 2);
+  const [, llego] = j.equipo;
+  assert.notEqual(num(llego.especie), num(especie('Garchomp')));
+  assert.equal(llego.nivel, 60);
+  assert.equal(j.mochila.get(obj('Leftovers')), 1, 'lo que llevaba vuelve a la mochila');
+  assert.equal(ultimo(j, 'mercado').gts.recibio.especie, llego.especie);
+  assert.ok(ultimo(j, 'mercado').gts.faltan > ESPERA_MS - 5000);
+  dar('caja', 1);
+  assert.match(ultimoError(j), /Todavía no/);
+  assert.equal(j.caja.length, 2);
+  j.cuenta.gts.hasta = Date.now() - 1;
+  dar('caja', 1);
+  assert.equal(j.caja.length, 2);
+  assert.notEqual(j.caja[1].especie, especie('Magikarp'));
+});
+
+test('GTS: lo bueno trae bueno (especie, IV y shiny) y nunca legendarios ni niveles imposibles', { skip: sin }, () => {
+  const { tienda } = armar().mercado, media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+  const cien = (s) => Array.from({ length: 300 }, () => tienda.cambioPor(s));
+  const flojos = cien({ ...pk('Zigzagoon', 5), ivs: Array(6).fill(4) }), buenos = cien({ ...pk('Garchomp', 70), ivs: Array(6).fill(31), shiny: true });
+  const vale = (l) => media(l.map((s) => tienda.vale(s.especie))), ivs = (l) => media(l.flatMap((s) => s.ivs)), shiny = (l) => l.filter((s) => s.shiny).length;
+  assert.ok(vale(flojos) < 300 && vale(buenos) > 540, `${vale(flojos)} ${vale(buenos)}`);
+  assert.ok(ivs(buenos) > ivs(flojos) + 6, `${ivs(flojos)} ${ivs(buenos)}`);
+  assert.ok(shiny(buenos) > 40 && shiny(flojos) < 15, `${shiny(buenos)} ${shiny(flojos)}`);
+  for (const s of [...flojos, ...buenos]) assert.ok(!esLegendario(num(s.especie)) && s.nivel >= tienda.nivelMinimo(s.especie));
 });

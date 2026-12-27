@@ -43,6 +43,8 @@ const PIDEN = {
   '35.45#4': dia(0), '35.50#11': dia(1), '35.33#4': dia(2), '34.97#6': dia(3), '35.44#2': dia(4), '35.38#17': dia(5), '34.7#3': dia(6), // la FAMILIA DE LOS DÍAS
   '35.49#1': { respuestas: [1, 0] }, // la LECHE MU-MU («¿Quieres otra?»: no)
 };
+// Las MASTER BALL solo las da la historia (el PRESIDENTE de SILPH, el PROF. ELM): ni en el suelo ni en las tiendas
+const MASTER_BALL = 4;
 const VISTOS = 0x8006, MUCHOS = 9999; // dónde dice el guion cuántas llevas
 export const pideAlgo = (clave) => Object.hasOwn(PIDEN, clave);
 
@@ -240,10 +242,10 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
         const ops = trazar(rom, guion, { vars: new Map(estado.vars), banderas: new Set(estado.banderas) }).ops, obj = ops.find((o) => o[0] === 'obj');
         if (e0.suyos.has(`${id}#${i}`)) continue;
         if (estado.banderas.has(rom.u16(e + 20)) || (e0.regalos && ops.some((o) => ['salvaje', 'poke', 'pelea', 'huevo'].includes(o[0])))) { despues.push(`${id}#${i}`); continue; }
-        if (obj?.[1] > 0) s.bolas.push([i, x, y, obj[1], obj[2] || 1]);
+        if (obj?.[1] > 0 && obj[1] !== MASTER_BALL) s.bolas.push([i, x, y, obj[1], obj[2] || 1]);
         continue;
       }
-      const vende = loQueVende(rom, guion), quien = (datos.npcs ?? []).find((q) => q?.i === i);
+      const vende = loQueVende(rom, guion).filter((v) => v !== MASTER_BALL), quien = (datos.npcs ?? []).find((q) => q?.i === i);
       if (vende.length && quien) { s.vende[i] = vende; quien.tienda = true; n.vende++; continue; }
       if (e0.regalos) continue; // ya los sacó gente.mjs
       const regalo = leerRegalo(rom, guion, `${id}#${i}`, nombre);
@@ -254,7 +256,7 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
     const maquinas = [], carteles = rom.u8(m.eventos + 3), c = carteles ? rom.u32(m.eventos + 16) : 0;
     for (let k = 0; k < carteles && rom.esPtr(c); k++) {
       const e = rom.off(c) + k * 12, x = rom.u16(e), y = rom.u16(e + 2);
-      if (rom.u8(e + 5) === OCULTO && dentro(x, y) && rom.u16(e + 8) > 0) s.ocultos.push([rom.u16(e + 10), x, y, rom.u16(e + 8), 1]);
+      if (rom.u8(e + 5) === OCULTO && dentro(x, y) && rom.u16(e + 8) > 0 && rom.u16(e + 8) !== MASTER_BALL) s.ocultos.push([rom.u16(e + 10), x, y, rom.u16(e + 8), 1]);
       const guion = rom.u8(e + 5) < 5 && dentro(x, y) ? rom.u32(e + 8) : 0, vende = rom.esPtr(guion) ? maquina(rom, guion) : [];
       if (vende.length) maquinas.push([x, y, vende]);
     }

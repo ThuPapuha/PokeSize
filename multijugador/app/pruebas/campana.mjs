@@ -11,7 +11,7 @@ import { DIRECCIONES, OPUESTA, puedePisar, casillaDeEnfrente, celda } from '../p
 import { regionViva, datos, especie, fuerte, indice, leerJson, DATOS } from './regionViva.mjs';
 
 const leerMapa = (id) => leerJson('datos', 'mapas', `${id}.json`);
-const HM = { corte: 'HM01', golpe: 'HM06', fuerza: 'HM04', surf: 'HM03', cascada: 'HM07' };
+const HM = { corte: 'HM01', golpe: 'HM06', fuerza: 'HM04', surf: 'HM03', cascada: 'HM07', vuelo: 'HM02' };
 
 // iniciales: los tres de la región (planta, fuego, agua); fama: { mapa } donde quedas después del HALL DE LA FAMA
 export function probarRegion(region, { iniciales, fama }) {

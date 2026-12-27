@@ -31,7 +31,7 @@ const crudo = leerJson('historia', 'hoenn.json');
 const entrenador = (id) => JSON.parse(fs.readFileSync(new URL('../proyectos/hoenn.json', import.meta.url), 'utf8')).entrenadores.some((t) => t.clave === id);
 const hechoOk = (ids, id) => (id.startsWith('t:') ? entrenador(id.slice(2)) : id.includes('|') ? id.split('|').every((k) => hechoOk(ids, k)) : id.startsWith('e:') ? crudo.escenas.some((e) => e.id === id.slice(2) || e.grupo === id.slice(2)) : ids.has(id));
 const especie = (n) => datos.especies.findIndex((e) => e?.sel && e.n === n);
-const HM = { corte: 'HM01', golpe: 'HM06', fuerza: 'HM04', surf: 'HM03', cascada: 'HM07' };
+const HM = { corte: 'HM01', golpe: 'HM06', fuerza: 'HM04', surf: 'HM03', cascada: 'HM07', vuelo: 'HM02' };
 
 // Los mapas de Hoenn tal como los arma el servidor: con su proyecto y los personajes de la historia
 function armarHoenn() {
@@ -115,7 +115,8 @@ test('a cada personaje se le habla con las medallas de su capítulo y ninguno ta
   const m0 = porId.get(indice.regiones.hoenn.inicio);
   const alcance = (k, conActores) => recorrerRegion(porId, [m0.id, ...m0.inicio],
     (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear' && !(n.mo && (mo[n.mo] ?? 0) <= k) && (!n.actor || (conActores && !h.guion.actores[n.actor]?.pide && esta(n.actor, k) && !h.guion.actores[n.actor]?.barrera && !h.guion.actores[n.actor]?.entrenador) || (h.guion.actores[n.actor]?.entrenador && esta(n.actor, k)))),
-    { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k }, (r.proyecto.transportes || []).filter((t) => (t.requiere ?? 0) <= k));
+    // (la BICI la regala ANACLETO en Malvalona, con dos medallas)
+    { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici: k >= 2 }, (r.proyecto.transportes || []).filter((t) => (t.requiere ?? 0) <= k));
   // las medallas que tienes al llegar a cada personaje: las del gimnasio anterior a su paso (o, si no tiene paso, las
   // que tienes al empezar el primer capítulo en el que se ve)
   const medallas = new Map(), alEmpezar = [], alHacer = new Map();

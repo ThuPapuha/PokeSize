@@ -27,14 +27,14 @@ test('dónde vive: un lugar por nombre y región (la probabilidad más alta y to
     { nombre: 'Mala', region: 'hoenn', encuentros: { tasa: 20, ranuras: [[1, 2, 3]] } },
   ]);
   assert.deepEqual(h.lugares, [['Cueva Prueba', 'hoenn'], ['Ruta 1', 'kanto'], ['Periférico', 'mayab']]);
-  // Zubat (41): Mayab primero, luego Hoenn (99 % en un piso, 1 % en el otro: 99 % y niveles 6-12), luego Kanto
-  assert.deepEqual(h.especies[41], [[2, 99, 3, 5], [0, 99, 6, 12], [1, 1, 2, 4]]);
-  assert.deepEqual(h.especies[74], [[0, 99, 6, 12]]);
+  // Zubat (41): Mayab primero, luego Hoenn (99 % en un piso, 1 % en el otro: 99 % y todos sus niveles), luego Kanto; cada ranura varía 5
+  assert.deepEqual(h.especies[41], [[2, 99, 2, 6], [0, 99, 5, 13], [1, 1, 1, 5]]);
+  assert.deepEqual(h.especies[74], [[0, 99, 5, 13]]);
   assert.deepEqual(Object.keys(h.especies), ['16', '41', '74']);
   // la Pokédex junta las formas de un número (aquí, 16 y 41 como si fueran formas)
   // (16 sale en Mayab al 1 % y en Kanto al 99 %; 41, en las tres): un lugar una vez, con lo mejor de las dos
   assert.deepEqual(lugaresDe(h, [16, 41]).map((l) => [l.nombre, l.region, l.prob, l.min, l.max]),
-    [['Periférico', 'mayab', 99, 3, 5], ['Ruta 1', 'kanto', 99, 2, 4], ['Cueva Prueba', 'hoenn', 99, 6, 12]]);
+    [['Periférico', 'mayab', 99, 2, 6], ['Ruta 1', 'kanto', 99, 1, 5], ['Cueva Prueba', 'hoenn', 99, 5, 13]]);
   assert.deepEqual(lugaresDe(h, [999]), []);
   assert.deepEqual(lugaresDe(null, [41]), []);
   assert.deepEqual(lugaresDe({ lugares: [], especies: { 41: [[5, 10, 1, 2], 'x'] } }, [41]), []); // datos rotos: nada

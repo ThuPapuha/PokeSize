@@ -2,8 +2,8 @@
 // - en Kanto, Johto y Hoenn: la historia terminada, las 8 medallas, la LIGA ganada (es CAMPEÓN), todos los
 //   entrenadores vencidos, todos los lugares visitados (colectivos y paradas) y aparece junto al MARINERO del barco
 //   a la ISLA COLISEO;
-// - equipo de 6 a nivel 100 (Mega, Z, Dinamax y Tera, y entre todos CORTE, GOLPE ROCA, FUERZA, SURF y CASCADA) y una
-//   caja con más POKéMON fuertes;
+// - equipo de 6 a nivel 100 (Mega, Z, Dinamax y Tera, y entre todos CORTE, GOLPE ROCA, FUERZA, SURF, CASCADA y VUELO) y una
+//   caja con más POKéMON fuertes, un DITTO para la GUARDERÍA y dos a punto de evolucionar;
 // - la Pokédex completa, 999 999 de dinero y la mochila con todas las MT y MO, medicinas, POKé BALLS, megapiedras,
 //   cristales Z, piedras evolutivas, objetos para llevar, los objetos clave de las mecánicas y 3 AMULETOS IRIS;
 // - con --admin, también es admin (panel K).
@@ -32,13 +32,13 @@ import { expParaNivel } from '../publico/crecimiento.js';
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REGIONES = ['hoenn', 'kanto', 'johto'];
-const MO = ['Cut', 'Rock Smash', 'Strength', 'Surf', 'Waterfall'];
+const MO = ['Cut', 'Rock Smash', 'Strength', 'Surf', 'Waterfall', 'Fly'];
 
 // El equipo: [especie, objeto, naturaleza, EV (ps, at, df, ae, de, ve), shiny, movimientos en orden de preferencia].
 // Si alguno no se puede (su especie no lo aprende), se usa el siguiente de la lista; luego los de su nivel.
 // Naturalezas: 3 Firme, 10 Miedosa, 13 Alegre, 15 Modesta.
 const EQUIPO = [
-  ['Charizard', 'Charizardite Y', 10, [4, 0, 0, 252, 0, 252], true, ['Flamethrower', 'Air Slash', 'Solar Beam', 'Focus Blast', 'Dragon Pulse', 'Earthquake']],
+  ['Charizard', 'Charizardite Y', 10, [4, 0, 0, 252, 0, 252], true, ['Flamethrower', 'Fly', 'Solar Beam', 'Focus Blast', 'Dragon Pulse', 'Earthquake']],
   ['Garchomp', 'Dragonium Z', 13, [4, 252, 0, 0, 0, 252], false, ['Dragon Claw', 'Earthquake', 'Stone Edge', 'Swords Dance', 'Dragon Rush', 'Crunch', 'Fire Blast']],
   ['Lapras', 'Leftovers', 15, [252, 0, 0, 252, 4, 0], false, ['Surf', 'Waterfall', 'Ice Beam', 'Thunderbolt', 'Body Slam']],
   ['Venusaur', 'Venusaurite', 15, [252, 0, 4, 252, 0, 0], false, ['Giga Drain', 'Sludge Bomb', 'Cut', 'Synthesis', 'Earthquake']],
@@ -47,11 +47,13 @@ const EQUIPO = [
 ];
 // La caja: más POKéMON fuertes (nivel 100, movimientos de su nivel)
 const CAJA = ['Mewtwo', 'Rayquaza', 'Kyogre', 'Groudon', 'Lugia', 'Ho-Oh', 'Metagross', 'Salamence', 'Dragonite', 'Gengar', 'Gyarados', 'Pikachu',
-  'Blaziken', 'Swampert', 'Sceptile', 'Typhlosion', 'Feraligatr', 'Meganium', 'Blastoise', 'Snorlax', 'Alakazam', 'Scizor', 'Lucario', 'Togekiss'];
+  'Ditto', 'Blaziken', 'Swampert', 'Sceptile', 'Typhlosion', 'Feraligatr', 'Meganium', 'Blastoise', 'Snorlax', 'Alakazam', 'Scizor', 'Lucario', 'Togekiss'];
+const CRECEN = [['Charmander', 15], ['Magikarp', 19]]; // evolucionan al subir un nivel (con un CARAMELO RARO)
 // La mochila: bolsillos enteros (b de objetos-info.json) y cuántos de cada uno
 const BOLSILLOS = { 100: 1, 2: 99, 3: 99, 8: 1, 9: 1, 6: 5 }; // MT y MO, medicinas, balls, megapiedras, cristales Z, evolutivos
 const SUELTOS = {
   'Mega Ring': 1, 'Z-Power Ring': 1, 'Dynamax Band': 1, 'Tera Orb': 1, 'Shiny Charm': 3, 'Exp. Share': 1, 'Max Repel': 99, 'Escape Rope': 20,
+  'Coin Case': 1, 'Mach Bike': 1, 'Rare Candy': 20, Everstone: 2, 'Destiny Knot': 2,
   Leftovers: 3, 'Life Orb': 3, 'Focus Sash': 3, 'Choice Band': 3, 'Choice Specs': 3, 'Choice Scarf': 3, 'Light Ball': 1, 'Assault Vest': 2,
   'Rocky Helmet': 2, 'Eviolite': 2, 'Black Sludge': 2, 'Expert Belt': 2, 'Weakness Policy': 2, 'Heavy-Duty Boots': 2, 'Lum Berry': 10, 'Sitrus Berry': 10,
 };
@@ -96,7 +98,7 @@ export function armarProgreso({ datos, indice, regiones }) {
   if (listo.error) throw new Error(`El equipo no vale: ${listo.error}`);
   const faltanMO = MO.filter((en) => !listo.equipo.some((s) => s.movimientos.includes(datos.idMov(en))));
   if (faltanMO.length) throw new Error(`Nadie del equipo sabe ${faltanMO.join(', ')}.`);
-  const caja = CAJA.map((n) => validarEquipo(datos, [set(n, 100)])).map((r) => {
+  const caja = [...CRECEN, ...CAJA.map((n) => [n, 100])].map(([n, nivel]) => validarEquipo(datos, [set(n, nivel)])).map((r) => {
     if (r.error) throw new Error(r.error);
     return r.equipo[0];
   });

@@ -168,6 +168,7 @@ export function leerEspecies(rom) {
       g: rom.u8(p + 0x12),
       y: [y[0], y[1], y[2], y[4], y[5], y[3]], // PS, Ata, Def, AtE, DfE, Vel
       cr: rom.u8(p + 0x15), // curva de experiencia (GROWTH_*)
+      hu: [rom.u8(p + 0x13), rom.u8(p + 0x16), rom.u8(p + 0x17)], // huevos: ciclos y grupos (EGG_GROUP_*)
       f: rom.u16(p + 0x20),
       co: rom.u8(p + 0x1F) & 0x7F, // color: 0 rojo, 1 azul, 2 amarillo, 3 verde, 4 negro, 5 marrón, 6 morado, 7 gris, 8 blanco, 9 rosa
       p: peso || 500,
@@ -181,6 +182,7 @@ export function leerEspecies(rom) {
   comprobar(bulba?.n === 'Bulbasaur' && bulba.b[0] === 45 && bulba.t[0] === 12 && bulba.t[1] === 3, 'Bulbasaur');
   // Bulbasaur da 1 EV de Ataque Especial; Blissey, 3 de PS
   comprobar(bulba.y.join() === '0,0,0,1,0,0' && especies[242]?.y[0] === 3, 'EVs que dan');
+  comprobar(bulba.hu.join() === '20,1,7' && especies[132]?.hu.join() === '20,13,13', 'grupos huevo');
   comprobar(bulba.p === 69, 'peso de Bulbasaur');
   comprobar(bulba.co === 3 && especies[25].co === 2, 'colores');
   // Ditto solo aprende Transformación; Lapras aprende muchas MT (la tabla va por especie, sin desfase)

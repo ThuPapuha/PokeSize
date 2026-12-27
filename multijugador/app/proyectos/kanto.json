@@ -16489,7 +16489,8 @@
   "golpe": 6,
   "fuerza": 4,
   "surf": 5,
-  "cascada": 7
+  "cascada": 7,
+  "vuelo": 3
  },
  "liga": {
   "salas": [

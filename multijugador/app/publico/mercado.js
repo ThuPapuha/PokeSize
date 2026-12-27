@@ -1,7 +1,7 @@
 // El COMERCIO (tecla C): un tablón en medio de la pantalla donde se publican ofertas entre cuentas. Lo que das:
 // hasta 3 Pokémon de tu equipo o tu caja, hasta 4 objetos de tu mochila y dinero del juego; lo que pides: Pokémon
 // (especie y nivel mínimo), objetos y dinero. Lo revisa y lo hace todo el servidor (servidor/mercado.mjs); aquí solo
-// se enseña y se pide. Todo se arma con nodos y textContent; los valores que cambian van con style.setProperty.
+// se enseña y se pide. También están aquí la TIENDA de 5 Pokémon y el GTS (servidor/tiendaPk.mjs). Todo se arma con nodos y textContent; los valores que cambian van con style.setProperty.
 import { el, boton, iconoPk, iconoObjeto, dibujoPk, tiposDe, marcaShiny } from './piezas.js';
 import { describirNaturaleza } from './crecimiento.js';
 
@@ -19,6 +19,13 @@ export function haceCuanto(fecha, ahora = Date.now()) {
   if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
   const d = Math.floor(s / 86400);
   return `hace ${d} día${d === 1 ? '' : 's'}`;
+}
+
+// "4 h 59 min", "12 min", "menos de un minuto"
+export function cuantoFalta(ms) {
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return 'menos de un minuto';
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
 }
 
 // Lo que te falta para aceptar una oferta (textos), según lo tuyo: { equipo, caja, mochila: [[id, n]], dinero }
@@ -40,6 +47,7 @@ export function teFalta(oferta, tuyo, numDe, nombreEsp, nombreObj) {
 // El mensaje 'mercado' del servidor, revisado
 export function limpiarMercado(m) {
   const set = (s) => (s && typeof s === 'object' && entero(s.especie, 1, 4095) && entero(s.nivel, 1, 100) ? s : null);
+  const espera = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(v, 864e5)) : 0);
   const objs = (l) => (Array.isArray(l) ? l : []).filter((p) => Array.isArray(p) && entero(p[0], 1, 4095) && entero(p[1], 1, MAX_CANT)).slice(0, 400);
   const lado = (x, pide) => ({
     pk: (Array.isArray(x?.pk) ? x.pk : []).slice(0, MAX_PK).map((p) => (pide ? (entero(p?.sp, 1, 4095) ? { sp: p.sp, nv: entero(p.nv, 1, 100) ? p.nv : 1 } : null) : set(p))).filter(Boolean),
@@ -56,6 +64,12 @@ export function limpiarMercado(m) {
     entregas: entero(m.entregas, 0, 9999) ? m.entregas : 0,
     historial: (Array.isArray(m.historial) ? m.historial : []).slice(0, 30).map((h) => ({ texto: texto(h?.texto, 200), fecha: Number.isFinite(h?.fecha) ? h.fecha : 0 })),
     tuyo: null,
+    tienda: {
+      lote: Number.isFinite(m.tienda?.lote) ? m.tienda.lote : 0, faltan: espera(m.tienda?.faltan),
+      lista: (Array.isArray(m.tienda?.lista) ? m.tienda.lista : []).slice(0, 12).map((x) => ({ set: set(x?.set), precio: entero(x?.precio, 1, MAX_DINERO) ? x.precio : MAX_DINERO, vendido: texto(x?.vendido, 20) })).filter((x) => x.set),
+    },
+    gts: { faltan: espera(m.gts?.faltan), dio: set(m.gts?.dio), recibio: set(m.gts?.recibio) },
+    llego: Date.now(),
   };
   if (m.tuyo && typeof m.tuyo === 'object') {
     r.tuyo = {
@@ -76,6 +90,9 @@ export class PanelMercado {
     this.filtro = { buscar: '', da: 'todo', puedo: false };
     this.borrador = this.nuevoBorrador();
     this.aceptando = null; // { oferta, elegidos: [{ de, i } | null] }
+    this.seguro = ''; // lo que falta confirmar en la tienda o el GTS
+    this.paraGts = null; // { de, i, sp, nv }: el que vas a dar
+    this.reloj = 0;
     this.extra = null; // { movs, info } (nombres de movimientos y bolsillos de los objetos)
   }
 
@@ -92,7 +109,7 @@ export class PanelMercado {
     }
   }
 
-  cerrar() { this.enviar({ t: 'mercado_cerrar' }); this.aceptando = null; }
+  cerrar() { this.enviar({ t: 'mercado_cerrar' }); this.aceptando = null; this.seguro = ''; clearTimeout(this.reloj); }
 
   // Llegó el estado del servidor. Si estás armando una oferta no se borra lo que escribías: solo se ajusta.
   recibir(m) {
@@ -101,6 +118,9 @@ export class PanelMercado {
     this.estado = limpiarMercado(m);
     if (this.aceptando && !this.estado.ofertas.some((o) => o.id === this.aceptando.oferta.id)) this.aceptando = null;
     this.ajustarBorrador();
+    this.seguro = '';
+    const p = this.paraGts, s = p && this.estado.tuyo?.[p.de][p.i];
+    if (!s || s.especie !== p.sp || s.nivel !== p.nv) this.paraGts = null;
     return repintar;
   }
 
@@ -136,6 +156,7 @@ export class PanelMercado {
     if (!e.activo) raiz.append(el('p', 'aviso-mercado', 'Puedes mirar, pero el comercio usa tu equipo, tu caja y tu mochila de la historia: entra a tu región con tu cuenta para comerciar.'));
     const cuerpo = el('div', 'cuerpo-mercado');
     raiz.append(cuerpo);
+    clearTimeout(this.reloj);
     if (this.aceptando) { this.pintarAceptar(cuerpo); return; }
     this[`pintar_${this.pestana}`](cuerpo);
   }
@@ -158,8 +179,8 @@ export class PanelMercado {
     const pestanas = el('div', 'pestanas-mercado');
     pestanas.setAttribute('role', 'tablist');
     const mias = e.ofertas.filter((o) => o.mia).length;
-    for (const [id, nombre] of [['ofertas', `Ofertas (${e.ofertas.filter((o) => !o.mia).length})`], ['publicar', 'Publicar'], ['mias', `Mis ofertas (${mias}/${e.limite})`], ['historial', 'Historial']]) {
-      const b = boton(nombre, () => { this.pestana = id; this.aceptando = null; this.sonido?.efecto?.('seleccion'); this.repintar(); }, `pestana-mercado${this.pestana === id ? ' activa' : ''}`);
+    for (const [id, nombre] of [['ofertas', `Ofertas (${e.ofertas.filter((o) => !o.mia).length})`], ['tienda', 'Tienda'], ['gts', 'GTS'], ['publicar', 'Publicar'], ['mias', `Mis ofertas (${mias}/${e.limite})`], ['historial', 'Historial']]) {
+      const b = boton(nombre, () => { this.pestana = id; this.aceptando = null; this.seguro = ''; this.sonido?.efecto?.('seleccion'); this.repintar(); }, `pestana-mercado${this.pestana === id ? ' activa' : ''}`);
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(this.pestana === id));
       pestanas.append(b);
@@ -595,6 +616,81 @@ export class PanelMercado {
     pie.append(publicar);
     this.resumen.replaceChildren(daAlgo || pideAlgo ? this.tarjeta(oferta, pie) : el('p', 'vacio-mercado', 'Elige a la izquierda lo que das y a la derecha lo que pides.'));
     if (!daAlgo && !pideAlgo) this.resumen.append(pie);
+  }
+
+  // ---------------------------------------------------------------- pestañas: tienda y GTS
+
+  // Cuánto falta de verdad (el servidor dijo cuánto faltaba cuando llegó el mensaje). Se repinta solo y, al llegar a
+  // cero, se pregunta otra vez.
+  falta(ms) {
+    const queda = Math.max(0, ms - (Date.now() - this.estado.llego));
+    clearTimeout(this.reloj);
+    if (ms) this.reloj = setTimeout(() => (queda > 0 ? this.repintar() : this.enviar({ t: 'mercado' })), queda > 0 ? Math.min(30000, queda + 500) : 3000);
+    return queda;
+  }
+
+  // Un botón que pide un segundo clic para estar seguros
+  botonSeguro(clave, normal, seguro, hacer) {
+    const listo = this.seguro === clave;
+    return boton(listo ? seguro : normal, () => {
+      this.sonido?.efecto?.('seleccion');
+      if (listo) { this.seguro = ''; hacer(); } else this.seguro = clave;
+      this.repintar();
+    }, `boton chico${listo ? ' primario' : ''}`);
+  }
+
+  pintar_tienda(c) {
+    const { tienda, tuyo, activo } = this.estado;
+    c.append(el('p', 'ayuda-mercado', `Cinco Pokémon al azar, uno solo de cada uno: el primero que lo compra se lo lleva. Pueden ser shiny. Llegan otros en ${cuantoFalta(this.falta(tienda.faltan))}.`));
+    const lista = el('div', 'tablero');
+    tienda.lista.forEach((x, i) => {
+      const t = el('article', `tarjeta-oferta${x.vendido ? ' vendido' : ''}`), pie = el('div', 'pie-oferta');
+      if (x.vendido) pie.append(el('span', 'falta', `Vendido a ${x.vendido}`));
+      else {
+        const b = this.botonSeguro(`tienda${tienda.lote}#${i}`, 'Comprar', `¿Seguro? ${dinero(x.precio)}`, () => this.enviar({ t: 'mercado_comprar', lote: tienda.lote, i }));
+        b.disabled = !activo || (tuyo?.dinero ?? 0) < x.precio;
+        if (activo && b.disabled) pie.append(el('span', 'falta', 'No te alcanza'));
+        pie.append(b);
+      }
+      t.append(this.piezaPk(x.set), this.piezaDinero(x.precio), pie);
+      lista.append(t);
+    });
+    c.append(lista);
+  }
+
+  pintar_gts(c) {
+    const { gts, tuyo, activo } = this.estado, queda = this.falta(gts.faltan);
+    c.append(el('p', 'ayuda-mercado', 'Da uno de tus Pokémon y te llegará otro al azar que vale más o menos lo mismo: cuanto mejor sea su especie y sus IV, mejor será el que llegue, y si das un shiny es más fácil que llegue un shiny. No acepta legendarios. Lo que lleva puesto vuelve a tu mochila.'));
+    if (gts.dio && gts.recibio) {
+      const t = el('article', 'tarjeta-oferta'), mesa = el('div', 'mesa-oferta'), da = el('div', 'lado-oferta pide'), recibe = el('div', 'lado-oferta da');
+      da.append(el('h4', 'rotulo-lado', 'DISTE'), this.piezaPk(gts.dio));
+      recibe.append(el('h4', 'rotulo-lado', 'RECIBISTE'), this.piezaPk(gts.recibio));
+      mesa.append(da, el('div', 'flecha-oferta', '⇄'), recibe);
+      t.append(mesa);
+      c.append(t);
+    }
+    if (queda > 0) { c.append(el('p', 'vacio-mercado', `Podrás usar el GTS otra vez en ${cuantoFalta(queda)}.`)); return; }
+    if (!activo || !tuyo) return;
+    for (const [de, rotulo] of [['equipo', 'De tu equipo'], ['caja', 'De tu caja']]) {
+      if (!tuyo[de].length) continue;
+      const fila = el('div', 'rejilla-pk');
+      tuyo[de].forEach((s, i) => {
+        const este = this.paraGts?.de === de && this.paraGts.i === i;
+        const b = boton('', () => { this.paraGts = { de, i, sp: s.especie, nv: s.nivel }; this.seguro = ''; this.sonido?.efecto?.('seleccion'); this.repintar(); }, `celda-caja${este ? ' elegida' : ''}`);
+        b.title = `${this.nombreEsp(s.especie)}${s.shiny ? ' shiny' : ''} Nv.${s.nivel}`;
+        b.setAttribute('aria-label', b.title);
+        b.setAttribute('aria-pressed', String(este));
+        b.append(iconoPk(s.especie, s.shiny === true));
+        fila.append(b);
+      });
+      c.append(el('h4', 'rotulo-lado', rotulo), fila);
+    }
+    const p = this.paraGts;
+    if (!p) return;
+    const t = el('article', 'tarjeta-oferta'), pie = el('div', 'pie-oferta');
+    pie.append(this.botonSeguro(`gts${p.de}${p.i}`, 'Enviar al GTS', '¿Seguro? No se puede deshacer', () => this.enviar({ t: 'mercado_gts', ...p })));
+    t.append(this.piezaPk(tuyo[p.de][p.i]), pie);
+    c.append(t);
   }
 
   // ---------------------------------------------------------------- pestaña: mis ofertas e historial

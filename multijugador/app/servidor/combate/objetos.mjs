@@ -149,7 +149,7 @@ export function usarObjeto(b, li, a) {
 // cambiar de forma, los movimientos que traía más los que aprendió, el objeto que llevaba al empezar.
 export function setDe(b, p, { capturado = false } = {}) {
   const e = b.datos.especie(p.original);
-  const especie = p.evoluciona ?? p.original;
+  const especie = p.original; // (si quiere evolucionar, se pregunta después de la pelea: servidor/evoluciones.mjs)
   const set = {
     especie, nivel: p.nivel, movimientos: [...p.movsBase, ...p.aprendidos].slice(0, 4), habilidad: p.slotHabilidad,
     objeto: capturado ? 0 : p.objetoOriginal, tera: p.teraTipo, naturaleza: p.naturaleza, ivs: [...p.ivs],
@@ -159,7 +159,7 @@ export function setDe(b, p, { capturado = false } = {}) {
     if (m.pp < m.max && set.movimientos.includes(m.id)) (set.pp ??= {})[m.id] = m.pp;
   }
   if (p.shiny) set.shiny = true;
-  // lo que le queda de PS (en proporción: si evolucionó o subió de nivel, sus PS máximos cambian) y su estado
+  // lo que le queda de PS (en proporción: si subió de nivel, sus PS máximos cambian) y su estado
   const max = calcularStats(b.datos.especie(especie).b, set.nivel, set.ivs, set.evs, set.naturaleza).ps;
   const frac = p.stats.ps > 0 ? Math.max(0, p.ps) / p.stats.ps : 1;
   if (frac < 1) set.ps = p.ps > 0 ? Math.max(1, Math.min(max - 1, Math.round(frac * max))) : 0;
@@ -212,13 +212,6 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     if (p.dmax) p.stats = { ...p.stats, ps: p.stats.ps * 2 }; // sigue dinamaximizado
     p.ps = Math.max(1, Math.min(p.stats.ps, ps + (p.stats.ps - max)));
     if (k === lado.activo || lado.puestos?.includes(k)) b.evPs(p);
-    // evolución por nivel (método 4 de la expansión)
-    const evo = (e.ev || []).find(([metodo, nivel, destino]) => metodo === 4 && nivel <= p.nivel && b.datos.especie(destino)?.sel);
-    if (evo) {
-      const antes = b.datos.nombreEspecie(p.original);
-      p.evoluciona = evo[2];
-      b.t(`¡Anda! ¡${antes} está evolucionando!`);
-      b.t(`¡Enhorabuena! ¡Tu ${antes} evolucionó a ${b.datos.nombreEspecie(evo[2])}!`);
-    }
+    p.subio = true; // al terminar la pelea se mira si ya puede evolucionar (Evoluciones.ofrecer)
   });
 }

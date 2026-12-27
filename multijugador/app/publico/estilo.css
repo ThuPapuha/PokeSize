@@ -1089,6 +1089,8 @@ legend + * { clear: both; }
 /* pantallas del juego dibujadas en un lienzo (mochila, tienda, opciones, mapa) */
 .opciones-rom, .region-rom { display: block; width: 100%; height: auto; margin: 0 auto; outline: none; cursor: pointer; border: var(--p) solid var(--orilla); border-radius: calc(2 * var(--p)); }
 .region-rom { aspect-ratio: 3 / 2; cursor: crosshair; }
+.vuelo { margin-top: calc(3 * var(--p)); }
+.lugares-vuelo { display: flex; flex-wrap: wrap; gap: calc(2 * var(--p)); max-height: calc(70 * var(--p)); overflow-y: auto; }
 .opciones-rom:focus-visible { outline: var(--p) solid var(--amarillo); }
 .mapa-region { display: block; width: 100%; max-height: 62vh; object-fit: contain; }
 .controles { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(2 * var(--p)) calc(5 * var(--p)); align-items: center; }
@@ -1563,7 +1565,7 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
   width: min(calc(252 * var(--p)), calc(100% - 8 * var(--p)));
 }
 @media (max-width: 580px) {
-  #menu-mmo { --p: min(1.85px, .365vw); --t: calc(16 * var(--p)); }
+  #menu-mmo { --p: min(1.85px, .29vw); --t: calc(16 * var(--p)); }
   #menu-mmo .tecla-mmo { display: none; }
   #menu-mmo .boton-mmo:first-child .etiqueta-mmo { left: 0; transform: none; }
 }
@@ -1578,3 +1580,50 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
 #entrar[data-modo="actualizar"] > .columna-personaje, #entrar[data-modo="actualizar"] .fila-marco {display:none}
 #entrar #error.guardado {color:#77eeaa}
 #entrar[data-modo="actualizar"] {grid-template-columns: minmax(0,1fr); width:min(95%,460px)}
+
+/* La evolución se pregunta: el Pokémon en medio y, al aceptar, parpadea en blanco y cambia de forma */
+.evolucion { top: 50%; transform: translate(-50%, -50%); width: min(calc(190 * var(--p)), calc(100% - 8 * var(--p))); z-index: 42; }
+#pantalla .evolucion { z-index: 42; }
+.forma-evolucion { width: 100%; display: grid; place-items: center; }
+.forma-evolucion .dibujo-pk { width: calc(96 * var(--p)); height: calc(96 * var(--p)); image-rendering: pixelated; }
+.evolucion.cambiando .dibujo-pk { animation: evoluciona 1.9s ease-in forwards; }
+@keyframes evoluciona {
+  0% { filter: none; transform: scale(1); }
+  30%, 50%, 70%, 85% { filter: brightness(0) invert(1); transform: scale(1); }
+  40%, 60%, 78%, 92% { filter: brightness(0) invert(1); transform: scale(0.6); }
+  100% { filter: brightness(0) invert(1); transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) { .evolucion.cambiando .dibujo-pk { animation: none; filter: brightness(0) invert(1); } }
+
+/* Guardería */
+.abrir-guarderia { width: 100%; margin-bottom: calc(3 * var(--p)); }
+.pareja { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--p)); }
+.padre { display: grid; justify-items: center; gap: calc(2 * var(--p)); padding: calc(3 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); background: var(--tarjeta); }
+.padre.libre { align-content: center; min-height: calc(70 * var(--p)); background: none; border-style: dashed; border-color: var(--linea); }
+.padre .dibujo-pk { width: calc(64 * var(--p)); height: calc(64 * var(--p)); image-rendering: pixelated; }
+.padre .quien { margin: 0; text-align: center; }
+.fila-huevo { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(3 * var(--p)); padding: calc(3 * var(--p)); border-bottom: var(--p) solid var(--linea); }
+.fila-huevo p { margin: 0; }
+.barra-huevo { height: calc(4 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(2 * var(--p)); background: var(--hundido); }
+
+/* Casino */
+.saldo-fichas { color: var(--amarillo); }
+.nota-casino { min-height: var(--renglon); text-align: center; color: var(--amarillo); }
+.maquina { display: grid; grid-template-columns: repeat(3, calc(38 * var(--p))); justify-content: center; gap: calc(2 * var(--p)); padding: calc(4 * var(--p)); margin-bottom: calc(3 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(4 * var(--p)); background: #7a1f2c; }
+.figura { display: grid; place-items: center; height: calc(32 * var(--p)); overflow: hidden; border-radius: calc(2 * var(--p)); background: #f8f8f8; color: #d82030; font: calc(24 * var(--p))/1 var(--letra-titulo); }
+.figura.brilla { background: #ffe184; box-shadow: 0 0 0 var(--p) var(--amarillo); }
+.pagos { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(2 * var(--p)); }
+.pago { display: flex; align-items: center; gap: calc(2 * var(--p)); }
+.pago .figura { flex: none; width: calc(30 * var(--p)); height: calc(26 * var(--p)); }
+.mesa-ruleta { display: grid; grid-template-columns: calc(24 * var(--p)) repeat(4, 1fr); gap: calc(2 * var(--p)); margin: calc(3 * var(--p)) 0; }
+.casilla { display: grid; place-items: center; min-width: 0; min-height: calc(32 * var(--p)); padding: 0; overflow: hidden; border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); background: #34416c; color: #fff; }
+.casilla.hueca { visibility: hidden; }
+.casilla.naranja { background: #c8641c; }
+.casilla.verde { background: #2f8a46; }
+.casilla.morado { background: #7a48b0; }
+.casilla:is(:hover, :focus-visible), .casilla.elegida { outline: var(--p) solid var(--amarillo); }
+.casilla.elegida { box-shadow: inset 0 0 0 calc(2 * var(--p)) var(--amarillo); }
+.casilla.bola-aqui { background: #f8f8f8; }
+
+/* Tienda y GTS (comercio) */
+.tarjeta-oferta.vendido { opacity: 0.5; }

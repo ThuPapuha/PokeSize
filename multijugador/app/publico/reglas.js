@@ -28,6 +28,12 @@ export function prepararMapa(m) {
       if (DIRECCIONES[dir] && Array.isArray(lista)) for (const k of lista) if (Number.isInteger(k)) m.saltosMap.set(k, Number(dir));
     }
   }
+  m.biciMap = new Map(); // casilla -> hacia qué lados no se entra sin BICI (0 = ninguno: por todos la pide)
+  if (m.bici && typeof m.bici === 'object') {
+    for (const [dir, lista] of Object.entries(m.bici)) {
+      if ((dir === '0' || DIRECCIONES[dir]) && Array.isArray(lista)) for (const k of lista) if (Number.isInteger(k)) m.biciMap.set(k, [...(m.biciMap.get(k) ?? []), Number(dir)]);
+    }
+  }
   m.mostradoresSet = new Set(Array.isArray(m.mostradores) ? m.mostradores.filter(Number.isInteger) : []);
   if (!Array.isArray(m.npcs)) m.npcs = [];
   if (!Array.isArray(m.carteles)) m.carteles = [];
@@ -84,6 +90,16 @@ export const probEncuentro = (tasa) => (tasa * 16) / 2880;
 // sale a su nivel ±2, para que la pelea tenga chiste.
 export const nivelSalvaje = (n, nivelGuia, azar5) => (nivelGuia > n ? Math.max(1, Math.min(100, nivelGuia - 2 + azar5)) : n);
 
+// La ROM deja a muchos salvajes en un solo nivel (todos los de la ruta 101 al 2 o al 3): aquí cada ranura varía al menos
+// 5 niveles alrededor del suyo (2 -> 1 a 5; 20 -> 18 a 22). Las que ya variaban más se quedan igual.
+export const NIVELES_SALVAJE = 5;
+export function rangoNivel(min, max) {
+  const falta = NIVELES_SALVAJE - (max - min + 1);
+  if (falta <= 0) return [min, max];
+  const lo = Math.max(1, Math.min(min - Math.floor(falta / 2), 100 - NIVELES_SALVAJE + 1));
+  return [lo, lo + NIVELES_SALVAJE - 1];
+}
+
 // Lo que sale en una tabla, por especie y de la más común a la más rara: [{ especie, prob (%), min, max }]
 // (min y max: los niveles que pueden salir con ese nivelGuia; 0 = los de la tabla). [] si la tabla no sirve.
 export function resumenSalvajes(tabla, nivelGuia = 0) {
@@ -91,8 +107,9 @@ export function resumenSalvajes(tabla, nivelGuia = 0) {
   if (!pesos) return [];
   const porEspecie = new Map();
   for (const [i, r] of tabla.ranuras.entries()) {
-    const [min, max, especie] = Array.isArray(r) ? r : [];
-    if (![min, max, especie].every(Number.isInteger) || especie <= 0 || min < 1 || max < min || max > 100) return [];
+    const [desde, hasta, especie] = Array.isArray(r) ? r : [];
+    if (![desde, hasta, especie].every(Number.isInteger) || especie <= 0 || desde < 1 || hasta < desde || hasta > 100) return [];
+    const [min, max] = rangoNivel(desde, hasta);
     // los que quedan por debajo de la guía salen a guía-2..guía+2; los demás, a su nivel
     const lo = nivelGuia > min ? Math.max(1, nivelGuia - 2) : min;
     const hi = nivelGuia > min ? Math.min(100, Math.max(max, nivelGuia + 2)) : max;
@@ -152,19 +169,28 @@ export function warpEn(m, x, y, elevacion, filtro = () => true) {
 // ---------------------------------------------------------------- SURF, CASCADA y bordillos (como en el juego)
 // El agua donde se surfea es la de elevación 1 sin colisión. Las cascadas (MB_WATERFALL) se bajan solas y se
 // suben con CASCADA. Los bordillos (MB_JUMP_*) se saltan solo hacia un lado: caes dos casillas más allá. Lo que
-// hacen las MO de los obstáculos (CORTE, GOLPE ROCA, FUERZA) está en servidor/mo.mjs.
-export const MOS = ['corte', 'golpe', 'fuerza', 'surf', 'cascada'];
+// hacen las MO de los obstáculos (CORTE, GOLPE ROCA, FUERZA) está en servidor/mo.mjs, y VUELO en servidor/vuelo.mjs.
+export const MOS = ['corte', 'golpe', 'fuerza', 'surf', 'cascada', 'vuelo'];
 export const esAgua = (m, x, y) => celda(m, x, y) === 1 && !esPuerta(m, x, y) && !m.secosSet?.has(y * m.ancho + x);
 export const esCascada = (m, x, y) => celda(m, x, y) !== null && Boolean(m.cascadasSet?.has(y * m.ancho + x));
 // ¿En (x, y) hay un bordillo que se salta hacia `dir`?
 export const esSalto = (m, x, y, dir) => celda(m, x, y) !== null && m.saltosMap?.get(y * m.ancho + x) === dir;
 
+// ¿Para entrar a (x, y) yendo hacia `dir` hace falta la BICI? Los raíles y los escalones de tierra, por cualquier lado; las
+// cuestas de barro, solo al subirlas; las casetas de los CARRILES DE BICIS, solo al entrar (`bici` del mapa, lo pone
+// herramientas/detalles.mjs). Como en el juego, basta con llevarla.
+export const pideBici = (m, x, y, dir) => {
+  const lados = celda(m, x, y) === null ? null : m.biciMap?.get(y * m.ancho + x);
+  return Boolean(lados && (lados.includes(0) || lados.includes(dir)));
+};
+
 // Un paso desde (x0, y0) hacia `dir` (la casilla de al lado es (x, y)) para quien está a elevación `elev` y surfea o
-// no (`surf`), con lo que puede usar (`puede`: { surf, cascada }). Devuelve dónde y cómo queda
+// no (`surf`), con lo que puede usar (`puede`: { surf, cascada, bici }). Devuelve dónde y cómo queda
 // ({ x, y, elev, surf, salto }) o null si por ahí no se pasa. Si no surfeas y puedes, entrar al agua es empezar a
 // surfear; surfeando, solo se baja a tierra de elevación 3 (CanStopSurfing). Sin SURF el agua es pared aunque estés
 // en una casilla comodín (0 o 15). En un bordillo hacia `dir` se salta: se cae en la casilla de después (salto: true).
 export function pasoPosible(m, x0, y0, x, y, dir, { elev, surf }, puede = {}) {
+  if (!puede.bici && pideBici(m, x, y, dir)) return null;
   if (!surf && esSalto(m, x, y, dir)) {
     const [dx, dy] = DIRECCIONES[dir];
     const lx = x + dx, ly = y + dy;

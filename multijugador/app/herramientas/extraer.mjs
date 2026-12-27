@@ -255,7 +255,7 @@ function extraerCombate(rom, { soloDatos = false } = {}) {
     return [...lista].sort((a, b) => a - b);
   });
   const compactas = especies.map((e, sp) => e && {
-    n: e.n, num: e.num, t: e.t, b: e.b, h: e.h, p: e.p, f: e.f, co: e.co, c: e.c, x: e.x, sel: e.sel, y: e.y, cr: e.cr, g: e.g,
+    n: e.n, num: e.num, t: e.t, b: e.b, h: e.h, p: e.p, f: e.f, co: e.co, c: e.c, x: e.x, sel: e.sel, y: e.y, cr: e.cr, g: e.g, ...(e.hu[1] ? { hu: e.hu } : {}),
     evo: e.ev.length ? 1 : 0, ev: e.ev.map(([metodo, param, destino]) => [metodo, param, destino]), fc: e.fc,
     nv: e.a.filter(([, nivel]) => nivel <= 100).map(([m, nivel]) => [m, nivel]),
   });

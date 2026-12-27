@@ -445,7 +445,7 @@ test('MO: CORTE quita el árbol para todos un rato y SURF deja entrar al agua, c
   ponerMedallas(j, 5);
   s.juego.mo.enviar(j);
   const mo = await c.hasta('mo');
-  assert.deepEqual(mo.puede, { corte: true, golpe: false, fuerza: false, surf: true, cascada: false });
+  assert.deepEqual(mo.puede, { corte: true, golpe: false, fuerza: false, surf: true, cascada: false, vuelo: false, bici: true });
   c.enviar({ t: 'paso', x: orilla.wx, y: orilla.wy, dir: orilla.d });
   await new Promise((ok) => setTimeout(ok, 100));
   assert.deepEqual([j.x, j.y, j.surf, j.elev], [orilla.wx, orilla.wy, true, 1]);

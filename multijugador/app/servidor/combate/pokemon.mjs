@@ -4,7 +4,7 @@ import { T, esTipo } from './datos.mjs';
 import {
   calcularStats as statsReales, esNaturaleza, ivsValidos, evsValidos, expParaNivel, expValida, curvaValida, NUM_NATURALEZAS,
 } from '../../publico/crecimiento.js';
-import { pesosDe, nivelSalvaje } from '../../publico/reglas.js';
+import { pesosDe, nivelSalvaje, rangoNivel } from '../../publico/reglas.js';
 
 export const MAX_EQUIPO = 6;
 // Problemas de estado que se quedan después de la pelea (la confusión no)
@@ -55,7 +55,7 @@ export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) 
     slotHabilidad: Number.isInteger(set.habilidad) && e.h[set.habilidad] ? set.habilidad : 0,
     habilidad: e.h[set.habilidad] || e.h[0], habilidadOriginal: 0,
     objeto: set.objeto || 0, objetoOriginal: set.objeto || 0,
-    movsBase: [...set.movimientos], aprendidos: [], evoluciona: null, visto: false,
+    movsBase: [...set.movimientos], aprendidos: [], subio: false, visto: false,
     movs: set.movimientos.map((id) => {
       const m = datos.mov(id);
       const max = ppMaximos(m);
@@ -224,7 +224,7 @@ export function salvaje(datos, tabla, azar, nivelGuia = 0) {
   const e = datos.especie(especie);
   if (!e) return null;
   // para que la pelea tenga chiste, el salvaje sale a un nivel parecido al de tu primer Pokémon
-  let nivel = azar.rango(min, max);
+  let nivel = azar.rango(...rangoNivel(min, max));
   if (nivelGuia > nivel) nivel = nivelSalvaje(nivel, nivelGuia, azar.entero(5));
   // los 4 últimos movimientos que aprende por nivel hasta su nivel (como en el juego)
   const aprendidos = [];

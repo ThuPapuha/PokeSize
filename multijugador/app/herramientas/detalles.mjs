@@ -4,6 +4,8 @@
 //   encuentros, encuentrosAgua, encuentrosRoca, encuentrosPesca  sus tablas: caminando, con SURF, al romper una roca
 //             con GOLPE ROCA y pescando (10 ranuras: 2 de la CAÑA VIEJA, 3 de la BUENA y 5 de la SUPERCAÑA)
 //   celdas    los agujeros del suelo (el MONTE PÍRICO) se pueden pisar: caes al piso de abajo
+//   cielo     true al aire libre (pueblos, rutas y el mar, por su tipo en la ROM): desde ahí se puede usar VUELO
+//   bici      por dónde solo se pasa en BICI: { lado: [casillas] } (ver pideBici en publico/reglas.js)
 //   npcs[]: recorrido, vueltas, trote  los que caminan siempre por el mismo lado (detalleMovimiento en npcs.mjs) y, en
 //             Hoenn, los POKéMON que están en el mapa (en Kanto y Johto toda la gente la pone gente.mjs)
 // La ROM solo se lee. Se usa al sacar todos los mapas (extraer.mjs) o, con los que ya están:
@@ -22,6 +24,15 @@ import { escribirHabitat } from './habitat.mjs';
 // MB_LONG_GRASS, MB_DEEP_SAND, MB_CAVE, MB_INDOOR_ENCOUNTER, MB_ASHGRASS, MB_FOOTPRINTS (la hierba alta va en `hierba`)
 const MB_SALVAJES = new Set([0x03, 0x06, 0x08, 0x0B, 0x24, 0x25]);
 const MB_AGUJERO = 0x0F;
+const AL_AIRE = new Set([1, 2, 3, 6]); // MAP_TYPE_TOWN, CITY, ROUTE y OCEAN_ROUTE (Overworld_MapTypeAllowsTeleportAndFly)
+// MB_MUDDY_SLOPE se sube en bici (bajarla se puede a pie); MB_BUMPY_SLOPE y los cuatro raíles, por ningún lado
+const MB_BICI = new Map([[0xD0, 2], [0xD1, 0], [0xD3, 0], [0xD4, 0], [0xD5, 0], [0xD6, 0]]);
+// Las casetas de los CARRILES DE BICIS: ahí un guion mira si llevas la BICI y si no, te regresa. Se sale sin ella.
+// { mapa: [hacia dónde se entra, x, y, y final] } (sus coord events)
+const CASETAS = { '29.11': [4, 7, 4, 4], '29.12': [4, 7, 4, 4], '38.106': [3, 6, 10, 14], '38.108': [3, 6, 4, 8] };
+// En Hoenn la ROM deja cerrado el carril para todos; aquí se abre con la BICI, y su guarda lo dice
+const GUARDA = ['Éste es el CAMINO de BICIS.\fSin BICI no se puede pasar: sigue\npor el camino inferior.', 'En CIUDAD MALVALONA, ANACLETO\nregala una BICI a quien la necesite.'];
+const GUARDAS_BICI = new Set(['29.11', '29.12']);
 export const REGIONES_DETALLES = ['hoenn', 'kanto', 'johto'];
 
 function tramos(rom, m) {
@@ -34,9 +45,21 @@ function tramos(rom, m) {
   return r;
 }
 
+function pasosBici(rom, m, id) {
+  const r = {}, pon = (dir, x, y) => (r[dir] ??= []).push(y * m.ancho + x);
+  for (let y = 0; y < m.alto; y++) for (let x = 0; x < m.ancho; x++) { const dir = MB_BICI.get(comportamiento(rom, m, x, y)); if (dir !== undefined) pon(dir, x, y); }
+  const c = CASETAS[id];
+  if (c) for (let y = c[2]; y <= c[3]; y++) pon(c[0], c[1], y);
+  return r;
+}
+
 // datos: el JSON del mapa (se cambia ahí mismo); tablas: leerTablasSalvajes(rom)[id]
 export function detallarMapa(rom, m, datos, tablas = {}, { banderas = null, pokemon = null } = {}) {
-  for (const k of ['salvajes', 'encuentrosAgua', 'encuentrosRoca', 'encuentrosPesca']) delete datos[k];
+  for (const k of ['salvajes', 'encuentrosAgua', 'encuentrosRoca', 'encuentrosPesca', 'bici', 'cielo']) delete datos[k];
+  if (AL_AIRE.has(m.tipo)) datos.cielo = true;
+  const bici = pasosBici(rom, m, datos.id);
+  if (Object.keys(bici).length) datos.bici = bici;
+  if (GUARDAS_BICI.has(datos.id) && datos.npcs?.[0]) datos.npcs[0].textos = GUARDA;
   const mas = tablas.tierra ? tramos(rom, m) : [];
   if (mas.length) datos.salvajes = mas;
   // los agujeros llevan colisión en la ROM, pero son para caerse (MB_MT_PYRE_HOLE)

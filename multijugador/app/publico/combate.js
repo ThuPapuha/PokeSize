@@ -233,7 +233,7 @@ export class VentanaCombate {
     this.botonSalir = el('button', 'salir', 'Dejar de mirar (Esc)');
     this.botonSalir.type = 'button';
     this.botonSalir.addEventListener('click', () => {
-      if (this.rol !== 'jugador' || this.terminada) this.salir();
+      this.salir();
     });
     const cabeza = el('div', 'cabeza');
     this.plegar = botonPlegar('Pelea');
@@ -483,23 +483,27 @@ export class VentanaCombate {
     if (m.pelea !== this.pelea) return;
     if (m.motivo === 'dejar') { this.cerrar(); return; }
     this.terminada = m;
-    this.raiz.removeAttribute('data-en-juego');
-    this.plegar.hidden = false;
+    if (this.rol !== 'jugador') this.dejarCerrar(); // tu pelea no se cierra hasta ver cómo acabó (mostrarFin)
+    if (m.motivo === 'desconexion' || m.motivo === 'error') this.cola.push({ e: 'txt', t: 'La pelea se cortó.' });
+  }
+
+  dejarCerrar() {
     this.botonSalir.hidden = false;
     this.botonSalir.className = 'salir';
     this.botonSalir.title = this.botonSalir.textContent = 'Cerrar';
     this.botonSalir.setAttribute('aria-label','Cerrar');
-    if (m.motivo === 'desconexion' || m.motivo === 'error') this.cola.push({ e: 'txt', t: 'La pelea se cortó.' });
   }
 
-  // El jugador dejó de mirar o cerró la ventana
+  // El jugador dejó de mirar o cerró la ventana (la suya, solo cuando ya se vio el final)
   salir() {
+    if (this.rol === 'jugador' && this.menu?.modo !== 'fin') return;
     if (this.rol === 'espectador' && !this.terminada) this.enviar({ t: 'dejar' });
     this.cerrar();
   }
 
   cerrar() {
     this.raiz.hidden = true;
+    this.raiz.removeAttribute('data-en-juego');
     this.pelea = 0;
     this.pide = null;
     this.cola = [];
@@ -1316,6 +1320,7 @@ export class VentanaCombate {
     else if (this.rol === 'jugador' && entero(m.ganador, 0, 1)) t = 'Perdiste...';
     else if (entero(m.ganador, 0, 1)) t = `Ganó ${this.nombres[m.ganador] === 'Salvaje' ? 'el POKéMON salvaje' : this.nombres[m.ganador]}.`;
     this.menu = { modo: 'fin' };
+    this.dejarCerrar();
     this.esperandoTexto = '';
     this.decir(`${t}\nPulsa Z o Enter para salir.`);
   }

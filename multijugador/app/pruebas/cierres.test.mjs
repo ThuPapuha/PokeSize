@@ -34,6 +34,9 @@ function armar(region) {
   return { r, h, porId, historia: new Historia(juego, h, datos), vencidos };
 }
 
+// Donde te dan la BICI: desde que se llega ahí, se lleva
+const BICI = { hoenn: '10.1', kanto: '38.17', johto: '34.60' };
+
 // Recorre la historia de la región paso por paso: para cada uno, fn({ paso, cap, j, k, llega, lugares }) con lo que se
 // alcanza desde el inicio de la región justo antes de hacerlo (j: un jugador con ese progreso; k: sus medallas), ganándole a
 // los entrenadores que quedan de paso y viendo las escenas sueltas que tocan. Con `partida` ({ hechos, cap, medallas }) no
@@ -45,17 +48,24 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
   const m0 = porId.get(indice.regiones[region].inicio);
   const transportes = r.proyecto.transportes ?? [], pisos = [...viajesDeAscensores(porId, h.guion.actores), ...viajesDeCarros(h.region.escenas, historia.cine?.datos)];
   const cache = armada.cache ??= new Map(); // (varias partidas pasan por lo mismo)
+  let bici = false;
   const alcance = (j, k) => {
+    const llega = segun(j, k);
+    if (bici || !llega.has(BICI[region])) return llega;
+    bici = true;
+    return segun(j, k);
+  };
+  const segun = (j, k) => {
     const abiertos = new Map([...porId].filter(([, m]) => historia.puedeEntrar(j, m)));
     const viajes = transportes.filter((t) => (t.requiere ?? 0) <= k && abiertos.has(t.mapa) && abiertos.has(t.destino.mapa)
       && !historia.viajeCerrado(j, t.mapa, t.destino.mapa)).concat(pisos.filter((v) => (!v.abre || historia.hecho(j, v.abre)) && abiertos.has(v.destino.mapa)));
     const ocultos = historia.ocultos(j);
-    const clave = [k, abiertos.size, ...[...porId.keys()].filter((id) => !abiertos.has(id)), '|', ...viajes.map((t) => t.clave ?? `${t.mapa}>${t.destino.mapa}`), '|', ...ocultos].join(',');
+    const clave = [k, bici, abiertos.size, ...[...porId.keys()].filter((id) => !abiertos.has(id)), '|', ...viajes.map((t) => t.clave ?? `${t.mapa}>${t.destino.mapa}`), '|', ...ocultos].join(',');
     if (!cache.has(clave)) {
       const tapada = (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear'
         && !(n.mo && (mo[n.mo] ?? 0) <= k) && !(n.actor && (!historia.visible(j, n.actor) || h.guion.actores[n.actor].si)));
       cache.set(clave, recorrerRegion(abiertos, [m0.id, ...m0.inicio], tapada,
-        { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k }, viajes));
+        { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici }, viajes));
     }
     return cache.get(clave);
   };

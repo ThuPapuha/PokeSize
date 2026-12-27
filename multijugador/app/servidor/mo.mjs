@@ -5,10 +5,13 @@
 //
 // Una MO se puede usar si alguien de tu equipo sabe el movimiento y, en un proyecto de región, si ya tienes las
 // medallas que pide (el `mo` del proyecto: { corte: 2, surf: 5, ... }). En la historia de Mayab no hay MO.
-import { MOS, casillaDeEnfrente } from '../publico/reglas.js';
+// La BICI va con ellas: con cualquiera en la mochila se pasa por donde solo se puede en bici (`bici` del mapa).
+import { MOS, casillaDeEnfrente, pideBici } from '../publico/reglas.js';
 
-export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall' };
-export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA' };
+export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall', vuelo: 'Fly' };
+export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA', vuelo: 'VUELO' };
+export const BICIS = ['Bicycle', 'Mach Bike', 'Acro Bike'];
+const OBSTACULOS = new Set(['corte', 'golpe', 'fuerza']);
 export const QUITADO_MS = 150000; // lo que dura quitado un obstáculo
 const REINTENTO_MS = 5000; // si alguien está parado donde iba a volver, se espera
 const HECHO = {
@@ -22,6 +25,7 @@ export class Mo {
     this.juego = juego;
     this.datos = datos;
     this.movs = Object.fromEntries(MOS.map((k) => [k, datos ? datos.idMov(MOVIMIENTO_MO[k]) : -1]));
+    this.bicis = datos ? BICIS.map((en) => datos.idObj(en)).filter((id) => id > 0) : [];
     this.relojes = new Set();
   }
 
@@ -36,14 +40,17 @@ export class Mo {
     return id > 0 ? (j.equipo || []).find((s) => s?.movimientos?.includes(id)) ?? null : null;
   }
 
-  // Lo que j puede usar ahora: { corte, golpe, fuerza, surf, cascada } (true/false)
+  // ¿Lleva una BICI? (de invitado no hay mochila: se tiene de todo)
+  tieneBici(j) { return !(j.mochila instanceof Map) || this.bicis.some((id) => j.mochila.has(id)); }
+
+  // Lo que j puede usar ahora: { corte, golpe, fuerza, surf, cascada, vuelo, bici } (true/false)
   puede(j) {
     if (!this.activas()) return {};
     const medallas = this.juego.entrenadores.medallas(j).length;
-    return Object.fromEntries(MOS.map((k) => [k, Boolean(this.quien(j, k)) && medallas >= this.pide(j, k)]));
+    return { ...Object.fromEntries(MOS.map((k) => [k, Boolean(this.quien(j, k)) && medallas >= this.pide(j, k)])), bici: this.tieneBici(j) };
   }
 
-  // Al navegador (para que camine igual que el servidor): al entrar, al cambiar el equipo y al ganar una medalla
+  // Al navegador (para que camine igual que el servidor): al entrar, al cambiar el equipo o la mochila y al ganar una medalla
   enviar(j) {
     if (!this.activas()) return;
     const puede = this.puede(j), texto = JSON.stringify(puede);
@@ -65,7 +72,7 @@ export class Mo {
   hablar(j, i) {
     const mapa = this.juego.mapaDe(j);
     const s = this.juego.npcs.de(mapa)[i], k = s?.n?.mo;
-    if (!NOMBRE_MO[k] || k === 'surf' || k === 'cascada') return false;
+    if (!OBSTACULOS.has(k)) return false;
     if (s.quitado || j.pelea) return true;
     const textos = Array.isArray(s.n.textos) ? s.n.textos.slice(0, 2) : [];
     if (!this.activas()) { this.juego.entrenadores.dialogo(j, textos); return true; }
@@ -107,10 +114,11 @@ export class Mo {
     if (texto) this.juego.aviso(j, texto);
   }
 
-  // Quien está mirando el agua y le habla: lo mismo que empujar contra ella
+  // Quien está mirando el agua y le habla: lo mismo que empujar contra ella (o contra un paso de BICI)
   mirarAgua(j, mapa, esAgua, esCascada) {
     const [x, y] = casillaDeEnfrente(mapa, j.x, j.y, j.dir);
-    if (esCascada(mapa, x, y)) this.avisarAgua(j, 'cascada');
+    if (pideBici(mapa, x, y, j.dir)) { if (this.activas() && !this.tieneBici(j)) this.juego.aviso(j, 'Por aquí solo se pasa en BICI. Consigue una y llévala en la mochila.'); }
+    else if (esCascada(mapa, x, y)) this.avisarAgua(j, 'cascada');
     else if (esAgua(mapa, x, y)) this.avisarAgua(j, 'surf');
   }
 

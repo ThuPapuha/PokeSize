@@ -135,6 +135,7 @@ export const BAYA_RESISTE = {
 // Objetos con efecto en combate (por nombre en inglés). Además se aceptan megapiedras, cristales Z y prismas.
 export const OBJETOS_COMBATE = new Set([
   ...Object.keys(OBJETO_TIPO), ...Object.keys(BAYA_RESISTE), ...Object.keys(GEMA),
+  'Everstone', 'Destiny Knot', // (no hacen nada en la pelea: son para la crianza)
   'Leftovers', 'Black Sludge', 'Life Orb', 'Choice Band', 'Choice Specs', 'Choice Scarf', 'Expert Belt', 'Muscle Band',
   'Wise Glasses', 'Focus Sash', 'Focus Band', 'Sitrus Berry', 'Oran Berry', 'Berry Juice', 'Lum Berry', 'Chesto Berry', 'Cheri Berry',
   'Pecha Berry', 'Rawst Berry', 'Aspear Berry', 'Persim Berry', 'Assault Vest', 'Eviolite', 'Rocky Helmet', 'Air Balloon',

@@ -166,10 +166,11 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
 | O · P · G · C · L | Abrir o cerrar **Ajustes**, **Pokédex**, **Mapa**, **Comercio** o **Amigos** (también con los botones de abajo a la derecha, que llevan su tecla); Esc cierra |
 | J | Abrir o cerrar el **Coliseo**: la llave del torneo en vivo, inscribirte y el salón de campeones |
 | K | Solo admins: abrir o cerrar el **panel de admin** |
+| I | **Cambiar personaje**: guarda, sale del mapa y vuelve a la pantalla del principio |
 
 Puedes abrir varias ventanas a la vez. Arrastra la barra de título con el ratón o el dedo. Al pulsar una ventana pasa delante. El botón **−** la pliega y **×** la cierra. El navegador guarda la posición de cada una. **Esc** actúa sobre la que está delante. **WASD** permite caminar con los menús abiertos. Las flechas sirven para navegar por el panel activo. Al escribir en un campo, el personaje se queda quieto.
 
-En una pelea, pulsa el mapa de fondo o minimiza la ventana para caminar por el mismo escenario. La pelea continúa y los tiempos de turno siguen corriendo. **×** guarda la pelea en un botón hasta que pulses **V** o vuelvas a abrirla. Haz clic en el combate para volver a controlar sus acciones con WASD. Termina la pelea para pasar a otro mapa. Los torneos mantienen a los participantes en su ring.
+Tu pelea (con un salvaje, un entrenador u otro jugador) no se puede minimizar ni cerrar hasta que termine. Puedes pulsar el mapa de fondo para caminar por el mismo escenario mientras sigue y los tiempos de turno corren. Haz clic en el combate para volver a controlar sus acciones con WASD. Termina la pelea para pasar a otro mapa. Los torneos mantienen a los participantes en su ring.
 
 El juego llena toda la ventana: no se estira la pantalla del GBA, se ve **más mapa** cuanto más
 grande sea la ventana, siempre con pixeles enteros. Sin zoom se ven unas 17 casillas de alto
@@ -265,7 +266,9 @@ reconecta sola (con cuenta, usando el pase).
 - **Crecer:** al vencer a un salvaje, tu equipo gana experiencia (fórmula escalada de la 5.ª
   generación; los que no pelearon, la mitad) y los EV que da esa especie en la ROM. Sube de nivel,
   aprende los movimientos de ese nivel (si ya sabe 4, te avisa para cambiarlos en el editor) y
-  evoluciona por nivel. Intercambiar evoluciona a los que evolucionan por intercambio (con su objeto,
+  puede evolucionar por nivel: al terminar la pelea (o con un Caramelo Raro) se te pregunta, **Z** lo deja y **X** lo
+  cancela, y si cancelas se vuelve a preguntar al subir otro nivel; con una Piedra Eterna no se pregunta
+  (`servidor/evoluciones.mjs`, `publico/evolucion.js`). Intercambiar evoluciona a los que evolucionan por intercambio (con su objeto,
   si lo piden). Todo lo hace el servidor y te manda el equipo nuevo.
 - **Salvajes:** en la hierba alta de las rutas, cada paso puede sacar uno con la tasa y la tabla de
   encuentros de esa ruta en la ROM (las mismas especies y probabilidades que en el juego), a un
@@ -273,6 +276,7 @@ reconecta sola (con cuenta, usando el pase).
   abra la pelea sale el **¡!** sobre tu cabeza (con su sonido, el mismo de cuando te ve un entrenador).
   No es al azar: cada mapa con hierba tiene sus 12 ranuras `[nivel mínimo, máximo, especie]`, que salen con
   20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1 y 1 %, y por paso sale uno con `tasa × 16` de 2880 (tasa 20: 11 %).
+  Muchas ranuras de la ROM traen un solo nivel: se abren a cinco (de nivel 2, salen de 1 a 5; de 20, de 18 a 22; `rangoNivel`).
   En la historia salen a los niveles de la tabla; fuera de ella, los que saldrían por debajo de tu primer
   Pokémon salen a su nivel ±2. Las reglas están en `publico/reglas.js` (las usan el servidor y el panel).
 - **Pokémon de la zona (H):** el botón de arriba a la derecha (una Safari Ball) abre lo que sale en la
@@ -374,17 +378,23 @@ Unión y el Memorín) abren ventanas con el marco que elegiste:
 - **Mapa (G):** solo el mapa de la región de Mayab, hecho con las piezas del mapa del PokéNav de la
   ROM: la cabeza de tu personaje (con tu ropa y tus colores) está donde estás; a los demás jugadores
   no se les ve. Al pasar el ratón por un pueblo sale el cursor del juego y, en la ventana de abajo,
-  su nombre. El capítulo y las medallas van en el
+  su nombre. En Hoenn, Kanto y Johto, desde aquí se usa **VUELO** (ver «Las historias»). El capítulo y las medallas van en el
   objetivo de arriba a la derecha (**Q**).
 - **Comercio (C):** un **tablón en medio de la pantalla** (`publico/mercado.js`, `servidor/mercado.mjs`).
   Publicas una oferta con lo que das (hasta 3 Pokémon de tu equipo o tu caja, hasta 4 objetos de tu mochila y
   dinero del juego) y lo que pides a cambio (Pokémon por especie y nivel mínimo, objetos y dinero). Cualquiera
   que tenga lo que pides la acepta, aunque tú no estés conectado; lo que ofreces sale de tu cuenta al publicar y
   vuelve si la retiras, y lo que te pagan te espera «por recoger». Tiene pestañas de Ofertas (con búsqueda),
-  Publicar, Mis ofertas e Historial, y te dice qué te falta para aceptar una. **Se
-  abre con la 3.ª medalla de cualquier región** (Mayab, Kanto, Johto u Hoenn) y desde entonces queda abierto
+  Tienda, GTS, Publicar, Mis ofertas e Historial, y te dice qué te falta para aceptar una. **Se
+  abre con la 1.ª medalla de cualquier región** (Mayab, Kanto, Johto u Hoenn) y desde entonces queda abierto
   para siempre. Solo con cuenta y con lo tuyo de verdad (el dinero es el que ganas venciendo entrenadores). El
   intercambio directo de antes sigue en **Amigos**.
+  - **Tienda** (`servidor/tiendaPk.mjs`): cinco Pokémon al azar, los mismos para todos y uno solo de cada uno; el primero que
+    lo paga se lo lleva. Nunca legendarios, singulares ni ultraentes. Cada uno sale shiny 1 de cada 64 veces (y cuesta cinco veces más).
+    A las 5 horas llegan otros.
+  - **GTS:** das uno de los tuyos (no legendarios) y llega otro al azar del mismo nivel que vale más o menos lo mismo, según
+    las características base de su especie y sus IV; el 12 % de las veces llega uno mejor. Si das un shiny, llega un shiny 1 de
+    cada 4 veces (si no, 1 de 128). Lo que llevaba puesto vuelve a tu mochila. Cada cuenta espera 5 horas entre uno y otro.
 - **Amigos (L):** solo con cuenta. Pides amistad por el nombre de la cuenta, aceptas o rechazas
   solicitudes, ves quién está conectado y dónde, y desde ahí le propones un intercambio.
 - **Coliseo (J):** el botón de la corona de laurel abre la ventana del torneo de la **Isla Coliseo** (ver abajo).
@@ -645,6 +655,17 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **Objetos** (`datos/hallazgos.json`, `servidor/hallazgos.mjs`): las POKé BALL del suelo y los objetos escondidos (una
   vez por jugador), las bayas que crecen, la gente que regala algo (a veces a cambio de un objeto, de una respuesta o de cuántas
   especies llevas), las cañas de pescar, las tiendas con su propia lista y las máquinas de bebidas.
+- **VUELO** (`servidor/vuelo.mjs`): en el Mapa (G) sale la lista de pueblos con Centro Pokémon que ya visitaste; eliges uno y
+  aterrizas en su puerta. Hace falta la medalla de la región (la 6.ª en Hoenn, la 3.ª en Kanto, la 5.ª en Johto; al ganarla te
+  dan la MO02, también si ya la tenías), un Pokémon que sepa VUELO y estar al aire libre.
+- **Pasos de BICI:** por el Camino de Bicis, los rieles, las cuestas de barro y las casetas que la ROM guarda, solo se pasa con
+  una BICI en la mochila (`biciMap` en `reglas.js`; los saca `detalles.mjs`). Basta con llevarla: no hay que montarse.
+- **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
+  la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos. Todo lo sortea el servidor.
+- **GUARDERÍA** (`servidor/crianza.mjs`): se maneja desde la Caja de tu equipo (E), como dice la ROM («desde cualquier PC»).
+  Dejas dos; con los grupos huevo y el género de la ROM, cada 256 pasos puede aparecer un HUEVO (hasta 5), que se abre
+  caminando. La cría hereda 3 IV (5 con Lazo Destino), la naturaleza de quien lleve Piedra Eterna y la habilidad de la madre; no
+  hereda movimientos. Los inciensos no cambian la cría.
 - **Lo que Quetzal añade a Hoenn**: los entrenadores del anime (salen cuando ABEDUL te da la POKéDEX NACIONAL, siendo
   campeón), el TEAM ROCKET en 16 pueblos (se le gana una vez) y los legendarios parados en los mapas. Cada legendario
   mira tu equipo **al entrar** a su mapa (`pide`, explicado en `servidor/legendarios.mjs`); si huyes, vuelve a salir al entrar otra vez.
@@ -709,7 +730,12 @@ app/
 │   ├── eventos.mjs, hoenn.mjs ← lo que cada región cuida en su historia (el rescate de la Ruta 101 es de Hoenn)
 │   ├── hallazgos.mjs  ← recoger objetos, bayas, regalos y pescar
 │   ├── legendarios.mjs ← qué equipo pide cada legendario de los mapas
-│   ├── mercado.mjs    ← el comercio: ofertas de Pokémon, objetos y dinero entre cuentas (desde la 3.ª medalla)
+│   ├── mercado.mjs    ← el comercio: ofertas de Pokémon, objetos y dinero entre cuentas (desde la 1.ª medalla)
+│   ├── tiendaPk.mjs   ← la tienda de 5 Pokémon y el GTS (pestañas del comercio)
+│   ├── casino.mjs     ← el MONEDERO, las fichas, las máquinas y los premios
+│   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
+│   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
+│   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
 │   ├── coliseo.mjs    ← la Isla Coliseo: torneos (llave, rings, W.O., anuncios, gradas, salón de campeones)
 │   ├── trucos.mjs     ← qué Mega/Z/Dinamax/Tera puedes usar (objeto clave de la historia o medallas)
 │   ├── mochila.mjs    ← mochila y dinero de cada cuenta, tiendas, Centros Pokémon, premios y quedarse sin Pokémon
@@ -742,7 +768,10 @@ app/
 │   ├── marcos.js      ← dibuja los marcos de ventana en el canvas y da sus imágenes para la página
 │   ├── equipo.js      ← la ventana de tu equipo: datos, características, movimientos y caja
 │   ├── sonido.js      ← música de fondo en bucle y efectos
-│   ├── mercado.js     ← el tablón del comercio (C)
+│   ├── mercado.js     ← el tablón del comercio (C), con la tienda y el GTS
+│   ├── casino.js      ← la ventana del casino (casinoReglas.js: las reglas, compartidas con el servidor)
+│   ├── crianza.js     ← la ventana de la guardería
+│   ├── evolucion.js   ← la ventana de evolucionar (Z) o cancelar (X) y la del HUEVO que se abre
 │   ├── cinematica.js  ← repite las escenas de la ROM: pasos, cámara, textos y sonidos
 │   ├── coliseo.js     ← la ventana del torneo (J) y el espectáculo: anuncios, entrada de los finalistas, campeón, gradas
 │   ├── tilesAnimados.js ← las casillas que se mueven (agua, flores...)
@@ -955,9 +984,13 @@ npm test
   que una función sin fin no cuelgue), qué cuadro toca en cada momento y qué casillas se pintan, que los datos de
   cada mapa quepan en su mapa y, con la ROM, que el tileset de Hoenn anime el agua, la orilla, la cascada y las
   flores.
-- 4 del comercio (`mercado.test.mjs`): que se abra con la 3.ª medalla de cualquier región y no se cierre,
+- 8 del comercio (`mercado.test.mjs`): que se abra con la 1.ª medalla de cualquier región y no se cierre,
   publicar, aceptar (Pokémon, objetos y dinero, los que evolucionan al cambiarse), retirar, los límites, lo que
-  no cabe y que todo se guarde con las cuentas y se revise al leerlo.
+  no cabe y que todo se guarde con las cuentas y se revise al leerlo; la tienda (5 distintos, uno de cada uno, sin legendarios,
+  se renueva a las 5 horas) y el GTS (la espera y que lo bueno traiga bueno).
+- 5 del casino (`casino.test.mjs`): cuánto devuelven las máquinas y los tres casinos jugados de verdad; 4 de la guardería
+  (`crianza.test.mjs`); 3 de evolucionar o cancelar (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
+  (`vuelo.test.mjs`) y 3 de las ventanas nuevas (`paneles.test.mjs`).
 - 14 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
   casillas por tu camino, el saltito de cada paso, que cambie de lugar contigo al darte la vuelta, brinque los bordillos, vaya guardado en el agua y al cruzar puertas, sus cuadros de la ROM, el
   formato FFP2, qué sprite le toca a cada especie (y, con la ROM, que todas las que se pueden tener tengan uno) y
@@ -977,7 +1010,7 @@ npm test
   cuadrada, el eco del mezclador a 6 y 7 cuadros (y que el efecto incluya su cola), el eco de las notas, el límite
   y la prioridad de las voces, el canal del Game Boy de la pista más baja, las muestras fijas y el modo de sonido
   leído de m4aSoundInit en una ROM inventada.
-- 4 de los Pokémon de la zona (`salvajes.test.mjs`): que UNOWN salga con cualquiera de sus letras, el resumen de una tabla inventada (especies juntas,
+- 5 de los Pokémon de la zona (`salvajes.test.mjs`): que UNOWN salga con cualquiera de sus letras, el resumen de una tabla inventada (especies juntas,
   orden, niveles con y sin tu primer Pokémon, tablas que no sirven), que cuadre con 20 000 salvajes que saca
   el servidor en la Ruta 101 y que la tabla de cada mapa extraído sume 100 % con especies que existen.
 - 4 de la Pokédex y los movimientos (`pokedex.test.mjs`): «Dónde vive» con mapas inventados (pisos de una

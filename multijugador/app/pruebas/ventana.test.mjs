@@ -171,3 +171,30 @@ test('ventana: si no puedes cambiar de Pokémon, dice por qué y vuelve al menú
   for (const m of [{ pide: { ...pide, puedeCambiar: true, noCambia: null }, obligado: false }, { pide, obligado: true }]) { v.menu = { modo: 'equipo', cursor: 1, ...m }; v.aceptar(); }
   assert.deepEqual(elegido, [{ tipo: 'cambio', i: 1 }, { tipo: 'cambio', i: 1 }]);
 });
+
+test('ventana: tu pelea no se cierra ni se minimiza hasta ver cómo acabó; la que solo miras, sí', () => {
+  const boton = () => ({ hidden: true, setAttribute() {}, textContent: '', title: '', className: '' });
+  const abrir = (rol) => {
+    const { v } = ventana(), hecho = [];
+    Object.assign(v, { rol, pelea: 4, terminada: null, menu: { modo: 'accion' }, nombres: ['Ana', 'Beto'], botonSalir: boton(), enviar: (m) => hecho.push(m.t), cerrar: () => hecho.push('cerrada'), decir() {} });
+    return { v, hecho };
+  };
+  for (const menu of [{ modo: 'accion' }, { modo: 'movs' }, null]) { // eligiendo o viendo el turno
+    const { v, hecho } = abrir('jugador');
+    v.menu = menu;
+    v.salir();
+    assert.deepEqual(hecho, []);
+  }
+  const { v, hecho } = abrir('jugador');
+  v.fin({ pelea: 4, ganador: 0, motivo: 'debilitados' });
+  assert.equal(v.botonSalir.hidden, true, 'todavía faltan los últimos textos');
+  v.salir();
+  assert.deepEqual(hecho, []);
+  v.mostrarFin();
+  assert.equal(v.botonSalir.hidden, false);
+  v.salir();
+  assert.deepEqual(hecho, ['cerrada']);
+  const mirando = abrir('espectador');
+  mirando.v.salir();
+  assert.deepEqual(mirando.hecho, ['dejar', 'cerrada']);
+});

@@ -8,11 +8,13 @@
 //   (y lo que retiras) te espera «por recoger» hasta que te quepa: se entrega solo al entrar o al abrir el comercio.
 // - Todo se guarda junto con las cuentas (cuentas.mercado, en el mismo archivo y en la misma escritura): nada se
 //   duplica ni se pierde si el servidor se cae a la mitad.
+// - También tiene la tienda de 5 Pokémon y el GTS (servidor/tiendaPk.mjs).
 // - Nada de lo que llega se cree: cada índice, especie, objeto y cantidad se revisa contra lo que el servidor sabe.
 import crypto from 'node:crypto';
 import { validarEquipo, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { MAX_CAJA } from './historia.mjs';
 import { MAX_DINERO } from './mochila.mjs';
+import { TiendaPk } from './tiendaPk.mjs';
 
 export const MEDALLAS_MERCADO = 1;
 export const MAX_OFERTAS_CUENTA = 6;
@@ -25,7 +27,7 @@ const BOLSILLO_CLAVE = 11, BOLSILLO_MT = 100;
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const clave = (n) => String(n).toLocaleLowerCase('es');
 
-export const TIPOS_MERCADO = new Set(['mercado', 'mercado_cerrar', 'mercado_publicar', 'mercado_aceptar', 'mercado_retirar', 'mercado_recoger']);
+export const TIPOS_MERCADO = new Set(['mercado', 'mercado_cerrar', 'mercado_publicar', 'mercado_aceptar', 'mercado_retirar', 'mercado_recoger', 'mercado_comprar', 'mercado_gts']);
 
 // Cuántas medallas tiene la cuenta en su mejor región: Mayab (historia.medallas) y cada proyecto de Kanto, Johto y
 // Hoenn (proyectos[id].medallas, también las que lleva en memoria si aún no se guardan)
@@ -39,7 +41,7 @@ export function mejorMedallas(cuenta, j = null) {
 
 export class Mercado {
   // juego: el Juego; cuentas: Cuentas (donde se guarda); datos: DatosCombate
-  constructor(juego, cuentas, datos) {
+  constructor(juego, cuentas, datos, opciones = {}) {
     this.juego = juego;
     this.cuentas = cuentas;
     this.datos = datos;
@@ -58,6 +60,7 @@ export class Mercado {
     for (const [k, lista] of Object.entries(g.historial ?? {})) {
       if (Array.isArray(lista)) this.historial.set(k, lista.filter((h) => typeof h?.texto === 'string' && Number.isFinite(h.fecha)).slice(-MAX_HISTORIAL));
     }
+    this.tienda = new TiendaPk(this, datos, g.tienda, opciones);
     this.guardarEnCuentas();
   }
 
@@ -69,6 +72,7 @@ export class Mercado {
       ofertas: [...this.ofertas.values()],
       entregas: Object.fromEntries(this.entregas),
       historial: Object.fromEntries(this.historial),
+      tienda: this.tienda.paraGuardar(),
     };
   }
 
@@ -174,6 +178,8 @@ export class Mercado {
       case 'mercado_publicar': return this.publicar(j, m);
       case 'mercado_aceptar': return this.aceptar(j, m);
       case 'mercado_retirar': return this.retirar(j, m);
+      case 'mercado_comprar': return this.tienda.comprar(j, m);
+      case 'mercado_gts': return this.tienda.gts(j, m);
       case 'mercado_recoger': this.entregar(j, true); return this.mandar(j);
       default: return undefined;
     }
@@ -194,6 +200,7 @@ export class Mercado {
         .map((o) => ({ id: o.id, nombre: o.nombre, fecha: o.fecha, da: o.da, pide: o.pide, mia: o.de === k }));
       msg.entregas = (this.entregas.get(k) ?? []).length;
       msg.historial = (this.historial.get(k) ?? []).slice().reverse();
+      Object.assign(msg, this.tienda.estado(j));
     }
     if (msg.activo) {
       msg.tuyo = {

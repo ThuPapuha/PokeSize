@@ -10,6 +10,8 @@ import { PantallaMochila, minutos as minutosAmuleto } from './mochila.js';
 import { PanelMercado } from './mercado.js';
 import { PanelAdmin } from './admin.js';
 import { PanelColiseo, ICONO_COLISEO } from './coliseo.js';
+import { PanelCasino } from './casino.js';
+import { PanelGuarderia } from './crianza.js';
 import { el, boton, barraVentana, iconoPk, dibujoPk, tiposDe, barra, ranura } from './piezas.js';
 
 const CLAVE_AJUSTES = 'quetzal-ajustes';
@@ -24,6 +26,7 @@ export const BOTONES = [
   { id: 'amigos', nombre: 'Amigos', icono: 725, tecla: 'KeyL', letra: 'L' }, // Memorín
   { id: 'coliseo', nombre: 'Isla Coliseo', icono: ICONO_COLISEO, tecla: 'KeyJ', letra: 'J' }, // la corona de laurel: torneos de la Isla Coliseo
   { id: 'ajustes', nombre: 'Ajustes', icono: 726, tecla: 'KeyO', letra: 'O' }, // Teachy TV
+  { id: 'salir', nombre: 'Cambiar personaje', icono: 120, tecla: 'KeyI', letra: 'I' }, // Cuerda Huida: de vuelta al menú del principio
 ];
 // El primero de la barra no es un panel: abre la ventana de tu equipo (acciones.abrirEquipo)
 const BOTON_EQUIPO = { id: 'equipo', nombre: 'Equipo', icono: 1, letra: 'E' }; // Poké Ball
@@ -31,8 +34,8 @@ const BOTON_EQUIPO = { id: 'equipo', nombre: 'Equipo', icono: 1, letra: 'E' }; /
 const BOTON_ZONA = { id: 'salvajes', nombre: 'Pokémon de la zona', icono: 23, tecla: 'KeyH', letra: 'H' }; // Safari Ball
 // Al final de la barra, solo para los admins (el servidor lo dice en la bienvenida; servidor/admin.mjs)
 const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
-// Paneles sin botón: los abre el servidor (hablar con alguien de una tienda)
-const OTROS = [{ id: 'tienda', nombre: 'Tienda' }];
+// Paneles sin botón: los abre el servidor (hablar con alguien de una tienda o del casino; la guardería, desde la Caja)
+const OTROS = [{ id: 'tienda', nombre: 'Tienda' }, { id: 'casino', nombre: 'Casino' }, { id: 'guarderia', nombre: 'Guardería' }];
 const CON_TECLA = [...BOTONES, BOTON_ZONA, BOTON_ADMIN];
 const panelDe = (id) => [...CON_TECLA, ...OTROS].find((b) => b.id === id);
 const METODO_EVO = { 4: 'nivel', 5: 'intercambio', 6: 'intercambio con objeto', 7: 'objeto' };
@@ -68,7 +71,7 @@ export class MenusMMO {
   // historia(): el estado de la historia de Mayab ({ activa, cap, titulo, objetivo, medallas, total }) o null
   // dibujo: { fuente, marcos, retrato() } del juego: las letras y los marcos de la ROM, y { img, sy } de tu personaje
   // equipables(): los objetos que se pueden llevar (para DAR en la mochila)
-  constructor({ barra, zona = null, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, alCerrar, historia = () => null, dibujo = null, equipables = () => [] }) {
+  constructor({ barra, zona = null, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, caja = () => [], alCerrar, historia = () => null, dibujo = null, equipables = () => [] }) {
     Object.assign(this, { barra, zona, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, alCerrar, historia, dibujo, equipables });
     this.ajustes = leerAjustes();
     this.ventanas = acciones.ventanas;
@@ -95,6 +98,8 @@ export class MenusMMO {
       enviar: (m) => this.enviar(m), sonido: this.sonido, equipo: () => this.equipo() ?? [], nombreEspecie: (sp) => this.nombreEspecie(sp),
       retrato: (p) => this.dibujo?.retratoDe?.(p) ?? null, repintar: () => this.repintarColiseo(), nota: (t, e) => this.nota(t, e, 'coliseo'),
     });
+    this.casino = new PanelCasino({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('casino')) this.pintar('casino'); } });
+    this.guarderia = new PanelGuarderia({ enviar: (m) => this.enviar(m), equipo: () => this.equipo() ?? [], caja, nombre: (sp) => this.nombreEspecie(sp) });
     this.construirBarra();
   }
 
@@ -203,7 +208,10 @@ export class MenusMMO {
       this.enviar({ t:'coliseo' });
       this.cargarDatos().then(() => this.repintarColiseo()).catch(() => {});
     }
-    if (id === 'mapa') this.relojes.set(id, setInterval(() => this.pintarRegionLienzo(), 250));
+    if (id === 'mapa') {
+      this.enviar({ t: 'vuelo' }); // a dónde se puede volar
+      this.relojes.set(id, setInterval(() => this.pintarRegionLienzo(), 250));
+    }
     if (id === 'ajustes') this.relojes.set(id, setInterval(() => this.pintarOpciones(), 1000));
     if (id === 'admin') {
       this.panelAdmin.abrir();
@@ -220,6 +228,7 @@ export class MenusMMO {
     clearInterval(this.relojes.get(id));
     this.relojes.delete(id);
     if (id === 'comercio') this.mercado.cerrar();
+    if (id === 'casino') this.casino.parar();
     if (id === 'admin') this.panelAdmin.cerrar();
     const panel = this.paneles.get(id);
     panel.hidden = true;
@@ -301,6 +310,23 @@ export class MenusMMO {
         this.pintar('amigos');
         return true;
       }
+      case 'casino':
+        if (this.casino.recibir(m)) this.abrir('casino');
+        this.pintar('casino');
+        return true;
+      case 'guarderia':
+        this.guarderia.recibir(m);
+        if (m.abrir === true) { this.abrir('guarderia'); this.cargarDatos().then(() => this.pintar('guarderia')).catch(() => {}); }
+        this.pintar('guarderia');
+        return true;
+      case 'vuelo':
+        this.vuelo = {
+          puede: m.puede === true, motivo: texto(m.motivo, 160),
+          lugares: (Array.isArray(m.lugares) ? m.lugares : []).slice(0, MAX_LISTA)
+            .map((l) => ({ lugar: zona(l?.lugar), nombre: texto(l?.nombre, 40), mapa: texto(l?.mapa, 9) })).filter((l) => l.lugar && l.nombre),
+        };
+        this.pintarVuelo();
+        return true;
       case 'coliseo':
         this.coliseo.recibir(m);
         this.repintarColiseo();
@@ -551,6 +577,7 @@ export class MenusMMO {
 
   // Cambiaste de mapa: si está abierto el panel de la zona, que enseñe la nueva
   cambioDeMapa() {
+    if (this.abierta('casino')) this.cerrar('casino'); // (sus máquinas se quedaron allá)
     this.pintar('salvajes');
     this.pintar('mapa');
   }
@@ -756,7 +783,9 @@ export class MenusMMO {
     lienzo.setAttribute('aria-label', 'Mapa de ' + nombre + ' · ' + mapa.nombre);
     this.regionLista = null;
     c.append(lienzo);
-    Object.assign(this, { lienzoRegion: lienzo, sobreRegion: null });
+    Object.assign(this, { lienzoRegion: lienzo, sobreRegion: null, cajaVuelo: el('div', 'vuelo'), vueloSobre: null });
+    c.append(this.cajaVuelo);
+    this.pintarVuelo();
     const sobre = (e) => {
       const r = lienzo.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -776,6 +805,40 @@ export class MenusMMO {
       lienzo.replaceWith(img);
       this.lienzoRegion = null;
     });
+  }
+
+  // VUELO, debajo del mapa: un botón por pueblo que ya conoces (el servidor dice cuáles y si se puede ahora)
+  pintarVuelo() {
+    const v = this.vuelo, caja = this.cajaVuelo;
+    if (!caja) return;
+    caja.replaceChildren();
+    if (!v) return;
+    caja.append(el('h3', 'titulo-seccion', 'VUELO'));
+    caja.append(el('p', 'nota', v.puede ? (v.lugares.length ? 'Elige a dónde volar:' : 'Aún no conoces ningún pueblo al que volar.') : v.motivo));
+    if (!v.puede) return;
+    const lista = el('div', 'lugares-vuelo');
+    for (const l of v.lugares) {
+      const b = boton(l.nombre, () => { this.enviar({ t: 'volar', lugar: l.lugar }); this.cerrar('mapa'); });
+      const marcar = (cual) => { this.vueloSobre = cual; this.pintarRegionLienzo(); };
+      for (const e of ['mouseenter', 'focus']) b.addEventListener(e, () => marcar(l));
+      for (const e of ['mouseleave', 'blur']) b.addEventListener(e, () => marcar(null));
+      lista.append(b);
+    }
+    caja.append(lista);
+  }
+
+  // Los pueblos a los que se puede volar, marcados en el mapa de la región (el que señalas en la lista, relleno)
+  marcarVuelo(g, r) {
+    if (!this.vuelo?.puede || !r.zonas) return;
+    for (const l of this.vuelo.lugares) {
+      const z = r.zonas[r.mapas[l.mapa]];
+      if (!z) continue;
+      const elegido = this.vueloSobre?.lugar === l.lugar;
+      g.fillStyle = '#101018';
+      g.fillRect(z.x * 8, z.y * 8, z.w * 8, z.h * 8);
+      g.fillStyle = elegido ? '#f8f8f8' : '#48c8f8';
+      g.fillRect(z.x * 8 + 1, z.y * 8 + 1, z.w * 8 - 2, z.h * 8 - 2);
+    }
   }
 
   cargarRegion(region) {
@@ -857,6 +920,7 @@ export class MenusMMO {
     let t = texto(m.nombre, 40), donde;
     if (r) {
       g.drawImage(r.mapa, 0, 0);
+      this.marcarVuelo(g, r);
       if (s && Math.floor(performance.now() / 500) % 2 === 0) g.drawImage(r.cursor, s[0] * 8 - 4, s[1] * 8 - 4);
       const z = r.zonas?.[r.mapas[m.id]];
       const celda = z ? [z.x + Math.floor(fx * z.w), z.y + Math.floor(fy * z.h)] : r.casillas?.get(zona(m.lugar));
@@ -866,6 +930,7 @@ export class MenusMMO {
           : r.pueblos.find(q => q.celdas.some(([x, y]) => x === s[0] && y === s[1]));
         if (p) t = p.n;
       }
+      if (this.vueloSobre) t = 'Volar a ' + this.vueloSobre.nombre;
       t = r.nombre + ' · ' + t;
     } else {
       // Isla Coliseo y paquetes sin atlas. Usar las dos capas del escenario actual.
@@ -887,6 +952,18 @@ export class MenusMMO {
       f.escribir(g, corto, 9, 140, { colores: TINTA_ROM });
     }
     lienzo.title = t;
+  }
+
+  // ---- Casino (publico/casino.js) y Guardería (publico/crianza.js)
+  pintar_casino(c) { this.casino.pintar(c); }
+  pintar_guarderia(c) { this.guarderia.pintar(c); }
+
+  // ---- Cambiar personaje (I): de vuelta al menú del principio, preguntando antes
+  pintar_salir(c) {
+    c.append(el('p', null, 'Vuelves al menú del principio para cambiar de personaje o de cuenta. Tu partida se guarda donde estás.'));
+    const pie = el('div', 'pie');
+    pie.append(boton('Salir al menú', () => { this.cerrar('salir'); this.acciones.salirAlInicio?.(); }, 'boton primario'), boton('Seguir jugando', () => this.cerrar('salir')));
+    c.append(pie);
   }
 
   // ---- Coliseo (J): publico/coliseo.js. Se repinta seguido (la llave en vivo): se queda donde estabas mirando

@@ -133,3 +133,24 @@ for (const [id, clase, lleva = fuerte] of [['rocket-0-0-10', 'el Team Rocket', c
     assert.ok(j.historia.escenas.has(id) || j.historia.escenas.has(escena.grupo), `${id}: queda vista`);
   });
 }
+
+// En el CASINO manda el servidor: con el MONEDERO se abre su ventana, sin que salga también lo que decía la ROM
+test('casino: A en el mostrador, en una tragaperras y en la ruleta pide lo suyo y no abre un texto', { skip: sin }, async () => {
+  const { j, jugar, libre, estado } = n, { juego } = s, mandados = [], enviar = juego.enviar;
+  j.historia.hechos = new Set(hoenn.pasos.keys());
+  j.mochila.set(juego.casino.monedero, 1);
+  juego.enviar = function (a, m) { if (m.t === 'casino' || m.t === 'dialogo') mandados.push(m.abrir ?? m.t); return enviar.call(this, a, m); };
+  try {
+    for (const [x, y, dir, abre] of [[11, 4, 2, 'fichas'], [14, 4, 2, 'premios'], [9, 6, 3, 'tragaperras'], [14, 9, 2, 'ruleta']]) {
+      j.cineViaje = true;
+      assert.ok(juego.teletransportar(j, '10.3', x, y, dir));
+      await jugar(() => libre() && estado.mundo.mapa.id === '10.3' && estado.yo.x === x && estado.yo.y === y, `llegar a ${abre}`, 1500);
+      mandados.length = 0;
+      tecla('KeyZ');
+      assert.equal(estado.dialogo ?? null, null, `${abre}: sale además un texto`);
+      await jugar(() => mandados.length, abre, 300);
+      assert.deepEqual(mandados, [abre]);
+      tecla('Escape');
+    }
+  } finally { juego.enviar = enviar; j.cineViaje = false; }
+});

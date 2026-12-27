@@ -9,7 +9,7 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
   DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
-  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, MOS,
+  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, MOS,
 } from './reglas.js';
 import { Fuente } from './texto.js';
 import { Marcos } from './marcos.js';
@@ -24,6 +24,8 @@ import { AmbienteIsla, fuegos } from './isla.js';
 import { Espectaculo } from './coliseo.js';
 import { HudEquipo } from './hud.js';
 import { PantallaIniciales } from './iniciales.js';
+import { PantallaEvolucion } from './evolucion.js';
+import { esDelCasino, maquinaDe } from './casinoReglas.js';
 import { TilesAnimados } from './tilesAnimados.js';
 import { EfectosCampo } from './efectos.js';
 import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, distanciaPara } from './seguidores.js';
@@ -76,7 +78,7 @@ const estado = {
   imgBayas: null, // datos/interfaz/bayas.png
   hojaNpcs: null, // datos/npcs.png y sus sprites [{ y, w, h, n }]
   surf: null, // datos/interfaz/surf.png: el POKéMON que te lleva por el agua (abajo, arriba, izquierda)
-  mo: {}, // las MO que puedes usar ahora (te lo dice el servidor): { corte, golpe, fuerza, surf, cascada }
+  mo: {}, // las MO que puedes usar ahora (te lo dice el servidor): { corte, golpe, fuerza, surf, cascada, vuelo } y si llevas la bici
   region: null, // la que elegiste al entrar (al reconectar se vuelve a mandar sola)
   dialogo: null, // cuadro de texto abierto (hablando con un NPC o leyendo un cartel)
   colaDialogos: [], // lo que dice la historia (llega del servidor): se muestra cuando no viajas ni peleas
@@ -138,6 +140,7 @@ const ventana = new VentanaCombate({
     if (cola) (async () => { for (const m of cola) await recibir(m); })();
   },
 });
+const evolucion = new PantallaEvolucion({ raiz: $('evolucion'), enviar, sonido });
 const editor = new EditorEquipo({ raiz: $('equipo'), enviar, alCambiar: () => hud.pintar() });
 // Botones de abajo a la derecha: equipo, mochila, Pokédex, mapa, comercio, amigos y ajustes
 const ventanas = new Ventanas($('pantalla'));
@@ -162,10 +165,12 @@ const menus = new MenusMMO({
     completa,
     cambioAjustes: () => {},
     abrirEquipo: () => abrirEquipo(),
+    salirAlInicio: () => volverAlInicio(),
     ventanas,
   },
   contexto: () => ({ mundo: estado.mundo, yo: estado.yo, otros: estado.otros }),
   equipo: () => editor.actual,
+  caja: () => editor.caja,
   equipables: () => editor.equipables,
   historia: () => estado.historia,
   // las letras y los marcos del juego (se crean más abajo) y tu personaje de frente (para tu cabeza en el mapa)
@@ -533,6 +538,7 @@ function limpiarNpc(n) {
   if (!n || !Number.isInteger(n.x) || !Number.isInteger(n.y) || !Number.isInteger(n.s) || n.s < 0) return null;
   const dirs = Array.isArray(n.dirs) ? n.dirs.filter(dirValida) : [];
   return {
+    i: Number.isInteger(n.i) ? n.i : 0, // su número en la ROM (los del CASINO se reconocen así)
     x: n.x, y: n.y, e: Number.isInteger(n.e) ? n.e & 15 : 0, s: n.s,
     mov: ['quieto', 'mirar', 'pasear'].includes(n.mov) ? n.mov : 'quieto', dir: dirValida(n.dir) ? n.dir : 1,
     dirs: dirs.length ? dirs : [1, 2, 3, 4], textos: limpiarTextos(n.textos),
@@ -964,6 +970,28 @@ function mostrarFormulario(error = '') {
   sonido.parar();
 }
 
+// De vuelta al menú donde se elige el personaje. El servidor guarda dónde estás al cerrarse la conexión; al entrar otra
+// vez sigues ahí. En plena pelea no: salirse la perdería.
+function volverAlInicio() {
+  if (ventana.abierta && ventana.rol === 'jugador') { avisar('Termina la pelea antes de salir.'); return; }
+  const ws = estado.ws;
+  estado.ws = null; // así onclose no intenta reconectar
+  clearTimeout(estado.reintento);
+  ws?.close();
+  if (ventana.abierta) ventana.cerrar();
+  iniciales.cerrar();
+  evolucion.vaciar();
+  Object.assign(estado, {
+    fase: 'inicio', yo: null, viaje: null, dialogo: null, opciones: null, colaDialogos: [], colaCine: [], cine: null,
+    escena: null, sorpresa: null, visto: null, trasPelea: null, aviso: null,
+  });
+  estado.otros.clear();
+  cerrarReto();
+  teclas.clear();
+  mostrarFormulario();
+  ponerModo(estado.sesion ? 'pase' : estado.modo);
+}
+
 // La primera vez que entras (o de invitado, cada vez): un botón por región. Al elegir, el servidor te pone en su inicio.
 function mostrarRegiones(lista, aviso) {
   form.hidden = true;
@@ -1220,6 +1248,7 @@ function enviar(m) {
 
 function conexionPerdida() {
   estado.trasPelea = null;
+  evolucion.vaciar();
   if (estado.rechazado) { estado.fase = 'inicio'; return; }
   if (estado.fase === 'conectando') {
     estado.fase = 'inicio';
@@ -1330,7 +1359,7 @@ function libreParaHistoria() {
   const yo = estado.yo;
   return yo && !yo.mov && !estado.dialogo && !estado.viaje && !(ventana.abierta && ventana.rol === 'jugador') && !iniciales.abierta && !estado.visto
     && !estado.sorpresa && !(estado.cine && !estado.cine.fija)
-    && !estado.chatAbierto && estado.fase === 'jugando' && !(yo.pelea > 0);
+    && !estado.chatAbierto && estado.fase === 'jugando' && !(yo.pelea > 0) && !evolucion.abierta;
 }
 
 // Elegiste una opción (i) o cancelaste (null) en el menú del final de un diálogo de la historia
@@ -1591,7 +1620,7 @@ async function recibir(m) {
       }
       break;
     case 'mo': // las MO que ya puedes usar fuera de las peleas
-      estado.mo = Object.fromEntries(MOS.map((k) => [k, m.puede?.[k] === true]));
+      estado.mo = Object.fromEntries([...MOS, 'bici'].map((k) => [k, m.puede?.[k] === true]));
       break;
     case 'elige_region': { // la primera vez (o de invitado): ¿en qué región juegas?
       const lista = (Array.isArray(m.regiones) ? m.regiones : []).filter((r) => r && typeof r.id === 'string' && /^[a-z]{1,20}$/.test(r.id)).slice(0, 8);
@@ -1639,9 +1668,10 @@ async function recibir(m) {
     }
     case 'equipo_ok':
       estado.enviandoGuardado = false;
-      if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
+      if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar', 'evolucion', 'guarderia'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
       else editor.aceptado(m.equipo);
       break;
+    case 'evolucion': case 'evoluciono': case 'huevo': evolucion.recibir(m); break; // subió de nivel: ¿evoluciona?; se abrió un HUEVO
     case 'hallazgos': ponerHallazgos(m); break;
     case 'mochila': actualizarSaldo(m); menus.recibirMochila(m); editor.ponerMochila(m.objetos); break;
     case 'tienda': teclas.clear(); menus.abrirTienda(m); editor.ponerMochila(m.objetos); break;
@@ -1666,7 +1696,7 @@ async function recibir(m) {
       }
       break;
     }
-    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo':
+    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia':
       menus.recibir(m);
       break;
     case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)
@@ -1873,6 +1903,7 @@ function procesarTecla(e) {
     responderReto(e.code === 'KeyY');
     return;
   }
+  if (evolucion.tecla(e)) { e.preventDefault(); return; }
   if (iniciales.abierta) { // la pantalla de iniciales: flechas, A y B como en el juego
     e.preventDefault();
     iniciales.tecla({
@@ -2641,8 +2672,8 @@ function intentarPaso(yo, dir) {
   yo.enMarcha = false;
   if (dir !== yo.dir) { yo.dir = dir; enviar({ t: 'paso', x: yo.x, y: yo.y, dir }); }
   sonido.efecto('choque'); // se repite mientras sigas empujando, como en el juego
-  // agua o cascada que todavía no puedes usar: el servidor dice qué te falta
-  if ((esAgua(mapa, tx, ty) || esCascada(mapa, tx, ty)) && performance.now() > (estado.avisoAgua ?? 0)) {
+  // agua, cascada o paso de BICI que todavía no puedes usar: el servidor dice qué te falta
+  if ((esAgua(mapa, tx, ty) || esCascada(mapa, tx, ty) || (pideBici(mapa, tx, ty, dir) && !estado.mo.bici)) && performance.now() > (estado.avisoAgua ?? 0)) {
     estado.avisoAgua = performance.now() + 3000;
     enviar({ t: 'agua' });
   }
@@ -2689,7 +2720,7 @@ function hablar() {
   const [tx, ty] = casillaDeEnfrente(mapa, yo.x, yo.y, yo.dir);
   // en la misma casilla puede haber dos (el agua del remolino y quien te cruza): contesta el de la historia
   const aqui = estado.mundo.npcs.filter((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o)), n = aqui.find((o) => o.n.actor) ?? aqui[0];
-  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
+  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da || (n && esDelCasino(mapa.id, n.n.i))) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
     n.cola.length = 0;
     n.dir = OPUESTA[yo.dir];
     n.quietoHasta = performance.now() + 6000;
@@ -2714,6 +2745,7 @@ function hablar() {
   }
   const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
+  if (c && maquinaDe(mapa, yo.x, yo.y, yo.dir)) { enviar({ t: 'casino', accion: 'maquina' }); return; } // una máquina del CASINO
   if (c && c.textos.length) abrirDialogo(c.textos, null);
   else if (!n && estado.hallazgos) enviar({ t: 'buscar' }); // ¿habrá algo escondido?
 }
@@ -2775,6 +2807,7 @@ function tick() {
   const cine = estado.colaCine[0], texto = estado.colaDialogos[0]; // en el orden en que llegaron
   if (cine && !(texto && texto.orden < cine.orden)) { if (libreParaCine()) empezarCine(estado.colaCine.shift()); }
   else if (texto && libreParaHistoria()) abrirDialogoServidor(estado.colaDialogos.shift());
+  else if (evolucion.cola.length && libreParaHistoria()) { teclas.clear(); evolucion.siguiente(); }
   if (yo.mov && !estado.cine && yo.avanzar(1) && !estado.viaje && viajesActivos()
     && warpEn(estado.mundo.mapa, yo.x, yo.y, yo.elev, (w) => w.tipo === 'pisar') >= 0) {
     empezarViaje({ tipo: 'pisar' }); // terminaste el paso sobre una escalera: el servidor ya te está mandando
@@ -2782,7 +2815,7 @@ function tick() {
   if (!yo.mov && !estado.cine) {
     const quieto = estado.viaje || estado.dialogo || estado.chatAbierto || estado.fase !== 'jugando'
       || ((ventana.abierta && ventana.rol === 'jugador' || yo.pelea > 0) && !caminarEnPelea())
-      || iniciales.abierta || (estado.escena && estado.escena.fase !== 'baja') || estado.visto || estado.sorpresa;
+      || iniciales.abierta || evolucion.abierta || (estado.escena && estado.escena.fase !== 'baja') || estado.visto || estado.sorpresa;
     const dir = quieto ? 0 : direccionPulsada();
     if (!dir) { yo.espera = 0; yo.enMarcha = false; }
     else if (dir !== yo.dir && !yo.enMarcha) {

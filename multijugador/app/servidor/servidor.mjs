@@ -32,6 +32,10 @@ import { Mochila, TIPOS_MOCHILA } from './mochila.mjs';
 import { Hallazgos } from './hallazgos.mjs';
 import { Entrenadores } from './entrenadores.mjs';
 import { Mo } from './mo.mjs';
+import { Vuelo, TIPOS_VUELO } from './vuelo.mjs';
+import { Evoluciones } from './evoluciones.mjs';
+import { Casino } from './casino.mjs';
+import { Crianza } from './crianza.mjs';
 import { Admin } from './admin.mjs';
 import { Coliseo, TIPOS_COLISEO, REGION_ISLA } from './coliseo.mjs';
 import { probShiny, amuletoActivo, unoDe } from './shiny.mjs';
@@ -138,6 +142,10 @@ export class Juego {
     }
     this.entrenadores = new Entrenadores(this, combate); // los de los caminos: te ven y te retan
     this.mo = new Mo(this, combate); // CORTE, GOLPE ROCA, FUERZA, SURF y CASCADA fuera de las peleas
+    this.evoluciones = new Evoluciones(this, combate); // las de por nivel se preguntan (se pueden cancelar)
+    this.casino = new Casino(this, combate); // el MONEDERO, las fichas, las máquinas y los premios
+    this.crianza = new Crianza(this, combate); // la GUARDERÍA y los HUEVOS
+    this.vuelo = new Vuelo(this, combate); // VUELO: a los pueblos que ya conoces, desde el mapa (tecla G)
     this.admin = new Admin(this, admin ?? {}); // el panel de admin (tecla K) y la probabilidad de los shiny
     // la Isla Coliseo (tecla J): torneos entre los campeones de las ligas, con gradas, anuncios y salón de campeones
     this.coliseo = new Coliseo(this, combate, coliseo ?? {});
@@ -342,7 +350,7 @@ export class Juego {
       if (this.historiaDe(j)?.eventos?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
-      if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
+      if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.casino.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
       return undefined;
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
@@ -392,6 +400,16 @@ export class Juego {
     if (TIPOS_COLISEO.has(m.t)) {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
       return this.coliseo.mensaje(j, m);
+    }
+    if (m.t === 'evolucionar') return j.acciones.tomar() ? this.evoluciones.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+    if (m.t === 'casino' || m.t === 'guarderia') {
+      if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+      if (this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
+      return (m.t === 'casino' ? this.casino : this.crianza).mensaje(j, m);
+    }
+    if (TIPOS_VUELO.has(m.t)) {
+      if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+      return this.vuelo.mensaje(j, m);
     }
     if (TIPOS_MERCADO.has(m.t)) {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
@@ -577,6 +595,7 @@ export class Juego {
       ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}),
     }, j);
     if (j.pelea) return; // sin viajes, eventos ni encuentros simultáneos
+    this.crianza.alPisar(j); // los pasos de la GUARDERÍA y de los HUEVOS
     this.npcs.imitar(j, dir);
     // escaleras y demás casillas que te llevan a otro lado con solo pisarlas
     const w = warpEn(mapa, j.x, j.y, j.elev, (v) => v.tipo === 'pisar');
@@ -605,6 +624,7 @@ export class Juego {
     this.enviar(j, { t: 'cruce', mapa: destino.id, x: c.x, y: c.y, dir, ...(r.surf ? { surf: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino) });
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false && !r.surf }, j);
     historia?.alLlegar(j, destino);
+    this.crianza.alPisar(j);
     if (!this.historiaDe(j)?.alPisar(j) && !this.entrenadores.alPisar(j)) this.peleas.alPisar(j);
   }
 

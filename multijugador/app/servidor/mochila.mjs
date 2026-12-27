@@ -9,6 +9,7 @@ import { expParaNivel, NIVEL_MAX } from '../publico/crecimiento.js';
 import { puedePisar, casillaDeEnfrente, celda } from '../publico/reglas.js';
 import { movsPorNivel } from './historia.mjs';
 import { CANAS } from './hallazgos.mjs';
+import { BICIS } from './mo.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 
 export const DINERO_INICIAL = 3000;
@@ -191,7 +192,10 @@ export class Mochila {
   // y los segundos que le quedan al Amuleto Iris (0 si no está activo)
   estado(j) { return this.activa(j) ? { objetos: [...j.mochila], dinero: j.dinero, amuleto: Math.ceil(restanteAmuleto(j) / 1000) } : null; }
 
-  enviar(j, texto) { this.juego.enviar(j, { t: 'mochila', ...(this.estado(j) ?? { objetos: null, dinero: null }), texto }); }
+  enviar(j, texto) {
+    this.juego.enviar(j, { t: 'mochila', ...(this.estado(j) ?? { objetos: null, dinero: null }), texto });
+    this.juego.mo?.enviar(j); // con la BICI se abre camino
+  }
 
   sumar(j, id, n) { j.mochila.set(id, Math.min(MAX_CANTIDAD, (j.mochila.get(id) ?? 0) + n)); }
 
@@ -406,6 +410,7 @@ export class Mochila {
       return this.enviar(j, `¡Usaste ${nombre}! Los POKéMON salvajes no saldrán en ${j.repelente} pasos.`);
     }
     if (en === AMULETO) return this.usarAmuleto(j, id);
+    if (BICIS.includes(en)) return this.enviar(j, 'Con llevarla basta: ya puedes pasar por los CARRILES DE BICIS, los raíles y las cuestas de barro.');
     if (CANAS[en]) { const no = this.juego.hallazgos?.pescar(j, en); if (no) this.juego.enviar(j, { t: 'aviso', texto: no }); return undefined; }
     if (!esEntero(i, 0, j.equipo.length - 1)) return this.enviar(j, 'Elige a qué POKéMON.');
     const s = j.equipo[i], quien = this.datos.nombreEspecie(s.especie);
@@ -448,6 +453,7 @@ export class Mochila {
     if (r.error) return this.enviar(j, 'No tendría ningún efecto.');
     this.quitar(j, id, 1);
     this.listo(j, r.equipo, texto);
+    return true;
   }
 
   // La especie nueva, con los movimientos que puede aprender (si ninguno, los de su nivel) y los PS en proporción
@@ -461,11 +467,14 @@ export class Mochila {
   }
 
   // Caramelo Raro: un nivel más (los PS que gana se le suman), el movimiento de ese nivel si le cabe y, si toca,
-  // la evolución por nivel
+  // la evolución por nivel (que se pregunta: servidor/evoluciones.mjs)
   caramelo(j, i, id) {
     const s = j.equipo[i], e = this.datos.especie(s.especie), quien = this.datos.nombreEspecie(s.especie);
-    if (s.nivel >= NIVEL_MAX) return this.enviar(j, 'No tendría ningún efecto.');
-    let n = { ...s, nivel: s.nivel + 1, exp: expParaNivel(curvaDe(e), s.nivel + 1) };
+    if (s.nivel >= NIVEL_MAX) { // al 100 ya no sube, pero sirve para volver a preguntar la evolución que se canceló
+      if (this.juego.evoluciones?.ofrecer(j, i)) return this.enviar(j, `¡Le diste ${this.nombre(id)} a ${quien}!`);
+      return this.enviar(j, 'No tendría ningún efecto.');
+    }
+    const n = { ...s, nivel: s.nivel + 1, exp: expParaNivel(curvaDe(e), s.nivel + 1) };
     if (s.ps !== undefined) n.ps = s.ps + this.psMax(n) - this.psMax(s);
     const textos = [`¡${quien} subió al nivel ${n.nivel}!`];
     for (const [m, nv] of e.nv || []) {
@@ -473,9 +482,7 @@ export class Mochila {
       if (n.movimientos.length < 4) { n.movimientos = [...n.movimientos, m]; textos.push(`¡Aprendió ${this.datos.nombreMov(m)}!`); }
       else textos.push(`Quiere aprender ${this.datos.nombreMov(m)} (cámbialo en tu equipo, E).`);
     }
-    const evo = (e.ev || []).find(([metodo, nv, destino]) => metodo === 4 && nv <= n.nivel && this.datos.especie(destino)?.sel);
-    if (evo) { n = this.evolucionado(n, evo[2]); textos.push(`¡${quien} evolucionó en ${this.datos.nombreEspecie(evo[2])}!`); }
-    this.cambiar(j, i, n, id, textos.join(' '));
+    if (this.cambiar(j, i, n, id, textos.join(' '))) this.juego.evoluciones?.ofrecer(j, i);
   }
 
   // Darle un objeto para que lo lleve (el que llevaba vuelve a la mochila)
