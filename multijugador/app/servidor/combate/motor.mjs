@@ -130,8 +130,11 @@ export class Batalla {
     return this.campo.clima;
   }
 
+  // Su mote o, si no tiene, el nombre de su especie
+  llama(p) { return p.mote || this.datos.nombreEspecie(p.especie); }
+
   nombre(p) {
-    const lado = this.lado(p), n = this.datos.nombreEspecie(p.especie);
+    const lado = this.lado(p), n = this.llama(p);
     if (lado.jefe) return `${lado.jefe.grillete ? 'el' : ''} ${n}${lado.jefe.grillete ? ' encadenado' : ''}`.trim();
     if (lado.salvaje) return `el ${n} salvaje`;
     if (lado.entrenador) return `el ${n} enemigo`;
@@ -163,7 +166,7 @@ export class Batalla {
   publico(p) {
     if (!p) return null;
     return {
-      ...this.datosVisibles(p), n: this.datos.nombreEspecie(p.especie), sp: p.especie, nv: p.nivel, ps: p.ps, max: p.stats.ps, est: p.estado,
+      ...this.datosVisibles(p), n: this.llama(p), sp: p.especie, nv: p.nivel, ps: p.ps, max: p.stats.ps, est: p.estado,
       tipos: this.tiposDe(p), tera: p.tera ? p.teraTipo : null, dmax: p.dmax > 0, gmax: p.gmax, mega: p.mega,
       ...(p.shiny ? { shiny: true } : {}),
     };
@@ -224,7 +227,7 @@ export class Batalla {
     const lado = this.lados[li], p = this.activo(li);
     if (!this.espera.includes(li) || !p) return null;
     const equipo = lado.equipo.map((x, i) => ({
-      ...this.datosVisibles(x), n: this.datos.nombreEspecie(x.especie), sp: x.especie, nv: x.nivel, ps: x.ps, max: x.stats.ps, est: x.estado,
+      ...this.datosVisibles(x), n: this.llama(x), sp: x.especie, nv: x.nivel, ps: x.ps, max: x.stats.ps, est: x.estado,
       activo: i === lado.activo && this.fase !== 'reemplazo', ok: x.ps > 0 && i !== lado.activo,
       objeto: this.datos.nombreObj(x.objeto), hab: this.datos.nombreHab(x.habilidad), tipos: this.tiposDe(x),
       ...(x.shiny ? { shiny: true } : {}),
@@ -587,7 +590,7 @@ export class Batalla {
   cambiar(li, i) {
     const lado = this.lados[li], sale = this.activo(li);
     if (sale && sale.ps > 0) {
-      const n = this.datos.nombreEspecie(sale.especie);
+      const n = this.llama(sale);
       this.t(lado.salvaje ? '' : this.tipo === 'jugadores' || lado.entrenador ? `¡${lado.nombre} retiró a ${n}!` : `¡${n}, vuelve!`);
       this.salir(sale);
       this.ev.push({ e: 'sale', ...this.posicion(sale) });
@@ -615,7 +618,7 @@ export class Batalla {
     p.v = volatiles();
     p.v.entro = this.turno;
     if (p.estado === 'tox') p.toxico = 1;
-    const n = this.datos.nombreEspecie(p.especie);
+    const n = this.llama(p);
     if (!lado.salvaje) this.t(this.tipo === 'jugadores' || lado.entrenador ? `¡${lado.nombre} sacó a ${n}!` : `¡Adelante, ${n}!`);
     this.ev.push({ e: 'entra', ...this.posicion(p), p: this.publico(p) });
     if (lado.cond.deseoCuracion) {
@@ -725,7 +728,7 @@ export class Batalla {
     const m = this.puedeMega(p);
     if (!m) return;
     this.lado(p).usados.mega = true;
-    const antes = this.datos.nombreEspecie(p.especie);
+    const antes = this.llama(p), era = this.datos.nombreEspecie(p.especie);
     if (m.texto === 'Ultraexplosión') this.t(`¡${this.Nombre(p)} emite una luz cegadora!`);
     else if (m.piedra) this.t(`¡La ${this.nObj(p)} ${this.de(p)} reacciona al Megaaro!`);
     else this.t(`¡${this.Nombre(p)} siente la energía del Megaaro!`);
@@ -735,7 +738,7 @@ export class Batalla {
     if (e.h[0]) p.habilidad = p.habilidadOriginal = e.h[0];
     this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: m.texto === 'Ultraexplosión' ? 'ultra' : 'mega' });
     this.t(m.texto === 'Ultraexplosión' ? `¡${mayus(antes)} se transformó en ${this.datos.nombreEspecie(p.especie)}!`
-      : `¡${mayus(antes)} ha megaevolucionado en Mega-${antes}!`);
+      : `¡${mayus(antes)} ha megaevolucionado en Mega-${era}!`);
     this.habilidadAlEntrar(p);
   }
 

@@ -374,6 +374,13 @@ export function limpiarTexto(s, max) {
   return [...limpio].slice(0, max).join('').trim();
 }
 
+// El mote de un POKéMON: hasta 12, con letras, números y algún signo ('' si no sirve)
+export const MOTE_MAX = 12;
+export function limpiarMote(s) {
+  const t = limpiarTexto(s, MOTE_MAX);
+  return /^[\p{L}\p{N}¡¿♂♀][\p{L}\p{N} _.\-'!?¡¿♂♀]*$/u.test(t) ? t : '';
+}
+
 // Nombres: letras (con tildes), números, espacio, guion, guion bajo y punto.
 export function limpiarNombre(s) {
   const t = limpiarTexto(s, NOMBRE_MAX);

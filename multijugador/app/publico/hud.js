@@ -1,6 +1,6 @@
 // Tu equipo a la vista mientras caminas, como en un MMO: a la izquierda, seis casillas chicas con el icono, el
 // nombre, el nivel y la barra de PS de cada uno. Con clic se abre la ventana de equipo en ese Pokémon.
-import { el, boton, iconoPk, barraPs, psDe, insigniaEstado, marcaShiny } from './piezas.js';
+import { el, boton, iconoPk, barraPs, psDe, insigniaEstado, marcaShiny, nombrePk } from './piezas.js';
 
 export class HudEquipo {
   // equipo(): tus sets; especies(): datos/combate/especies.json ya cargado (o null); alAbrir(i): clic en el i
@@ -23,7 +23,7 @@ export class HudEquipo {
       this.firma = '';
       return;
     }
-    const firma = JSON.stringify(equipo.map((s) => [s.especie, s.nivel, s.ps, s.estado, s.naturaleza, s.ivs?.[0], s.evs?.[0], s.shiny]));
+    const firma = JSON.stringify(equipo.map((s) => [s.especie, s.nivel, s.ps, s.estado, s.naturaleza, s.ivs?.[0], s.evs?.[0], s.shiny, s.mote]));
     if (firma !== this.firma) {
       this.firma = firma;
       this.raiz.replaceChildren(...equipo.map((s, i) => this.casilla(s, especies[s.especie], i)));
@@ -33,7 +33,7 @@ export class HudEquipo {
 
   casilla(s, e, i) {
     const b = boton('', () => { b.blur(); this.alAbrir(i); }, 'mini');
-    const nombre = typeof e?.n === 'string' ? e.n.slice(0, 24) : '???', ps = psDe(s, e);
+    const nombre = nombrePk(s, e), ps = psDe(s, e);
     if (ps?.[0] === 0) b.classList.add('debilitado');
     const arriba = el('span', 'arriba');
     const n = el('span', 'nombre', nombre), brilla = marcaShiny(s);

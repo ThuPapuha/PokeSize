@@ -701,6 +701,14 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   se caía a charcos sin salida; quien se guardó en uno aparece en su último Centro POKéMON al volver a entrar.
 - **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
   la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos. Todo lo sortea el servidor.
+- **Oficios** (`servidor/oficios.mjs`, leídos por `herramientas/oficios.mjs`): 16 personas te cambian un POKéMON por el suyo (el
+  que piden y los datos del que dan son los de la ROM); en DEVON, en ISLA CANELA y en las RUINAS ALFA reviven FÓSILES (los de
+  GALAR, de dos en dos), que salen en la TORRE ESPEJISMO y, a veces, al romper piedras con GOLPE ROCA (esto último es de aquí:
+  el juego no los da); la LOTERÍA de CALAGUA y la de TRIGAL, una vez al día (el premio gordo es un AMULETO IRIS: la MASTER BALL
+  solo la da la historia).
+- **Motes y EO**: el mote se cambia en la ventana del equipo (E → Datos) o con el INSPECTOR de PORTUAL; nadie te lo pregunta al
+  darte un POKéMON. Los que llegan por un intercambio guardan su primer dueño (`eo`): ganan 1,5 veces la experiencia, cuentan
+  con su Nº ID en la LOTERÍA y su mote ya no se cambia.
 - **GUARDERÍA** (`servidor/crianza.mjs`): se maneja desde la Caja de tu equipo (E), como dice la ROM («desde cualquier PC»).
   Dejas dos; con los grupos huevo y el género de la ROM, cada 256 pasos puede aparecer un HUEVO (hasta 5), que se abre
   caminando. La cría hereda 3 IV (5 con Lazo Destino), la naturaleza de quien lleve Piedra Eterna y la habilidad de la madre; no
@@ -754,6 +762,7 @@ app/
 │   ├── spritesHistoria.mjs ← agrega a datos/npcs.png los sprites que piden las historias de las regiones
 │   ├── ponerAlDia.mjs ← corre en orden todo lo que arma las historias de las tres regiones
 │   ├── buceo.mjs      ← dónde se bucea, a dónde se baja y por dónde se sale
+│   ├── oficios.mjs    ← los que cambian POKéMON, reviven fósiles, la lotería y el inspector de motes
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -775,6 +784,7 @@ app/
 │   ├── tiendaPk.mjs   ← la tienda de 5 Pokémon y el GTS (pestañas del comercio)
 │   ├── casino.mjs     ← el MONEDERO, las fichas, las máquinas y los premios
 │   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
+│   ├── oficios.mjs    ← intercambios con la gente, fósiles, lotería, motes y entrenador original
 │   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
 │   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
 │   ├── acertijos.mjs  ← los acertijos de los gimnasios y las cuevas, uno por jugador
@@ -1037,6 +1047,7 @@ npm test
   vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta. Otras 16 de
   Kanto, Johto y las cuevas (`acertijosCuevas.test.mjs`): lo mismo, las rocas, la corriente, los paneles y que ningún
   entrenador se quede fuera de su mapa.
+- 6 de los intercambios, los fósiles, la LOTERÍA, los motes y el EO (`oficios.test.mjs`).
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

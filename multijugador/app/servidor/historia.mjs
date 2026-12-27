@@ -1093,15 +1093,15 @@ export class Historia {
   }
 
   // El equipo que mandó el editor con los PS y el estado que tenían (los del navegador no cuentan): cada uno se busca
-  // por lo que no cambia (especie, nivel, experiencia, IV...). Si es shiny también lo dice el servidor, no el navegador.
+  // por lo que no cambia (especie, nivel, experiencia, IV...). Si es shiny, su mote y de quién era también
+  // lo dice el servidor, no el navegador.
   conSalud(j, nuevo) {
     const clave = (s) => [s.especie, s.nivel, s.exp, s.naturaleza, s.ivs.join('.'), s.evs.join('.')].join('|');
     const tenian = new Map();
     for (const s of j.equipo) { const k = clave(s); tenian.set(k, [...(tenian.get(k) ?? []), s]); }
     return sinSalud(nuevo).map((s) => {
       const antes = tenian.get(clave(s))?.shift();
-      delete s.shiny;
-      if (antes?.shiny) s.shiny = true;
+      for (const k of ['shiny', 'mote', 'eo']) { delete s[k]; if (antes?.[k]) s[k] = antes[k]; }
       if (antes?.ps !== undefined) s.ps = antes.ps;
       if (antes?.estado) s.estado = antes.estado;
       conservarPP(this.datos, s, antes?.pp);

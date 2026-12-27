@@ -4,6 +4,7 @@
 import { limpiarNombre } from '../publico/reglas.js';
 import { validarEquipo } from './combate/pokemon.mjs';
 import { porIntercambio } from './evoluciones.mjs';
+import { alIrse, alVolver } from './oficios.mjs';
 
 export const MAX_AMIGOS = 50;
 export const MAX_SOLICITUDES = 20;
@@ -304,7 +305,7 @@ export class Social {
     if (t.a.pelea || t.b.pelea) return this.cancelarTrato(t, 'Alguno de los dos entró a una pelea.');
     const da = t.a.equipo[t.oferta[0]], db = t.b.equipo[t.oferta[1]];
     if (!da || !db) return this.cancelarTrato(t, 'Los equipos cambiaron; vuelvan a empezar.');
-    const recibeA = this.alRecibir(db, da), recibeB = this.alRecibir(da, db);
+    const recibeA = this.alRecibir(alVolver(alIrse(db, t.b), t.a), da), recibeB = this.alRecibir(alVolver(alIrse(da, t.a), t.b), db);
     const nuevoA = t.a.equipo.map((s, i) => (i === t.oferta[0] ? recibeA.set : s));
     const nuevoB = t.b.equipo.map((s, i) => (i === t.oferta[1] ? recibeB.set : s));
     const ra = validarEquipo(this.datos, nuevoA), rb = validarEquipo(this.datos, nuevoB);

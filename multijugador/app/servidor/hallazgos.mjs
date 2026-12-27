@@ -11,6 +11,7 @@ import { MAX_CAJA } from './historia.mjs';
 const ESPERA_MS = 120000;
 export const FASE_MADURA = 5; // plantada, brotó, crece, en flor y con bayas (BERRY_STAGE_*)
 const HORA = 3600e3;
+const PROB_FOSIL = 0.08; // de que haya un fósil debajo de una piedra
 const FANFARRIA = { objeto: 370, mt: 372, baya: 387 }; // MUS_OBTAIN_ITEM, MUS_OBTAIN_TMHM, MUS_OBTAIN_BERRY
 const MAX_BAYAS_MENU = 18;
 // La tabla de pesca de un mapa trae 10 ranuras: cada caña usa las suyas [desde, pesos] (ChooseWildMonIndex_Fishing)
@@ -39,6 +40,7 @@ export class Hallazgos {
     this.mapas = new Map(); // mapa -> { bolas, ocultos, arboles: Map(casilla -> ...), regalos }
     this.arboles = new Map(); // árbol -> la baya que tenía al empezar
     this.bayas = Array.isArray(crudo?.bayas) ? crudo.bayas : [];
+    this.fosiles = []; // los que se pueden revivir: también salen al romper piedras
     if (!datos || crudo?.version !== 1) return;
     for (const [id, s] of Object.entries(crudo.mapas ?? {})) {
       const m = juego.mapas.get(id);
@@ -48,6 +50,7 @@ export class Hallazgos {
       for (const [k, x, y, obj, n] of s.ocultos ?? []) if (this.sirve(obj)) r.ocultos.set(lugar(x, y), { clave: `${id}@${k}`, obj, n });
       for (const [a, x, y, baya] of s.arboles ?? []) { r.arboles.set(lugar(x, y), a); this.arboles.set(a, this.bayas[baya] ? baya : 0); }
       this.mapas.set(id, r);
+      for (const { fosiles: f } of Object.values(r.regalos)) if (f && !this.fosiles.length) this.fosiles = [...new Set([...f.sueltos.map(([o]) => o), ...f.pares.flatMap((p) => p.slice(0, 2))])].filter((o) => this.sirve(o));
     }
   }
 
@@ -178,6 +181,17 @@ export class Hallazgos {
     return true;
   }
 
+  // Rompió una piedra con GOLPE ROCA: a veces hay un FÓSIL debajo. Lo que se dice, o nada
+  bajoRoca(j) {
+    if (!this.activa(j) || !this.fosiles.length || Math.random() >= (this.probFosil ?? PROB_FOSIL)) return [];
+    const obj = this.fosiles[Math.floor(Math.random() * this.fosiles.length)];
+    if (!this.meter(j, obj, 1)) return [];
+    this.guardar(j);
+    this.juego.mochila.enviar(j, '');
+    this.juego.log?.(`${j.nombre} encontró ${this.llama(obj)} bajo una piedra`);
+    return [`¡Había algo debajo!\f¡${j.nombre} encontró ${this.llama(obj)}!`];
+  }
+
   // ------------------------------------------------------------ lo que te regala la gente
 
   // j le habla al NPC i (ya se revisó que está enfrente). true si es de los que regalan algo
@@ -190,12 +204,16 @@ export class Hallazgos {
     if (r.desde && !this.juego.historiaDe(j)?.hecho(j, r.desde)) { this.dialogo(j, r.todavia); return true; }
     if (!r.siempre && (r.diario ? j.regalosHoy[clave] === hoy() : j.hallazgos.has(clave))) { this.dialogo(j, ya); return true; }
     if (r.varios) { this.cambiar(j, clave, r); return true; }
+    if (this.juego.oficios?.tiene(r)) { this.juego.oficios.hablar(j, clave, r); return true; }
     if (!this.trae(j, r)) { this.dialogo(j, r.sin); return true; }
     if (!r.pregunta) { this.dar(j, clave, r, r.antes); return true; }
     this.dialogo(j, r.antes, { opciones: r.menu ?? ['SÍ', 'NO'], seguir: true });
     this.esperar(j, { tipo: 'regalo', clave, r });
     return true;
   }
+
+  yaHoy(j, clave) { return j.regalosHoy[clave] === hoy(); }
+  marcarHoy(j, clave) { j.regalosHoy[clave] = hoy(); }
 
   // ¿Llevas lo que te pide a cambio?
   trae(j, r) { return (r.toma ?? []).every(([obj, n]) => (j.mochila.get(obj) ?? 0) >= n); }
@@ -290,6 +308,7 @@ export class Hallazgos {
   // Contestaste a un regalo o a un árbol (lo llama Historia.seguir: ya revisó el mapa y la hora)
   seguir(j, m, e) {
     if (!this.activa(j)) return undefined;
+    if (e.oficio) return this.juego.oficios.seguir(j, m, e);
     if (e.tipo === 'regalo') {
       const { clave, r } = e.cambios ? e.cambios[m.opcion] ?? {} : e;
       if (!r) return undefined;

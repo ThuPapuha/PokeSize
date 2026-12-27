@@ -1765,8 +1765,11 @@ async function recibir(m) {
     }
     case 'equipo_ok':
       estado.enviandoGuardado = false;
-      if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar', 'evolucion', 'guarderia'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
+      if (['pelea', 'comercio', 'historia', 'caja', 'mochila', 'curar', 'evolucion', 'guarderia', 'mote'].includes(m.desde)) editor.actualizado(m.equipo, m.desde, m.caja);
       else editor.aceptado(m.equipo);
+      break;
+    case 'mote_pide': // el INSPECTOR de los MOTES: se escribe en la ventana del equipo
+      if (Number.isInteger(m.i) && editor.actual[m.i]) { abrirEquipo(m.i); editor.pedirMote(m.i); }
       break;
     case 'evolucion': case 'evoluciono': case 'huevo': evolucion.recibir(m); break; // subió de nivel: ¿evoluciona?; se abrió un HUEVO
     case 'hallazgos': ponerHallazgos(m); break;

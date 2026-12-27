@@ -159,7 +159,8 @@ export class Mo {
     if (k === 'fuerza' && esRoca(mapa, i) && this.juego.acertijos.fuerza(j, EMPUJA(this.datos.nombreEspecie(p.especie).toUpperCase()))) return true;
     this.quitar(mapa, i, s);
     const salvaje = k === 'golpe' ? this.juego.peleas.bajoLaRoca(j) : null; // al cerrar el texto, a pelear
-    this.juego.entrenadores.dialogo(j, [HECHO[k](this.datos.nombreEspecie(p.especie).toUpperCase())], salvaje ? { seguir: true } : {});
+    const hallado = k === 'golpe' && !salvaje ? this.juego.hallazgos?.bajoRoca(j) ?? [] : [];
+    this.juego.entrenadores.dialogo(j, [HECHO[k](this.datos.nombreEspecie(p.especie).toUpperCase()), ...hallado], salvaje ? { seguir: true } : hallado.length ? { fan: [1, 370] } : {});
     if (salvaje) j.historiaEspera = { tipo: 'salvaje', tabla: salvaje, mapa: j.mapa, hasta: Date.now() + 60000 };
     this.juego.log(`${j.nombre} usó ${NOMBRE_MO[k]} en ${mapa.nombre} (${mapa.id})`);
     this.juego.historiaDe(j)?.cine?.alRomper(j, s.x, s.y); // la que cerraba el TÚNEL FERVERGAL

@@ -16,6 +16,7 @@ import { recorrer, leerMensaje } from './guiones.mjs';
 import { movimiento, detalleMovimiento, OBSTACULOS, GFX_ENFERMERA, esPokemon, caraPokemon } from './npcs.mjs';
 import { especiesPorGrafico } from './seguidores.mjs';
 import { trazar, nombrar } from './cinematicas.mjs';
+import { leerOficio } from './oficios.mjs';
 import { cargarLinea } from './linea.mjs';
 import { leerRegalo, pideAlgo, textosLimpios as textosDe } from './hallazgos.mjs';
 import { hojaConHistorias, graficosHistorias } from './spritesHistoria.mjs';
@@ -54,7 +55,7 @@ function mirar(rom, linea, q, { nombre, clave, conEscena }) {
   const hace = ops.find((o) => ['poke', 'huevo', 'salvaje', 'viaje'].includes(o[0])), grito = esPokemon(q.g) && !conEscena && ops.some((o) => o[0] === 'grito');
   // (a quien da algo en su escena, mientras no le toca, se le oye lo de después)
   const corte = conEscena ? no.findLastIndex((o) => ['obj', 'poke'].includes(o[0])) + 1 : 0, sigue = textosDe(no.slice(corte), nombre);
-  const regalo = !hace && (ops.some((o) => o[0] === 'obj') || pideAlgo(clave)) ? leerRegalo(rom, q.guion, clave, nombre, { vars, banderas }) : null;
+  const regalo = hace ? null : leerOficio(rom, q.guion, nombre, { vars, banderas }) ?? (ops.some((o) => o[0] === 'obj') || pideAlgo(clave) ? leerRegalo(rom, q.guion, clave, nombre, { vars, banderas }) : null);
   return { ...base, tipo: 'gente', ...(grito ? { grito } : {}), textos: corte && sigue.length ? sigue : textosDe(no, nombre), ...(regalo ? { regalo } : {}), ...(hace ? { hace: hace[0] } : {}), ...(recorrer(rom, q.guion, new Set(banderas)).tienda ? { tienda: true } : {}) };
 }
 

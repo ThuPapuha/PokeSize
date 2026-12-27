@@ -3,7 +3,7 @@ import { botonPlegar } from './ventanas.js';
 // casilla de un Pokémon y la barra de un movimiento. Las usan el equipo (equipo.js), la barra de equipo (hud.js)
 // y los menús (menus.js). Todo se arma con nodos y textContent: nunca se mete HTML.
 // Los colores y medidas que cambian se ponen por código (style.setProperty): la página no admite estilos en línea.
-import { TIPOS } from './reglas.js';
+import { TIPOS, limpiarMote } from './reglas.js';
 import { COLOR_TIPO, ICONOS } from './combate.js';
 import { calcularStats, ivsValidos, evsValidos, esNaturaleza } from './crecimiento.js';
 
@@ -137,12 +137,15 @@ export function insigniaEstado(set, ps) {
   return ESTADOS_PK[set?.estado] ? el('span', `estado-pk ${set.estado}`, ESTADOS_PK[set.estado]) : null;
 }
 
+// Su mote o, si no tiene, el nombre de su especie
+export const nombrePk = (set, especie) => limpiarMote(set?.mote) || (typeof especie?.n === 'string' ? especie.n.slice(0, 24) : '???');
+
 // La casilla de un Pokémon (como en la pantalla de equipo del juego): icono, nombre, nivel, PS y lo que lleva
 export function ranura(set, especie, { elegida = false, alClic = null } = {}) {
   const r = boton('', alClic, `ranura${elegida ? ' elegida' : ''}`);
   const ps = psDe(set, especie);
   if (ps?.[0] === 0) r.classList.add('debilitado');
-  const nombre = typeof especie?.n === 'string' ? especie.n.slice(0, 24) : '???';
+  const nombre = nombrePk(set, especie);
   const n = el('span', 'nombre', nombre);
   const brilla = marcaShiny(set);
   if (brilla) n.append(brilla);

@@ -127,7 +127,7 @@ export function usarObjeto(b, li, a) {
     return;
   }
   const med = MEDICINAS[en], x = lado.equipo[a.i];
-  const n = b.datos.nombreEspecie(x.especie);
+  const n = b.llama(x);
   b.t(`¡${lado.nombre} usó ${nombre}!`);
   const r = efectoMedicina(med, { ps: x.ps, max: x.stats.ps, estado: x.estado }) ?? { ps: x.ps, estado: x.estado };
   const antes = x.ps, tenia = x.estado;
@@ -159,6 +159,8 @@ export function setDe(b, p, { capturado = false } = {}) {
     if (m.pp < m.max && set.movimientos.includes(m.id)) (set.pp ??= {})[m.id] = m.pp;
   }
   if (p.shiny) set.shiny = true;
+  if (p.mote) set.mote = p.mote;
+  if (p.eo) set.eo = p.eo;
   // lo que le queda de PS (en proporción: si subió de nivel, sus PS máximos cambian) y su estado
   const max = calcularStats(b.datos.especie(especie).b, set.nivel, set.ivs, set.evs, set.naturaleza).ps;
   const frac = p.stats.ps > 0 ? Math.max(0, p.ps) / p.stats.ps : 1;
@@ -176,8 +178,8 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
   lado.equipo.forEach((p, k) => {
     if (p.ps <= 0 || p.nivel >= NIVEL_MAX) return;
     const e = b.datos.especie(p.original), curva = curvaDe(e);
-    const n = () => b.datos.nombreEspecie(p.especie);
-    const ganada = expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador });
+    const n = () => b.llama(p);
+    const ganada = expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador, ajeno: Boolean(p.eo) });
     p.exp = Math.min(expParaNivel(curva, NIVEL_MAX), p.exp + ganada);
     p.evs = sumarEvs(p.evs, er.y);
     b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);

@@ -15,6 +15,7 @@ import { validarEquipo, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { MAX_CAJA } from './historia.mjs';
 import { MAX_DINERO } from './mochila.mjs';
 import { TiendaPk } from './tiendaPk.mjs';
+import { alIrse, alVolver } from './oficios.mjs';
 
 export const MEDALLAS_MERCADO = 1;
 export const MAX_OFERTAS_CUENTA = 6;
@@ -240,7 +241,7 @@ export class Mercado {
       const l = de === 'caja' ? j.caja ?? [] : j.equipo;
       if (!de || !esEntero(x.i, 0, l.length - 1) || vistos.has(`${de}${x.i}`)) return { error: 'Esos Pokémon no están.' };
       vistos.add(`${de}${x.i}`);
-      sets.push({ de, i: x.i, set: l[x.i] });
+      sets.push({ de, i: x.i, set: alIrse(l[x.i], j) });
     }
     const quedan = j.equipo.length - sets.filter((s) => s.de === 'equipo').length;
     if (sets.length && quedan < 1) return { error: 'No puedes quedarte sin Pokémon en tu equipo: deja al menos uno.' };
@@ -269,6 +270,7 @@ export class Mercado {
   // Un Pokémon que le llega a j por el comercio: evoluciona si es de los que evolucionan al intercambiarse, va al
   // equipo (o a la caja si está lleno) y cuenta como atrapado en su Pokédex. Devuelve el texto.
   darPokemon(j, s, de) {
+    s = alVolver(s, j);
     const r = this.juego.social.alRecibir(s);
     const set = validarEquipo(this.datos, [r.set]).equipo?.[0] ?? validarEquipo(this.datos, [s]).equipo?.[0];
     if (!set) return '';

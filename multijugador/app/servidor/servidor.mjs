@@ -37,6 +37,7 @@ import { Vuelo, TIPOS_VUELO } from './vuelo.mjs';
 import { Evoluciones } from './evoluciones.mjs';
 import { Casino } from './casino.mjs';
 import { Crianza } from './crianza.mjs';
+import { Oficios } from './oficios.mjs';
 import { Admin } from './admin.mjs';
 import { Coliseo, TIPOS_COLISEO, REGION_ISLA } from './coliseo.mjs';
 import { probShiny, amuletoActivo, unoDe } from './shiny.mjs';
@@ -147,6 +148,7 @@ export class Juego {
     this.evoluciones = new Evoluciones(this, combate); // las de por nivel se preguntan (se pueden cancelar)
     this.casino = new Casino(this, combate); // el MONEDERO, las fichas, las máquinas y los premios
     this.crianza = new Crianza(this, combate); // la GUARDERÍA y los HUEVOS
+    this.oficios = new Oficios(this, combate); // los que cambian POKéMON, los FÓSILES, la LOTERÍA y los MOTES
     this.vuelo = new Vuelo(this, combate); // VUELO: a los pueblos que ya conoces, desde el mapa (tecla G)
     this.admin = new Admin(this, admin ?? {}); // el panel de admin (tecla K) y la probabilidad de los shiny
     // la Isla Coliseo (tecla J): torneos entre los campeones de las ligas, con gradas, anuncios y salón de campeones
@@ -479,6 +481,7 @@ export class Juego {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
       return this.coliseo.mensaje(j, m);
     }
+    if (m.t === 'mote') return j.acciones.tomar() ? this.oficios.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
     if (m.t === 'evolucionar') return j.acciones.tomar() ? this.evoluciones.mensaje(j, m) : this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
     if (m.t === 'casino' || m.t === 'guarderia') {
       if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');

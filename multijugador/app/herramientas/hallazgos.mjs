@@ -20,6 +20,7 @@ import { buscarGrupos, leerMapa } from './mapas.mjs';
 import { banderasIniciales, ARGS } from './guiones.mjs';
 import { Linea } from './linea.mjs';
 import { HojaNpcs } from './npcs.mjs';
+import { leerOficio } from './oficios.mjs';
 import { trazar, conNombres, nombrar, avisaDe, RECIBES, GUARDAS, MOTE } from './cinematicas.mjs';
 
 export const REGIONES = ['hoenn', 'kanto', 'johto'];
@@ -43,6 +44,9 @@ const PIDEN = {
   '35.45#4': dia(0), '35.50#11': dia(1), '35.33#4': dia(2), '34.97#6': dia(3), '35.44#2': dia(4), '35.38#17': dia(5), '34.7#3': dia(6), // la FAMILIA DE LOS DÍAS
   '35.49#1': { respuestas: [1, 0] }, // la LECHE MU-MU («¿Quieres otra?»: no)
 };
+// Los fósiles de la TORRE ESPEJISMO (los elige una rutina del juego): RAÍZ y GARRA, como en el original
+const TORRE = { 559: 168, 560: 169 }, G_FOSIL = 0xC7;
+
 // Los de HOENN que dan un POKéMON o un HUEVO sin escena de por medio. desde: el paso que tiene que haber pasado, y lo que dicen
 // mientras; huevo: de quién es (en la ROM lo pone el special 551) y lo que dice al dártelo (su guion no llega: cuenta tu equipo)
 const DAN_POKE = {
@@ -258,8 +262,8 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
       if (!dentro(x, y)) continue;
       if (g === G_ARBOL) { const a = rom.u16(e + 14); if (a > 0) s.arboles.push([a, x, y, plantados.get(a) ?? 0]); continue; }
       if (!rom.esPtr(guion)) continue;
-      if (G_BOLAS.has(g)) {
-        const ops = trazar(rom, guion, { vars: new Map(estado.vars), banderas: new Set(estado.banderas) }).ops, obj = ops.find((o) => o[0] === 'obj');
+      if (G_BOLAS.has(g) || g === G_FOSIL) {
+        const ops = trazar(rom, guion, { vars: new Map(estado.vars), banderas: new Set(estado.banderas), special: (id, vars) => { if (TORRE[id]) vars.set(0x8000, TORRE[id]); } }).ops, obj = ops.find((o) => o[0] === 'obj');
         if (e0.suyos.has(`${id}#${i}`)) continue;
         if (estado.banderas.has(rom.u16(e + 20)) || (e0.regalos && ops.some((o) => ['salvaje', 'poke', 'pelea', 'huevo'].includes(o[0])))) { despues.push(`${id}#${i}`); continue; }
         if (obj?.[1] > 0 && obj[1] !== MASTER_BALL) s.bolas.push([i, x, y, obj[1], obj[2] || 1]);
@@ -268,7 +272,7 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
       const vende = loQueVende(rom, guion).filter((v) => v !== MASTER_BALL), quien = (datos.npcs ?? []).find((q) => q?.i === i);
       if (vende.length && quien) { s.vende[i] = vende; quien.tienda = true; n.vende++; continue; }
       if (e0.regalos) continue; // ya los sacó gente.mjs
-      const regalo = leerPoke(rom, guion, `${id}#${i}`, nombre, estado) ?? leerRegalo(rom, guion, `${id}#${i}`, nombre);
+      const regalo = leerPoke(rom, guion, `${id}#${i}`, nombre, estado) ?? leerOficio(rom, guion, nombre, estado) ?? leerRegalo(rom, guion, `${id}#${i}`, nombre);
       if (!regalo) continue;
       s.regalos[i] = regalo;
       if (quien) quien.da = 1;

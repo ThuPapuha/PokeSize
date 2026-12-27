@@ -5,13 +5,13 @@
 // en la historia el equipo es el que atrapaste y solo se ordena y se le cambian movimientos y objetos.
 // Lo que cambias se guarda solo (se manda al servidor, que lo vuelve a revisar todo).
 // Los datos (especies, movimientos...) se piden solo cuando abres la ventana.
-import { TIPOS } from './reglas.js';
+import { TIPOS, MOTE_MAX, NOMBRE_MAX, limpiarMote, limpiarTexto } from './reglas.js';
 import {
   NATURALEZAS, STATS, MAX_IV, MAX_EV, MAX_EV_TOTAL, esNaturaleza, efectoNaturaleza, describirNaturaleza,
   ivsValidos, evsValidos, calcularStats, curvaValida, expParaNivel, expValida,
 } from './crecimiento.js';
 import { Aprendizaje, MAX_MOVS, ppMaximos, fichaMov } from './movimientos.js';
-import { el, boton, barraVentana, iconoPk, iconoObjeto, dibujoPk, insigniaTipo, tiposDe, barra, ranura, barraMov, marcaShiny, ESTADOS_PK } from './piezas.js';
+import { el, boton, barraVentana, iconoPk, iconoObjeto, dibujoPk, insigniaTipo, tiposDe, barra, ranura, barraMov, marcaShiny, nombrePk, ESTADOS_PK } from './piezas.js';
 
 const GUARDADO = 'quetzal-online-equipo';
 const MAX = 6;
@@ -54,6 +54,9 @@ function copiaSet(s) {
   };
   if (entero(s.exp, 0, 2 ** 31)) c.exp = s.exp;
   if (s.shiny === true) c.shiny = true; // de otros colores (en la historia lo decide el servidor)
+  const mote = limpiarMote(s.mote), eo = limpiarTexto(s.eo, NOMBRE_MAX); // cómo lo llamas y de quién era: igual
+  if (mote) c.mote = mote;
+  if (eo) c.eo = eo;
   if (entero(s.ps, 0, 999)) c.ps = s.ps;
   if (s.pp) c.pp = { ...s.pp };
   if (typeof s.estado === 'string' && ESTADOS_PK[s.estado]) c.estado = s.estado;
@@ -294,7 +297,7 @@ export class EditorEquipo {
     if (Array.isArray(caja)) this.caja = caja.filter(setValido).slice(0, 120).map(copiaSet);
     this.recordar(equipo);
     this.movSel = this.porAprender = this.cajaSel = null;
-    this.mostrar({ comercio: 'Intercambio guardado en tu equipo.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.', evolucion: '¡Tu Pokémon evolucionó!', guarderia: 'Listo: equipo, caja y GUARDERÍA al día.' }[desde]
+    this.mostrar({ comercio: 'Intercambio guardado en tu equipo.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mote: 'Mote guardado.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.', evolucion: '¡Tu Pokémon evolucionó!', guarderia: 'Listo: equipo, caja y GUARDERÍA al día.' }[desde]
       ?? 'Tu equipo se actualizó tras la pelea.');
     if (this.abierto && this.datos) this.pintar();
     this.alCambiar?.();
@@ -333,7 +336,8 @@ export class EditorEquipo {
 
   // ------------------------------------------------------------ la ventana
 
-  nombre(s) { return String(this.datos?.especies[s?.especie]?.n ?? '???').slice(0, 24); }
+  nombre(s) { return nombrePk(s, this.datos?.especies[s?.especie]); }
+  especie(s) { return nombrePk(null, this.datos?.especies[s?.especie]); }
   nombreMov(m) { return String(this.datos?.movs[m]?.n ?? '???').slice(0, 24); }
   nombreObj(o) { return String(this.datos?.objetos[o]?.n ?? 'Objeto').slice(0, 24); }
 
@@ -431,6 +435,7 @@ export class EditorEquipo {
     const nombre = el('p', 'nombre', this.nombre(s)), brilla = marcaShiny(s);
     if (brilla) nombre.append(brilla);
     retrato.append(dibujoPk(s.especie, 'dibujo-pk', s.shiny), nombre, el('p', 'nv', `Nv. ${s.nivel}`), tiposDe(e.t));
+    if (s.mote) nombre.after(el('p', 'suave de-especie', this.especie(s)));
     const filas = el('div', 'filas');
     const fila = (rotulo, nodo) => {
       const valor = el('div');
@@ -468,6 +473,11 @@ export class EditorEquipo {
       });
       fila('Nivel', nivel);
     }
+    // el mote: a los que llegaron por un intercambio no se les cambia
+    if (s.eo) {
+      if (s.mote) fila('Mote', el('span', null, s.mote));
+      fila('EO', el('span', null, `${s.eo} (intercambiado: gana más XP)`));
+    } else fila('Mote', this.campoMote(s));
     // experiencia hacia el siguiente nivel
     const curva = curvaValida(e.cr ?? 3);
     if (!entero(s.exp, 0, 2 ** 31)) this.ajustarExp(s);
@@ -534,6 +544,38 @@ export class EditorEquipo {
     for (const m of s.movimientos) movs.append(barraMov(conPP(d.movs[m], s, m), { alClic: () => { this.pestana = 'movs'; this.pintar(); } }));
     c.append(datos, el('h3', 'titulo-seccion', 'Movimientos'), movs, acciones);
     if (libre) c.append(el('p', 'nota pie-stats', 'De invitado armas el equipo que quieras. Las megapiedras, los cristales Z y el teratipo se usan dentro de la pelea.'));
+  }
+
+  // Dónde se escribe el mote. Vacío, se llama como su especie
+  campoMote(s) {
+    const c = el('input');
+    c.type = 'text';
+    c.className = 'campo-mote';
+    c.maxLength = MOTE_MAX;
+    c.value = s.mote ?? '';
+    c.placeholder = `${this.especie(s)} (sin mote)`;
+    c.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') c.blur(); });
+    c.addEventListener('change', () => {
+      const mote = limpiarMote(c.value);
+      if (c.value.trim() && !mote) { c.value = s.mote ?? ''; this.mostrar('Ese mote no se puede usar.', true); return; }
+      if (mote === (s.mote ?? '')) return;
+      if (this.historia) { this.enviar({ t: 'mote', i: this.actual.indexOf(s), mote }); return; } // lo guarda el servidor y vuelve con equipo_ok
+      if (mote) s.mote = mote; else delete s.mote;
+      this.cambio();
+      this.pintar();
+    });
+    return c;
+  }
+
+  // El INSPECTOR de los MOTES: ese POKéMON, listo para escribir
+  pedirMote(i) {
+    this.pestana = 'datos';
+    this.sel = i;
+    this.movSel = this.porAprender = null;
+    this.pintar();
+    const c = this.contenido?.querySelector('.campo-mote');
+    c?.focus();
+    c?.select();
   }
 
   // ---- Características: las de verdad (con su naturaleza, IV y EV)

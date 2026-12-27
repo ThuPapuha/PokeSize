@@ -1,6 +1,7 @@
 // La ventana de la GUARDERÍA (se abre desde la Caja de tu equipo): los dos POKéMON que dejaste, cómo se llevan y los
 // HUEVOS que esperan a que camines. Las reglas están en el servidor (servidor/crianza.mjs).
 import { el, boton, dibujoPk, iconoPk, iconoObjeto, marcaShiny, barra } from './piezas.js';
+import { limpiarMote } from './reglas.js';
 
 const HUEVO = 889; // Huevo Misterioso (el icono)
 const entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -49,7 +50,7 @@ export class PanelGuarderia {
   padre(s, k) {
     const t = el('div', `padre${s ? '' : ' libre'}`);
     if (!s) { t.append(el('p', 'vacio', 'Lugar libre')); return t; }
-    const quien = el('p', 'quien', `${this.nombre(s.especie)} ${s.genero === '♂' || s.genero === '♀' ? s.genero : ''} Nv. ${s.nivel}`), brilla = marcaShiny(s);
+    const quien = el('p', 'quien', `${limpiarMote(s.mote) || this.nombre(s.especie)} ${s.genero === '♂' || s.genero === '♀' ? s.genero : ''} Nv. ${s.nivel}`), brilla = marcaShiny(s);
     if (brilla) quien.append(brilla);
     t.append(dibujoPk(s.especie, 'dibujo-pk', s.shiny === true), quien, boton('Sacar', () => this.enviar({ t: 'guarderia', accion: 'sacar', k })));
     return t;
@@ -60,7 +61,7 @@ export class PanelGuarderia {
     const fila = el('div', 'rejilla-pk');
     lista.forEach((s, i) => {
       const b = boton('', () => this.enviar({ t: 'guarderia', accion: 'dejar', de, i }), 'celda-caja');
-      b.title = `Dejar a ${this.nombre(s.especie)} (Nv. ${s.nivel})`;
+      b.title = `Dejar a ${limpiarMote(s.mote) || this.nombre(s.especie)} (Nv. ${s.nivel})`;
       b.setAttribute('aria-label', b.title);
       b.append(iconoPk(s.especie, s.shiny === true));
       fila.append(b);

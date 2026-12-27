@@ -4,7 +4,7 @@ import { T, esTipo } from './datos.mjs';
 import {
   calcularStats as statsReales, esNaturaleza, ivsValidos, evsValidos, expParaNivel, expValida, curvaValida, NUM_NATURALEZAS,
 } from '../../publico/crecimiento.js';
-import { pesosDe, nivelSalvaje, rangoNivel } from '../../publico/reglas.js';
+import { pesosDe, nivelSalvaje, rangoNivel, limpiarMote, limpiarTexto, NOMBRE_MAX } from '../../publico/reglas.js';
 
 export const MAX_EQUIPO = 6;
 // Problemas de estado que se quedan después de la pelea (la confusión no)
@@ -41,14 +41,14 @@ export function generoDe(e, { ivs = IVS_MAX, naturaleza = 0 } = {}) {
 // Curva de experiencia de una especie (los datos viejos no la traen: media rápida)
 export const curvaDe = (e) => curvaValida(e?.cr);
 
-// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, pp?, estado?, shiny? } (ya
+// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, pp?, estado?, shiny?, mote?, eo? } (ya
 // validado). PS, PP y estado: lo que le quedó de la pelea anterior (en la historia); sin ellos, como nuevo.
 // Las opciones ivs/evs son para los que no las traen en el set (los salvajes de antes).
 export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) {
   const e = datos.especie(set.especie);
   if (!e) throw new Error('especie inválida');
   const p = {
-    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true,
+    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true, mote: set.mote ?? '', eo: set.eo ?? '',
     ivs: ivsValidos(set.ivs) ? [...set.ivs] : [...ivs], evs: evsValidos(set.evs) ? [...set.evs] : [...evs],
     naturaleza: esNaturaleza(set.naturaleza) ? set.naturaleza : 0,
     exp: expValida(curvaDe(e), set.nivel, set.exp) ? set.exp : expParaNivel(curvaDe(e), set.nivel),
@@ -137,6 +137,9 @@ export function validarEquipo(datos, crudo) {
     if (esEntero(s.ps, 0, 999)) set.ps = s.ps; // lo que le quedó (en la historia lo pone el servidor; ver sinSalud)
     if (ESTADOS.has(s.estado) && set.ps !== 0) set.estado = s.estado;
     if (s.shiny === true) set.shiny = true; // de otros colores (servidor/shiny.mjs); en la historia lo decide el servidor
+    const mote = limpiarMote(s.mote), eo = limpiarTexto(s.eo, NOMBRE_MAX); // su mote y su entrenador original (servidor/oficios.mjs); igual
+    if (mote) set.mote = mote;
+    if (eo) set.eo = eo;
     equipo.push(set);
   }
   return { equipo };

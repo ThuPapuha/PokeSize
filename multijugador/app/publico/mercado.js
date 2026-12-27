@@ -2,7 +2,7 @@
 // hasta 3 Pokémon de tu equipo o tu caja, hasta 4 objetos de tu mochila y dinero del juego; lo que pides: Pokémon
 // (especie y nivel mínimo), objetos y dinero. Lo revisa y lo hace todo el servidor (servidor/mercado.mjs); aquí solo
 // se enseña y se pide. También están aquí la TIENDA de 5 Pokémon y el GTS (servidor/tiendaPk.mjs). Todo se arma con nodos y textContent; los valores que cambian van con style.setProperty.
-import { el, boton, iconoPk, iconoObjeto, dibujoPk, tiposDe, marcaShiny } from './piezas.js';
+import { el, boton, iconoPk, iconoObjeto, dibujoPk, tiposDe, marcaShiny, nombrePk } from './piezas.js';
 import { describirNaturaleza } from './crecimiento.js';
 
 const MAX_PK = 3, MAX_OBJ = 4, MAX_DINERO = 999999, MAX_CANT = 999;
@@ -217,7 +217,7 @@ export class PanelMercado {
 
   // El nombre de un Pokémon tuyo para elegirlo (con la estrellita si es shiny)
   nombreCon(s) {
-    const n = el('span', 'nombre', this.nombreEsp(s.especie)), brilla = marcaShiny(s);
+    const n = el('span', 'nombre', nombrePk(s, this.especie(s.especie))), brilla = marcaShiny(s);
     if (brilla) n.append(brilla);
     return n;
   }

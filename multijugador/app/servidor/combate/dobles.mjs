@@ -64,14 +64,14 @@ export class BatallaDoble extends Batalla {
     this.situar(1-i,0);
     const pide = super.peticion(i);
     pide.puesto = puesto;
-    pide.nombre = this.datos.nombreEspecie(this.activo(i).especie);
+    pide.nombre = this.llama(this.activo(i));
     for (const [k,p] of pide.equipo.entries()) {
       p.activo = l.puestos.includes(k);
       p.ok = p.ps > 0 && !p.activo && !l.ordenes.some(x => x.a.tipo === 'cambio' && x.a.i === k);
     }
     for (const truco of trucos) if (l.ordenes.some(x => x.a[truco])) pide[truco] = truco === 'tera' ? null : false;
     const rivales = this.pareja(1-i);
-    pide.objetivos = rivales.map(r => r.ps ? this.datos.nombreEspecie(r.especie) : null);
+    pide.objetivos = rivales.map(r => r.ps ? this.llama(r) : null);
     for (const m of pide.movs ?? []) {
       const d = this.datos.mov(m.id);
       m.ambos = rivales.map(r => r.ps ? this.eficaciaVista(this.activo(i),r,d) : null);

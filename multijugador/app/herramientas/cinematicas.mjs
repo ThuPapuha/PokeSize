@@ -69,8 +69,9 @@ export function leerMovimiento(rom, ptr) {
 //   grito especie · fx n · sp n · nativo ptr · obj id,n · poke especie,nivel,{objeto, naturaleza, mov} · huevo · pelea id,tipo
 //   salvaje sp,nv,obj · toma obj,n (te lo quita) · recoge n (te quita ese POKéMON) · dinero n · cobra n
 //   viaje mapa,warp,x,y · clima n · var v,n · ban n,1|0 · cierra
+// special(id, vars, huecos): contesta por la rutina del juego que se llama así (lo que devuelva es su resultado)
 // tiene: Set de los objetos que llevas (y 'pk' si llevas el POKéMON que piden); sin él, los que contesten `respuestas`
-export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respuestas = [], genero = 0, jugador = null, tiene = null } = {}) {
+export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respuestas = [], genero = 0, jugador = null, tiene = null, special = null } = {}) {
   const ops = [], pila = [], resp = [...respuestas];
   if (!vars.has(VAR_MIRA)) vars.set(VAR_MIRA, jugador?.dir ?? 2); // hacia dónde miras al hablar (VAR_FACING): arriba
   let pc = ptr, cmp = 0, cargado = 0, pasos = 0;
@@ -113,8 +114,14 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0x25:
         poner('sp', a16(0), val(0x8004), val(0x8005), val(0x8006), val(0x8007));
         if (vars.has(0x20000 + a16(0))) vars.set(VAR_RESULT, vars.get(0x20000 + a16(0)));
+        { const r = special?.(a16(0), vars, huecos); if (r !== undefined) vars.set(VAR_RESULT, r); }
         break;
-      case 0x26: poner('sp', a16(2), a16(0)); if (!vars.has(a16(0) | 0x10000)) vars.set(a16(0), vars.get(0x20000 + a16(2)) ?? 0); break;
+      case 0x26: {
+        poner('sp', a16(2), a16(0));
+        const r = special?.(a16(2), vars, huecos);
+        if (r !== undefined) vars.set(a16(0), r); else if (!vars.has(a16(0) | 0x10000)) vars.set(a16(0), vars.get(0x20000 + a16(2)) ?? 0);
+        break;
+      }
       case 0x28: poner('d', a16(0)); break;
       case 0x29: banderas.add(a16(0)); poner('ban', a16(0), 1); break;
       case 0x2A: banderas.delete(a16(0)); poner('ban', a16(0), 0); break;
