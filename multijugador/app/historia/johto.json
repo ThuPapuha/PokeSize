@@ -6317,11 +6317,6 @@
    ]
   },
   {
-   "id": "j-helada",
-   "siempre": true,
-   "hasta": "e:j-helada-chica"
-  },
-  {
    "id": "j-helada-empuja",
    "siempre": true,
    "visita": true

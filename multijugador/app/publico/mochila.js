@@ -15,6 +15,7 @@ export const BOLSILLOS = [
   ['PARA LLEVAR', [7, 8, 9]], ['OBJ. CLAVE', [11]],
 ];
 const USABLES = new Set([1, 2, 5, 6, 100]); // bolsillos con cosas que se usan fuera de las peleas (las MT enseñan su movimiento)
+const PERGAMINO = /^Scroll of/; // los de KUBFU: objetos clave que se usan (y no se gastan)
 // El Amuleto Iris: está con los objetos clave, pero se usa (se gasta) y dura 30 minutos (servidor/shiny.mjs)
 export const AMULETO = 'Shiny Charm';
 const TEXTO_AMULETO = 'Úsalo y durante 30 minutos los POKéMON shiny saldrán 3 veces más. Se gasta al usarlo.';
@@ -177,7 +178,7 @@ export class PantallaMochila {
 
   accionesDe(id) {
     const b = this.bolsilloDe(id), r = [];
-    if (USABLES.has(b) || this.esAmuleto(id) || this.esCana(id)) r.push('USAR');
+    if (USABLES.has(b) || this.esAmuleto(id) || this.esCana(id) || PERGAMINO.test(this.enObj(id))) r.push('USAR');
     if ((this.equipables() ?? []).includes(id)) r.push('DAR');
     if (b !== 11 && b !== 100) r.push('TIRAR'); // lo importante y las MT no se tiran
     r.push('SALIR');

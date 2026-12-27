@@ -268,8 +268,14 @@ reconecta sola (con cuenta, usando el pase).
   aprende los movimientos de ese nivel (si ya sabe 4, te avisa para cambiarlos en el editor) y
   puede evolucionar por nivel: al terminar la pelea (o con un Caramelo Raro) se te pregunta, **Z** lo deja y **X** lo
   cancela, y si cancelas se vuelve a preguntar al subir otro nivel; con una Piedra Eterna no se pregunta
-  (`servidor/evoluciones.mjs`, `publico/evolucion.js`). Intercambiar evoluciona a los que evolucionan por intercambio (con su objeto,
-  si lo piden). Todo lo hace el servidor y te manda el equipo nuevo.
+  (`servidor/evoluciones.mjs`, `publico/evolucion.js`). Valen **todas las formas de evolucionar de la ROM**: por nivel, según el
+  sexo, la naturaleza o sus características, sabiendo un movimiento, con cierto POKéMON o tipo en el equipo, donde llueve o hay
+  niebla (el clima del mapa, también el que pone la historia) y llevando un objeto. Los objetos que evolucionan se usan
+  desde la mochila (también los que en el juego hay que llevar puestos, que aquí no todos se pueden equipar) y se venden en
+  Portual, Trigal y Azulona; los pergaminos de KUBFU los da el REY DEL KÁRATE del Monte Mortero y no se gastan. NINCADA
+  deja además un SHEDINJA. DIPPLIN, a quien aquí nadie le enseña Bramido Dragón, evoluciona desde el nivel 40. Intercambiar evoluciona a los que evolucionan por
+  intercambio (con su objeto o por su pareja, si lo piden). Solo faltan GRENINJA con Fuerte Afecto y FLOETTE eterna, que en la ROM
+  dependen del protagonista que elegiste. La Pokédex dice cómo evoluciona cada uno. Todo lo hace el servidor y te manda el equipo nuevo.
 - **Salvajes:** en la hierba alta de las rutas, cada paso puede sacar uno con la tasa y la tabla de
   encuentros de esa ruta en la ROM (las mismas especies y probabilidades que en el juego), a un
   nivel parecido al de tu primer Pokémon. Tras una pelea tienes 4 pasos tranquilos. Antes de que se
@@ -669,8 +675,9 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   chorros de vapor de Lavacalda, las salas de Petalia (con el tapete de abajo se regresa), las puertas giratorias de Arborada,
   los botones de Algaria y el hielo que se rompe de Arrecípolis (caes al sótano). Cada jugador tiene los suyos: lo que mueve uno
   no se lo mueve a otro. Al salir del mapa vuelven a su lugar, y quien ya tiene esa medalla los encuentra resueltos.
-- **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. En la
-  Ruta Helada y las Islas Espuma todavía no, porque se cruzan empujando rocas.
+- **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. En
+  las Islas Espuma todavía no, porque se cruzan empujando rocas. En la Ruta Helada, la CHICA KIMONO atorada en el hielo se va
+  cuando la empujas por la espalda.
 - **Zonas a las que aún no te toca entrar:** el servidor manda con cada mapa sus salidas cerradas y lo que se dice (`cierres`), y el
   navegador lo dice en la puerta o en el borde, sin entrar y salir. Si algo se abre mientras estás ahí, se avisa.
 - **Bordillos:** se brincan aunque abajo el suelo esté a otra altura (como en la ROM): así se baja a la playa de Calagua.
@@ -1006,7 +1013,7 @@ npm test
   no cabe y que todo se guarde con las cuentas y se revise al leerlo; la tienda (5 distintos, uno de cada uno, sin legendarios,
   se renueva a las 5 horas) y el GTS (la espera y que lo bueno traiga bueno).
 - 5 del casino (`casino.test.mjs`): cuánto devuelven las máquinas y los tres casinos jugados de verdad; 4 de la guardería
-  (`crianza.test.mjs`); 3 de evolucionar o cancelar (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
+  (`crianza.test.mjs`); 9 de evolucionar o cancelar, y de que ninguna evolución de la ROM sea imposible (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
   (`vuelo.test.mjs`) y 3 de las ventanas nuevas (`paneles.test.mjs`).
 - 14 de los acertijos (`acertijos.test.mjs`): que los de los gimnasios se puedan resolver (se camina por todos sus estados), que cada quien
   vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta.

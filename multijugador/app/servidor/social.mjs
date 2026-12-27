@@ -3,6 +3,7 @@
 // y los equipos que resultan de un intercambio se vuelven a validar antes de aceptarlos.
 import { limpiarNombre } from '../publico/reglas.js';
 import { validarEquipo } from './combate/pokemon.mjs';
+import { porIntercambio } from './evoluciones.mjs';
 
 export const MAX_AMIGOS = 50;
 export const MAX_SOLICITUDES = 20;
@@ -303,7 +304,7 @@ export class Social {
     if (t.a.pelea || t.b.pelea) return this.cancelarTrato(t, 'Alguno de los dos entró a una pelea.');
     const da = t.a.equipo[t.oferta[0]], db = t.b.equipo[t.oferta[1]];
     if (!da || !db) return this.cancelarTrato(t, 'Los equipos cambiaron; vuelvan a empezar.');
-    const recibeA = this.alRecibir(db), recibeB = this.alRecibir(da);
+    const recibeA = this.alRecibir(db, da), recibeB = this.alRecibir(da, db);
     const nuevoA = t.a.equipo.map((s, i) => (i === t.oferta[0] ? recibeA.set : s));
     const nuevoB = t.b.equipo.map((s, i) => (i === t.oferta[1] ? recibeB.set : s));
     const ra = validarEquipo(this.datos, nuevoA), rb = validarEquipo(this.datos, nuevoB);
@@ -326,14 +327,12 @@ export class Social {
     return undefined;
   }
 
-  // Lo que pasa al recibir un Pokémon: los que evolucionan por intercambio (con o sin objeto) evolucionan
-  alRecibir(s) {
-    const e = this.datos.especie(s.especie);
-    const nombre = this.datos.nombreEspecie(s.especie);
-    const evo = (e?.ev || []).find(([metodo, param, destino]) => this.datos.especie(destino)?.sel
-      && (metodo === 5 || (metodo === 6 && param === s.objeto)));
+  // Lo que pasa al recibir un Pokémon: los que evolucionan por intercambio (con o sin objeto, o por cierto POKéMON:
+  // aCambio, lo que diste por él) evolucionan
+  alRecibir(s, aCambio = null) {
+    const nombre = this.datos.nombreEspecie(s.especie), evo = porIntercambio(this.datos, s, aCambio);
     if (!evo) return { set: { ...s }, nombre, evoluciono: false };
-    return { set: { ...s, especie: evo[2], objeto: evo[0] === 6 ? 0 : s.objeto }, nombre, evoluciono: true };
+    return { set: { ...s, especie: evo.a, objeto: evo.objeto }, nombre, evoluciono: true };
   }
 
   cerrarTrato(t) {

@@ -222,7 +222,7 @@ export function dibujarGiros(rom) {
 }
 
 // El hielo y las corrientes que se cruzan empujando rocas: sin las rocas no se llegaría al otro lado
-const CON_ROCAS = new Set(['34.89', '34.90', '34.91', '34.92', '36.86', '36.87']);
+const CON_ROCAS = new Set(['36.86', '36.87']);
 
 // Lo de un mapa ya leído: { empujes, acertijo, giros, dibujo (Imagen) }, lo que tenga
 export function acertijoDe(rom, grupos, m, id) {

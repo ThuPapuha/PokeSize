@@ -185,7 +185,6 @@
   "j-subterraneo-lance": {"mapa":"34.88","guion":"cas","si":"500a=7","en":[[8,11,2],[8,12,2]]},
   "j-subterraneo": {"mapa":"34.87","guion":"cas","si":"500a=8","en":[[26,5,3],[26,6,3]]},
   "j-archer": {"mapa":"34.83","guion":"npc:2","vence":true},
-  "j-helada": {"mapa":"34.89","guion":"cas","si":"502b=0","en":[[49,29,2]]},
   "j-helada-chica": {"mapa":"34.89","guion":"npc:3"},
   "j-helada-empuja": {"mapa":"34.92","guion":"cas","si":"4000=0","en":[[9,22,3]]},
   "j-guarida-no": {"mapa":"34.7","guion":"cas","si":"5010=1","en":[[26,13,2]]},
@@ -333,6 +332,7 @@
   "e:j-safari-noticia": [{"pon":{"500f":3},"banderas":[4546]}],
   "medalla-6": [{"pon":{"500c":1},"banderas":[4547]}],
   "medalla-7": [{"pon":{"500c":15}}],
+  "e:j-helada-chica": [{"pon":{"502b":1},"banderas":[4306]}],
   "debora": [{"pon":{"5010":2},"banderas":[5917]}],
   "liga": [{"pon":{"502a":6}},{"mapa":"35.16","guion":"mapa:2:502a=6","en":[[5,12,2]],"vars":{"202c8":1}},{"pon":{"5003":6},"quita":[4884,4885]}]
  }

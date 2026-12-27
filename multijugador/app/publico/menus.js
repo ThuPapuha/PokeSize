@@ -40,7 +40,18 @@ const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', let
 const OTROS = [{ id: 'tienda', nombre: 'Tienda' }, { id: 'casino', nombre: 'Casino' }, { id: 'guarderia', nombre: 'Guardería' }];
 const CON_TECLA = [...BOTONES, BOTON_ZONA, BOTON_ADMIN];
 const panelDe = (id) => [...CON_TECLA, ...OTROS].find((b) => b.id === id);
-const METODO_EVO = { 4: 'nivel', 5: 'intercambio', 6: 'intercambio con objeto', 7: 'objeto' };
+// Cómo evoluciona (los métodos de la ROM, ver servidor/evoluciones.mjs): (parámetro, quién) => texto. quién.pk, .obj y .mov
+// dan el nombre de un POKéMON, un objeto o un movimiento
+const METODO_EVO = {
+  4: (x) => `nivel ${x}`, 5: () => 'intercambio', 6: (x, q) => `intercambio con ${q.obj(x)}`, 7: (x, q) => `usando ${q.obj(x)}`,
+  8: (x) => `nivel ${x} con más Ataque que Defensa`, 9: (x) => `nivel ${x} con Ataque y Defensa iguales`, 10: (x) => `nivel ${x} con más Defensa que Ataque`,
+  13: (x) => `nivel ${x}`, 14: (x) => `aparece cuando evoluciona al nivel ${x}`, 16: (x) => `hembra, nivel ${x}`, 17: (x) => `macho, nivel ${x}`,
+  23: (x, q) => `subir de nivel sabiendo ${q.mov(x)}`, 26: (x, q) => `macho, usando ${q.obj(x)}`, 27: (x, q) => `hembra, usando ${q.obj(x)}`,
+  28: (x) => `nivel ${x} donde llueva`, 29: (x, q) => `subir de nivel con ${q.pk(x)} en el equipo`, 30: (x) => `nivel ${x} con un tipo Siniestro en el equipo`,
+  31: (x, q) => `intercambio por ${q.pk(x)}`, 33: (x) => `nivel ${x}, según su naturaleza`, 34: (x) => `nivel ${x}, según su naturaleza`,
+  41: (x, q) => `usando ${q.obj(x)} (o subir de nivel llevándolo)`, 42: (x) => `nivel ${x} donde haya niebla`, 43: (x) => `nivel ${x}, rara vez`,
+  44: (x, q) => `subir de nivel sabiendo ${q.mov(x)}, rara vez`,
+};
 const MAX_LISTA = 100;
 const ANCHO_GBA = 240; // los lienzos con cosas del juego van a pixeles del GBA (y se amplían sin suavizar)
 const COL_VALOR = 120; // en Opciones, dónde empiezan los valores
@@ -272,9 +283,9 @@ export class MenusMMO {
 
   cargarDatos() {
     if (!this.cargando) {
-      this.cargando = Promise.all([...['especies', 'habilidades', 'objetos'].map((n) => json(`/datos/combate/${n}.json`)),
+      this.cargando = Promise.all([...['especies', 'habilidades', 'objetos', 'movimientos'].map((n) => json(`/datos/combate/${n}.json`)),
         json('/datos/habitat.json').catch(() => null)]) // dónde sale cada uno (si el extractor ya lo armó)
-        .then(([especies, habilidades, objetos, habitat]) => {
+        .then(([especies, habilidades, objetos, movimientos, habitat]) => {
           // una entrada por número de la Pokédex nacional (las formas comparten número)
           const porNum = new Map();
           const previa = new Map(); // de quién evoluciona
@@ -285,7 +296,7 @@ export class MenusMMO {
             for (const ev of Array.isArray(e.ev) ? e.ev : []) if (entero(ev?.[2], 1, 4095) && !previa.has(ev[2])) previa.set(ev[2], i);
           });
           const nums = [...porNum.keys()].sort((a, b) => a - b);
-          this.datos = { especies, habilidades, objetos, porNum, nums, previa, habitat };
+          this.datos = { especies, habilidades, objetos, movimientos, porNum, nums, previa, habitat };
         })
         .catch((e) => { this.cargando = null; throw e; });
     }
@@ -752,12 +763,13 @@ export class MenusMMO {
     if (habs.length) dato('Habilidades', habs.join(' / '));
     const de = d.previa.get(i);
     if (de !== undefined) dato('Evoluciona de', this.nombreEspecie(de));
-    const evos = (Array.isArray(e.ev) ? e.ev : []).filter((v) => Array.isArray(v) && entero(v[2], 1, 4095) && d.especies[v[2]]).map(([metodo, param, destino]) => {
-      let como = METODO_EVO[metodo] || 'otro método';
-      if (metodo === 4 && entero(param, 1, 100)) como = `nivel ${param}`;
-      if ((metodo === 6 || metodo === 7) && entero(param, 1, 4095)) como = `${metodo === 6 ? 'intercambio con' : 'usando'} ${texto(d.objetos[param]?.n, 24) || 'un objeto'}`;
-      return `${this.nombreEspecie(destino)} (${como})`;
-    });
+    const llama = { pk: (x) => this.nombreEspecie(x), obj: (x) => texto(d.objetos[x]?.n, 24) || 'un objeto', mov: (x) => texto(d.movimientos?.[x]?.n, 24) || 'cierto movimiento' };
+    const maneras = new Map(); // destino -> cómo (los que tienen varias maneras, una detrás de otra)
+    for (const v of Array.isArray(e.ev) ? e.ev : []) {
+      if (!Array.isArray(v) || !entero(v[1], 0, 65535) || !entero(v[2], 1, 4095) || !d.especies[v[2]] || !METODO_EVO[v[0]]) continue;
+      maneras.set(v[2], [...(maneras.get(v[2]) ?? []), METODO_EVO[v[0]](v[1], llama)]);
+    }
+    const evos = [...maneras].map(([destino, como]) => `${this.nombreEspecie(destino)} (${como.join('; o ')})`);
     if (evos.length) dato('Evoluciona a', evos.join(', '));
     ficha.append(datos);
   }

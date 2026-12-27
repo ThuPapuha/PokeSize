@@ -10,6 +10,7 @@ import { puedePisar, casillaDeEnfrente, celda } from '../publico/reglas.js';
 import { movsPorNivel } from './historia.mjs';
 import { CANAS } from './hallazgos.mjs';
 import { BICIS } from './mo.mjs';
+import { evolutivos, porObjeto } from './evoluciones.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 
 export const DINERO_INICIAL = 3000;
@@ -303,7 +304,7 @@ export class Mochila {
     const en = this.datos.enObj(id);
     if (!this.existe(id) || !(this.precio(id) > 0)) return false;
     return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || en === 'Rare Candy' || PIDEN.has(en)
-      || this.datos.reglas.movDeMT.has(id) || this.datos.especies.some((e) => e?.ev?.some(([metodo, obj]) => metodo === 7 && obj === id)));
+      || this.datos.reglas.movDeMT.has(id) || evolutivos(this.datos).has(id));
   }
 
   // [[objeto, precio]] de lo que se vende aquí
@@ -430,9 +431,12 @@ export class Mochila {
       return this.cambiar(j, i, nuevo, id, texto);
     }
     if (en === 'Rare Candy') return this.caramelo(j, i, id);
-    const evo = (this.datos.especie(s.especie)?.ev || []).find(([metodo, obj, destino]) => metodo === 7 && obj === id && this.datos.especie(destino)?.sel);
-    if (evo) return this.cambiar(j, i, this.evolucionado(s, evo[2]), id, `¡${quien} evolucionó en ${this.datos.nombreEspecie(evo[2])}!`);
-    if (this.datos.bolsillo(id) === 6) return this.enviar(j, 'No tendría ningún efecto.');
+    const evo = porObjeto(this.datos, s, id);
+    if (evo) {
+      if (!this.cambiar(j, i, this.evolucionado(s, evo), id, `¡${quien} evolucionó en ${this.datos.nombreEspecie(evo)}!`)) return undefined;
+      return this.juego.social?.atrapar(j, [evo]);
+    }
+    if (this.datos.bolsillo(id) === 6 || evolutivos(this.datos).has(id)) return this.enviar(j, 'No tendría ningún efecto.');
     const mov = this.datos.reglas.movDeMT.get(id);
     if (mov) return this.ensenar(j, i, id, mov);
     return this.enviar(j, 'Esto todavía no se puede usar aquí.');
@@ -454,8 +458,8 @@ export class Mochila {
     const equipo = [...j.equipo];
     equipo[i] = nuevo;
     const r = validarEquipo(this.datos, equipo);
-    if (r.error) return this.enviar(j, 'No tendría ningún efecto.');
-    this.quitar(j, id, 1);
+    if (r.error) { this.enviar(j, 'No tendría ningún efecto.'); return false; }
+    if (this.datos.bolsillo(id) !== BOLSILLO_CLAVE) this.quitar(j, id, 1); // (los pergaminos de KUBFU son objetos clave: no se gastan)
     this.listo(j, r.equipo, texto);
     return true;
   }
