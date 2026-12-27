@@ -4237,7 +4237,8 @@
     }
    ],
    "entrenadorRom": 201,
-   "foto": 28
+   "foto": 28,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-2",
@@ -4270,7 +4271,8 @@
     }
    ],
    "entrenadorRom": 648,
-   "foto": 3
+   "foto": 3,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-3",
@@ -4298,7 +4300,8 @@
     }
    ],
    "entrenadorRom": 203,
-   "foto": 28
+   "foto": 28,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-4",
@@ -4334,7 +4337,8 @@
     }
    ],
    "entrenadorRom": 650,
-   "foto": 64
+   "foto": 64,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-5",
@@ -4365,7 +4369,8 @@
     }
    ],
    "entrenadorRom": 204,
-   "foto": 28
+   "foto": 28,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-6",
@@ -4396,7 +4401,8 @@
     }
    ],
    "entrenadorRom": 205,
-   "foto": 28
+   "foto": 28,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-7",
@@ -4432,7 +4438,8 @@
     }
    ],
    "entrenadorRom": 202,
-   "foto": 28
+   "foto": 28,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-4-8",
@@ -4463,7 +4470,8 @@
     }
    ],
    "entrenadorRom": 501,
-   "foto": 0
+   "foto": 0,
+   "enPuerta": true
   },
   {
    "clave": "auto-gim-5",

@@ -675,8 +675,17 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   chorros de vapor de Lavacalda, las salas de Petalia (con el tapete de abajo se regresa), las puertas giratorias de Arborada,
   los botones de Algaria y el hielo que se rompe de Arrecípolis (caes al sótano). Cada jugador tiene los suyos: lo que mueve uno
   no se lo mueve a otro. Al salir del mapa vuelven a su lugar, y quien ya tiene esa medalla los encuentra resueltos.
-- **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. En
-  las Islas Espuma todavía no, porque se cruzan empujando rocas. En la Ruta Helada, la CHICA KIMONO atorada en el hielo se va
+  En Kanto y Johto: los botes de basura de Carmín (dos botones, uno junto al otro), las puertas de Canela (contestas, o peleas
+  con quien la cuida), las plataformas de Endrino, las estatuas de la Mansión Pokémon, los botones de Malvalanova y las
+  barreras de la Calle Victoria. Lo que el juego recuerda para siempre queda en la cuenta (`acertijosHechos`), y a quien
+  aparece encerrado (una partida de antes) se le abre.
+- **FUERZA empuja las rocas** (`servidor/rocas.mjs`, `rocas` del mapa): le hablas a una, usas FUERZA y desde ahí la empujas
+  caminando, de una en una. Caen por los huecos al piso de abajo y abren botones. Vuelven a su lugar al salir del mapa, o
+  si le hablas a una otra vez y dices que sí. Cada quien ve las suyas.
+- **Paneles de las RUINAS ALFA** (`publico/paneles.js`): 16 piezas que se cambian de dos en dos; el servidor repite tus
+  cambios para saber si de verdad quedó armado.
+- **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. La de
+  las Islas Espuma te tira al último piso hasta que caen dos rocas al agua. En la Ruta Helada, la CHICA KIMONO atorada en el hielo se va
   cuando la empujas por la espalda.
 - **Zonas a las que aún no te toca entrar:** el servidor manda con cada mapa sus salidas cerradas y lo que se dice (`cierres`), y el
   navegador lo dice en la puerta o en el borde, sin entrar y salir. Si algo se abre mientras estás ahí, se avisa.
@@ -760,7 +769,8 @@ app/
 │   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
 │   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
 │   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
-│   ├── acertijos.mjs  ← los acertijos de los gimnasios, uno por jugador
+│   ├── acertijos.mjs  ← los acertijos de los gimnasios y las cuevas, uno por jugador
+│   ├── rocas.mjs      ← las rocas que se empujan con FUERZA
 │   ├── coliseo.mjs    ← la Isla Coliseo: torneos (llave, rings, W.O., anuncios, gradas, salón de campeones)
 │   ├── trucos.mjs     ← qué Mega/Z/Dinamax/Tera puedes usar (objeto clave de la historia o medallas)
 │   ├── mochila.mjs    ← mochila y dinero de cada cuenta, tiendas, Centros Pokémon, premios y quedarse sin Pokémon
@@ -1016,7 +1026,9 @@ npm test
   (`crianza.test.mjs`); 9 de evolucionar o cancelar, y de que ninguna evolución de la ROM sea imposible (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
   (`vuelo.test.mjs`) y 3 de las ventanas nuevas (`paneles.test.mjs`).
 - 14 de los acertijos (`acertijos.test.mjs`): que los de los gimnasios se puedan resolver (se camina por todos sus estados), que cada quien
-  vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta.
+  vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta. Otras 16 de
+  Kanto, Johto y las cuevas (`acertijosCuevas.test.mjs`): lo mismo, las rocas, la corriente, los paneles y que ningún
+  entrenador se quede fuera de su mapa.
 - 14 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
   casillas por tu camino, el saltito de cada paso, que cambie de lugar contigo al darte la vuelta, brinque los bordillos, vaya guardado en el agua y al cruzar puertas, sus cuadros de la ROM, el
   formato FFP2, qué sprite le toca a cada especie (y, con la ROM, que todas las que se pueden tener tengan uno) y

@@ -1,5 +1,5 @@
-// Las MO fuera de las peleas. CORTE, GOLPE ROCA y FUERZA quitan obstáculos (árboles y rocas: NPCs con `mo`, los marca
-// el extractor): al hablarles, si puedes, el obstáculo se quita unos minutos para todos los de ese mapa (como en el
+// Las MO fuera de las peleas. Con FUERZA se empujan las rocas (servidor/rocas.mjs). CORTE y GOLPE ROCA quitan obstáculos
+// (árboles y rocas: NPCs con `mo`, los marca el extractor): al hablarles, si puedes, el obstáculo se quita unos minutos para todos los de ese mapa (como en el
 // juego, que vuelve al salir del mapa) y luego regresa. SURF y CASCADA dejan andar por el agua: las reglas del paso
 // están en publico/reglas.js (pasoPosible), las mismas en el navegador, el servidor y herramientas/alcance.mjs.
 //
@@ -8,6 +8,7 @@
 // La BICI va con ellas: con cualquiera en la mochila te montas (tecla U) y vas más rápido, y te subes solo donde solo se
 // pasa en bici (`bici` del mapa), así que con llevarla nunca te quedas sin paso.
 import { MOS, DIRECCIONES, casillaDeEnfrente, pideBici, conBici, biciTras, celda, cruce, warpEn, pasoPosible } from '../publico/reglas.js';
+import { esRoca } from './rocas.mjs';
 
 export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall', vuelo: 'Fly' };
 export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA', vuelo: 'VUELO' };
@@ -25,6 +26,7 @@ const HECHO = {
   golpe: (p) => `¡${p} usó GOLPE ROCA y rompió la roca!`,
   fuerza: (p) => `¡${p} usó FUERZA y apartó la roca!`,
 };
+const EMPUJA = (p) => [`¡${p} usó FUERZA!`, '¡Ahora puedes empujar las rocas! Camina hacia una para moverla.'];
 
 export class Mo {
   constructor(juego, datos) {
@@ -126,6 +128,7 @@ export class Mo {
     if (!this.activas()) { this.juego.entrenadores.dialogo(j, textos); return true; }
     if (!this.puede(j)[k]) { this.juego.entrenadores.dialogo(j, [...textos, this.falta(j, k)]); return true; }
     const p = this.quien(j, k);
+    if (k === 'fuerza' && esRoca(mapa, i) && this.juego.acertijos.fuerza(j, EMPUJA(this.datos.nombreEspecie(p.especie).toUpperCase()))) return true;
     this.quitar(mapa, i, s);
     const salvaje = k === 'golpe' ? this.juego.peleas.bajoLaRoca(j) : null; // al cerrar el texto, a pelear
     this.juego.entrenadores.dialogo(j, [HECHO[k](this.datos.nombreEspecie(p.especie).toUpperCase())], salvaje ? { seguir: true } : {});

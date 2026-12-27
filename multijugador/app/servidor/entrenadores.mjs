@@ -264,8 +264,9 @@ export class Entrenadores {
     this.retar(j, i, s);
   }
 
-  retar(j, i, s) {
-    this.dialogo(j, [dice(s.n.nombre ?? 'ENTRENADOR', (s.n.textos || ['¡A pelear!'])[0]), ...(s.n.textos || []).slice(1)], { seguir: true });
+  // antes: lo que se lee primero (¡Mal! en los acertijos de CANELA)
+  retar(j, i, s, antes = []) {
+    this.dialogo(j, [...antes, dice(s.n.nombre ?? 'ENTRENADOR', (s.n.textos || ['¡A pelear!'])[0]), ...(s.n.textos || []).slice(1)], { seguir: true });
     j.historiaEspera = { tipo: 'ruta', i, clave: s.n.ruta, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
   }
 

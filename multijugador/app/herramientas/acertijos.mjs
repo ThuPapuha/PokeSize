@@ -7,6 +7,11 @@
 //             cómo se usa el warp de esa casilla mientras está así ('pisar', 'puerta' o hacia dónde se empuja: 1 a 4) y
 //             empuje = si el suelo te mueve (una clave de `empujes`)
 //   giros     las puertas giratorias (publico/reglas.js)
+//   rocas     { r: [[npc, bandera, la que muestra al caer, 1 si empieza escondida]...], huecos: [casillas] }  las que se
+//             empujan con FUERZA; por los huecos caen al piso de abajo. Las banderas son números de la ROM (lo que se queda
+//             hecho para siempre: servidor/acertijos.mjs, `fijo`)
+// En `acertijo`, `mira` son las casillas que se examinan con A. El mapa de todos está abierto: lo que un acertijo cierra va
+// en sus parches.
 //
 //   node herramientas/acertijos.mjs <rom.gba> [--datos <carpeta>]
 import fs from 'node:fs';
@@ -52,6 +57,23 @@ export function recorrer(rom, ptr, f) {
 // Los setmetatile de un guion: [[x, y, metatile | SOLIDO]]
 export const tilesDe = (rom, ptr) => { const r = []; recorrer(rom, ptr, (op, l8, l16) => { if (op === 0xA2) r.push([l16(0), l16(2), l16(4) | (l16(6) ? SOLIDO : 0)]); }); return r; };
 
+// Un guion con todo lo que llama o a donde salta (cada pedazo una vez): [[op, ptr del pedazo, lee8, lee16, lee32]...]
+export function seguir(rom, ptr, visto = new Set()) {
+  const r = [];
+  if (visto.has(ptr)) return r;
+  visto.add(ptr);
+  recorrer(rom, ptr, (op, l8, l16, l32) => {
+    r.push([op, ptr, l8, l16, l32]);
+    if (op === 4 || op === 5) r.push(...seguir(rom, l32(0), visto));
+    if (op === 6 || op === 7) r.push(...seguir(rom, l32(1), visto));
+  });
+  return r;
+}
+const TEXTO = 0x0F, BANDERA = 0x29, COMPARA = 0x21, PIDE_ENTRENADOR = 0x60;
+const textosDe = (rom, ptr) => seguir(rom, ptr).filter(([op, , l8]) => op === TEXTO && !l8(0)).map(([, , , , l32]) => leerMensaje(rom, l32(1)));
+const tilesTodos = (rom, ptr) => seguir(rom, ptr).filter(([op]) => op === 0xA2).map(([, , , l16]) => [l16(0), l16(2), l16(4) | (l16(6) ? SOLIDO : 0)]);
+const xy = (k) => k.split(',').map(Number);
+
 // Los guiones de un mapa: { casillas: Map('x,y' -> ptr), carteles: Map, npcs: Map(número -> { ptr, x, y }), mapa: Map(tipo -> ptr) }
 export function guionesDe(rom, grupos, m) {
   const o = m.eventos, lista = (k, n, largo) => { const p = rom.u32(o + 4 + 4 * k); return rom.esPtr(p) ? Array.from({ length: n }, (_, i) => rom.off(p) + i * largo) : []; };
@@ -84,9 +106,9 @@ export class Piezas {
   pieza(id) { const k = this.ids.indexOf(id & 0x3FF); return k >= 0 ? k : this.ids.push(id & 0x3FF) - 1; }
 
   // Una casilla cambiada. t: metatile, con su colisión en los bits 10-11; la elevación es la que tenía
-  parche(x, y, t) {
-    const { rom, m } = this, b = bloqueEn(m, x, y), uso = usoWarp(metatile(rom, m, t & 0x3FF).atributo & 0xFF);
-    const r = [y * m.ancho + x, this.pieza(t), (((t >> 10) & 3) << 4) | (b >> 12)];
+  parche(x, y, t, elev = bloqueEn(this.m, x, y) >> 12) {
+    const { rom, m } = this, uso = usoWarp(metatile(rom, m, t & 0x3FF).atributo & 0xFF);
+    const r = [y * m.ancho + x, this.pieza(t), (((t >> 10) & 3) << 4) | elev];
     const empuje = MB_EMPUJES.get(metatile(rom, m, t & 0x3FF).atributo & 0xFF);
     if (uso.tipo || empuje) r.push(uso.tipo === 'flecha' ? uso.dir : uso.tipo ?? 0);
     if (empuje) r.push(empuje);
@@ -94,6 +116,16 @@ export class Piezas {
   }
 
   parches(tiles) { return tiles.map(([x, y, t]) => this.parche(x, y, t)); }
+
+  // Solo las que de verdad cambian algo
+  cambios(tiles) { return this.parches(tiles.filter(([x, y, t]) => (bloqueEn(this.m, x, y) & 0xFFF) !== t)); }
+
+  // Lo que hay que cambiar para que se vea como otro mapa igual de grande (casillas: solo en esas)
+  como(otro, casillas = null) {
+    const { m } = this, donde = casillas ? new Set(casillas.map(([x, y]) => y * m.ancho + x)) : null;
+    return [...m.bloques.keys()].filter((i) => otro.bloques[i] !== m.bloques[i] && (!donde || donde.has(i)))
+      .map((i) => this.parche(i % m.ancho, Math.floor(i / m.ancho), otro.bloques[i] & 0xFFF, otro.bloques[i] >> 12));
+  }
 
   // Lo que cambió en un estado (Map de correrEspecial), sin lo que quedó como en el mapa
   deEstado(estado) {
@@ -193,7 +225,115 @@ export const ACERTIJOS = {
     const partes = cortes.map((y, i) => ({ hielo: hielo.filter((k) => { const f = Math.floor(k / m.ancho); return f > y && (i === 0 || f < cortes[i - 1]); }), escalera: escalera.slice(4 - 2 * i, 6 - 2 * i) }));
     return { tipo: 'hielo', partes, grieta: p.pieza(0x20E), roto: p.pieza(0x206), cae: '15.1' };
   },
+
+  // CARMÍN: en dos botes de basura, uno junto al otro, están los botones que apagan los rayos de LT. SURGE
+  '38.33': ({ rom, p, g }) => {
+    const botes = [], ptr = (k) => g.carteles.get(k.join(','));
+    for (const [k, q] of g.carteles) recorrer(rom, q, (op, l8, l16) => { if (op === 0x16 && l16(0) === 0x8008) botes[l16(2) - 1] = xy(k); });
+    const [nada, uno, dos, reinicia] = ['¡No, aquí sólo', '¡Oye!', 'Abierto segundo', '¡No! Aquí sólo'].map((t) => textosDe(rom, ptr(botes[0])).find((s) => s.startsWith(t)));
+    return { tipo: 'basura', mira: botes, botes, hecho: 0x213C, textos: { nada, uno, dos, reinicia }, cerrada: p.cambios(tilesDe(rom, 0x08426B75)), media: p.cambios(tilesDe(rom, 0x08426940)) };
+  },
+
+  // CANELA: los POKéACERTIJOS de BLAINE; si fallas peleas con quien cuida la puerta, y si le ganas también se abre
+  '38.65': ({ rom, grupos, id, p, g }) => {
+    const deFabrica = original(rom, grupos, id), puertas = new Map();
+    let hola = '', bien = '', mal = '';
+    for (const [k, ptr] of g.carteles) {
+      let compara = -1;
+      const salidas = {}, pregunta = [];
+      let q = ptr;
+      recorrer(rom, ptr, (op, l8, l16, l32) => { if (op === 5) q = l32(0); });
+      recorrer(rom, q, (op, l8, l16, l32) => {
+        if (op === TEXTO && !l8(0)) pregunta.push(leerMensaje(rom, l32(1)));
+        if (op === COMPARA) compara = l16(0) === 0x800D ? l16(2) : -1;
+        if (op === 6 && compara >= 0) salidas[compara] = l32(1);
+      });
+      if (!salidas[0] || !salidas[1] || pregunta.length < 2) continue;
+      if (puertas.has(q)) { puertas.get(q).en.push(xy(k)); continue; }
+      const acierta = (v) => textosDe(rom, salidas[v]).some((t) => t.startsWith('¡Respuesta correcta')), si = acierta(1) && !acierta(0);
+      const [buena, mala] = si ? [salidas[1], salidas[0]] : [salidas[0], salidas[1]];
+      [hola, bien, mal] = [pregunta[0], textosDe(rom, buena)[0], textosDe(rom, mala)[0]];
+      puertas.set(q, {
+        en: [xy(k)], pregunta: pregunta[1], si, hecho: seguir(rom, buena).find(([op]) => op === BANDERA)[3](0), tr: seguir(rom, mala).find(([op]) => op === PIDE_ENTRENADOR)[3](0),
+        cerrada: p.como(deFabrica, tilesTodos(rom, buena)),
+      });
+    }
+    const lista = [...puertas.values()];
+    return { tipo: 'preguntas', mira: lista.flatMap((q) => q.en), puertas: lista, textos: { hola, bien, mal } };
+  },
+
+  // ENDRINO: las plataformas del gimnasio de DÉBORA salen según llegas al borde de cada una
+  '34.8': ({ rom, grupos, id, p, g }) => {
+    const deFabrica = original(rom, grupos, id), grupos4 = new Map();
+    for (const [k, ptr] of g.casillas) (grupos4.get(ptr) ?? grupos4.set(ptr, []).get(ptr)).push(xy(k));
+    return {
+      tipo: 'plataformas', hecho: 0x50270, // (VAR 0x5027: cuántas han salido)
+      grupos: [...grupos4].map(([ptr, pisa]) => ({ n: seguir(rom, ptr).filter(([op]) => op === 0x16).at(-1)[3](2), pisa, faltan: p.como(deFabrica, tilesTodos(rom, ptr)) })).sort((a, b) => a.n - b.n),
+    };
+  },
+
+  ...Object.fromEntries(['36.59', '36.60', '36.61', '36.62'].map((id, piso) => [id, estatuas(piso)])),
+
+  // MALVALANOVA: dos clases de botones en el suelo; cada una baja unas barreras y sube las otras. Y el que apaga el generador
+  '24.53': ({ rom, grupos, id, p, g }) => {
+    const deFabrica = original(rom, grupos, id), porGuion = new Map();
+    for (const [k, ptr] of g.casillas) (porGuion.get(ptr) ?? porGuion.set(ptr, []).get(ptr)).push(xy(k));
+    const clases = [...porGuion].filter(([, l]) => l.length > 1), tiles = clases.map(([ptr]) => tilesTodos(rom, ptr)), todas = tiles.flat();
+    const [apaga, [en]] = [...porGuion].find(([, l]) => l.length === 1);
+    return {
+      tipo: 'interruptores', botones: clases.map(([, l]) => l), estados: [p.como(deFabrica, todas), ...tiles.map((t) => p.cambios(t))],
+      generador: { en, cuando: 'e:malvalanova-generador', parches: p.cambios(tilesTodos(rom, apaga)) },
+    };
+  },
+  '24.52': ({ rom, p }) => ({ tipo: 'historia', partes: [{ hasta: 'e:erico-llave', parches: p.cambios(tilesDe(rom, 0x08322E54)) }] }),
+
+  // RUINAS ALFA: las puertas secretas, hasta que su sensor ve lo que buscaba (los paneles son una escena: servidor/acertijos.mjs)
+  '35.62': ({ rom, grupos, id, p }) => {
+    const deFabrica = original(rom, grupos, id);
+    return { tipo: 'historia', partes: [['ho-oh', 5, 1], ['kabuto', 21, 1], ['omanyte', 5, 18], ['aerodactyl', 21, 18]].map(([cual, x, y]) => ({ hasta: `e:j-sensor-${cual}`, parches: p.como(deFabrica, [[x, y]]) })) };
+  },
+
+  // CALLE VICTORIA: cada barrera se abre con una roca encima de su botón
+  '36.39': barreras(), '36.40': barreras(), '36.41': barreras(),
+
+  // ISLAS ESPUMA: con dos rocas en el agua la corriente se calma (y el mapa cambia por otro)
+  '36.86': corrientes(899, { en: [[25, 18], [26, 18]], a: ['36.87', 27, 18] }), // sin calmarla, te tira por la cascada al último piso (sus guiones 0x841DED9 y 0x841E042)
+  '36.87': corrientes(900),
 };
+const original = (rom, grupos, id, cambio = {}) => leerMapa(rom, grupos, ...id.split('.').map(Number), cambio);
+
+// La MANSIÓN POKéMON: un botón en cada estatua que cambia las rejas de los cuatro pisos a la vez
+function estatuas(piso) {
+  return ({ rom, p, g }) => {
+    const mira = [...g.carteles].filter(([, ptr]) => seguir(rom, ptr).some(([op, , , l16]) => op === BANDERA && l16(0) === 0x21EA));
+    const ops = seguir(rom, mira[0][1]);
+    const caso = (bandera) => { // en cada mitad del guion, la rama de este piso
+      const desde = ops.find(([op, , , l16]) => op === bandera && l16(0) === 0x21EA)[1];
+      let n = -1, r = 0;
+      recorrer(rom, desde, (op, l8, l16, l32) => { if (op === COMPARA) n = l16(2); if (op === 6 && n === piso) r = l32(1); });
+      return p.cambios(tilesDe(rom, r));
+    };
+    const textos = ops.filter(([op, , l8]) => op === TEXTO && !l8(0)).map(([, , , , l32]) => leerMensaje(rom, l32(1))), t = (s) => textos.find((q) => q.startsWith(s));
+    return { tipo: 'estatuas', mira: mira.map(([k]) => xy(k)), hecho: 0x21EA, textos: { pregunta: t('Un botón'), si: t('¿Y quién'), no: t('¡Todavía') }, si: caso(BANDERA), no: caso(0x2A) };
+  };
+}
+
+function barreras() {
+  return ({ rom, p, g }) => ({
+    tipo: 'barreras', botones: [...g.casillas].map(([k, ptr]) => {
+      const variable = seguir(rom, ptr).find(([op, , , l16]) => op === 0x16 && l16(2) === 100)[3](0), [[x]] = tilesDe(rom, ptr);
+      return { en: xy(k), hecho: variable, cerrada: p.cambios(tilesTodos(rom, g.mapa.get(1)).filter((t) => t[0] === x)) };
+    }),
+  });
+}
+
+function corrientes(disposicion, cae) {
+  return ({ rom, grupos, id, p, g }) => {
+    const pide = new Set();
+    for (const [op, , , l16] of seguir(rom, g.mapa.get(3))) if (op === 0x2B && l16(0) >= 0x21C1 && l16(0) <= 0x21C8) pide.add(l16(0));
+    return { tipo: 'corrientes', pide: [...pide], calma: p.como(original(rom, grupos, id, { disposicion })), ...(cae ? { cae } : {}) };
+  };
+}
 // el guion que las pone todas: la rama por defecto del que mira cuánto hielo llevas (subrutina del tipo 1, al cargar el mapa)
 function guionEscaleras(rom, g) {
   let ptr = 0;
@@ -221,12 +361,32 @@ export function dibujarGiros(rom) {
   return r;
 }
 
-// El hielo y las corrientes que se cruzan empujando rocas: sin las rocas no se llegaría al otro lado
-const CON_ROCAS = new Set(['36.86', '36.87']);
+// Las rocas de FUERZA de un mapa. En la ROM cada una tiene su bandera (escondida o no) y, donde estaría el tipo de
+// entrenador, la de la que aparece abajo cuando esta cae
+const GFX_ROCAS = new Set([87, 16186]), MB_HUECO = 0x60, PISOS_CON_HUECOS = ['36.41', '36.83', '36.84', '36.85', '36.86'];
+function rocasRom(rom, m) {
+  const p = rom.u32(m.eventos + 4), r = [];
+  for (let i = 0; rom.esPtr(p) && i < rom.u8(m.eventos); i++) {
+    const q = rom.off(p) + i * 24;
+    if (GFX_ROCAS.has(rom.u16(q + 2))) r.push({ x: rom.s16(q + 4), y: rom.s16(q + 6), bandera: rom.u16(q + 20), muestra: rom.u16(q + 12) });
+  }
+  return r;
+}
+const memoRocas = new WeakMap(); // rom -> las banderas de las que empiezan escondidas
+export function rocasDe(rom, grupos, m, id, npcs) {
+  if (!memoRocas.has(rom)) memoRocas.set(rom, new Set(PISOS_CON_HUECOS.flatMap((k) => rocasRom(rom, original(rom, grupos, k)).map((q) => q.muestra)).filter(Boolean)));
+  const r = rocasRom(rom, m).flatMap((q) => {
+    const i = npcs.findIndex((n) => n && n.x === q.x && n.y === q.y && (n.mo === 'fuerza' || !n.textos?.length));
+    return i < 0 ? [] : [[i, q.bandera >= 0x100 ? q.bandera : 0, q.muestra, memoRocas.get(rom).has(q.bandera) ? 1 : 0]];
+  });
+  if (!r.length) return null;
+  const huecos = PISOS_CON_HUECOS.includes(id) ? [...m.bloques.keys()].filter((i) => comportamiento(rom, m, i % m.ancho, Math.floor(i / m.ancho)) === MB_HUECO) : [];
+  return { r, ...(huecos.length ? { huecos } : {}) };
+}
 
 // Lo de un mapa ya leído: { empujes, acertijo, giros, dibujo (Imagen) }, lo que tenga
 export function acertijoDe(rom, grupos, m, id) {
-  const r = {}, empujes = CON_ROCAS.has(id) ? {} : empujesDe(rom, m), hacer = ACERTIJOS[id];
+  const r = {}, empujes = empujesDe(rom, m), hacer = ACERTIJOS[id];
   if (Object.keys(empujes).length) r.empujes = empujes;
   const giros = girosDeMapa(rom, id);
   if (giros) r.giros = giros;
@@ -244,7 +404,8 @@ export function acertijar(rom, grupos, m, datos, carpeta, fila = () => -1) {
   datos.npcs = datos.npcs.filter((n) => !n?.mudo);
   for (const { g, ...n } of r.acertijo?.npcs ?? []) if (fila(g) >= 0) datos.npcs.push({ ...n, s: fila(g), mov: 'quieto', dir: 1, textos: [], mudo: 1 });
   if (r.acertijo) delete r.acertijo.npcs;
-  for (const k of ['empujes', 'acertijo', 'giros']) if (r[k]) datos[k] = r[k]; else delete datos[k];
+  r.rocas = rocasDe(rom, grupos, m, datos.id, datos.npcs);
+  for (const k of ['empujes', 'acertijo', 'giros', 'rocas']) if (r[k]) datos[k] = r[k]; else delete datos[k];
   // PETALIA: de cada sala se regresa por su tapete, en la pared de abajo (la ROM lo tiene puesto, pero ya no lo usa)
   for (const s of r.acertijo?.salas ?? []) for (const w of datos.warps) {
     if (!w || w.a !== datos.id) continue;
@@ -273,7 +434,7 @@ export function acertijarMapas(rom, carpeta) {
     try { m = leerMapa(rom, grupos, ...id.split('.').map(Number)); } catch { continue; }
     if (m.ancho !== datos.ancho || m.alto !== datos.alto) continue;
     acertijar(rom, grupos, m, datos, carpeta, fila);
-    if (datos.empujes || datos.acertijo || datos.giros) hechos.push(id);
+    if (datos.empujes || datos.acertijo || datos.giros || datos.rocas) hechos.push(id);
     const texto = JSON.stringify(datos);
     if (texto === antes) continue;
     fs.writeFileSync(`${archivo}.tmp`, texto);

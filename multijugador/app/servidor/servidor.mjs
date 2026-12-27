@@ -337,6 +337,7 @@ export class Juego {
   // Avanzaste en la historia o ganaste una medalla: quizá se abrió algo aquí
   revisarCierres(j) {
     if (!j.id || !j.cierres) return;
+    this.acertijos.alAvanzar(j);
     const c = this.cierres(j), texto = JSON.stringify(c);
     if (texto === j.cierres) return;
     j.cierres = texto;
@@ -415,6 +416,15 @@ export class Juego {
       if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
       if (!this.acertijos.buscar(j)) this.hallazgos.buscar(j);
       return undefined;
+    }
+    if (m.t === 'empujar') { // empujas una roca con FUERZA
+      if (!esEntero(m.dir, 1, 4)) return this.error(j, 'mensaje_malo', 'Dirección inválida.');
+      if (!j.pasos.tomar(1) || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
+      return this.acertijos.empujar(j, m.dir);
+    }
+    if (m.t === 'panel') { // los paneles de las RUINAS ALFA
+      if (!j.acciones.tomar()) return undefined;
+      return this.acertijos.contestarPanel(j, m);
     }
     if (m.t === 'bici') { // te montas en la BICI o te bajas
       if (!j.acciones.tomar() || j.pelea || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;

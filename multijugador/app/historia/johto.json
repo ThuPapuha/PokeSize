@@ -5692,7 +5692,8 @@
   {
    "id": "j-panel-kabuto",
    "actor": "panel-kabuto",
-   "desde": "pokedex"
+   "desde": "pokedex",
+   "panel": 140
   },
   {
    "id": "j-ruinas-kabuto",
@@ -5702,7 +5703,8 @@
   {
    "id": "j-panel-omanyte",
    "actor": "panel-omanyte",
-   "desde": "pokedex"
+   "desde": "pokedex",
+   "panel": 138
   },
   {
    "id": "j-ruinas-omanyte",
@@ -5712,7 +5714,8 @@
   {
    "id": "j-panel-aerodactyl",
    "actor": "panel-aerodactyl",
-   "desde": "pokedex"
+   "desde": "pokedex",
+   "panel": 142
   },
   {
    "id": "j-ruinas-aerodactyl",
@@ -5722,7 +5725,8 @@
   {
    "id": "j-panel-ho-oh",
    "actor": "panel-ho-oh",
-   "desde": "pokedex"
+   "desde": "pokedex",
+   "panel": 250
   },
   {
    "id": "j-ruinas-ho-oh",

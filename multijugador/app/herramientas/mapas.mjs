@@ -136,7 +136,7 @@ export const CAMBIADOS = {
   // la CUEVA CAMBIANTE en la RUTA 103 (delante duerme un SNORLAX)
   '0.18': { tiles: [[45, 5, 0x9F | 0xC00], [45, 6, 0xA7]] },
   // la cueva de MÁXIMO en la CASCADA METEORO (se abre siendo campeón: la cierra la historia) y las barreras de MALVALANOVA,
-  // que sus interruptores suben y bajan: aquí el mapa es de todos, así que se quedan abajo
+  // que sus interruptores suben y bajan (cómo las ve cada quien: herramientas/acertijos.mjs)
   '24.0': { tiles: [[4, 1, 0xE46], [3, 2, 0xE4D], [4, 2, 0x24E], [5, 2, 0xE4F]] },
   '24.53': { tiles: [[23, 34], [10, 16], [10, 0], [37, 33], [28, 22], [10, 24], [21, 2]].flatMap(([x, y]) => [617 | 0xC00, 625 | 0xC00, 621, 641].map((t, k) => [x, y + k, t])) },
   // KANTO: la escalera de detrás del cartel del CASINO ROCKET (la cierra la historia), las puertas de la GUARIDA que abren sus
@@ -145,7 +145,7 @@ export const CAMBIADOS = {
   '36.42': { tiles: porton(20, 19) }, '36.45': { tiles: porton(17, 12) },
   '38.33': { tiles: [[3, 6, 0x293 | 0xC00], [4, 6, 0x294], [5, 6, 0x281], [6, 6, 0x295], [7, 6, 0x296 | 0xC00], [3, 7, 0x29B | 0xC00], [4, 7, 0x29C], [5, 7, 0x281], [6, 7, 0x29D], [7, 7, 0x29E | 0xC00]] },
   '38.65': { tiles: [...[[26, 8], [17, 8], [17, 15], [5, 16], [5, 8]].flatMap(([x, y]) => [[x, y, 711], [x + 1, y, 710], [x, y + 1, 719], [x + 1, y + 1, 718], [x, y + 2, 649], [x + 1, y + 2, 641], [x + 2, y + 2, 642]]), [11, 21, 721 | 0xC00], [11, 22, 649], [11, 23, 641]] },
-  // las rejas de la MANSIÓN POKéMON: sus estatuas abren unas y cierran otras; aquí quedan abiertas todas
+  // las rejas de la MANSIÓN POKéMON, abiertas todas: cuáles cierran sus estatuas lo dice herramientas/acertijos.mjs
   '36.59': { tiles: [[22, 10], [27, 25], [32, 25]].flatMap(([x, y]) => reja(x, y)) },
   '36.60': { tiles: [...reja(24, 14), [10, 28, 677 | 0xC00], [10, 29, 685 | 0xC00], [10, 30, 645], [10, 31, 644], [10, 32, 693]] },
   '36.61': { tiles: reja(17, 11) },
@@ -174,10 +174,10 @@ function otraDisposicion(rom, clave, ho, numero) {
   return r;
 }
 
-export function leerMapa(rom, grupos, g, n) {
+// cambio: lo que la historia le cambia; {} para el mapa como viene en la ROM
+export function leerMapa(rom, grupos, g, n, cambio = CAMBIADOS[`${g}.${n}`]) {
   if (g < 0 || g >= grupos.tablas.length || n < 0 || n >= grupos.tamanos[g]) throw new Error(`no existe el mapa ${g}.${n}`);
   const ho = rom.off(rom.u32(rom.off(grupos.tablas[g]) + n * 4));
-  const cambio = CAMBIADOS[`${g}.${n}`];
   const lo = rom.off((cambio?.disposicion && otraDisposicion(rom, `${g}.${n}`, ho, cambio.disposicion)) || rom.u32(ho));
   const ancho = rom.u32(lo), alto = rom.u32(lo + 4);
   const pBorde = rom.off(rom.u32(lo + 8)), pDatos = rom.off(rom.u32(lo + 12));

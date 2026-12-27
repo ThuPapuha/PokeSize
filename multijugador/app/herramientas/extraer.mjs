@@ -96,6 +96,8 @@ const EFECTOS = {
   grieta: 42, // SE_ICE_CRACK: el hielo se agrieta...
   roto: 43, // SE_FALL_WARP: ...y se rompe: caes
   giratoria: 46, // SE_ROTATING_GATE: una puerta giratoria
+  empujon: 214, // SE_M_STRENGTH: una roca empujada con FUERZA
+  plataforma: 32, // el de las plataformas de ENDRINO
 };
 // Efectos que pide el código del juego durante las animaciones (no vienen en los guiones, así que no salen
 // de extraerAnimaciones): los botes de la Poké Ball al atrapar (SE_BALL_BOUNCE_1-4, SE_BALL_TRADE) y el de bajar

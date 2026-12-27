@@ -422,7 +422,7 @@ function obtenerMundo(id) {
       ]);
       const arriba = anim?.conArriba ? anim.arribaSinAnimadas(arribaQuieto) : arribaQuieto;
       const mundo = { mapa, abajo, arriba, puertas, anim, npcs: mapa.npcs.map((n, i) => (n ? new Npc(n, i) : null)), cosas: cosasDe(mapa) };
-      if (mapa.acertijo || mapa.giros) { // interruptores, puertas que giran, oscuridad... (acertijos.js)
+      if (mapa.acertijo || mapa.giros || mapa.rocas) { // interruptores, puertas que giran, oscuridad, rocas... (acertijos.js)
         const [img, piezas, giros] = await Promise.all([
           mapa.acertijo?.piezas ? cargarImagen(`/datos/mapas/${id}-acertijo.png`) : null, cargarAnimados(`${id}-acertijo`),
           mapa.giros ? cargarImagen('/datos/interfaz/giros.png').catch(() => null) : null,
@@ -503,6 +503,7 @@ function ponerAcertijo(m, recienLlegado = false) {
   if (!a) return;
   const mio = m?.mapa === mundo.mapa.id ? m : null;
   a.poner(mio, recienLlegado);
+  mundo.fuerza = mio?.fuerza === 1; // ya usaste FUERZA aquí: las rocas se empujan
   // las estatuas y la gente que moviste: están en otro lado solo para ti
   const lista = (Array.isArray(mio?.npcs) ? mio.npcs : []).filter((e) => Array.isArray(e) && mundo.npcs[e[0]] && entero(e[1]) && entero(e[2]) && dirValida(e[3]));
   for (const [i, x, y, dir, quitado] of lista) {
@@ -1586,6 +1587,15 @@ async function recibir(m) {
     case 'acertijo': // cambió algo del acertijo de este mapa (o del que se está cargando)
       if (estado.viaje?.datos) { if (estado.viaje.datos.mapa === m.mapa) estado.viaje.datos.acertijo = m; } else ponerAcertijo(m);
       break;
+    case 'roca': { // la roca que empujaste (o no se pudo)
+      if (m.mapa !== estado.mundo?.mapa.id) break;
+      const n = Number.isInteger(m.i) ? estado.mundo.npcs[m.i] : null;
+      if (!n || !entero(m.x) || !entero(m.y) || !dirValida(m.dir)) { sonido.efecto('choque'); break; }
+      n.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: false });
+      sonido.efecto('empujon');
+      if (m.cae === true) setTimeout(() => { n.quitado = true; sonido.efecto('roto'); }, 300);
+      break;
+    }
     case 'cruce': // pasaste por el borde a la ruta de al lado (el navegador ya te puso ahí al dar el paso)
       if (!ID_MAPA.test(String(m.mapa)) || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || !yo) break;
       if (estado.mundo?.mapa.id !== m.mapa) { // no lo vimos venir: se carga y ya
@@ -1774,7 +1784,7 @@ async function recibir(m) {
       }
       break;
     }
-    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia':
+    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles':
       menus.recibir(m);
       break;
     case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)
@@ -2790,6 +2800,13 @@ function intentarPaso(yo, dir, empuje = null) {
   }
   yo.enMarcha = false;
   if (dir !== yo.dir) { yo.dir = dir; enviar({ t: 'paso', x: yo.x, y: yo.y, dir }); }
+  const roca = !enPelea && !yo.surf && estado.mundo.fuerza ? estado.mundo.npcs.find((n) => n && n.n.mo === 'fuerza' && n.x === tx && n.y === ty && !oculto(n)) : null;
+  if (roca) { // con FUERZA, una casilla por empujón
+    if (roca.mov || roca.cola.length || performance.now() < (estado.empujeHasta ?? 0)) return;
+    estado.empujeHasta = performance.now() + 450;
+    enviar({ t: 'empujar', dir });
+    return;
+  }
   sonido.efecto('choque'); // se repite mientras sigas empujando, como en el juego
   // agua, cascada o paso de BICI que todavía no puedes usar: el servidor dice qué te falta
   if ((esAgua(mapa, tx, ty) || esCascada(mapa, tx, ty) || (pideBici(mapa, tx, ty, dir) && !estado.mo.bici)) && performance.now() > (estado.avisoAgua ?? 0)) {
@@ -2865,8 +2882,8 @@ function hablar() {
     enviar({ t: 'historia_reloj' });
     return;
   }
-  // la puerta de una sala de PETALIA: pregunta el servidor
-  if (!n && mapa.acertijo?.tipo === 'salas' && mapa.acertijo.salas.some((s) => s.en[0] === tx && s.en[1] === ty)) { enviar({ t: 'buscar' }); return; }
+  // la puerta de una sala de PETALIA, un bote de CARMÍN...: contesta el servidor
+  if (!n && (mapa.acertijo?.mira ?? mapa.acertijo?.salas?.map((s) => s.en))?.some(([x, y]) => x === tx && y === ty)) { enviar({ t: 'buscar' }); return; }
   const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
   if (c && maquinaDe(mapa, yo.x, yo.y, yo.dir)) { enviar({ t: 'casino', accion: 'maquina' }); return; } // una máquina del CASINO

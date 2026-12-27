@@ -16,7 +16,7 @@ export function mapaResuelto(m) {
   if (!c) return m;
   if (!memoResueltos.has(m)) {
     const parches = c.tipo === 'rayos' ? Object.values(c.estados).flat().filter((p) => p[2] >> 4 === 0)
-      : c.tipo === 'salas' ? c.abre.flatMap((a) => a.parches) : c.tipo === 'hielo' ? c.partes.flatMap((p) => p.escalera) : c.resuelto ?? [];
+      : c.tipo === 'salas' ? c.abre.flatMap((a) => a.parches) : c.tipo === 'hielo' ? c.partes.flatMap((p) => p.escalera) : c.calma ?? [];
     memoResueltos.set(m, parches.length ? conParches(m, parches) : m);
   }
   return memoResueltos.get(m);

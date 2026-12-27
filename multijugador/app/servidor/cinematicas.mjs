@@ -165,7 +165,9 @@ export class Cinematicas {
     return e ? this.empezarEscena(j, e) : false;
   }
 
-  empezarEscena(j, e) {
+  empezarEscena(j, e, resuelta = false) {
+    // antes hay que armar una imagen (`panel`: de qué POKéMON; los de las RUINAS ALFA)
+    if (e.panel && !resuelta) { this.h.juego.acertijos.panel(j, e.panel, () => { if (this.libre(j) && this.toca(j, e)) this.empezarEscena(j, e, true); }); return true; }
     // con una pelea adentro hace falta poder pelear
     if (this.datos[separar(e.cine[0]).id].guiones.some((g) => g.some((p) => p.pelea || p.salvaje)) && !(j.equipo?.length && puedePelear(j.equipo))) return false;
     // quien te vende algo (el MAGIKARP de la RUTA 4) y no te alcanza
