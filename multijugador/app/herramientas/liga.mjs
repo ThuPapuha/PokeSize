@@ -311,7 +311,8 @@ export function armarLiga({ conf, mapas, datos, sprites, clases = {}, ellas = []
 
 // Con cada número de medallas, ¿se llega al siguiente líder (y al final, a la liga)? Si no, oculta a los NPCs de la
 // historia que tapan el camino (los menos posibles: caminoMasBarato). Devuelve { lineas, avisos }.
-export function revisarOrden({ porId, p, mo, inicio, lideres, guardias = [], total = lideres.length, oculto, ocultar }) {
+// carros: viajes que no ocupan casilla (alcance.mjs, viajesDeCarros)
+export function revisarOrden({ porId, p, mo, inicio, lideres, guardias = [], total = lideres.length, oculto, ocultar, carros = [] }) {
   const lineas = [], avisos = [];
   const proyectoEn = new Map(); // id -> Set(k) de los del proyecto (entrenadores y transportes)
   for (const e of [...(p.entrenadores || []), ...(p.transportes || [])]) {
@@ -338,7 +339,7 @@ export function revisarOrden({ porId, p, mo, inicio, lideres, guardias = [], tot
       return n.enfermera || n.tienda ? Infinity : 1;
     };
     const meta = (id, x, y) => id === o.mapa && Math.abs(x - o.x) + Math.abs(y - o.y) === 1;
-    const viajes = (p.transportes || []).filter((t) => (t.requiere ?? 0) <= k);
+    const viajes = (p.transportes || []).filter((t) => (t.requiere ?? 0) <= k).concat(carros);
     const camino = caminoMasBarato(porId, inicio, costo, meta, puedeCon(mo, k), viajes);
     if (!camino) {
       avisos.push(`Con ${k} ${k === 1 ? 'medalla' : 'medallas'} no se llega a ${o.nombre}: revisa el orden, las MO (mo) o pon un transporte.`);

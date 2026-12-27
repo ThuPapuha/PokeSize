@@ -1,12 +1,11 @@
 // Las escenas y las barreras son individuales. Nunca se mutan las casillas del mapa compartido.
 import { puedePelear } from './combate/pokemon.mjs';
+import { EventosRegion } from './eventos.mjs';
 
 const VILLA = '0.9', RUTA = '0.16';
 const dentro = (x, y) => x >= 7 && x <= 11 && y >= 14 && y <= 17;
 
-export class EventosHoenn {
-  constructor(historia) { this.h = historia; }
-
+export class EventosHoenn extends EventosRegion {
   rescate(j) {
     return j.mapa === RUTA && this.h.activa(j) && this.h.hecho(j, 'vecino') && !this.h.hecho(j, 'rescate');
   }
@@ -33,13 +32,6 @@ export class EventosHoenn {
       return { mapa: h.juego.mapas.get(VILLA), x: 4, y: 10, dir: 4 };
     }
     return null;
-  }
-
-  enEscena(j) {
-    if (!this.h.activa(j)) return false;
-    const espera = j.historiaEspera;
-    return j.escena?.mapa === j.mapa || this.h.cine?.activa(j) === true || Boolean(j.pelea?.historia)
-      || (espera?.mapa === j.mapa && espera.hasta > Date.now() && espera.tipo === 'pelea');
   }
 
   llegada(j) {

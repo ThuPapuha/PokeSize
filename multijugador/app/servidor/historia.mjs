@@ -22,6 +22,7 @@ const NIVEL_INICIAL = 5;
 const BOLSILLO_CLAVE = 11; // objetos clave (MEGAARO, SUPERPULSERA Z, ...)
 export const RADIO_VISTO = 5; // a cuántos pasos te ve el personaje del paso que toca (y viene hacia ti)
 const QUIETO_MS = 20000; // mientras viene y habla no pasea
+const SE_ASCENSOR = 89; // SE_ELEVATOR
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
 // Parte un texto en líneas de `ancho` letras (por palabras) para el cuadro de texto
@@ -99,6 +100,7 @@ export function rutaHacia(mapa, s, j, ocupada = () => false, radio = RADIO_VISTO
 }
 
 import { EventosHoenn } from './hoenn.mjs';
+import { EventosRegion } from './eventos.mjs';
 import { Cinematicas } from './cinematicas.mjs';
 import { Legendarios } from './legendarios.mjs';
 
@@ -115,6 +117,7 @@ export class Historia {
     this.sitios = sitios;
     this.region = region;
     if (region?.id === 'hoenn' && region.campana === 'quetzal-a9') this.hoenn = new EventosHoenn(this);
+    this.eventos = this.hoenn ?? (region?.campana ? new EventosRegion(this) : null); // lo que cuida cada región
     this.actores = guion.actores || {};
     // los pasos con `cine` y las escenas sueltas que se ven como en la ROM (sin datos/cinematicas.json, null)
     this.legendarios = new Legendarios(this); // los que esperan en los mapas
@@ -122,14 +125,14 @@ export class Historia {
     this.capitulos = [...(guion.capitulos || [])].sort((a, b) => a.n - b.n);
     this.pasos = new Map();
     for (const c of this.capitulos) for (const p of c.pasos) this.pasos.set(p.id, { ...p, cap: c.n });
-    // los mapas que la historia cierra: { cap?, paso?, aviso? } (un número es el capítulo)
+    // los mapas que la historia cierra: { cap?, paso?, cierra?, aviso? } (un número es el capítulo)
     this.cerrados = new Map();
     for (const [id, c] of Object.entries(region?.cerrados ?? {})) {
       const r = esEntero(c, 0, 99) ? { cap: c } : c && typeof c === 'object' ? {
         ...(esEntero(c.cap, 0, 99) ? { cap: c.cap } : {}), ...(this.pasos.has(c.paso) ? { paso: c.paso } : {}),
-        ...(typeof c.aviso === 'string' ? { aviso: c.aviso } : {}),
+        ...(typeof c.cierra === 'string' ? { cierra: c.cierra } : {}), ...(typeof c.aviso === 'string' ? { aviso: c.aviso } : {}),
       } : null;
-      if (r && (r.cap !== undefined || r.paso)) this.cerrados.set(id, r);
+      if (r && (r.cap !== undefined || r.paso || r.cierra)) this.cerrados.set(id, r);
     }
     this.conLlave = new Set([...this.cerrados.keys()].filter((k) => k.includes('#')).map((k) => k.split('#')[0])); // mapas con una puerta cerrada
     // los transportes del proyecto que la historia cierra hasta cierto paso (ver servidor/historias.mjs)
@@ -212,6 +215,12 @@ export class Historia {
       sp = evo[2];
     }
     return sp;
+  }
+
+  // El tipo del inicial de tu rival, para lo que cambia en la ROM según cuál tomó: 0 fuego, 1 planta, 2 agua
+  tipoRival(j) {
+    const t = this.datos?.especie(j?.historia?.rival)?.t?.[0];
+    return t === T.PLANTA ? 1 : t === T.AGUA ? 2 : 0;
   }
 
   // Los 4 últimos movimientos que aprende por nivel hasta `nivel`
@@ -339,6 +348,8 @@ export class Historia {
     if (this.hoenn) {
       if (h.hechos.includes('television') && !h.hechos.includes('reloj')) h.hechos.push('reloj');
       if (h.cap > 0 && !h.hechos.includes('deportivas')) h.hechos.push('deportivas');
+    }
+    if (this.region?.campana) {
       // Un paso que se agregó después no hace retroceder a quien ya pasó de ahí. Las medallas no cuentan: se pueden
       // haber ganado antes de que tocaran.
       const c = this.capitulo(h.cap), hasta = c ? c.pasos.findLastIndex((p) => h.hechos.includes(p.id) && !p.gimnasio) : -1;
@@ -431,11 +442,12 @@ export class Historia {
   }
 
   // Los pasos que se cumplen solos: "gana la medalla n" (aunque la hayas ganado antes de que te tocara) y "gana la
-  // liga" ({ campeon: true }: el campeón del proyecto de la región; se revisa al llegar al siguiente mapa)
+  // liga" ({ campeon: true }: el campeón del proyecto de la región; se revisa al llegar al siguiente mapa); y { cuando:
+  // "e:<escena>" | "t:<entrenador>" }: al ver esa escena suelta o ganarle a ese entrenador
   revisarSolos(j) {
     if (!this.region || !this.activa(j)) return;
     const n = j.historia.medallas.length;
-    const paso = this.actuales(j).find((p) => (esEntero(p.gimnasio, 1, 8) && p.gimnasio <= n) || (p.campeon === true && this.esCampeon(j)));
+    const paso = this.actuales(j).find((p) => (esEntero(p.gimnasio, 1, 8) && p.gimnasio <= n) || (p.campeon === true && this.esCampeon(j)) || (typeof p.cuando === 'string' && this.hecho(j, p.cuando)));
     if (!paso) return;
     this.dialogo(j, paso.gana);
     this.completar(j, paso);
@@ -460,7 +472,7 @@ export class Historia {
   // En una región, donde te quedaste lo pone el servidor (guardarLugar): aquí solo la primera vez, en tu casa.
   aparicion(j) {
     if (!this.activa(j)) return null;
-    const reanudar = this.hoenn?.reanudar(j);
+    const reanudar = this.eventos?.reanudar(j);
     if (reanudar) return reanudar;
     const guardada = this.region ? null : j.cuenta.pos;
     const nueva = j.historia.cap === 0 && !j.historia.hechos.size && !(this.region && j.cuenta.proyectos?.[this.region.proyecto]?.lugar);
@@ -522,7 +534,7 @@ export class Historia {
     if (id.startsWith('e:')) { // una escena suelta que ya viste (sin cinemáticas, en cuanto te tocaría)
       if (!this.activa(j)) return false;
       const e = this.cine ? null : (this.region?.escenas ?? []).find((x) => x?.id === id.slice(2));
-      return this.cine ? j.historia.escenas?.has(id.slice(2)) === true : Boolean(e && (!e.desde || this.hecho(j, e.desde)));
+      return this.cine ? j.historia.escenas?.has(id.slice(2)) === true || this.cine.caduca(j, id.slice(2)) : Boolean(e && (!e.desde || this.hecho(j, e.desde)));
     }
     if (id.startsWith('t:')) return this.juego.entrenadores?.vencidos(j).has(id.slice(2)) === true; // le ganaste a ese entrenador
     const p = this.pasos.get(id);
@@ -546,6 +558,7 @@ export class Historia {
     this.juego.log(`historia: ${j.nombre} completó ${paso.id}${nuevo ? ` (capítulo ${h.cap})` : ''}`);
     this.enviarEstado(j, nuevo);
     this.revisarSolos(j);
+    this.juego.entrenadores?.alPasar(j, paso.id); // la medalla que esperaba esto
   }
 
   // Lo que te dan al hacer un paso: da: ["Poké Ball", ["Potion", 3]] -> [[nombre, cantidad]]
@@ -567,7 +580,7 @@ export class Historia {
       activa: true, cap: h.cap, titulo: c?.titulo ?? this.guion.fin?.titulo ?? '', objetivo, medallas: h.medallas,
       total: this.ultimo, ocultos: this.ocultos(j),
       // con quién hay que hablar (o pelear) ahora: el navegador le pone una marca encima y una flecha si no se ve
-      actores: [...new Set(pasos.map((p) => p.actor).filter((a) => typeof a === 'string' && !a.startsWith('parada-') && this.visible(j, a)))],
+      actores: [...new Set(pasos.flatMap((p) => [p.actor, ...(p.actores ?? [])]).filter((a) => typeof a === 'string' && !a.startsWith('parada-') && this.visible(j, a)))],
       claves: this.ayudantes(j, pasos),
       // o a dónde: donde empieza la escena del paso, si ahí no te espera nadie
       ...(this.cine ? { lugares: pasos.map((p) => this.cine.lugar(j, p)).filter(Boolean) } : {}),
@@ -612,14 +625,15 @@ export class Historia {
     const llegar = new Set(pasos.map((p) => p.llegar).filter((l) => typeof l === 'string'));
     const viajes = pasos.map((p) => p.viaje).filter((v) => typeof v?.mapa === 'string' && typeof v.a === 'string');
     const guias = pasos.map(p => p.guia).filter(Boolean);
-    if (!gimnasio && !llegar.size && !viajes.length && !guias.length) return [];
+    const rivales = pasos.filter((p) => p.cuando?.startsWith('t:')).map((p) => p.cuando.slice(2)); // a quién hay que ganarle
+    if (!gimnasio && !llegar.size && !viajes.length && !guias.length && !rivales.length) return [];
     const region = this.juego.mapaDe(j)?.region;
     const tengo = new Set(this.juego.entrenadores?.medallas(j) ?? []);
     const deAhi = (id) => {
       const m = this.juego.mapas.get(id);
       return Boolean(m && (llegar.has(m.lugar) || (m.conexiones ?? []).some((c) => llegar.has(this.juego.mapas.get(c?.a)?.lugar))));
     };
-    const r = new Set();
+    const r = new Set(rivales);
     for (const m of this.juego.mapas.values()) {
       if (!region || m.region !== region) continue;
       for (const n of m.npcs ?? []) {
@@ -673,23 +687,37 @@ export class Historia {
     const a = this.actores[actor];
     if (!a) return true; // las paradas y los que no están en el guion se ven siempre
     if (a.soloTexto && this.cine) return false; // sale en su escena
-    if (!this.activa(j)) return !a.ver;
+    if (!this.activa(j)) return !a.ver && !(a.gente && a.desde) && a.rivalTipo === undefined;
     const cap = j.historia.cap;
     if (Array.isArray(a.ver) && !a.ver.some(([d, h]) => cap >= d && cap <= h)) return false;
     if (a.fin && this.hecho(j,a.fin)) return false;
     if (typeof a.desde === 'string' && !this.hecho(j,a.desde)) return false; // aparece después de ese paso
     if (a.pide && !this.legendarios.esta(j, actor)) return false; // un legendario: según el equipo con el que entraste
+    if (a.si && !this.marcado(j, a.si)) return false;
+    if (esEntero(a.rivalTipo, 0, 2) && a.rivalTipo !== this.tipoRival(j)) return false; // junto a la POKé BALL que tomó tu rival
     if (a.releva && [a.releva].flat().some((o) => this.visible(j, o))) return false; // su sitio lo ocupan otros
     return true;
   }
 
   ocultos(j) { return Object.keys(this.actores).filter((a) => !this.visible(j, a)); }
 
+  // Marcas: lo que cambia mientras juegas y no se guarda (por dónde anda el FARFETCH’D del ENCINAR). Empiezan en 0; `si` de
+  // un personaje o de una escena: { marca: valor }
+  marcado(j, si) { return !si || Object.entries(si).every(([k, v]) => (j.marcas?.[k] ?? 0) === v); }
+
+  marcar(j, pone) {
+    j.marcas = { ...j.marcas, ...pone };
+    this.enviarEstado(j);
+  }
+
   // ------------------------------------------------------------ lugares
 
   // Los mapas de Mayab traen su capítulo; en una región, los que la historia cierra (cerrados: { mapa: { cap?, paso?
-  // } }): hasta ese capítulo y/o hasta hacer ese paso (la ciudad que sigue, el gimnasio antes de su parte de la historia)
-  abierto(j, c) { return !c || ((c.cap === undefined || c.cap <= j.historia.cap) && (!c.paso || this.hecho(j, c.paso))); }
+  // } }): hasta ese capítulo y/o hasta hacer ese paso (la ciudad que sigue, el gimnasio antes de su parte de la historia);
+  // con `cierra`, al revés: desde que se hace ese (el S.S. ANNE, que zarpa)
+  abierto(j, c) {
+    return !c || ((c.cap === undefined || c.cap <= j.historia.cap) && (!c.paso || this.hecho(j, c.paso)) && !(c.cierra && this.hecho(j, c.cierra)));
+  }
 
   // Una sola puerta cerrada (cerrados: { "mapa#número de warp": … }): su aviso, o null si está abierta
   puertaCerrada(j, mapa, i) {
@@ -736,7 +764,7 @@ export class Historia {
   alLlegar(j, mapa) {
     if (!this.activa(j) || !mapa?.lugar) return;
     this.legendarios.alLlegar(j);
-    if (!this.cine?.alLlegar(j) && !this.cine?.en(j, j.x, j.y)) this.hoenn?.llegada(j);
+    if (!this.cine?.alLlegar(j) && !this.cine?.en(j, j.x, j.y)) this.eventos?.llegada(j);
     this.juego.mochila?.alLlegar(j, mapa); // el Centro Pokémon al que vuelves si pierdes
     this.juego.hallazgos?.alLlegar(j); // las plantas que crecieron
     if (!j.historia.visitados.has(mapa.lugar)) { j.historia.visitados.add(mapa.lugar); this.guardar(j); }
@@ -756,7 +784,7 @@ export class Historia {
   // alejes y regreses. true si alguien te vio.
   alPisar(j) {
     if (this.cine?.alPisar(j)) return true;
-    if (this.hoenn?.rescate(j)) return true;
+    if (this.eventos?.rescate(j)) return true;
     if (!this.activa(j) || j.pelea || j.trato || j.escena?.mapa === j.mapa || (j.visto && j.visto.hasta > Date.now())) return false;
     if (j.historiaEspera && j.historiaEspera.hasta > Date.now()) return false;
     if (j.cercaMapa !== j.mapa) { j.cercaDe = new Set(); j.cercaMapa = j.mapa; }
@@ -797,7 +825,7 @@ export class Historia {
     const mapa = this.juego.mapaDe(j);
     const s = Number.isInteger(i) ? this.juego.npcs.de(mapa)[i] : null; // dónde está ahora (los que pasean se mueven)
     const n = s?.n;
-    if (this.hoenn?.enEscena(j)) return true;
+    if (this.eventos?.enEscena(j)) return true;
     if (!n || (!n.actor && !this.cine)) return false;
     const [tx, ty] = casillaDeEnfrente(mapa, j.x, j.y, j.dir);
     if (s.x !== tx || s.y !== ty || (n.actor && !this.visible(j, n.actor)) || j.pelea) return true;
@@ -807,8 +835,9 @@ export class Historia {
     const a = this.actores[n.actor];
     const paso = this.actuales(j).find((p) => p.actor === n.actor || p.id === a?.inicia);
     if (paso) { this.empezarPaso(j, paso); return true; }
+    if (Array.isArray(a?.ascensor?.pisos)) { this.ascensor(j, a.ascensor); return true; }
     const variante = a?.cambio && this.activa(j) ? this.hecho(j,a.cambio) ? a.despues : a.antes : null;
-    this.dialogo(j, variante ?? a?.charla ?? ['…']);
+    this.dialogo(j, variante ?? this.charlaDe(j, a) ?? ['…']);
     if (n.actor === 'familia' && this.activa(j) && j.equipo.some((x) => x.ps !== undefined || x.estado || x.pp)) { // en casa se descansa
       this.juego.mochila?.curar(j);
       this.dialogo(j, ['¡Te ves cansado! Descansa un poco...', '¡Listo! Tus POKéMON están como nuevos.']);
@@ -816,6 +845,34 @@ export class Historia {
     const ll = a?.lleva;
     if (ll && this.activa(j) && j.historia.cap >= (ll.desde ?? 0)) this.llevar(j, ll.punto);
     return true;
+  }
+
+  // Lo que dice alguien según va tu historia: charlas [{ desde?, textos }] (la última que ya toca), o su charla de siempre
+  charlaDe(j, a) {
+    const l = Array.isArray(a?.charlas) ? a.charlas.findLast((c) => !c.desde || (this.activa(j) && this.hecho(j, c.desde))) : null;
+    return l?.textos ?? a?.charla;
+  }
+
+  // El panel de un ascensor (un actor con `ascensor`: { pisos: [[nombre, mapa], …], abre?, cerrado? }): eliges el piso y su
+  // puerta, que lleva «a donde estabas», te deja ahí
+  ascensor(j, { pisos, abre, cerrado }) {
+    if (abre && this.activa(j) && !this.hecho(j, abre)) return this.dialogo(j, cerrado ?? ['No funciona.']);
+    const hay = pisos.filter(([, id]) => {
+      const m = this.juego.mapas.get(id);
+      return m?.warps?.some((w) => w?.a === j.mapa) && this.puedeEntrar(j, m);
+    });
+    if (!hay.length) return this.dialogo(j, cerrado ?? ['No funciona.']);
+    this.dialogo(j, ['¿A qué piso quieres ir?'], { opciones: [...hay.map(([n]) => n), 'SALIR'], seguir: true });
+    j.historiaEspera = { tipo: 'ascensor', pisos: hay.map(([, id]) => id), mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
+    return undefined;
+  }
+
+  subir(j, piso) {
+    const warp = this.juego.mapas.get(piso)?.warps.findIndex((w) => w?.a === j.mapa) ?? -1;
+    if (warp < 0) return;
+    j.vuelta = { mapa: piso, warp };
+    j.subiendo = true;
+    this.juego.enviar(j, { t: 'cinematica', id: 'ascensor', ops: [['tiembla', 0, 1, 14, 4, SE_ASCENSOR]], actores: {}, inicio: [j.x, j.y, j.dir], ocultar: [], sigue: false });
   }
 
   empezarPaso(j, paso) {
@@ -852,6 +909,8 @@ export class Historia {
     if (e.tipo === 'regalo' || e.tipo === 'arbol') return this.juego.hallazgos?.seguir(j, m, e);
     if (e.tipo === 'ruta') return this.juego.entrenadores?.pelear(j, e);
     if (e.tipo === 'salvaje') return this.juego.peleas.empezarSalvaje(j, e.tabla);
+    if (e.tipo === 'ascensor') return this.subir(j, e.pisos[m.opcion]);
+    if (e.tipo === 'cine') return this.cine?.lanzar(j, e.refs, { acercar: true });
     if (e.tipo === 'viaje' || e.tipo === 'destino') { j.historiaEspera = e; return this.juego.entrenadores?.seguir(j, m); } // transportes y liga del proyecto
     if (e.tipo === 'parada') {
       if (!esEntero(m.opcion, 0, e.opciones.length - 1)) return;
@@ -873,9 +932,12 @@ export class Historia {
       j.historia.inicial = nombre;
       j.historia.rival = this.rivalPara(g, bola);
       if (shiny) this.juego.log?.(`${j.nombre} recibió a ${nombre} ✦ SHINY`);
-      this.dialogo(j, [`¡{JUGADOR} recibió a ${nombre}!`, ...(shiny ? [`¡Mira cómo brilla! ¡Tu ${nombre} es shiny!`] : []), ...(paso.gana || [])]);
+      // la escena de después: tu rival toma el suyo (`trasInicial`: una por cada tipo que le puede tocar, ver tipoRival)
+      const tras = Array.isArray(paso.trasInicial) ? paso.trasInicial[this.tipoRival(j)] : null, sigue = typeof tras === 'string' && this.cine?.tiene(tras) === true;
+      this.dialogo(j, [`¡{JUGADOR} recibió a ${nombre}!`, ...(shiny ? [`¡Mira cómo brilla! ¡Tu ${nombre} es shiny!`] : []), ...(sigue ? [] : paso.gana || [])], sigue ? { seguir: true } : {});
       this.completar(j, paso);
-      if (this.hoenn?.rescate(j)) this.hoenn.llegada(j);
+      if (sigue) j.historiaEspera = { tipo: 'cine', refs: [tras], mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
+      if (this.eventos?.rescate(j)) this.eventos.llegada(j);
       return;
     }
     if (e.tipo === 'pelea') {
@@ -920,14 +982,16 @@ export class Historia {
     this.juego.peleas.empezarJefe(j, set, paso.id, { grillete: paso.jefe.grillete === true, intro: typeof paso.jefe.intro === 'string' ? paso.jefe.intro.slice(0, 200) : '' });
   }
 
-  // Un Pokémon nuevo para j (al equipo o, si está lleno, a la caja). shiny: de otros colores (el admin lo puede dar así)
-  darPokemon(j, nombre, nivel, { shiny = false } = {}) {
+  // Un Pokémon nuevo para j (al equipo o, si está lleno, a la caja). shiny: de otros colores (el admin lo puede dar así);
+  // objeto, naturaleza y mov (su primer movimiento): los que ya traen algunos que te regalan
+  darPokemon(j, nombre, nivel, { shiny = false, objeto = 0, naturaleza = null, mov = 0 } = {}) {
     const sp = typeof nombre === 'number' ? nombre : this.especieDe(nombre);
     if (sp === undefined || !this.datos?.especie(sp)) return false;
-    const azar = new Azar();
+    const azar = new Azar(), sabe = this.movsPorNivel(sp, nivel);
     const set = {
-      especie: sp, nivel, movimientos: this.movsPorNivel(sp, nivel), habilidad: 0, objeto: 0, tera: this.datos.especie(sp).t[0],
-      naturaleza: azar.entero(NUM_NATURALEZAS), ivs: Array.from({ length: 6 }, () => azar.entero(32)), evs: [0, 0, 0, 0, 0, 0],
+      especie: sp, nivel, movimientos: this.datos.aprende[sp]?.has(mov) ? [mov, ...sabe.filter((m) => m !== mov)].slice(0, 4) : sabe, habilidad: 0,
+      objeto: this.datos.equipablesSet?.has(objeto) ? objeto : 0, tera: this.datos.especie(sp).t[0],
+      naturaleza: naturaleza ?? azar.entero(NUM_NATURALEZAS), ivs: Array.from({ length: 6 }, () => azar.entero(32)), evs: [0, 0, 0, 0, 0, 0],
       exp: expParaNivel(curvaDe(this.datos.especie(sp)), nivel), ...(shiny ? { shiny: true } : {}),
     };
     const r = validarEquipo(this.datos, [set]);
@@ -1083,8 +1147,9 @@ export class Historia {
 
   mensaje(j, m) {
     if (m.t === 'historia_seguir') return this.seguir(j, m);
-    if (m.t === 'historia_reloj') return this.hoenn?.reloj(j);
+    if (m.t === 'historia_reloj') return this.eventos?.reloj(j);
     if (m.t === 'historia_escena') return this.escena(j);
+    if (m.t === 'cine_fin' && j.subiendo) { j.subiendo = false; return this.juego.enviar(j, { t: 'cine_cierra' }); } // el ascensor
     if (m.t === 'cine_fin') return this.cine?.fin(j, m.no === true);
     if (m.t === 'caja') return m.guardar === true ? this.guardarEnCaja(j, m) : this.moverCaja(j, m);
     return undefined;

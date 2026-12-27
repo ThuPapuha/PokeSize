@@ -123,6 +123,11 @@ function leerTileset(rom, p) {
 // paso hasta entonces): el PILAR CELESTE en medio de la RUTA 131, su puerta abierta y sus pisos todavía sin grietas.
 // { disposicion: número de layout } y { tiles: [[x, y, metatile]] } (setmaplayoutindex y setmetatile en sus guiones).
 // agujeros: el suelo agrietado (MB_CRACKED_FLOOR) te tira a ese mapa, a la misma casilla (setholewarp); caen: de cuál se cae.
+const porton = (x, y) => [0, 1, 2].flatMap((k) => [[x, y + k, 642], [x + 1, y + k, 641]]); // una puerta de la GUARIDA ROCKET, abierta
+const reja = (x, y, mas = 0) => [0, 1].flatMap((k) => [[x, y + k, 645 + mas], [x + 1, y + k, 644 + mas], [x + 2, y + k, 644 + mas]]); // una de la MANSIÓN
+// las plataformas del gimnasio de ENDRINO, de (x1, y1) a (x2, y2); con borde, las que se ven de frente
+const suelo = (x1, y1, x2, y2, borde = false) => Array.from({ length: x2 - x1 + 1 }, (_, i) => x1 + i).flatMap((x) => [
+  ...Array.from({ length: y2 - y1 + 1 }, (_, k) => [x, y1 + k, borde && !k ? 857 : 858]), ...(borde ? [[x, y2 + 1, 865 | 0xC00]] : [])]);
 export const CAMBIADOS = {
   '0.46': { disposicion: 319 }, '24.78': { tiles: [[14, 4, 0x2AA], [14, 5, 0x2B2]] },
   '24.79': { disposicion: 433 }, '24.80': { disposicion: 434 }, '24.81': { disposicion: 435, caen: '24.82' },
@@ -134,6 +139,24 @@ export const CAMBIADOS = {
   // que sus interruptores suben y bajan: aquí el mapa es de todos, así que se quedan abajo
   '24.0': { tiles: [[4, 1, 0xE46], [3, 2, 0xE4D], [4, 2, 0x24E], [5, 2, 0xE4F]] },
   '24.53': { tiles: [[23, 34], [10, 16], [10, 0], [37, 33], [28, 22], [10, 24], [21, 2]].flatMap(([x, y]) => [617 | 0xC00, 625 | 0xC00, 621, 641].map((t, k) => [x, y + k, t])) },
+  // KANTO: la escalera de detrás del cartel del CASINO ROCKET (la cierra la historia), las puertas de la GUARIDA que abren sus
+  // soldados, los rayos de LT. SURGE y las puertas de los acertijos de BLAINE
+  '38.49': { tiles: [[15, 2, 669], [16, 2, 670 | 0xC00], [17, 2, 671 | 0xC00], [16, 3, 678 | 0xC00], [17, 3, 679 | 0xC00]] },
+  '36.42': { tiles: porton(20, 19) }, '36.45': { tiles: porton(17, 12) },
+  '38.33': { tiles: [[3, 6, 0x293 | 0xC00], [4, 6, 0x294], [5, 6, 0x281], [6, 6, 0x295], [7, 6, 0x296 | 0xC00], [3, 7, 0x29B | 0xC00], [4, 7, 0x29C], [5, 7, 0x281], [6, 7, 0x29D], [7, 7, 0x29E | 0xC00]] },
+  '38.65': { tiles: [...[[26, 8], [17, 8], [17, 15], [5, 16], [5, 8]].flatMap(([x, y]) => [[x, y, 711], [x + 1, y, 710], [x, y + 1, 719], [x + 1, y + 1, 718], [x, y + 2, 649], [x + 1, y + 2, 641], [x + 2, y + 2, 642]]), [11, 21, 721 | 0xC00], [11, 22, 649], [11, 23, 641]] },
+  // las rejas de la MANSIÓN POKéMON: sus estatuas abren unas y cierran otras; aquí quedan abiertas todas
+  '36.59': { tiles: [[22, 10], [27, 25], [32, 25]].flatMap(([x, y]) => reja(x, y)) },
+  '36.60': { tiles: [...reja(24, 14), [10, 28, 677 | 0xC00], [10, 29, 685 | 0xC00], [10, 30, 645], [10, 31, 644], [10, 32, 693]] },
+  '36.61': { tiles: reja(17, 11) },
+  // JOHTO: la escalera que descubre DRAGONITE en la tienda de CAOBA, la puerta del SUBTERRÁNEO, la de la contraseña de la
+  // GUARIDA ROCKET, las cuatro puertas secretas de las RUINAS ALFA (todas las cierra la historia) y el suelo del gimnasio
+  // de DÉBORA, que aparece según avanzas
+  '34.104': { tiles: [[8, 4, 653]] }, '34.88': { tiles: [[12, 10, 733]] },
+  '35.22': { tiles: [[14, 19, 888], [15, 19, 889], [16, 19, 889], [14, 20, 896], [15, 20, 889], [16, 20, 889]] },
+  '35.62': { tiles: [[5, 1], [21, 1], [5, 18], [21, 18]].map(([x, y]) => [x, y, 776]) },
+  '34.8': { tiles: [...suelo(19, 47, 21, 54), ...suelo(17, 35, 19, 40), ...suelo(20, 32, 22, 34, true), ...suelo(17, 26, 23, 28, true), ...suelo(19, 11, 21, 15)] },
+  '36.62': { tiles: [[12, 8, 677 | 0xC00], [12, 9, 685 | 0xC00], [12, 10, 647], [12, 11, 646], [12, 12, 688], ...reja(20, 22, 2)] },
 };
 const otras = new WeakMap(); // rom -> Map(mapa -> su otra disposición)
 function otraDisposicion(rom, clave, ho, numero) {

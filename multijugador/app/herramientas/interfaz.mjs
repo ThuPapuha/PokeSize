@@ -1,6 +1,6 @@
 // Interfaz de combate de la ROM de Pokémon Quetzal (Alpha 9 en español): fondos de combate,
 // caja de texto con sus menús, cajas de PS, barra de PS, iconos de estado, botones de Mega/Z/
-// Dinamax/Tera y las dos fuentes de letras del juego. Todo se dibuja tal cual está en la ROM.
+// Dinamax/Tera y las tres fuentes de letras del juego. Todo se dibuja tal cual está en la ROM.
 // Las direcciones se comprueban antes de usarlas; si no cuadran se avisa y no se saca nada.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +14,7 @@ const DIR = {
   paletaPs: 0x9ABCD64, paletaBarra: 0x9ABCD84, elementos: 0x9ABCDA4, // sin comprimir
   fuenteNormal: 0x931A58C, anchosNormal: 0x932258C, // 512 glifos de 64 bytes (2 bits por píxel)
   fuentePequena: 0x9301F8C, anchosPequena: 0x9309F8C,
+  fuenteEstrecha: 0x9332B8C, anchosEstrecha: 0x933AB8C, // la de los nombres que no caben en la caja de PS
   // botones (32x32, apagado arriba y encendido abajo) y sus paletas, sin comprimir
   botones: { mega: [0x85D9004, 0x85D9404], z: [0x85D946C, 0x85D986C], dinamax: [0x99875EC, 0x99879EC], tera: [0x9987A7C, 0x9987E7C] },
   iconoMega: [0x85D9AB4, 0x85D9B34], iconoDinamax: [0x85D9C74, 0x85D9CF4],
@@ -197,15 +198,16 @@ export function extraerInterfaz(rom, carpeta) {
   }
   fs.writeFileSync(path.join(carpeta, 'botones.png'), botones.png());
 
-  // Fuentes: normal (y 0-255) y pequeña (y 256-511)
-  const fuentes = new Imagen(512, 512);
+  // Fuentes: normal (y 0-255), pequeña (y 256-511) y estrecha (y 512-767)
+  const fuentes = new Imagen(512, 768), anchosDe = (d) => [...rom.b.subarray(o(d), o(d) + 512)];
   dibujarFuente(rom, DIR.fuenteNormal, fuentes, 0);
   dibujarFuente(rom, DIR.fuentePequena, fuentes, 256);
+  dibujarFuente(rom, DIR.fuenteEstrecha, fuentes, 512);
   fs.writeFileSync(path.join(carpeta, 'fuentes.png'), fuentes.png());
 
   const info = {
     terrenos: TERRENOS,
-    anchos: { normal: [...rom.b.subarray(o(DIR.anchosNormal), o(DIR.anchosNormal) + 512)], pequena: [...rom.b.subarray(o(DIR.anchosPequena), o(DIR.anchosPequena) + 512)] },
+    anchos: { normal: anchosDe(DIR.anchosNormal), pequena: anchosDe(DIR.anchosPequena), estrecha: anchosDe(DIR.anchosEstrecha) },
     letras: mapaDeLetras(),
     // colores de la caja de texto (índices de su paleta): mensajes y menús
     colores: { mensaje: [cajaPal[1], cajaPal[6]], menu: [cajaPal[20], cajaPal[25]], fondoMenu: cajaPal[21] },

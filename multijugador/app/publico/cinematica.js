@@ -3,7 +3,7 @@
 // que toca ({ t: 'cinematica' }). Aquí solo se reproduce, un cuadro a la vez (60 por segundo), sin tocar el mapa ni a
 // los demás: los actores son copias que viven lo que dura la escena. Funciona sin navegador (ver pruebas).
 //
-// escena: { ops, actores: { id: [sprite, x, y, dir, seVe] }, inicio: [x, y, dir] }. Los ids son los de la ROM: 255 eres
+// escena: { ops, actores: { id: [sprite, x, y, dir, seVe, especie?] }, inicio: [x, y, dir] }. (con especie, es un POKéMON) Los ids son los de la ROM: 255 eres
 // tú y 127 la cámara. ops: [qué, ...datos] en orden:
 //   t texto,pregunta · m quién,[pasos] · w quién (espera; 0 = el último que se movió) · d cuadros · se/fan/mus n
 //   musfin (vuelve la del mapa) · musfuera/musdentro · f modo (0 aclara, 1 a negro, 2 aclara del blanco, 3 a blanco)
@@ -78,7 +78,7 @@ const DURA_GESTO = 60;
 export class Cinematica {
   // teatro: lo que pone el navegador (o la prueba): { yo, crear(id, sprite, x, y, dir), texto(texto, pregunta),
   // efecto(n), fanfarria(n), musica(n | null), grito(especie), puerta(x, y, abre), clima(nombre), alPaso(p, x0, y0, dx,
-  // dy), objeto(nombre, cuántos) }. texto y objeto se cierran llamando a seguir(respuesta).
+  // dy), objeto(nombre, cuántos, lo que dicen al dártelo o undefined) }. texto y objeto se cierran llamando a seguir(respuesta).
   constructor(escena, teatro) {
     this.ops = escena.ops;
     this.teatro = teatro;
@@ -97,8 +97,8 @@ export class Cinematica {
     this.terminada = false;
     const [x, y, dir] = escena.inicio;
     this.poner(JUGADOR, teatro.yo, x, y, dir, true);
-    for (const [id, [s, ax, ay, adir, seVe]] of Object.entries(escena.actores ?? {})) {
-      this.poner(Number(id), teatro.crear(Number(id), s, ax, ay, adir), ax, ay, adir, seVe !== 0);
+    for (const [id, [s, ax, ay, adir, seVe, pk]] of Object.entries(escena.actores ?? {})) {
+      this.poner(Number(id), teatro.crear(Number(id), s, ax, ay, adir, pk), ax, ay, adir, seVe !== 0);
     }
   }
 
@@ -168,11 +168,11 @@ export class Cinematica {
   }
 
   // Hace una op; true si después hay que esperar
-  hacer([op, a, b, c, d]) {
+  hacer([op, a, b, c, d, e]) {
     const { teatro } = this;
     switch (op) {
       case 't': this.espera = 'texto'; teatro.texto(a, Boolean(b)); return true;
-      case 'obj': this.espera = 'texto'; teatro.objeto(a, b); return true;
+      case 'obj': this.espera = 'texto'; teatro.objeto(a, b, c); return true;
       case 'm': {
         const x = this.actor(a);
         if (!x) return false;
@@ -202,7 +202,7 @@ export class Cinematica {
       case 'puerta': teatro.puerta(a, b, Boolean(c)); return false;
       case 'grito': teatro.grito(a); return false;
       case 'clima': teatro.clima(a); return false;
-      case 'tiembla': this.temblor = { v: a, h: b, n: c, cada: d, t: 0 }; teatro.efecto(207); return true;
+      case 'tiembla': this.temblor = { v: a, h: b, n: c, cada: d, t: 0 }; teatro.efecto(e ?? 207); return true;
       case 'cam': { // la cámara se separa de ti (y va a [b, c]), o vuelve contigo
         if (!a && !this.camara) return false;
         const x = this.actor(CAMARA), yo = this.teatro.yo;

@@ -195,7 +195,7 @@ test('Amuleto Iris: se vende desde la 3.ª medalla a 10000$, se compran varios y
   const j = juego.entra('Beto', { medallas: 3, dinero: 70000 });
   assert.deepEqual(juego.mochila.listaTienda(j).find(([id]) => id === am), [am, 10000]);
   assert.ok(!juego.mochila.listaTienda(j, true).some(([id]) => id === am), 'el herbolario no lo vende');
-  j.tienda = { mapa: j.mapa, ids: new Set([am]), hasta: Date.now() + 60000 };
+  j.tienda = { mapa: j.mapa, ids: new Map([[am, 10000]]), hasta: Date.now() + 60000 };
   juego.mochila.comprar(j, am, 3);
   assert.equal(j.mochila.get(am), 3, 'se compran varios');
   assert.equal(j.dinero, 40000);

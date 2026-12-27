@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { Cinematica, JUGADOR } from '../publico/cinematica.js';
 
 const leer = (r) => { try { return JSON.parse(fs.readFileSync(new URL(`../${r}`, import.meta.url), 'utf8')); } catch { return null; } };
-const datos = leer('datos/cinematicas.json'), hoenn = leer('historia/hoenn.json');
+const datos = leer('datos/cinematicas.json');
 const persona = (x, y, dir) => ({ x, y, dir, px: 0, py: 0, mov: null, brinco: 0, pie: 0 });
 const refs = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 
@@ -46,42 +46,51 @@ test('todas las escenas se reproducen hasta el final y te dejan donde dicen', { 
   assert.ok(partes >= 76);
 });
 
-test('la historia de Hoenn usa escenas que existen, con su pelea en el equipo de la ROM', { skip: !datos && 'faltan los datos de la ROM' }, () => {
-  const usadas = new Set(), otros = [], pasos = hoenn.capitulos.flatMap((c) => c.pasos), ids = new Set(pasos.map((p) => p.id));
-  const parte = (ref) => { const [id, n = 0] = ref.split('#'); assert.ok(datos.escenas[id], `no existe la escena ${id}`); usadas.add(id); const p = datos.escenas[id].guiones[0][n]; assert.ok(p, ref); return p; };
-  for (const p of pasos) {
-    const partes = refs(p.cine).map(parte);
-    refs(p.tras).forEach(parte);
-    const pelea = partes.at(-1)?.pelea;
-    if (!pelea) continue;
-    const e = hoenn.equipos[p.pelea];
-    assert.ok(e, `${p.id}: la escena acaba en pelea`);
-    const suyos = e.variantes ? Object.values(e.variantes).flatMap((v) => Object.values(v)).map((v) => v.entrenador) : [e.entrenador];
-    if (!suyos.includes(pelea)) otros.push(`${p.id}: ${pelea} (${suyos})`);
-  }
-  assert.deepEqual(otros, []);
-  const sueltas = new Set(), grupos = new Set(); // (grupo: la misma escena en varios mapas)
-  for (const e of hoenn.escenas) {
-    refs(e.cine ?? e.id).forEach(parte);
-    assert.ok(!sueltas.has(e.id), e.id);
-    sueltas.add(e.id);
-    if (e.grupo) grupos.add(e.grupo);
-    if (e.actor) assert.ok(hoenn.actores[e.actor], `${e.id}: ${e.actor}`);
-  }
-  const entrenadores = new Set(JSON.parse(fs.readFileSync(new URL('../proyectos/hoenn.json', import.meta.url), 'utf8')).entrenadores.map((t) => `t:${t.clave}`));
-  const existe = (v) => !v || entrenadores.has(v) || (v.includes('|') ? v.split('|').every(existe) : v.startsWith('e:') ? sueltas.has(v.slice(2)) || grupos.has(v.slice(2)) : ids.has(v));
-  for (const [id, a] of [...Object.entries(hoenn.actores), ...hoenn.escenas.map((e) => [e.id, { ...e, fin: e.hasta }]), ...Object.entries(hoenn.turnos)]) {
-    assert.ok(existe(a.desde) && existe(a.fin), `${id}: ${a.desde} ${a.fin}`);
-  }
-  const proyecto = JSON.parse(fs.readFileSync(new URL('../proyectos/hoenn.json', import.meta.url), 'utf8'));
-  for (const [clave, refs] of Object.entries(hoenn.viajesCine)) { // los barcos y el teleférico: empiezan donde está quien te lleva y acaban donde dice el proyecto
-    const t = proyecto.transportes.find((q) => q.clave === clave), partes = refs.map((r) => datos.escenas[r]);
-    assert.ok(t && partes.every(Boolean), clave);
-    refs.forEach((r) => usadas.add(r));
-    assert.equal(partes[0].mapa, t.mapa, clave);
-    const p = partes.at(-1).guiones[0][0];
-    assert.deepEqual(p.viaje ?? [partes.at(-1).mapa, ...p.fin.slice(0, 2)], [t.destino.mapa, t.destino.x, t.destino.y], `${clave}: llega a donde dice el proyecto`);
-  }
-  const sin = Object.keys(datos.escenas).filter((id) => !usadas.has(id));
-  assert.deepEqual(sin, [], 'escenas sin usar');
+const usadas = new Set(), de = (e) => e.entrenador ?? e.entrenadorRom;
+const parte = (ref) => { const [id, n = 0] = ref.split('#'); assert.ok(datos.escenas[id], `no existe la escena ${id}`); usadas.add(id); const p = datos.escenas[id].guiones[0][n]; assert.ok(p, ref); return p; };
+
+for (const region of ['hoenn', 'kanto', 'johto']) {
+  const h = leer(`historia/${region}.json`), proyecto = leer(`proyectos/${region}.json`);
+  test(`la historia de ${region} usa escenas que existen, con su pelea en el equipo de la ROM`, { skip: !datos && 'faltan los datos de la ROM' }, () => {
+    const otros = [], pasos = h.capitulos.flatMap((c) => c.pasos), ids = new Set(pasos.map((p) => p.id));
+    for (const p of pasos) {
+      const partes = refs(p.cine).map(parte);
+      refs(p.tras).forEach(parte);
+      refs(p.trasInicial).forEach(parte);
+      const pelea = partes.at(-1)?.pelea;
+      if (!pelea) continue;
+      const e = h.equipos[p.pelea];
+      assert.ok(e, `${p.id}: la escena acaba en pelea`);
+      const suyos = e.variantes ? Object.values(e.variantes).flatMap((v) => Object.values(v)).map(de) : [de(e)];
+      if (!suyos.includes(pelea)) otros.push(`${p.id}: ${pelea} (${suyos})`);
+    }
+    assert.deepEqual(otros, []);
+    const sueltas = new Set(), grupos = new Set(); // (grupo: la misma escena en varios mapas)
+    for (const e of h.escenas ?? []) {
+      refs(e.cine ?? e.id).forEach(parte);
+      assert.ok(!sueltas.has(e.id), e.id);
+      sueltas.add(e.id);
+      if (e.grupo) grupos.add(e.grupo);
+      if (e.actor) assert.ok(h.actores[e.actor], `${e.id}: ${e.actor}`);
+      if (e.reta) assert.ok(proyecto.entrenadores.some((t) => t.clave === e.reta), `${e.id}: ${e.reta}`);
+    }
+    const entrenadores = new Set(proyecto.entrenadores.map((t) => `t:${t.clave}`));
+    const existe = (v) => !v || entrenadores.has(v) || (v.includes('|') ? v.split('|').every(existe) : v.startsWith('e:') ? sueltas.has(v.slice(2)) || grupos.has(v.slice(2)) : ids.has(v));
+    for (const [id, a] of [...Object.entries(h.actores), ...(h.escenas ?? []).map((e) => [e.id, { ...e, fin: e.hasta }]), ...Object.entries(h.turnos ?? {}), ...proyecto.entrenadores.map((t) => [t.clave, t])]) {
+      assert.ok(existe(a.desde) && existe(a.fin), `${id}: ${a.desde} ${a.fin}`);
+      for (const c of a.charlas ?? []) assert.ok(existe(c.desde), `${id}: ${c.desde}`);
+    }
+    for (const [clave, cines] of Object.entries(h.viajesCine ?? {})) { // los barcos y el teleférico: empiezan donde está quien te lleva y acaban donde dice el proyecto
+      const t = proyecto.transportes.find((q) => q.clave === clave), partes = cines.map((r) => datos.escenas[r]);
+      assert.ok(t && partes.every(Boolean), clave);
+      cines.forEach((r) => usadas.add(r));
+      assert.equal(partes[0].mapa, t.mapa, clave);
+      const p = partes.at(-1).guiones[0][0];
+      assert.deepEqual(p.viaje ?? [partes.at(-1).mapa, ...p.fin.slice(0, 2)], [t.destino.mapa, t.destino.x, t.destino.y], `${clave}: llega a donde dice el proyecto`);
+    }
+  });
+}
+
+test('no sobra ninguna escena', { skip: !datos && 'faltan los datos de la ROM' }, () => {
+  assert.deepEqual(Object.keys(datos.escenas).filter((id) => !usadas.has(id)), []);
 });

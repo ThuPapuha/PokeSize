@@ -862,6 +862,7 @@ function elegirSprite(e) {
       onclick: () => {
         const antes = claseDe(e.s);
         e.s = i;
+        delete e.g; // (el de la ROM: manda sobre s)
         // si el nombre era solo la clase de antes (o nada), se cambia por la nueva
         const nueva = claseDe(i);
         if (nueva && (!e.nombre || e.nombre === antes || e.nombre === 'ENTRENADOR')) e.nombre = nueva;

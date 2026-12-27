@@ -32,6 +32,12 @@ export function calcularStats(base, nivel, ivs, evs = [0, 0, 0, 0, 0, 0], natura
 
 const IVS_MAX = [31, 31, 31, 31, 31, 31];
 const SIN_EVS = [0, 0, 0, 0, 0, 0];
+// ♀, ♂ o nada. No se guarda en el Pokémon (las partidas antiguas no traen personalidad): sale de rasgos suyos que no
+// cambian al entrenar, así que siempre es el mismo.
+export function generoDe(e, { ivs = IVS_MAX, naturaleza = 0 } = {}) {
+  if (e?.g == null || e.g === 255) return '';
+  return e.g === 254 || ivs.reduce((n, iv) => (n * 37 + iv) & 255, naturaleza) < e.g ? '♀' : '♂';
+}
 // Curva de experiencia de una especie (los datos viejos no la traen: media rápida)
 export const curvaDe = (e) => curvaValida(e?.cr);
 
@@ -204,13 +210,17 @@ export function equipoInicial(datos, nivel = 50) {
   return equipo;
 }
 
+// UNOWN sale con una letra cualquiera: la A es su especie y las demás (B … Z, ! y ?) van seguidas
+const UNOWN = 201, UNOWN_B = 1001, LETRAS = 28;
+
 // Pokémon salvaje de una tabla de encuentros ({ tasa, ranuras: [[min, max, especie] x 12] }). Las probabilidades
 // y la regla del nivel son las de publico/reglas.js: las mismas que enseña el panel «Pokémon de la zona».
 export function salvaje(datos, tabla, azar, nivelGuia = 0) {
   const pesos = pesosDe(tabla);
   let r = azar.entero(100), i = 0;
   while (i < pesos.length - 1 && r >= pesos[i]) { r -= pesos[i]; i++; }
-  const [min, max, especie] = tabla.ranuras[i];
+  const [min, max, cual] = tabla.ranuras[i], letra = cual === UNOWN ? azar.entero(LETRAS) : 0;
+  const especie = letra && datos.especie(UNOWN_B + letra - 1)?.num === UNOWN ? UNOWN_B + letra - 1 : cual;
   const e = datos.especie(especie);
   if (!e) return null;
   // para que la pelea tenga chiste, el salvaje sale a un nivel parecido al de tu primer Pokémon

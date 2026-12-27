@@ -7,10 +7,10 @@
 // y teracristalización. Cada lado puede usar cada mecánica una vez por combate.
 import {
   TIPOS, T, eficacia, NOMBRE_STAT, BANDERA, OBJETIVO, Z_TIPO, Z_PRIMERO, Z_EXCLUSIVOS, potenciaZ, potenciaMax,
-  MAX_POR_TIPO, GIGAMAX, OBJETO_TIPO, BAYA_RESISTE, esTipo,
+  MAX_POR_TIPO, GIGAMAX, OBJETO_TIPO, GEMA, BAYA_RESISTE, esTipo,
 } from './datos.mjs';
 import { expParaNivel } from '../../publico/crecimiento.js';
-import { Azar, crearPokemon, aplicarEspecie, curvaDe } from './pokemon.mjs';
+import { Azar, crearPokemon, aplicarEspecie, curvaDe, generoDe } from './pokemon.mjs';
 import { listaMochila, validarObjeto, usarObjeto, repartirExp, setDe, MEDICINAS } from './objetos.mjs';
 import { efectoDeEstado, efectoTrasGolpe, poderVariable, antesDeGolpear, CURATIVOS, efectoMax, DOS_TURNOS, PROPIO, RIVAL } from './efectos.mjs';
 
@@ -23,6 +23,8 @@ const ESTADO_IA = {
   'Sweet Kiss': 'con', 'Teeter Dance': 'con',
 };
 const POLVOS = new Set(['Stun Spore', 'Poison Powder', 'Sleep Powder', 'Spore']);
+// Los que Amor Filial no repite (tampoco los de varios golpes, los de dos turnos, los de K.O. ni los que hacen caer a quien los usa)
+const SIN_FILIAL = new Set(['Final Gambit', 'Fling', 'Endeavor', 'Ice Ball', 'Rollout', 'Uproar']);
 const CLIMAS = { lluvia: 'Está lloviendo.', sol: 'El sol pega fuerte.', arena: 'Hay una tormenta de arena.', granizo: 'Está granizando.', nieve: 'Está nevando.' };
 const TERRENOS = { electrico: 'eléctrico', hierba: 'de hierba', niebla: 'de niebla', psiquico: 'psíquico' };
 // Índices en la tabla de animaciones del juego: tras los movimientos normales van los Z y luego los Max
@@ -80,6 +82,7 @@ export class Batalla {
 
   activo(l) { const lado = this.lados[l]; return lado.equipo[lado.activo] || null; }
   rival(p) { return this.activo(1 - p.lado); }
+  enfrente(p) { return [this.rival(p)]; } // todos los que tiene enfrente (en dobles, los dos)
   enPie(lado) { return [lado.activo]; } // los que están peleando (en dobles, dos)
   lado(p) { return this.lados[p.lado]; }
   // ¿Ese lado ya desbloqueó esa mecánica? (ver servidor/trucos.mjs)
@@ -98,6 +101,10 @@ export class Batalla {
   obj(p) {
     if (!p?.objeto || this.hab(p) === 'Klutz') return '';
     return this.datos.enObj(p.objeto);
+  }
+  // Los cristales Z, y su megapiedra a quien puede usarla, no se los quita ni se los cambia nadie (Desarme, Truco, Ladrón...)
+  objetoFijo(p) {
+    return this.datos.esCristalZ(p.objeto) || (this.datos.especie(p.original)?.fc || []).some((f) => [11, 13, 16].includes(f[0]) && f[2] === p.objeto);
   }
   quitarObjeto(p) {
     if (!p.objeto) return;
@@ -145,11 +152,7 @@ export class Batalla {
 
   datosVisibles(p) {
     const especie = this.datos.especie(p.original), curva = curvaDe(especie);
-    // Las partidas antiguas no guardan personalidad. Una tirada estable usa solo rasgos que no cambian al entrenar.
-    const tirada = p.ivs.reduce((n, iv) => (n * 37 + iv) & 255, p.naturaleza);
-    const g = especie.g;
-    const genero = g == null || g === 255 ? '' : g === 254 || tirada < g ? '♀' : '♂';
-    return { genero, xp: p.exp, inicioXp: expParaNivel(curva,p.nivel), siguienteXp: p.nivel < 100 ? expParaNivel(curva,p.nivel+1) : null };
+    return { genero: generoDe(especie, p), xp: p.exp, inicioXp: expParaNivel(curva,p.nivel), siguienteXp: p.nivel < 100 ? expParaNivel(curva,p.nivel+1) : null };
   }
 
   eficaciaVista(p, r, d) {
@@ -165,7 +168,13 @@ export class Batalla {
       ...(p.shiny ? { shiny: true } : {}),
     };
   }
-  evPs(p, extra = {}) { this.ev.push({ e: 'ps', l: p.lado, ps: p.ps, max: p.stats.ps, ...extra }); }
+  // En dobles un efecto puede afectar al compañero o a varios Pokémon del mismo lado.
+  // Guardar el puesto al emitirlo, antes de que un cambio o el siguiente ataque mueva el foco.
+  posicion(p) {
+    const l = this.lado(p);
+    return l.puestos ? { l: p.lado, puesto: l.puestos.indexOf(l.equipo.indexOf(p)) } : { l: p.lado };
+  }
+  evPs(p, extra = {}) { this.ev.push({ e: 'ps', ...this.posicion(p), ps: p.ps, max: p.stats.ps, ...extra }); }
 
   estado() {
     return {
@@ -232,7 +241,7 @@ export class Batalla {
     });
     return {
       tipo: 'turno', turno: this.turno, movs, equipo, forzado: forzado !== null,
-      puedeCambiar: this.puedeCambiar(p), huir: this.lados[1 - li].salvaje && !this.lados[1 - li].jefe,
+      puedeCambiar: this.puedeCambiar(p), noCambia: this.noCambia(p), huir: this.lados[1 - li].salvaje && !this.lados[1 - li].jefe,
       mochila: this.lados[1 - li].salvaje || this.lados[1 - li].entrenador
         ? listaMochila(this.datos, lado.mochila, this.lados[1 - li].salvaje && !this.lados[1 - li].jefe).map(({ id, n, clase, c }) => ({ id, n, clase, c })) : null,
       mega: this.puedeMega(p), z: this.permite(lado, 'z') && movs.some((m) => m.z && m.ok) && !lado.usados.z && !p.dmax,
@@ -271,8 +280,7 @@ export class Batalla {
     if (a.tipo === 'cambio') {
       const x = lado.equipo[a.i];
       if (!Number.isInteger(a.i) || !x || x.ps <= 0 || a.i === lado.activo) return 'Ese Pokémon no puede salir.';
-      if (!this.puedeCambiar(p)) return `¡${this.Nombre(p)} no puede escapar!`;
-      return null;
+      return this.noCambia(p);
     }
     if (a.tipo !== 'mov') return 'Acción inválida.';
     const forzado = this.movForzado(p);
@@ -396,12 +404,12 @@ export class Batalla {
     return poder * ef * stab * prec * ruido;
   }
 
-  // El que entra cuando cae uno: el que mejor golpea al de enfrente; el as (el que tiene mecánica) va al final
+  // El que entra cuando cae uno: el que mejor golpea al de enfrente. Los que tienen mecánica van al final, y el último
+  // de todos el que megaevoluciona
   mejorReemplazo(li, vivos) {
     if (!vivos.length) return undefined;
     const lado = this.lados[li], r = this.activo(1 - li);
-    const sinAs = vivos.filter((i) => !lado.trucos[i]);
-    const lista = sinAs.length ? sinAs : vivos;
+    const lista = [vivos.filter((i) => !lado.trucos[i]), vivos.filter((i) => lado.trucos[i] !== 'mega'), vivos].find((l) => l.length);
     if (!r || r.ps <= 0) return lista[0];
     let mejor = lista[0], nota = -1;
     for (const i of lista) {
@@ -483,7 +491,12 @@ export class Batalla {
       this.procesarDebilitados();
       if (this.fase === 'fin') return;
       if (this.revisarFin()) return;
-      if (this.fase === 'pivote') return; // espera a que el jugador elija quién entra
+      if (this.fase !== 'pivote') continue;
+      const l = this.lados[this.pivoteLado], sigue = this.activo(l.i).ps > 0; // (la Vidasfera o un Casco Dentado lo pudo tumbar)
+      if (sigue && !l.ia) return; // espera a que el jugador elija quién entra
+      if (sigue) { this.decidirIA(l.i); this.cambiar(l.i, l.eleccion.i); }
+      this.fase = 'elegir';
+      this.espera = [];
     }
     if (this.fase === 'fin' || this.revisarFin()) return;
     this.pedirReemplazos();
@@ -510,19 +523,16 @@ export class Batalla {
     }
     this.alEntrar(entran);
     if (this.revisarFin()) return;
-    this.nuevoTurno();
+    this.pedirReemplazos(); // (al que cae por las púas nada más entrar también hay que reemplazarlo)
   }
 
-  // Ida y Vuelta, Voltiocambio...: el atacante vuelve y entra otro (el jugador elige)
+  // Ida y Vuelta, Voltiocambio...: el atacante vuelve y entra otro (el jugador elige). El cambio espera a que acabe el
+  // golpe (procesarCola): todavía le faltan efectos, y quien ya salió no tiene dónde apuntarlos
   pivotar(p) {
     const lado = this.lado(p);
     if (!lado.equipo.some((x, i) => x.ps > 0 && i !== lado.activo)) return;
-    if (lado.ia) {
-      this.decidirIA(lado.i);
-      return this.cambiar(lado.i, lado.eleccion.i);
-    }
     this.fase = 'pivote';
-    this.espera = [lado.i];
+    this.espera = lado.ia ? [] : [lado.i];
     this.pivoteLado = lado.i;
     lado.eleccion = null;
   }
@@ -580,7 +590,7 @@ export class Batalla {
       const n = this.datos.nombreEspecie(sale.especie);
       this.t(lado.salvaje ? '' : this.tipo === 'jugadores' || lado.entrenador ? `¡${lado.nombre} retiró a ${n}!` : `¡${n}, vuelve!`);
       this.salir(sale);
-      this.ev.push({ e: 'sale', l: li });
+      this.ev.push({ e: 'sale', ...this.posicion(sale) });
     }
     this.entrar(li, i);
     this.alEntrar([this.activo(li)]);
@@ -607,14 +617,14 @@ export class Batalla {
     if (p.estado === 'tox') p.toxico = 1;
     const n = this.datos.nombreEspecie(p.especie);
     if (!lado.salvaje) this.t(this.tipo === 'jugadores' || lado.entrenador ? `¡${lado.nombre} sacó a ${n}!` : `¡Adelante, ${n}!`);
-    this.ev.push({ e: 'entra', l: li, p: this.publico(p) });
+    this.ev.push({ e: 'entra', ...this.posicion(p), p: this.publico(p) });
     if (lado.cond.deseoCuracion) {
       lado.cond.deseoCuracion = false;
       p.ps = p.stats.ps;
       p.estado = null;
       this.t(`¡${this.Nombre(p)} recibió los buenos deseos y se curó por completo!`);
       this.evPs(p);
-      this.ev.push({ e: 'est', l: li, est: null });
+      this.ev.push({ e: 'est', ...this.posicion(p), est: null });
     }
   }
 
@@ -723,7 +733,7 @@ export class Batalla {
     p.mega = true;
     const e = this.esp(p);
     if (e.h[0]) p.habilidad = p.habilidadOriginal = e.h[0];
-    this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: m.texto === 'Ultraexplosión' ? 'ultra' : 'mega' });
+    this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: m.texto === 'Ultraexplosión' ? 'ultra' : 'mega' });
     this.t(m.texto === 'Ultraexplosión' ? `¡${mayus(antes)} se transformó en ${this.datos.nombreEspecie(p.especie)}!`
       : `¡${mayus(antes)} ha megaevolucionado en Mega-${antes}!`);
     this.habilidadAlEntrar(p);
@@ -736,7 +746,7 @@ export class Batalla {
     p.mega = true;
     const e = this.esp(p);
     if (e.h[0]) p.habilidad = p.habilidadOriginal = e.h[0];
-    this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: 'primal' });
+    this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: 'primal' });
     this.t(`¡Regresión primigenia ${this.de(p)}! ¡Recuperó su forma original!`);
     const h = this.hab(p);
     if (h === 'Primordial Sea') this.ponerClima('lluvia', p, 0);
@@ -766,7 +776,7 @@ export class Batalla {
     p.ps = p.ps * 2;
     p.stats = { ...p.stats, ps: p.stats.ps * 2 };
     p.v.eleccion = null;
-    this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: g ? 'gigamax' : 'dinamax' });
+    this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: g ? 'gigamax' : 'dinamax' });
     this.t(`¡${this.Nombre(p)} ${g ? 'se gigamaximizó' : 'se dinamaximizó'}!`);
   }
 
@@ -780,7 +790,7 @@ export class Batalla {
     p.dmax = 3;
     p.ps *= 2;
     p.stats = { ...p.stats, ps: p.stats.ps * 2 };
-    this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: 'dinamax' });
+    this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: 'dinamax' });
     this.t(`¡${this.Nombre(p)} se dinamaximizó!`);
   }
 
@@ -791,7 +801,7 @@ export class Batalla {
     p.ps = Math.ceil(p.ps / 2);
     if (p.gmax) { p.especie = p.antesDmax; p.gmax = false; }
     if (!silencioso) {
-      this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: 'fin_dinamax' });
+      this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: 'fin_dinamax' });
       this.t(`¡${this.Nombre(p)} recuperó su tamaño normal!`);
     }
   }
@@ -808,7 +818,7 @@ export class Batalla {
     p.tera = true;
     const f = this.forma(p, 20);
     if (f) aplicarEspecie(this.datos, p, f[1]);
-    this.ev.push({ e: 'forma', l: p.lado, p: this.publico(p), tipo: 'tera' });
+    this.ev.push({ e: 'forma', ...this.posicion(p), p: this.publico(p), tipo: 'tera' });
     this.t(`¡${this.Nombre(p)} se teracristalizó! ¡Ahora es de tipo ${TIPOS[p.teraTipo]}!`);
   }
 
@@ -884,16 +894,20 @@ export class Batalla {
     return null;
   }
 
-  puedeCambiar(p) {
-    if (!p || p.ps <= 0) return true;
-    if (this.tieneTipo(p, T.FANTASMA)) return true;
-    if (p.v.atrapado > 0 || p.v.raiz || p.v.sinSalida) return false;
-    return true;
+  puedeCambiar(p) { return !this.noCambia(p); }
+
+  // Por qué no puede volver a su Ball (null: sí puede). Sombra Trampa retiene al de enfrente, menos a otro que la tenga
+  noCambia(p) {
+    if (!p || p.ps <= 0 || this.tieneTipo(p, T.FANTASMA) || this.obj(p) === 'Shed Shell') return null;
+    if (p.v.atrapado > 0 || p.v.raiz || p.v.sinSalida) return `¡${this.Nombre(p)} no puede escapar!`;
+    const r = this.hab(p) !== 'Shadow Tag' && this.enfrente(p).find((x) => x?.ps > 0 && this.hab(x) === 'Shadow Tag');
+    return r ? `¡${this.datos.nombreHab(r.habilidad)} ${this.de(r)} impide el cambio!` : null;
   }
 
   tipoMov(p, d) {
     let tipo = d.t;
     const h = this.hab(p);
+    if (d.en === 'Struggle') return T.MISTERIO; // le pega a todos, también a los Fantasma
     if (d.en === 'Tera Blast' && p.tera) tipo = p.teraTipo;
     if (d.en === 'Weather Ball') tipo = { lluvia: T.AGUA, sol: T.FUEGO, arena: T.ROCA, granizo: T.HIELO, nieve: T.HIELO }[this.climaActivo()] ?? T.NORMAL;
     if (d.en === 'Terrain Pulse' && this.enSuelo(p)) tipo = { electrico: T.ELECTRICO, hierba: T.PLANTA, niebla: T.HADA, psiquico: T.PSIQUICO }[this.campo.terreno] ?? T.NORMAL;
@@ -901,7 +915,7 @@ export class Batalla {
     if (d.en === 'Hidden Power') tipo = T.SINIESTRO;
     if (d.en === 'Judgment' && OBJETO_TIPO[this.obj(p)] !== undefined) tipo = OBJETO_TIPO[this.obj(p)];
     if (tipo === T.NORMAL && d.c !== 2) {
-      const cambio = { Aerilate: T.VOLADOR, Pixilate: T.HADA, Refrigerate: T.HIELO, Galvanize: T.ELECTRICO }[h];
+      const cambio = { Aerilate: T.VOLADOR, Pixilate: T.HADA, Refrigerate: T.HIELO, Galvanize: T.ELECTRICO, Dragonize: T.DRAGON }[h];
       if (cambio !== undefined) tipo = cambio;
     }
     if (h === 'Normalize' && d.c !== 2) tipo = T.NORMAL;
@@ -1033,7 +1047,7 @@ export class Batalla {
     if (uso.z) {
       this.lado(p).usados.z = true;
       this.t(`¡${this.Nombre(p)} libera todo su poder Z!`);
-      this.ev.push({ e: 'z', l: p.lado });
+      this.ev.push({ e: 'z', ...this.posicion(p) });
       if (uso.zEfecto) this.efectoZ(p, uso.zEfecto);
     }
     // movimientos de dos turnos: primer turno
@@ -1080,8 +1094,8 @@ export class Batalla {
     const v = p.v;
     if (p.estado === 'dor') {
       p.sueno--;
-      if (p.sueno <= 0) { p.estado = null; this.t(`¡${this.Nombre(p)} se despertó!`); this.ev.push({ e: 'est', l: p.lado, est: null }); }
-      else if (!['Sleep Talk', 'Snore'].includes(uso.base.en)) { this.t(`${this.Nombre(p)} está dormido como un tronco.`); this.ev.push({ e: 'residual', l: p.lado, k: 'dor' }); return false; }
+      if (p.sueno <= 0) { p.estado = null; this.t(`¡${this.Nombre(p)} se despertó!`); this.ev.push({ e: 'est', ...this.posicion(p), est: null }); }
+      else if (!['Sleep Talk', 'Snore'].includes(uso.base.en)) { this.t(`${this.Nombre(p)} está dormido como un tronco.`); this.ev.push({ e: 'residual', ...this.posicion(p), k: 'dor' }); return false; }
     } else if (uso.base.en === 'Sleep Talk' || uso.base.en === 'Snore') {
       this.t(`¡${this.Nombre(p)} usó ${uso.nombre}!`);
       this.t('¡Pero falló!');
@@ -1091,8 +1105,8 @@ export class Batalla {
       if (this.azar.prob(20) || (uso.tipo === T.FUEGO && uso.cat !== 2)) {
         p.estado = null;
         this.t(`¡${this.Nombre(p)} se descongeló!`);
-        this.ev.push({ e: 'est', l: p.lado, est: null });
-      } else { this.t(`¡${this.Nombre(p)} está congelado!`); this.ev.push({ e: 'residual', l: p.lado, k: 'con' }); return false; }
+        this.ev.push({ e: 'est', ...this.posicion(p), est: null });
+      } else { this.t(`¡${this.Nombre(p)} está congelado!`); this.ev.push({ e: 'residual', ...this.posicion(p), k: 'con' }); return false; }
     }
     if (this.hab(p) === 'Truant') {
       v.vago = !v.vago;
@@ -1104,7 +1118,7 @@ export class Batalla {
       if (!v.confusion) this.t(`¡${this.Nombre(p)} ya no está confuso!`);
       else {
         this.t(`¡${this.Nombre(p)} está confuso!`);
-        this.ev.push({ e: 'residual', l: p.lado, k: 'confuso' });
+        this.ev.push({ e: 'residual', ...this.posicion(p), k: 'confuso' });
         if (this.azar.prob(33)) {
           const dano = this.formula(p, 40, p.stats.at * etapaMult(v.etapas.at), p.stats.df * etapaMult(v.etapas.df));
           this.t('¡Está tan confuso que se hirió a sí mismo!');
@@ -1113,7 +1127,7 @@ export class Batalla {
         }
       }
     }
-    if (p.estado === 'par' && this.azar.prob(25)) { this.t(`¡${this.Nombre(p)} está paralizado! ¡No se puede mover!`); this.ev.push({ e: 'residual', l: p.lado, k: 'par' }); return false; }
+    if (p.estado === 'par' && this.azar.prob(25)) { this.t(`¡${this.Nombre(p)} está paralizado! ¡No se puede mover!`); this.ev.push({ e: 'residual', ...this.posicion(p), k: 'par' }); return false; }
     if (v.enfocado && v.golpeado) { this.t(`¡${this.Nombre(p)} perdió la concentración y no se pudo mover!`); return false; }
     return true;
   }
@@ -1136,9 +1150,14 @@ export class Batalla {
   // Devuelve true si el movimiento "funcionó" (para Puño Furia y Pataleta)
   resolverConAnimacion(p, uso) {
     // Resolver una sola vez y anteponer la animación a sus efectos solo si acertó.
-    const inicio = this.ev.length, lado = this.lado(p), puesto = lado.puestos?.indexOf(lado.activo);
+    const inicio = this.ev.length, origen = this.posicion(p);
+    if (origen.puesto != null) {
+      const rival = this.lados[1 - p.lado];
+      origen.objetivo = rival.puestos.indexOf(rival.activo);
+      if (uso.objetivo & OBJETIVO.USUARIO) origen.propio = true;
+    }
     const exito = this.resolverMovimiento(p, uso);
-    if (exito) this.ev.splice(inicio, 0, { e: 'usa', l: p.lado, puesto, m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
+    if (exito) this.ev.splice(inicio, 0, { e: 'usa', ...origen, m: uso.nombre, t: uso.tipo, c: uso.cat, a: uso.anim ?? uso.id });
     return exito;
   }
 
@@ -1160,7 +1179,9 @@ export class Batalla {
     if (bloquea && !autoObjetivo) {
       const rompe = ['Feint', 'Hyperspace Fury', 'Hyperspace Hole', 'Phantom Force', 'Shadow Force'].includes(d.en) || [50, 51].includes(uso.gmax);
       if (!rompe) {
-        if ((uso.z || uso.max) && r.v.protegido !== 'maxibarrera') {
+        // (Turbotaladro y Puño Invisible atraviesan la protección con los de contacto: un cuarto del daño)
+        const atraviesa = uso.z || uso.max || (uso.cat !== 2 && uso.banderas & BANDERA.CONTACTO && ['Piercing Drill', 'Unseen Fist'].includes(this.hab(p)));
+        if (atraviesa && r.v.protegido !== 'maxibarrera') {
           uso = { ...uso, atraviesa: true };
           this.t(`¡${this.Nombre(r)} no pudo protegerse del todo!`);
         } else {
@@ -1319,15 +1340,20 @@ export class Batalla {
     if (uso.ef === 102) golpes = 3;
     if (uso.ef === 407) golpes = this.hab(p) === 'Skill Link' || this.obj(p) === 'Loaded Dice' ? 10 : 10;
     if (uso.base.en === 'Beat Up') golpes = this.lado(p).equipo.filter((x) => x.ps > 0 && !x.estado).length;
+    // Amor Filial (Mega-Kangaskhan): la cría también pega, con un cuarto de la fuerza
+    const filial = golpes === 1 && this.hab(p) === 'Parental Bond' && !uso.z && !uso.max && !uso.varios
+      && ![7, 38].includes(uso.ef) && !SIN_FILIAL.has(uso.base.en) && !DOS_TURNOS[uso.base.en];
+    if (filial) golpes = 2;
     let total = 0, n = 0, critico = false, efTexto = null;
     for (; n < golpes && r.ps > 0 && p.ps > 0; n++) {
       if (n > 0 && (uso.ef === 102 || uso.ef === 407) && !this.acierta(p, r, uso)) break;
-      const res = this.danoDe(p, r, uso, fijo, n);
+      const res = this.danoDe(p, r, uso, fijo, n, filial && n ? 0.25 : 1), tenia = r.ps;
       critico ||= res.critico;
       efTexto = res.ef;
       total += this.aplicarDano(p, r, uso, res);
       if (res.critico) this.t('¡Un golpe crítico!');
       if (r.ps > 0) this.trasGolpeContacto(p, r, uso);
+      else this.alCaerPorGolpe(p, r, uso, tenia);
     }
     if (golpes > 1) this.t(`¡Golpeó ${n} ${n === 1 ? 'vez' : 'veces'}!`);
     if (efTexto === 'muy') this.t('¡Es muy eficaz!');
@@ -1337,7 +1363,8 @@ export class Batalla {
     return true;
   }
 
-  danoDe(p, r, uso, fijo, golpe) {
+  // parte: qué fracción del daño hace (el segundo golpe de Amor Filial)
+  danoDe(p, r, uso, fijo, golpe, parte = 1) {
     const ef = this.eficaciaContra(p, r, uso);
     if (typeof fijo === 'number') return { dano: fijo, critico: false, ef: null, efMult: 1 };
     let poder = typeof fijo === 'object' && fijo?.poder ? fijo.poder : uso.poder;
@@ -1394,13 +1421,14 @@ export class Batalla {
     const cond = this.lado(r).cond;
     if (!critico && this.hab(p) !== 'Infiltrator' && (cond.veloAurora || (fisico ? cond.reflejo : cond.pantallaLuz))) dano = Math.floor(dano / 2);
     // otros modificadores
-    let mod = 1;
+    let mod = parte;
     const hp = this.hab(p);
     if (hp === 'Tinted Lens' && ef < 1) mod *= 2;
     if (hp === 'Neuroforce' && ef > 1) mod *= 1.25;
     if (['Filter', 'Solid Rock', 'Prism Armor'].includes(hr) && ef > 1) mod *= 0.75;
     if (['Multiscale', 'Shadow Shield'].includes(hr) && r.ps === r.stats.ps) mod *= 0.5;
     if (hr === 'Fluffy') { if (uso.banderas & BANDERA.CONTACTO) mod *= 0.5; if (uso.tipo === T.FUEGO) mod *= 2; }
+    if (hr === 'Aura Guard' && uso.banderas & BANDERA.CONTACTO) mod *= 0.5;
     if (hr === 'Ice Scales' && !fisico) mod *= 0.5;
     if (hr === 'Punk Rock' && uso.banderas & BANDERA.SONIDO) mod *= 0.5;
     if ((hr === 'Thick Fat' && (uso.tipo === T.FUEGO || uso.tipo === T.HIELO)) || ((hr === 'Heatproof' || hr === 'Water Bubble') && uso.tipo === T.FUEGO)) mod *= 0.5;
@@ -1410,6 +1438,11 @@ export class Batalla {
     if (op === 'Expert Belt' && ef > 1) mod *= 1.2;
     if (op === 'Life Orb') mod *= 1.3;
     if (op === 'Metronome' && p.v.ultimoMov === uso.id) mod *= 1.2;
+    if (GEMA[op] === uso.tipo) {
+      mod *= 1.3;
+      this.t(`¡La ${this.datos.nombreObj(p.objeto)} potenció ${uso.base.n}!`);
+      this.quitarObjeto(p);
+    }
     const baya = BAYA_RESISTE[this.obj(r)];
     if (baya !== undefined && baya === uso.tipo && (ef > 1 || uso.tipo === T.NORMAL)) {
       mod *= 0.5;
@@ -1439,7 +1472,7 @@ export class Batalla {
     if (hp === 'Reckless' && [47, 193, 281, 283, 44].includes(uso.ef)) m *= 1.2;
     if (hp === 'Analytic' && !p.v.primero) m *= 1.3;
     if (hp === 'Sand Force' && this.climaActivo() === 'arena' && [T.ROCA, T.TIERRA, T.ACERO].includes(uso.tipo)) m *= 1.3;
-    if (['Aerilate', 'Pixilate', 'Refrigerate', 'Galvanize'].includes(hp) && uso.base.t === T.NORMAL) m *= 1.2;
+    if (['Aerilate', 'Pixilate', 'Refrigerate', 'Galvanize', 'Dragonize'].includes(hp) && uso.base.t === T.NORMAL) m *= 1.2;
     if ((hp === 'Overgrow' && uso.tipo === T.PLANTA) || (hp === 'Blaze' && uso.tipo === T.FUEGO)
       || (hp === 'Torrent' && uso.tipo === T.AGUA) || (hp === 'Swarm' && uso.tipo === T.BICHO)) if (tercio) m *= 1.5;
     if ((hp === 'Steelworker' || hp === 'Steely Spirit') && uso.tipo === T.ACERO) m *= 1.5;
@@ -1473,7 +1506,7 @@ export class Batalla {
       const hecho = Math.min(dano, r.v.sustituto);
       r.v.sustituto -= hecho;
       this.t('¡El sustituto recibió el daño!');
-      if (r.v.sustituto <= 0) { r.v.sustituto = 0; this.t(`¡El sustituto ${this.de(r)} se rompió!`); this.ev.push({ e: 'sustituto', l: r.lado, si: false }); }
+      if (r.v.sustituto <= 0) { r.v.sustituto = 0; this.t(`¡El sustituto ${this.de(r)} se rompió!`); this.ev.push({ e: 'sustituto', ...this.posicion(r), si: false }); }
       return hecho;
     }
     if (this.habDef(r, p) === 'Disguise' && !r.v.disfrazRoto && this.esp(r).n === 'Mimikyu') {
@@ -1504,11 +1537,11 @@ export class Batalla {
     r.v.danoTurno = { dano, fisico: res.fisico, de: p };
     this.evPs(r, { critico: res.critico, ef: res.ef });
     if (resistio) {
-      if (resistio.objeto) this.ev.push({ e: 'residual', l: r.lado, k: 'aguanta' }); // B_ANIM_HANGED_ON
+      if (resistio.objeto) this.ev.push({ e: 'residual', ...this.posicion(r), k: 'aguanta' }); // B_ANIM_HANGED_ON
       this.t(resistio.texto);
     }
     if (res.efMult > 1 && this.obj(r) === 'Weakness Policy' && r.ps > 0) {
-      this.ev.push({ e: 'residual', l: r.lado, k: 'objeto' });
+      this.ev.push({ e: 'residual', ...this.posicion(r), k: 'objeto' });
       this.t(`¡${this.Nombre(r)} usó su ${this.nObj(r)}!`);
       this.quitarObjeto(r);
       this.etapas(r, { at: 2, ae: 2 }, r);
@@ -1530,6 +1563,7 @@ export class Batalla {
     if (hr === 'Berserk' && r.ps * 2 <= r.stats.ps && r.ps + res.dano > r.stats.ps / 2) this.etapas(r, { ae: 1 }, r);
     if (hr === 'Sand Spit') this.ponerClima('arena', r);
     if (hr === 'Seed Sower') this.ponerTerreno('hierba', r);
+    if (hr === 'Spicy Spray') this.ponerEstado(p, 'que', r, { mostrar: false });
     const or = this.obj(r);
     if (or === 'Air Balloon') { this.t(`¡${mayus(this.nObj(r))} ${this.de(r)} explotó!`); this.quitarObjeto(r); }
     if (or === 'Kee Berry' && res.fisico) { this.quitarObjeto(r); this.etapas(r, { df: 1 }, r); }
@@ -1551,8 +1585,16 @@ export class Batalla {
       if (hr === 'Effect Spore' && !this.tieneTipo(p, T.PLANTA)) this.ponerEstado(p, this.azar.elegir(['ven', 'par', 'dor']), r);
     }
     if (hr === 'Gooey' || hr === 'Tangling Hair') this.etapas(p, { ve: -1 }, r);
-    if (hr === 'Aftermath' && r.ps <= 0) this.danoIndirecto(p, Math.floor(p.stats.ps / 4), `¡${this.Nombre(p)} recibió daño!`);
     if (p.ps <= 0) this.debilitar(p);
+  }
+
+  // Lo que le hace su habilidad a quien lo acaba de debilitar; tenia: los PS que le quedaban antes del golpe
+  alCaerPorGolpe(p, r, uso, tenia) {
+    if (p === r || p.ps <= 0) return;
+    const hr = this.hab(r), toca = uso.banderas & BANDERA.CONTACTO && this.obj(p) !== 'Protective Pads';
+    if (hr === 'Spicy Spray') this.ponerEstado(p, 'que', r, { mostrar: false });
+    if (hr === 'Innards Out') this.danoIndirecto(p, tenia, `¡${this.Nombre(p)} resultó herido!`); // Revés
+    if (hr === 'Aftermath' && toca) this.danoIndirecto(p, Math.floor(p.stats.ps / 4), `¡${this.Nombre(p)} resultó herido!`); // Detonación
   }
 
   despuesDeGolpe(p, r, uso, total, critico) {
@@ -1561,7 +1603,7 @@ export class Batalla {
     if (total > 0 && op === 'Life Orb' && p.ps > 0 && this.hab(p) !== 'Magic Guard') {
       this.danoIndirecto(p, Math.floor(p.stats.ps / 10), `¡${this.Nombre(p)} perdió algo de vida!`);
     }
-    if (total > 0 && ['King’s Rock', 'Razor Fang'].includes(op) && r.ps > 0 && this.azar.prob(10)) r.v.retroceso = true;
+    if (total > 0 && ['King’s Rock', 'Razor Fang'].includes(op) && r.ps > 0 && r.v && this.azar.prob(10)) r.v.retroceso = true; // (sin r.v: Cola Dragón ya lo echó)
     if (op === 'Throat Spray' && uso.banderas & BANDERA.SONIDO && p.ps > 0) { this.quitarObjeto(p); this.etapas(p, { ae: 1 }, p); }
     // Autoestima y similares
     if (r.ps <= 0 && p.ps > 0) {
@@ -1593,7 +1635,11 @@ export class Batalla {
   danoIndirecto(p, n, texto, anim = null) {
     if (p.ps <= 0 || this.hab(p) === 'Magic Guard') return 0;
     if (texto) this.t(texto);
-    if (anim) this.ev.push({ e: 'residual', l: p.lado, k: anim });
+    if (anim) {
+      const efecto = { e: 'residual', ...this.posicion(p), k: anim };
+      if (anim === 'drenadoras' && efecto.puesto != null) efecto.objetivo = this.posicion(this.rival(p)).puesto;
+      this.ev.push(efecto);
+    }
     return this.quitarPs(p, Math.max(1, n));
   }
 
@@ -1603,7 +1649,7 @@ export class Batalla {
     const antes = p.ps;
     const despues = Math.min(p.stats.ps, p.ps + Math.max(1, Math.floor(n)));
     if (despues === antes) { if (texto !== null && !anim) this.t(`¡Los PS ${this.de(p)} ya están al máximo!`); return 0; }
-    if (anim) { this.ev.push({ e: 'residual', l: p.lado, k: anim }); if (texto) this.t(texto); }
+    if (anim) { this.ev.push({ e: 'residual', ...this.posicion(p), k: anim }); if (texto) this.t(texto); }
     p.ps = despues;
     this.evPs(p);
     if (!anim) {
@@ -1628,7 +1674,7 @@ export class Batalla {
     while (this.porCaer.length) {
       const p = this.porCaer.shift();
       this.t(`¡${this.Nombre(p)} se debilitó!`);
-      this.ev.push({ e: 'cae', l: p.lado });
+      this.ev.push({ e: 'cae', ...this.posicion(p) });
       // contra entrenadores la experiencia llega con cada Pokémon que cae (y cuenta para los que pelearon contra él)
       const lado = this.lados[p.lado], otro = this.lados[1 - p.lado];
       if (lado.entrenador && !otro.ia) {
@@ -1669,7 +1715,7 @@ export class Batalla {
       ven: `¡${this.Nombre(p)} ha sido envenenado!`, tox: `¡${this.Nombre(p)} ha sido gravemente envenenado!`,
       dor: `¡${this.Nombre(p)} se ha dormido!`, con: `¡${this.Nombre(p)} se ha congelado!`,
     }[est];
-    this.ev.push({ e: 'est', l: p.lado, est }); // statusanimation y luego el mensaje, como en el juego
+    this.ev.push({ e: 'est', ...this.posicion(p), est }); // statusanimation y luego el mensaje, como en el juego
     this.t(texto);
     // Sincronía
     if (fuente && fuente !== p && this.hab(p) === 'Synchronize' && ['par', 'que', 'ven', 'tox'].includes(est)) this.ponerEstado(fuente, est === 'tox' ? 'tox' : est, p, { mostrar: false });
@@ -1681,7 +1727,7 @@ export class Batalla {
     if (!p.estado) return false;
     p.estado = null;
     p.sueno = 0;
-    this.ev.push({ e: 'est', l: p.lado, est: null });
+    this.ev.push({ e: 'est', ...this.posicion(p), est: null });
     if (texto) this.t(texto);
     return true;
   }
@@ -1691,7 +1737,7 @@ export class Batalla {
     if (fuente !== p && (this.habDef(p, fuente) === 'Own Tempo' || p.v.sustituto)) { this.t('¡Pero falló!'); return false; }
     if (fuente !== p && this.campo.terreno === 'niebla' && this.enSuelo(p)) { this.t(`¡${this.Nombre(p)} está protegido por el campo de niebla!`); return false; }
     p.v.confusion = this.azar.rango(2, 5);
-    this.ev.push({ e: 'residual', l: p.lado, k: 'confuso' });
+    this.ev.push({ e: 'residual', ...this.posicion(p), k: 'confuso' });
     this.t((texto || '¡{} se encuentra confuso!').replace('{}', this.Nombre(p)));
     return true;
   }
@@ -1728,7 +1774,7 @@ export class Batalla {
       const dif = despues - antes;
       algo = true;
       const cuanto = Math.abs(dif) === 1 ? '' : Math.abs(dif) === 2 ? ' mucho' : ' muchísimo';
-      this.ev.push({ e: 'etapa', l: p.lado, s, n: dif }); // en el juego la animación va antes del mensaje
+      this.ev.push({ e: 'etapa', ...this.posicion(p), s, n: dif }); // en el juego la animación va antes del mensaje
       this.t(`¡${nom} ${this.de(p)} ${dif > 0 ? 'subió' : 'bajó'}${cuanto}!`);
       if (dif < 0) { bajo = true; p.v.bajaron = true; }
     }
@@ -1767,15 +1813,16 @@ export class Batalla {
   revisarBayas(p) {
     if (!p || p.ps <= 0) return;
     const o = this.obj(p);
-    if (!o.endsWith('Berry')) return;
+    if (!o.endsWith('Berry') && o !== 'Berry Juice') return;
     const comer = () => {
-      this.ev.push({ e: 'residual', l: p.lado, k: 'objeto' }); // B_ANIM_HELD_ITEM_EFFECT
-      this.t(`¡${this.Nombre(p)} se comió su ${this.datos.nombreObj(p.objeto)}!`);
+      this.ev.push({ e: 'residual', ...this.posicion(p), k: 'objeto' }); // B_ANIM_HELD_ITEM_EFFECT
+      this.t(`¡${this.Nombre(p)} se ${o === 'Berry Juice' ? 'bebió' : 'comió'} su ${this.datos.nombreObj(p.objeto)}!`);
       this.quitarObjeto(p);
     };
     const mitad = p.ps * 2 <= p.stats.ps, cuarto = p.ps * 4 <= p.stats.ps || (this.hab(p) === 'Gluttony' && mitad);
     if (o === 'Sitrus Berry' && mitad) { comer(); this.curar(p, p.stats.ps / 4, null); }
     else if (o === 'Oran Berry' && mitad) { comer(); this.curar(p, 10, null); }
+    else if (o === 'Berry Juice' && mitad) { comer(); this.curar(p, 20, null); }
     else if (o === 'Lum Berry' && (p.estado || p.v?.confusion)) { comer(); this.curarEstado(p); if (p.v) p.v.confusion = 0; this.t(`¡${this.Nombre(p)} se curó!`); }
     else if ((o === 'Chesto Berry' && p.estado === 'dor') || (o === 'Cheri Berry' && p.estado === 'par') || (o === 'Rawst Berry' && p.estado === 'que')
       || (o === 'Aspear Berry' && p.estado === 'con') || (o === 'Pecha Berry' && ['ven', 'tox'].includes(p.estado))) {

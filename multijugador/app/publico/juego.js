@@ -542,7 +542,8 @@ function limpiarNpc(n) {
     transporte: Boolean(n.transporte && typeof n.transporte === 'object'), // barquero, teleférico, guardia: el servidor
     coliseo: ['recepcion', 'arbitro', 'barco'].includes(n.coliseo) ? n.coliseo : null, // los de la Isla Coliseo: el servidor
     clave: typeof n.clave === 'string' && /^[\w-]{1,64}$/.test(n.clave) ? n.clave : null, // del proyecto (para su marca)
-    animacion: ['salto','dormir','flotar','temblar','destello','volar','marcha'].includes(n.animacion) ? n.animacion : null,
+    animacion: ['salto','dormir','flotar','temblar','destello','volar','marcha','quieto'].includes(n.animacion) ? n.animacion : null,
+    grito: n.grito === 1, // un Pokémon que grita al hablarle
     shiny: n.shiny === true,
     pk: Number.isInteger(n.pk) && n.pk > 0 && n.pk < 4096 ? n.pk : null, // un Pokémon de la historia: con su icono
     cadena: n.cadena === true, // encadenado (un legendario con GRILLETE)
@@ -693,7 +694,7 @@ function spriteDe(id, colores, partes) {
 // Sprites de los NPCs: datos/npcs.png con una fila por sprite ({ y, w, h, n } en indice.json)
 async function cargarHojaNpcs(indice) {
   const lista = Array.isArray(indice.npcs) ? indice.npcs : [];
-  const tam = (v) => [16, 32, 64].includes(v);
+  const tam = (v) => Number.isInteger(v) && v >= 16 && v <= 128 && v % 8 === 0; // (los barcos son los más grandes)
   const sprites = lista.map((s) => (s && Number.isInteger(s.y) && s.y >= 0 && tam(s.w) && tam(s.h) && Number.isInteger(s.n) && s.n >= 1 && s.n <= 9
     ? { y: s.y, w: s.w, h: s.h, n: s.n, g: Number.isInteger(s.g) ? s.g : null } : null));
   if (!sprites.length) return;
@@ -2292,15 +2293,15 @@ function empezarCine({ m, cierra }) {
   const warp = (x, y) => estado.mundo.mapa.warps.find((w) => w && w.x === x && w.y === y);
   de.c = new Cinematica(m, {
     yo,
-    crear(id, s, x, y, dir) {
-      const n = new Npc({ x, y, e: 0, s: Math.max(0, s), rival: s === -1, mov: 'quieto', dir, dirs: [dir], textos: [], actor: null }, 1000 + id);
+    crear(id, s, x, y, dir, pk) {
+      const n = new Npc({ x, y, e: 0, s: Math.max(0, s), rival: s === -1, mov: 'quieto', dir, dirs: [dir], textos: [], actor: null, ...(pk > 0 ? { pk, animacion: 'marcha' } : {}) }, 1000 + id);
       npcs.push(n);
       return n;
     },
     texto: (t, pregunta) => textoCine(t, pregunta),
-    objeto(nombre, n) {
+    objeto(nombre, n, texto) {
       sonido.fanfarria(370);
-      textoCine(`¡{JUGADOR} obtuvo ${nombre}${n > 1 ? ` ×${n}` : ''}!`, false);
+      textoCine(texto ?? `¡{JUGADOR} obtuvo ${nombre}${n > 1 ? ` ×${n}` : ''}!`, false);
     },
     efecto: (n) => sonido.se(n),
     fanfarria: (n) => sonido.fanfarria(n),
@@ -2686,11 +2687,13 @@ function hablar() {
   if (!yo || !estado.mundo || yo.mov || estado.viaje || estado.cine || estado.chatAbierto || yo.pelea > 0) return;
   const mapa = estado.mundo.mapa;
   const [tx, ty] = casillaDeEnfrente(mapa, yo.x, yo.y, yo.dir);
-  const n = estado.mundo.npcs.find((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o));
+  // en la misma casilla puede haber dos (el agua del remolino y quien te cruza): contesta el de la historia
+  const aqui = estado.mundo.npcs.filter((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o)), n = aqui.find((o) => o.n.actor) ?? aqui[0];
   if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
     n.cola.length = 0;
     n.dir = OPUESTA[yo.dir];
     n.quietoHasta = performance.now() + 6000;
+    if (n.n.grito) sonido.grito(n.n.pk);
     enviar({ t: 'hablar', i: n.i });
     return;
   }
@@ -2698,6 +2701,7 @@ function hablar() {
     n.cola.length = 0;
     n.dir = OPUESTA[yo.dir];
     n.quietoHasta = performance.now() + 6000;
+    if (n.n.grito) sonido.grito(n.n.pk);
     enviar({ t: 'hablar', i: n.i });
     abrirDialogo(n.n.textos, n);
     return;
@@ -2918,7 +2922,7 @@ function cambiarZoom(d) {
   avisar(`Ves ${Math.floor(estado.cam.VW / 16)} × ${Math.floor(estado.cam.VH / 16)} casillas (+ y − para cambiarlo)`);
 }
 
-// NPC: su sprite de datos/npcs.png, centrado en su casilla y con los pies abajo (los hay de 16x16 hasta 64x64)
+// NPC: su sprite de datos/npcs.png, centrado en su casilla y con los pies abajo (los hay de 16x16 hasta 64x64, y los barcos)
 // Los iconos de los Pokémon (datos/combate/iconos.png, 32 por fila de 32x32): para los Pokémon de la historia que la ROM
 // no trae caminando; se carga la primera vez que hace falta
 const iconosPk = { img: null, pidiendo: false };
@@ -2940,8 +2944,11 @@ function dibujarEvento(n, cx, cy) {
   g.beginPath();
   g.ellipse(x,y-2,w/4,3,0,0,Math.PI*2);
   g.fill();
-  const f = a === 'dormir' ? 0 : Math.floor(t / (a === 'volar' ? 110 : 260)) % 2;
-  g.drawImage(img,f*w,0,w,h,x-w/2+Math.round(dx),y-h+Math.round(dy),w,h);
+  const f = a === 'dormir' || (a === 'quieto' && !n.mov) ? 0 : Math.floor(t / (a === 'volar' ? 110 : 260)) % 2;
+  // los que caminan (o están parados) miran a su lado: cuadros 0/1 abajo, 2/3 de lado (a la derecha, en espejo) y 4/5 arriba
+  const lado = a === 'marcha' || a === 'quieto' ? n.dir : 1;
+  if (lado === 4) { g.translate(2*x,0); g.scale(-1,1); }
+  g.drawImage(img,(f + (lado === 2 ? 4 : lado > 2 ? 2 : 0))*w,0,w,h,x-w/2+Math.round(dx),y-h+Math.round(dy),w,h);
   if (a === 'destello' || a === 'volar' || n.n.shiny) {
     g.fillStyle = '#fff89c';
     for (let i = 0; i < 3; i++) {
@@ -3270,7 +3277,8 @@ function dibujarOpciones() {
   const desde = Math.max(0, Math.min(o.i - visibles + 1, o.lista.length - visibles));
   const anchoTexto = Math.max(...o.lista.map((t) => (fuente.listo ? fuente.ancho(t) : [...t].length * 6)));
   const w = Math.min(VW - 8, anchoTexto + 30), h = 12 + visibles * 16;
-  const x = VW - w - 4, y = VH - DIALOGO.alto - 8 - h;
+  // pegado a la orilla derecha del cuadro de texto (que va al centro), no a la de la pantalla
+  const x = Math.min(VW - w - 4, Math.floor((VW + Math.min(DIALOGO.ancho, VW - 4)) / 2) - w), y = VH - DIALOGO.alto - 8 - h;
   marcos.dibujar(g, estado.marco, x, y, w, h);
   for (let k = 0; k < visibles; k++) {
     const i = desde + k, ty = y + 5 + k * 16;

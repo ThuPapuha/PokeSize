@@ -139,9 +139,9 @@ export function usarObjeto(b, li, a) {
     if (tenia && !x.estado) b.t(`¡${n} ya no sufre problemas de estado!`);
   }
   if (med.cura === true && x.v?.confuso) x.v.confuso = 0;
-  if (a.i === lado.activo) {
+  if (a.i === lado.activo || lado.puestos?.includes(a.i)) {
     b.evPs(x);
-    b.ev.push({ e: 'est', l: li, est: x.estado });
+    b.ev.push({ e: 'est', ...b.posicion(x), est: x.estado });
   }
 }
 
@@ -184,9 +184,9 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     const nuevo = nivelPorExp(curva, p.exp);
     // Una barra por nivel para que la vista pueda llenarla antes de anunciar la subida.
     const barra = () => {
-      if (k !== lado.activo) return;
+      if (k !== lado.activo && !lado.puestos?.includes(k)) return;
       const siguienteXp = p.nivel < NIVEL_MAX ? expParaNivel(curva, p.nivel + 1) : null;
-      b.ev.push({ e: 'xp', l: li, nv: p.nivel, inicioXp: expParaNivel(curva, p.nivel),
+      b.ev.push({ e: 'xp', ...b.posicion(p), nv: p.nivel, inicioXp: expParaNivel(curva, p.nivel),
         siguienteXp, xp: Math.min(p.exp, siguienteXp ?? p.exp),
         ...(p.nivel < nuevo && p.nivel + 1 < NIVEL_MAX ? { proximo: expParaNivel(curva, p.nivel + 2) } : {}) });
     };
@@ -209,8 +209,9 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     barra();
     const ps = p.ps, max = p.stats.ps;
     aplicarEspecie(b.datos, p, p.especie, false);
+    if (p.dmax) p.stats = { ...p.stats, ps: p.stats.ps * 2 }; // sigue dinamaximizado
     p.ps = Math.max(1, Math.min(p.stats.ps, ps + (p.stats.ps - max)));
-    if (k === lado.activo) b.evPs(p);
+    if (k === lado.activo || lado.puestos?.includes(k)) b.evPs(p);
     // evolución por nivel (método 4 de la expansión)
     const evo = (e.ev || []).find(([metodo, nivel, destino]) => metodo === 4 && nivel <= p.nivel && b.datos.especie(destino)?.sel);
     if (evo) {

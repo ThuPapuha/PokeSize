@@ -86,7 +86,7 @@ export function recorrerRegion(mapas, inicio, tapada = () => false, puede = {}, 
         if (usados.has(n) || !junto(mapas.get(v.mapa), llega.get(v.mapa), v.x, v.y)) continue;
         usados.add(n);
         const m = mapas.get(v.destino?.mapa);
-        if (m) poner(m.id, v.destino.x, v.destino.y, celda(m, v.destino.x, v.destino.y) & 15, false);
+        if (m) poner(m.id, v.destino.x, v.destino.y, celda(m, v.destino.x, v.destino.y) & 15, esAgua(m, v.destino.x, v.destino.y));
       }
       if (i >= cola.length) break;
     }
@@ -94,6 +94,26 @@ export function recorrerRegion(mapas, inicio, tapada = () => false, puede = {}, 
     vecinos(mapas, cola[i], cola[i + 1], cola[i + 2], cola[i + 3] & 15, cola[i + 3] >= 16, puede, poner);
   }
   return llega;
+}
+
+// Los ascensores (un actor con `ascensor.pisos` en la historia) como viajes: del panel a la puerta de cada piso
+export function viajesDeAscensores(mapas, actores = {}) {
+  return Object.values(actores).filter((a) => Array.isArray(a?.ascensor?.pisos)).flatMap((a) => a.ascensor.pisos.map(([, id]) => {
+    const w = mapas.get(id)?.warps.find((q) => q?.a === a.mapa);
+    return w ? { mapa: a.mapa, x: a.x, y: a.y, destino: { mapa: id, x: w.x, y: w.y }, ...(a.ascensor.abre ? { abre: a.ascensor.abre } : {}) } : null;
+  }).filter(Boolean));
+}
+
+// Las escenas sueltas que te mueven por el mismo mapa (`para`: los carros del gimnasio de AZALEA, los remolinos), como viajes.
+// escenas: las de la historia; cine: datos/cinematicas.json (escenas)
+export function viajesDeCarros(escenas = [], cine = {}) {
+  return escenas.filter((e) => e?.para === true).flatMap((e) => {
+    const d = cine[[e.cine ?? e.id].flat()[0].split('#')[0]];
+    return Object.entries(d?.claves ?? {}).map(([k, v]) => {
+      const [x, y] = k.split(',').map(Number), [fx, fy] = d.guiones[v].at(-1).fin;
+      return { mapa: d.mapa, x, y, destino: { mapa: d.mapa, x: fx, y: fy }, ...(e.desde ? { abre: e.desde } : {}) };
+    });
+  });
 }
 
 // El camino que pide quitar menos gente: costo(id, x, y) es 0 (libre), 1 (alguien que se puede quitar) o Infinity
@@ -132,7 +152,7 @@ export function caminoMasBarato(mapas, inicio, costo, meta, puede = {}, viajes =
         usados.add(n);
         const m = mapas.get(v.destino?.mapa);
         const lado = PASOS.map(([, dx, dy]) => ya.get((v.y + dy) * mv.ancho + v.x + dx)).find((st) => st !== undefined);
-        if (m) relajar(lado ?? -1, m.id, v.destino.x, v.destino.y, celda(m, v.destino.x, v.destino.y) & 15, false);
+        if (m) relajar(lado ?? -1, m.id, v.destino.x, v.destino.y, celda(m, v.destino.x, v.destino.y) & 15, esAgua(m, v.destino.x, v.destino.y));
       }
       if (!nivel.length) {
         if (!siguiente.length) break; // ni viajes ni nadie más que quitar

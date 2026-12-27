@@ -3,7 +3,7 @@
 // Pokémon donde estuviste, o al del último pueblo con Centro por el que pasaste; si no hay ninguno, a tu casa).
 // Los invitados no tienen mochila propia: en las peleas tienen de todo sin límite, como antes.
 // Nada de lo que llega se ejecuta: cada mensaje se revisa (número de objeto, cantidad, a quién) antes de tocar nada.
-import { MEDICINAS, efectoMedicina } from './combate/objetos.mjs';
+import { MEDICINAS, efectoMedicina, esBall } from './combate/objetos.mjs';
 import { validarEquipo, calcularStats, curvaDe, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { expParaNivel, NIVEL_MAX } from '../publico/crecimiento.js';
 import { puedePisar, casillaDeEnfrente, celda } from '../publico/reglas.js';
@@ -46,6 +46,7 @@ const MT_DE_MEDALLA = { 1: 'Giga Drain', 2: 'Attract', 3: 'Brick Break', 4: 'Wat
 // Objetos clave que la ROM no vende (precio 0) y aquí sí: [medallas, nombre en inglés, precio]. El Amuleto Iris se
 // usa (se gasta) y durante 30 minutos hace 3 veces más probable encontrar POKéMON shiny (servidor/shiny.mjs).
 export const TIENDA_ESPECIAL = [[3, AMULETO, 10000]];
+const PIDEN = new Set(['Prison Bottle']); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
 const HERBOLARIO = ['Energy Powder', 'Energy Root', 'Heal Powder', 'Revival Herb'];
 // Premio por ganar: el nivel más alto del rival por esto (según la música del combate)
 const PREMIO = { gimnasio: 100, altoMando: 100, campeon: 200, jefe: 80, rival: 60, malo: 40, entrenador: 40 };
@@ -169,6 +170,15 @@ export class Mochila {
 
   alSalir(j) { clearTimeout(j.relojAmuleto); this.guardar(j); }
 
+  // Te dan dinero en la historia
+  pagar(j, cuanto) {
+    if (!this.activa(j)) return;
+    j.dinero = Math.min(MAX_DINERO, j.dinero + cuanto);
+    this.guardar(j);
+    this.enviar(j, '');
+    this.juego.enviar(j, { t: 'aviso', texto: `¡Recibiste ${cuanto}$!` });
+  }
+
   // Lo que se paga en la historia (la entrada del MUSEO): si no te alcanza, lo que traigas
   cobrar(j, cuanto) {
     if (!this.activa(j)) return;
@@ -199,6 +209,7 @@ export class Mochila {
     const s = this.juego.npcs.de(this.juego.mapaDe(j))[i], n = s?.n;
     if (!n || n.actor || (!n.tienda && !n.enfermera)) return false;
     if (j.pelea || !this.juego.historiaDe(j)) return true;
+    if (this.juego.historiaDe(j).cine?.alHablar(j, n)) return true; // antes de vender, lo suyo (CÉSAR y la GS BALL)
     if (n.enfermera) this.centro(j);
     else this.tienda(j, n);
     return true;
@@ -276,9 +287,19 @@ export class Mochila {
   tienda(j, n) {
     if (!this.activa(j)) return this.dialogo(j, ['¡Hola! Para comprar necesitas entrar con tu cuenta. (De invitado tienes de todo en la mochila de las peleas.)']);
     const herbolario = (n.textos || []).some((t) => /HERBOLARIO/i.test(t));
-    const lista = this.listaTienda(j, herbolario);
-    j.tienda = { mapa: j.mapa, ids: new Set(lista.map(([id]) => id)), hasta: Date.now() + TIENDA_MS };
-    this.juego.enviar(j, { t: 'tienda', nombre: herbolario ? 'HERBOLARIO' : 'TIENDA', venta: lista, ...this.estado(j) });
+    // (una lista propia puede traer el precio de cada cosa: las máquinas de bebidas)
+    const suya = (this.juego.hallazgos?.loQueVende(j.mapa, n.i) ?? []).map((v) => (Array.isArray(v) ? v : [v, this.precio(v)])).filter(([id]) => this.sirve(id));
+    const lista = suya.length ? suya : this.listaTienda(j, herbolario);
+    j.tienda = { mapa: j.mapa, ids: new Map(lista), hasta: Date.now() + TIENDA_MS };
+    this.juego.enviar(j, { t: 'tienda', nombre: n.maquina ? 'MÁQUINA' : herbolario ? 'HERBOLARIO' : 'TIENDA', venta: lista, ...this.estado(j) });
+  }
+
+  // ¿Aquí vale para algo? (los vendedores de la ROM tienen también vitaminas, mentas, caramelos… que aquí no hacen nada)
+  sirve(id) {
+    const en = this.datos.enObj(id);
+    if (!this.existe(id) || !(this.precio(id) > 0)) return false;
+    return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || en === 'Rare Candy' || PIDEN.has(en)
+      || this.datos.reglas.movDeMT.has(id) || this.datos.especies.some((e) => e?.ev?.some(([metodo, obj]) => metodo === 7 && obj === id)));
   }
 
   // [[objeto, precio]] de lo que se vende aquí
@@ -310,7 +331,7 @@ export class Mochila {
       if (j.mochila.has(id)) return this.enviar(j, `Ya tienes ${this.nombre(id)}.`);
       n = 1;
     }
-    const total = this.precio(id) * n;
+    const total = j.tienda.ids.get(id) * n;
     if (total > j.dinero) return this.enviar(j, 'No te alcanza el dinero.');
     if (!this.cabe(j, id, n)) return this.enviar(j, 'No te cabe en la mochila.');
     j.dinero -= total;

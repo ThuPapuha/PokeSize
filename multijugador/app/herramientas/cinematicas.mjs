@@ -14,10 +14,14 @@
 //   desde, hasta  empieza en esa op / se corta justo antes: un número o "sp 482" (la primera que empieza así)
 //   barco   { pasos, a: [mapa, x, y, dir] }: la barca zarpa, se funde y apareces en `a` (en la ROM cruza varios mapas)
 //   camara  [x, y]: la cámara va primero ahí (la escena se ve en otro lado del mapa, estés donde estés)
-//   mas     ops de más al final (que alguien se vaya con un fundido: [["f",1],["tapar",14],["f",0]])
+//   mas     ops de más al final (que alguien se vaya con un fundido: [["f",1],["tapar",14],["f",0]]); pre: al principio
 //   no      true: a sus preguntas se les puede decir que NO (la escena se corta y se puede volver a empezar)
 //   quieto  true: tú no te mueves (los pasos del jugador se quitan)
 //   genero  0 | 1: siempre como chico o como chica (la casa del juego es una sola)
+//   pk      { "2": 151 }: ese personaje es un POKéMON que solo se ve en la escena (los demás son los del mapa)
+//   legendario [243, 40]: el que está ahí parado y su nivel (en la ROM los pone su código)
+//   inicial "5147": la variable donde la ROM anota qué inicial tomó tu rival (0 fuego, 1 planta, 2 agua): sale una por cada uno
+//   va      [mapa, x, y, dir]: a dónde te lleva al terminar (lo que en la ROM hace el código: el SALÓN DE LA FAMA)
 // Una escena con peleas sale en partes (0 antes de la primera pelea, 1 después...). Se escriben en
 // datos/cinematicas.json: sus textos y movimientos son de la ROM, así que no van con el código.
 //
@@ -29,15 +33,20 @@ import { fileURLToPath } from 'node:url';
 import { Rom } from './rom.mjs';
 import { buscarGrupos, leerMapa } from './mapas.mjs';
 import { leerTexto } from './rom.mjs';
-import { ARGS, LARGO_ENTRENADOR, leerMensaje } from './guiones.mjs';
+import { ARGS, LARGO_ENTRENADOR, SIN_RETO, leerMensaje } from './guiones.mjs';
 import { movimiento } from './npcs.mjs';
 import { celda, prepararMapa, puedePisar, OPUESTA } from '../publico/reglas.js';
 import { desplazar, JUGADOR, CAMARA } from '../publico/cinematica.js';
+import { especiesPorGrafico } from './seguidores.mjs';
 
 const MAX_PASOS = 6000, MAX_OPS = 1200;
-const VAR_RESULT = 0x800D, VAR_MIRA = 0x800C;
+const VAR_RESULT = 0x800D, VAR_MIRA = 0x800C, VAR_CABE = 0x8007; // (la última: si cupo en la mochila lo que te dieron)
 const CONDICION = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]];
 const TIPO_TEXTO = { 2: 'npc', 3: 'cartel', 4: 'texto', 5: 'sino', 6: 'cierra', 9: 'puntos', 10: 'nav' };
+
+// gStdStrings: los textos cortos que se meten en otros ("MEDALLA ROCA")
+const TEXTOS_FIJOS = 0x120F250;
+const textoFijo = (rom, k) => { const p = rom.u32(TEXTOS_FIJOS + k * 4); return k < 0x100 && rom.esPtr(p) ? leerTexto(rom, rom.off(p), 40) : ''; };
 
 // Los pasos de un `applymovement` (bytes MOVEMENT_ACTION_* hasta 0xFE)
 export function leerMovimiento(rom, ptr) {
@@ -57,9 +66,11 @@ export function leerMovimiento(rom, ptr) {
 //   t texto,tipo · m quién,[pasos] · w quién (espera su movimiento; 0 = todos) · d cuadros · se/fan/mus n · wse/wfan
 //   musfin (vuelve la del mapa) · musfuera/musdentro v · f modo (0 aclara, 1 a negro, 2 aclara del blanco, 3 a blanco),v
 //   + quién · - quién · xy quién,x,y · dir quién,dir · ver/tapar quién · puerta x,y,abre · tile x,y,metatile,solido
-//   grito especie · fx n · sp n · nativo ptr · obj id,n · poke especie,nivel · huevo · pelea id,tipo · salvaje sp,nv,obj
+//   grito especie · fx n · sp n · nativo ptr · obj id,n · poke especie,nivel,{objeto, naturaleza, mov} · huevo · pelea id,tipo
+//   salvaje sp,nv,obj · toma obj,n (te lo quita) · recoge n (te quita ese POKéMON) · dinero n · cobra n
 //   viaje mapa,warp,x,y · clima n · var v,n · ban n,1|0 · cierra
-export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respuestas = [], genero = 0, jugador = null } = {}) {
+// tiene: Set de los objetos que llevas (y 'pk' si llevas el POKéMON que piden); sin él, los que contesten `respuestas`
+export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respuestas = [], genero = 0, jugador = null, tiene = null } = {}) {
   const ops = [], pila = [], resp = [...respuestas];
   if (!vars.has(VAR_MIRA)) vars.set(VAR_MIRA, jugador?.dir ?? 2); // hacia dónde miras al hablar (VAR_FACING): arriba
   let pc = ptr, cmp = 0, cargado = 0, pasos = 0;
@@ -86,7 +97,7 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
         const std = cond ? a8(1) : a8(0);
         if (TIPO_TEXTO[std]) texto(cargado, TIPO_TEXTO[std]);
         if (std === 5) { const r = responder(); poner('r', r); vars.set(VAR_RESULT, r); }
-        if (std === 0 || std === 1 || std === 7) { poner('obj', val(0x8000), val(0x8001) || 1, std); vars.set(VAR_RESULT, 1); }
+        if (std === 0 || std === 1 || std === 7) { poner('obj', val(0x8000), val(0x8001) || 1, std); vars.set(VAR_RESULT, 1); vars.set(VAR_CABE, 1); }
         if (op === 0x08 || op === 0x0A) return { ops, avisos, jugador: yo };
         break;
       }
@@ -98,7 +109,7 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0x1A: vars.set(a16(0), val(a16(2))); break;
       case 0x21: case 0x22: { const x = val(a16(0)), y = op === 0x22 ? val(a16(2)) : a16(2); cmp = x < y ? 0 : x === y ? 1 : 2; break; }
       case 0x23: poner('nativo', a32(0)); break;
-      case 0x24: poner('nativo', a32(0)); return { ops, avisos, jugador: yo };
+      case 0x24: poner('nativo', a32(0)); break; // espera a que esa función termine y sigue
       case 0x25:
         poner('sp', a16(0), val(0x8004), val(0x8005), val(0x8006), val(0x8007));
         if (vars.has(0x20000 + a16(0))) vars.set(VAR_RESULT, vars.get(0x20000 + a16(0)));
@@ -118,11 +129,13 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0x37: poner('musfuera', a8(0)); break;
       case 0x38: poner('musdentro', a8(0)); break;
       case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3D: case 0x3E: case 0x3F:
-        if (op !== 0x3E && op !== 0x3F) { const [x, y] = [val(a16(3)), val(a16(5))]; poner('viaje', `${a8(0)}.${a8(1)}`, a8(2), x, y); }
+        if (op === 0x3C) poner('viaje', `${a8(0)}.${a8(1)}`, 255, yo?.x ?? 0, yo?.y ?? 0); // un agujero: caes en la misma casilla del piso de abajo
+        else if (op !== 0x3E && op !== 0x3F) { const [x, y] = [val(a16(3)), val(a16(5))]; poner('viaje', `${a8(0)}.${a8(1)}`, a8(2), x, y); }
         break;
       case 0x42: vars.set(a16(0), yo?.x ?? 0); vars.set(a16(2), yo?.y ?? 0); break;
-      case 0x44: poner('obj', val(a16(0)), val(a16(2)), 2); vars.set(VAR_RESULT, 1); break;
-      case 0x46: case 0x47: vars.set(VAR_RESULT, op === 0x46 ? 1 : resp.length ? resp.shift() : 0); break;
+      case 0x44: poner('obj', val(a16(0)), val(a16(2)), 2); vars.set(VAR_RESULT, 1); vars.set(VAR_CABE, 1); break;
+      case 0x45: poner('toma', val(a16(0)), val(a16(2)) || 1); vars.set(VAR_RESULT, 1); break;
+      case 0x46: case 0x47: vars.set(VAR_RESULT, op === 0x46 ? 1 : tiene ? Number(tiene.has(val(a16(0)))) : resp.length ? resp.shift() : 0); break;
       case 0x4F: case 0x50: {
         const quien = val(a16(0)), l = leerMovimiento(rom, a32(2));
         poner('m', quien, l);
@@ -139,8 +152,9 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0x5B: poner('dir', val(a16(0)), a8(2)); break;
       case 0x5C: {
         const tipo = a8(0), id = a16(1);
-        if (tipo !== 3) texto(a32(5), 'npc');
-        poner('pelea', id, tipo, a32(tipo === 3 ? 5 : 9));
+        if (banderas.has(0x500 + id)) break; // ya le ganaste: sigue lo que dice después
+        if (!SIN_RETO.has(tipo)) texto(a32(5), 'npc');
+        poner('pelea', id, tipo, a32(SIN_RETO.has(tipo) ? 5 : 9), [4, 6, 7, 8].includes(tipo) ? a32(13) : 0); // (el último, si no traes dos)
         // tipos con guion para después de ganar: 1, 2 (con y sin música), 6 y 8 (dobles)
         const tras = { 1: 13, 2: 13, 6: 17, 8: 17 }[tipo];
         if (tras) { pc = a32(tras); continue; }
@@ -158,10 +172,16 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0x7C: vars.set(VAR_RESULT, 6); break;
       case 0x7D: huecos[a8(0) + 2] = `{E:${val(a16(1))}}`; break;
       case 0x80: huecos[a8(0) + 2] = `{O:${val(a16(1))}}`; break;
+      case 0x82: huecos[a8(0) + 2] = `{M:${val(a16(1))}}`; break;
       case 0x83: huecos[a8(0) + 2] = String(val(a16(1))); break;
+      case 0x84: huecos[a8(0) + 2] = textoFijo(rom, val(a16(1))); break;
       case 0x85: huecos[a8(0) + 2] = rom.esPtr(a32(1)) ? leerMensaje(rom, a32(1), huecos) : ''; break;
       case 0xA0: vars.set(VAR_RESULT, genero); break;
       case 0x8F: vars.set(VAR_RESULT, 0); break;
+      case 0x90: poner('dinero', a32(0)); break;
+      case 0x91: poner('cobra', a32(0)); break;
+      case 0x92: vars.set(VAR_RESULT, 1); break; // te alcanza
+      case 0x43: vars.set(VAR_RESULT, 5); break; // cuántos llevas
       case 0x97: poner('f', a8(0)); break;
       case 0x98: poner('f', a8(0), a8(1)); break;
       case 0x9C: poner('fx', a16(0)); break;
@@ -175,7 +195,19 @@ export function trazar(rom, ptr, { vars = new Map(), banderas = new Set(), respu
       case 0xAD: case 0xB0: poner('puerta', val(a16(0)), val(a16(2)), 0); break;
       case 0xAE: poner('wpuerta'); break;
       case 0xB6: poner('salvaje', a16(0), a8(2), a16(3)); break;
+      case 0xEC: poner('salvaje', a16(0), a8(2), a16(3), 1); break; // (de Quetzal: de otros colores, como el GYARADOS rojo)
       case 0xB7: poner('peleasalvaje'); vars.set(VAR_RESULT, 1); break;
+      // de Quetzal: 0xE9 te da un POKéMON especial y 0xEA lo recoge (2: no lo llevas); 0xED y 0xEE miran el que eliges
+      case 0xE9: {
+        const e = ESPECIALES[a16(0)];
+        if (e) { poner('poke', ...e); for (const k of [2, 3, 4]) huecos[k] = `{E:${e[0]}}`; }
+        vars.set(VAR_RESULT, 0);
+        break;
+      }
+      case 0xEA: poner('recoge', a16(0)); vars.set(VAR_RESULT, tiene?.has('pk') ? 0 : 2); break;
+      case 0xED: vars.set(VAR_RESULT, tiene?.has('nv100') ? 1 : tiene?.has('pk') ? 2 : 0); break;
+      case 0xEE: vars.set(VAR_RESULT, tiene?.has('pk') ? 1 : 0); break;
+      case 0xEF: poner('huevo', RAROS); vars.set(VAR_RESULT, 0); break; // el HUEVO RARO: uno de esos, al azar
       case 0xC5: poner('wgrito'); break;
       case 0xDA: poner('cierra'); break;
       case 0x27: poner('wsp'); break;
@@ -221,10 +253,24 @@ export function buscarGuion(rom, grupos, id, donde) {
 const D4 = [[0, 0], [0, 1], [0, -1], [-1, 0], [1, 0]];
 const CLIMA = { 0: 'despejado', 1: 'despejado', 2: 'despejado', 3: 'lluvia', 4: 'nieve', 5: 'tormenta', 6: 'niebla', 7: 'ceniza', 8: 'arena', 9: 'niebla', 11: 'sombra', 12: 'sequia', 13: 'diluvio', 15: 'diluvio' };
 const RIVAL = new Set([240, 241, 242, 243, 244, 100, 105]); // OBJ_EVENT_GFX_VAR_0..., Bruno y Aura: el rival (a pie, en bici)
-const SP = { AGITAR: 322, CAMARA: 288, SIN_CAMARA: 289, ORBE: 294, SIN_ORBE: 295, BLASCO: 170, LEGENDARIO: 494, PELEAS: [324, 325] };
+const SP = { AGITAR: 322, CAMARA: 288, SIN_CAMARA: 289, ORBE: 294, SIN_ORBE: 295, BLASCO: 170, LEGENDARIO: 494, PELEAS: [324, 325], FANTASMA: 753, CURAR: 0 };
+// Los de 0xE9 (0x082A0AC0): KENYA, el SHUCKLE de ORQUÍDEA, el ROTOM de BILL y el DRATINI del MAESTRO DRAGÓN; y las crías del HUEVO RARO (0x09992E06)
+const ESPECIALES = { 1: [21, 20], 2: [213, 20, { objeto: 53 }], 3: [479, 20], 4: [147, 35, { naturaleza: 3, mov: 245 }] };
+const RAROS = [172, 173, 174, 236, 238, 239, 240];
+const HAY_LEGENDARIO = [705, 709, 755, 758, 829]; // los que dicen si está el de esa casilla, y ponen cuál es y su nivel en 8004 y 8005
 const FX = { VOLAR: 30, DESTELLO: 54 };
 // lo que no se ve en el navegador (o lo lleva el servidor)
-const CALLADAS = new Set(['wse', 'wfan', 'var', 'ban', 'wsp', 'nativo', 'cierra', 'mira0', 'climaya', 'wgrito', 'wpuerta', 'fxarg', 'wfx', 'pos', 'huevo', 'menu']);
+const CALLADAS = new Set(['wse', 'wfan', 'var', 'ban', 'wsp', 'nativo', 'cierra', 'mira0', 'climaya', 'wgrito', 'wpuerta', 'fxarg', 'wfx', 'pos', 'huevo', 'menu', 'toma', 'recoge', 'cobra']);
+
+// Los avisos de un objeto que te dan (en Kanto y Johto los dice cada guion) y a qué bolsillo de la mochila va
+export const RECIBES = /^¡?\{JUGADOR\}\s+(obtuvo|recibió|recuperó|ha\s+recibido|consiguió)\s|^¡?(Obtuviste|Obtuvo|Recibiste)\s/;
+export const GUARDAS = /^\{JUGADOR\}\s+(guardó|puso|metió)\s.*bolsillo/is;
+const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const avisaDe = (t, objeto) => RECIBES.test(t) && llano(objeto).split(' ').every((w) => llano(t).includes(w));
+
+// Un texto de `trazar` con sus nombres puestos. nombre(t, n): t es 'E' (especie), 'O' (objeto) o 'M' (movimiento)
+export const conNombres = (t, nombre) => t.replace(/\{([EOM]):(\d+)\}/g, (_, k, n) => nombre(k, Number(n))).replace(/ +(?=[!?])/g, '');
+export const nombrar = (datos) => (t, n) => (t === 'E' ? datos?.nombreEspecie(n) : t === 'M' ? datos?.nombreMov(n) : datos?.nombreObj(n)) || '???';
 
 // Los object events de un mapa: id de la ROM -> { g, x, y, dir }
 export function leerActores(rom, m) {
@@ -238,7 +284,7 @@ export function leerActores(rom, m) {
 
 // Lo que trazó `trazar` -> partes: [{ ops, actores: { id: [g, x, y, dir, seVe] }, inicio, fin, viaje?, da?, poke?,
 // pelea?, salvaje? }]. eventos: leerActores() del mapa; quien: el id del npc al que le hablas (se voltea a verte).
-export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara = null, quieto = false, nombre = (x) => x, warp = () => null, avisar = () => {} }) {
+export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara = null, quieto = false, legendario = null, nombre = (x) => x, warp = () => null, avisar = () => {} }) {
   const plantilla = new Map(), gente = new Map();
   for (const [id, a] of eventos) {
     const p = pon[id];
@@ -270,7 +316,13 @@ export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara 
     if (!p) abrir();
     const q = gente.get(a);
     switch (op) {
-      case 't': p.ops.push(['t', a.replace(/\{([EO]):(\d+)\}/g, (_, k, n) => nombre(k, Number(n))), ...(b === 'sino' ? [1] : [])]); break;
+      case 't': {
+        if (GUARDAS.test(a)) break; // a qué bolsillo va: el aviso del objeto ya lo dice
+        const t = conNombres(a, nombre), u = p.ops.findLast((x) => x[0] !== 'fan');
+        if (u?.[0] === 'obj' && RECIBES.test(t) && (t.includes('…') || avisaDe(t, u[1]))) { if (!t.includes('…')) u[3] ??= t; break; }
+        p.ops.push(['t', t, ...(b === 'sino' ? [1] : [])]);
+        break;
+      }
       case 'r': { // la respuesta ya va incluida: solo se pregunta cuando la que sigue es que sí
         const t = p.ops.at(-1);
         if (t?.[0] === 't') { if (a === 1) t[2] = 1; else t.length = 2; }
@@ -301,14 +353,21 @@ export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara 
       case 'puerta': p.ops.push(['puerta', a, b, c]); if (c || p.ops.length) p.ops.push(['d', 16]); break;
       case 'grito': p.ops.push(['grito', a]); break;
       case 'clima': if (CLIMA[a]) p.ops.push(['clima', CLIMA[a]]); break;
-      case 'obj': p.ops.push(['obj', nombre('O', a), b]); (p.da ??= []).push([a, b]); break;
-      case 'poke': (p.pokes ??= []).push([a, b]); break;
+      case 'obj': { // lo que dice quien te lo da (antes o después) en vez del aviso de siempre
+        const u = p.ops.at(-1), cual = nombre('O', a), antes = u?.[0] === 't' && avisaDe(u[1], cual) ? p.ops.pop() : null;
+        p.ops.push(['obj', cual, b, ...(antes ? [antes[1]] : [])]);
+        (p.da ??= []).push([a, b]);
+        break;
+      }
+      case 'poke': (p.pokes ??= []).push([a, b, ...(c ? [c] : [])]); break;
+      case 'dinero': p.dinero = (p.dinero ?? 0) + a; break;
       case 'sp':
         if (a === SP.AGITAR) p.ops.push(['tiembla', b, c, d, e]);
         else if (a === SP.CAMARA || a === SP.SIN_CAMARA) p.ops.push(a === SP.CAMARA ? ['cam', 1, ...(camara ?? [])] : ['cam', 0]);
         else if (a === SP.ORBE || a === SP.SIN_ORBE) p.ops.push(['orbe', a === SP.ORBE ? 1 : 0]);
-        else if (a === SP.BLASCO) { p.demo = 'blasco'; cerrar(); } else if (a === SP.LEGENDARIO) p.salvaje = [b, c];
-        else if (SP.PELEAS.includes(a) && p.salvaje) cerrar();
+        else if (a === SP.BLASCO) { p.demo = 'blasco'; cerrar(); } else if (a === SP.LEGENDARIO) p.salvaje = legendario ?? [b, c];
+        else if ((SP.PELEAS.includes(a) || a === SP.FANTASMA) && (p.salvaje || legendario)) { p.salvaje ??= legendario; cerrar(); }
+        else if (a === SP.CURAR) p.cura = 1; // te curan al equipo (lo hace el servidor)
         break;
       case 'fx':
         if (a === FX.VOLAR) p.ops.push(['pajaro', p.ops.findLast((x) => x[0] === 'm' && x[1] !== JUGADOR)?.[1] ?? 0]);
@@ -317,7 +376,7 @@ export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara 
         break;
       case 'tile': break; // lo que cambia del suelo: el mapa ya está pintado
       case 'pelea': p.pelea = a; cerrar(); break;
-      case 'salvaje': p.salvaje = [a, b]; break;
+      case 'salvaje': p.salvaje = d ? [a, b, 1] : [a, b]; break;
       case 'peleasalvaje': cerrar(); break;
       case 'viaje': {
         const w = b === 255 || b === 127 ? null : warp(a, b);
@@ -341,17 +400,20 @@ const corte = (ops, v, sin) => {
   return i < 0 ? sin : i;
 };
 
-// Un entrenador de la ROM (gTrainers, como en rivales.mjs): { nombre, foto, equipo: [{ especie, nivel, movs? }] }
-const ENTRENADORES = 0x51C240;
+// Un entrenador de la ROM (gTrainers, como en rivales.mjs): { nombre, foto, equipo: [{ especie, nivel, movs? }] }. Cada
+// región tiene su tabla: los de Hoenn desde 0, los de Johto desde 0x1000 y los de Kanto desde 0x2000 (cuyas fotos van
+// después de las otras 223)
+const ENTRENADORES = [[0x2000, 0x19A1770, 223], [0x1000, 0x199621C, 0], [0, 0x51C240, 0]];
+const CLASES = 0x51BE44; // gTrainerClasses: 13 bytes cada una
 export function leerEntrenador(rom, k) {
-  const t = ENTRENADORES + k * 32, formato = rom.u8(t + 26) >> 1, n = rom.u8(t + 27), ancho = [8, 16, 8, 16, 28][formato], equipo = [];
+  const [desde, tabla, fotos] = ENTRENADORES.find(([n]) => k >= n), t = tabla + (k - desde) * 32, formato = rom.u8(t + 26) >> 1, n = rom.u8(t + 27), ancho = [8, 16, 8, 16, 28][formato], equipo = [];
   if (!ancho || n < 1 || n > 6) return null;
   for (let i = 0; i < n; i++) {
     const o = rom.off(rom.u32(t)) + i * ancho, q = o + (formato === 4 ? 8 : 2), movs = [];
     if (formato === 1 || formato === 3) for (let z = 0; z < 4; z++) { const m = rom.u16(o + (formato === 3 ? 8 : 6) + z * 2); if (m) movs.push(m); }
     equipo.push({ especie: rom.u16(q + 2), nivel: rom.u16(q), ...(movs.length ? { movs } : {}) });
   }
-  return { nombre: leerTexto(rom, t + 15, 11), foto: rom.u8(t + 14), equipo };
+  return { nombre: leerTexto(rom, t + 15, 11), clase: leerTexto(rom, CLASES + 13 * rom.u8(t + 12), 13), foto: rom.u8(t + 14) + fotos, equipo };
 }
 
 // Un viaje en barca cruza varios mapas: se ve zarpar, se funde y apareces al llegar. { pasos, a: [mapa, x, y, dir] }
@@ -366,16 +428,21 @@ function navegar(partes, { pasos = 10, a }) {
   if (a[3]) p.fin = [p.fin[0], p.fin[1], a[3]];
 }
 
-// Una escena del archivo -> { mapa, claves: { "x,y" | "d<dir>" | "*" [+ "|1" si eres chica]: guion }, guiones: [partes] }
-//   cambia  [["¡Obtuvo …!", "¡Obtuvo la POKé FLAUTA!"], ["texto", null]]: un texto que arma el código de la ROM (null: se quita)
+// Una escena del archivo -> { mapa, claves: { "x,y" | "d<dir>" [+ "@1" | "@2" según `inicial`] [+ "|1" si eres chica]: guion }, guiones: [partes] }
+//   cambia  [["¡Obtuvo …!", "¡Obtuvo la POKé FLAUTA!"], ["texto", null], ["~con???", "con tu POKéMON"]]: un texto que arma el código de la ROM
+//           (null: se quita; con ~: solo ese pedazo)
 //   donde   "0.41": pasa en otro mapa (los del fondo del mar, en la superficie), con su sitio en pon
+//   nace    true: el HUEVO que te dan se abre ahí mismo (aquí no se incuban). Si puede salir uno de varios, lo elige el servidor: {NACE}
+//   tiene   [520]: con esos objetos en la mochila ('pk': con el POKéMON que piden). Lo que te dicen sin ellos queda en `sin`
+//   sin     ["…"]: eso mismo, escrito a mano
 //   vence   true: tras cada pelea dice lo que dice al perder (las de los pasos ya lo traen en su texto)
-export function compilar(rom, grupos, esc, { datosMapa, sprite, nombre, avisar }) {
+export function compilar(rom, grupos, esc, { datosMapa, sprite, pokemon = () => 0, nombre, avisar }) {
   const [g, n] = esc.mapa.split('.').map(Number), m = leerMapa(rom, grupos, g, n), eventos = leerActores(rom, m);
   for (const [id, v] of Object.entries(esc.g ?? {})) if (eventos.has(Number(id))) eventos.get(Number(id)).g = v;
   const quien = /^npc:(\d+)$/.exec(esc.guion)?.[1];
   const mapa = datosMapa(esc.donde ?? esc.mapa);
   const fijas = new Map(Object.entries(esc.vars ?? {}).map(([k, v]) => [parseInt(k, 16), v]));
+  if (esc.legendario) for (const s of HAY_LEGENDARIO) fijas.set(0x20000 + s, 1);
   const pide = /^mapa:2:([0-9a-f]+)=(\d+)$/.exec(esc.guion) ?? /^([0-9a-f]+)=(\d+)$/.exec(esc.si ?? '');
   if (pide) fijas.set(parseInt(pide[1], 16), Number(pide[2]));
   // al entrar al mapa, su guion de tipo 3 coloca a los personajes según por dónde va la historia
@@ -409,28 +476,44 @@ export function compilar(rom, grupos, esc, { datosMapa, sprite, nombre, avisar }
     const sirve = ({ inicio: [x, y] }) => mapa && puedePisar(mapa, x, y, 0) && !otros.some(([a, b]) => a === x && b === y);
     if (inicios.some(sirve)) inicios.splice(0, inicios.length, ...inicios.filter(sirve));
   }
-  const claves = {}, guiones = [], vistos = new Map();
+  const claves = {}, guiones = [], vistos = new Map(), tiene = esc.tiene ? new Set(esc.tiene) : null;
+  let sin = esc.sin;
   for (const s of inicios) {
     const ptr = buscarGuion(rom, grupos, esc.mapa, s.guion);
     if (!ptr) { avisar(`no encontré el guion ${s.guion}`); continue; }
-    for (const genero of [0, 1]) {
-      const r = trazar(rom, ptr, {
-        vars: new Map(fijas), banderas: new Set(esc.banderas ?? []), respuestas: esc.respuestas ?? [], genero: esc.genero ?? genero, jugador: { x: s.inicio[0], y: s.inicio[1], dir: s.inicio[2] },
+    for (const [inicial, genero] of (esc.inicial ? [0, 1, 2] : [0]).flatMap((k) => [[k, 0], [k, 1]])) {
+      const de = () => ({
+        vars: new Map([...fijas, ...(esc.inicial ? [[parseInt(esc.inicial, 16), inicial]] : [])]), banderas: new Set(esc.banderas ?? []), respuestas: esc.respuestas ?? [], genero: esc.genero ?? genero, jugador: { x: s.inicio[0], y: s.inicio[1], dir: s.inicio[2] },
       });
+      const r = trazar(rom, ptr, { ...de(), tiene });
+      if (tiene && !sin) sin = trazar(rom, ptr, { ...de(), tiene: new Set() }).ops.filter((o) => o[0] === 't' && !GUARDAS.test(o[1])).map((o) => conNombres(o[1], nombre));
       const partes = armarPartes(r.ops.slice(corte(r.ops, esc.desde, 0), corte(r.ops, esc.hasta, r.ops.length)), {
-        eventos, inicio: s.inicio, quien: Number(quien) || 0, pon, camara: esc.camara, quieto: esc.quieto, nombre, avisar,
+        eventos, inicio: s.inicio, quien: Number(quien) || 0, pon, camara: esc.camara, quieto: esc.quieto, legendario: esc.legendario, nombre, avisar,
         warp: (id, k) => { const w = datosMapa(id)?.warps?.[k]; return w ? [w.x, w.y] : null; },
       });
       if (esc.barco) navegar(partes, esc.barco);
       if (Array.isArray(esc.mas)) partes.at(-1).ops.push(...esc.mas);
+      if (Array.isArray(esc.pre)) partes[0].ops.unshift(...esc.pre);
+      if (Array.isArray(esc.va)) partes.at(-1).viaje = esc.va;
+      const huevo = esc.nace && r.ops.find((o) => o[0] === 'huevo');
+      if (huevo) {
+        const cual = Array.isArray(huevo[1]) ? '{NACE}' : nombre('E', huevo[1]);
+        (partes.at(-1).pokes ??= []).push([huevo[1], 5]);
+        partes.at(-1).ops.push(['t', '¿Eh? ¡El HUEVO se está abriendo!'], ['grito', Array.isArray(huevo[1]) ? 0 : huevo[1]], ['t', `¡Del HUEVO salió ${cual}!`]);
+      }
       if (esc.no) for (const p of partes) for (const o of p.ops) if (o[0] === 't' && o[2]) o[2] = 2;
       if (esc.vence) for (const [i, p] of partes.entries()) {
         const o = p.pelea && r.ops.find((q) => q[0] === 'pelea' && q[1] === p.pelea), t = o && rom.esPtr(o[3]) ? leerMensaje(rom, o[3], []) : '';
         if (t) { if (partes[i + 1]) partes[i + 1].ops.unshift(['t', t]); else partes.push({ ops: [['t', t]], actores: structuredClone(p.actores), inicio: p.fin, fin: p.fin }); }
       }
-      for (const [de, a] of esc.cambia ?? []) for (const p of partes) p.ops = p.ops.map((o) => (o[0] === 't' && o[1] === de ? (a === null ? null : ['t', a, ...o.slice(2)]) : o)).filter(Boolean);
+      for (const [de, a] of esc.cambia ?? []) for (const p of partes) {
+        const pedazo = de[0] === '~' ? de.slice(1) : null, es = (t) => (pedazo ? t.includes(pedazo) : t === de);
+        p.ops = p.ops.map((o) => (o[0] === 't' && es(o[1]) ? (a === null ? null : ['t', pedazo ? o[1].replace(pedazo, a) : a, ...o.slice(2)]) : o)).filter(Boolean);
+      }
       for (const p of partes) for (const [id, a] of Object.entries(p.actores)) {
-        const pk = a[0] > 256 && a[0] < 10000; // un POKéMON: se queda el del mapa, que ya se dibuja solo
+        if (esc.pk?.[id]) { a.splice(0, a.length, 0, a[1], a[2], a[3], a[4], esc.pk[id]); continue; } // uno que sale en la escena
+        const pk = a[0] > 256 && a[0] < 10000, sp = pk ? pokemon(a[0]) : 0; // un POKéMON
+        if (sp) { a.splice(0, a.length, 0, a[1], a[2], a[3], a[4], sp); continue; }
         const k = RIVAL.has(a[0]) ? -1 : pk ? null : sprite(a[0]);
         if (k !== null) { a[0] = k; continue; }
         if (!pk) avisar(`el personaje ${id} (g${a[0]}) no tiene sprite`);
@@ -439,11 +522,12 @@ export function compilar(rom, grupos, esc, { datosMapa, sprite, nombre, avisar }
       }
       const texto = JSON.stringify(partes);
       if (!vistos.has(texto)) { vistos.set(texto, guiones.length); guiones.push(partes); }
-      if (genero === 0) claves[s.clave] = vistos.get(texto);
-      else if (claves[s.clave] !== vistos.get(texto)) claves[`${s.clave}|1`] = vistos.get(texto);
+      const k = vistos.get(texto), c = s.clave, q = inicial ? `${c}@${inicial}` : c; // solo se anota la que cambia (ver Cinematicas.variante)
+      const yaVale = genero ? claves[q] ?? claves[`${c}|1`] ?? claves[c] : claves[c];
+      if (yaVale !== k) claves[genero ? `${q}|1` : q] = k;
     }
   }
-  return guiones.length ? { mapa: esc.donde ?? esc.mapa, tipo: quien ? 'npc' : esc.guion.split(':')[0], ...(quien ? { npc: Number(quien) } : {}), ...(esc.camara ? { aqui: true } : {}), claves, guiones } : null;
+  return guiones.length ? { mapa: esc.donde ?? esc.mapa, tipo: quien ? 'npc' : esc.guion.split(':')[0], ...(quien ? { npc: Number(quien) } : {}), ...(esc.camara ? { aqui: true } : {}), ...(sin?.length ? { sin } : {}), claves, guiones } : null;
 }
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -470,6 +554,7 @@ async function main() {
   const datos = cargarDatos(path.join(DATOS, 'combate'));
   const indice = JSON.parse(fs.readFileSync(path.join(DATOS, 'indice.json'), 'utf8'));
   const porG = new Map((indice.npcs ?? []).map((s, i) => [s.g, i]).reverse());
+  const pokemon = especiesPorGrafico(JSON.parse(fs.readFileSync(path.join(DATOS, 'combate', 'especies.json'), 'utf8')));
   const canciones = new Set(indice.audio?.canciones ?? []);
   const mapas = new Map();
   const datosMapa = (id) => {
@@ -487,7 +572,7 @@ async function main() {
       const avisos = new Set();
       const c = compilar(rom, grupos, esc, {
         datosMapa, sprite: (g) => { if (porG.has(g)) return porG.get(g); sinSprite.add(g); return null; },
-        nombre: (t, n) => (t === 'E' ? datos?.nombreEspecie(n) : datos?.nombreObj(n)) || '???', avisar: (t) => avisos.add(t),
+        pokemon: (g) => pokemon.get(g) ?? 0, nombre: nombrar(datos), avisar: (t) => avisos.add(t),
       });
       if (c) salida.escenas[id] = c;
       for (const partes of c?.guiones ?? []) for (const p of partes) if (p.pelea) salida.peleas[p.pelea] ??= leerEntrenador(rom, p.pelea);

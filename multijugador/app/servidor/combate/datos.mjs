@@ -120,6 +120,12 @@ export const OBJETO_TIPO = {
   'Iron Plate': 8, 'Flame Plate': 10, 'Splash Plate': 11, 'Meadow Plate': 12, 'Zap Plate': 13, 'Mind Plate': 14,
   'Icicle Plate': 15, 'Draco Plate': 16, 'Dread Plate': 17, 'Pixie Plate': 18,
 };
+// Las gemas potencian una vez un movimiento de su tipo
+export const GEMA = {
+  'Normal Gem': 0, 'Fighting Gem': 1, 'Flying Gem': 2, 'Poison Gem': 3, 'Ground Gem': 4, 'Rock Gem': 5, 'Bug Gem': 6, 'Ghost Gem': 7,
+  'Steel Gem': 8, 'Fire Gem': 10, 'Water Gem': 11, 'Grass Gem': 12, 'Electric Gem': 13, 'Psychic Gem': 14, 'Ice Gem': 15, 'Dragon Gem': 16,
+  'Dark Gem': 17, 'Fairy Gem': 18,
+};
 // Bayas que reducen a la mitad un golpe muy eficaz de un tipo
 export const BAYA_RESISTE = {
   'Occa Berry': 10, 'Passho Berry': 11, 'Wacan Berry': 13, 'Rindo Berry': 12, 'Yache Berry': 15, 'Chople Berry': 1,
@@ -128,9 +134,9 @@ export const BAYA_RESISTE = {
 };
 // Objetos con efecto en combate (por nombre en inglés). Además se aceptan megapiedras, cristales Z y prismas.
 export const OBJETOS_COMBATE = new Set([
-  ...Object.keys(OBJETO_TIPO), ...Object.keys(BAYA_RESISTE),
+  ...Object.keys(OBJETO_TIPO), ...Object.keys(BAYA_RESISTE), ...Object.keys(GEMA),
   'Leftovers', 'Black Sludge', 'Life Orb', 'Choice Band', 'Choice Specs', 'Choice Scarf', 'Expert Belt', 'Muscle Band',
-  'Wise Glasses', 'Focus Sash', 'Focus Band', 'Sitrus Berry', 'Oran Berry', 'Lum Berry', 'Chesto Berry', 'Cheri Berry',
+  'Wise Glasses', 'Focus Sash', 'Focus Band', 'Sitrus Berry', 'Oran Berry', 'Berry Juice', 'Lum Berry', 'Chesto Berry', 'Cheri Berry',
   'Pecha Berry', 'Rawst Berry', 'Aspear Berry', 'Persim Berry', 'Assault Vest', 'Eviolite', 'Rocky Helmet', 'Air Balloon',
   'Heavy-Duty Boots', 'Light Clay', 'Damp Rock', 'Heat Rock', 'Smooth Rock', 'Icy Rock', 'Terrain Extender', 'Scope Lens',
   'Razor Claw', 'Wide Lens', 'Zoom Lens', 'Bright Powder', 'King’s Rock', 'Razor Fang', 'Shell Bell', 'Quick Claw',
@@ -139,6 +145,9 @@ export const OBJETOS_COMBATE = new Set([
   'Blunder Policy', 'Kee Berry', 'Maranga Berry', 'Liechi Berry', 'Ganlon Berry', 'Salac Berry', 'Petaya Berry',
   'Apicot Berry', 'Booster Energy', 'Rusted Sword', 'Rusted Shield', 'Red Orb', 'Blue Orb', 'Metronome', 'Mental Herb',
   'Adamant Crystal', 'Lustrous Globe', 'Griseous Core', 'Adamant Orb', 'Lustrous Orb', 'Griseous Orb',
+  // estos no hacen nada en combate: hay legendarios que solo salen si los llevan puestos (servidor/legendarios.mjs)
+  'Stardust', 'Blue Flute', 'Red Flute', 'Heart Scale', 'Health Mochi', 'Muscle Mochi', 'Resist Mochi', 'Genius Mochi',
+  'Clever Mochi', 'Swift Mochi', 'Fresh Start Mochi',
 ]);
 
 export class DatosCombate {
@@ -177,7 +186,7 @@ export class DatosCombate {
   nombreMov(id) { return this.movs[id]?.n || '???'; }
   nombreHab(id) { return this.habilidades[id]?.n || '???'; }
   enHab(id) { return this.habilidades[id]?.en || ''; }
-  nombreObj(id) { return this.objetos[id]?.n || ''; }
+  nombreObj(id) { return id ? this.objetos[id]?.n || '' : ''; } // (el 0 es «sin objeto»: la ROM lo llama «????????»)
   enObj(id) { return this.objetos[id]?.en || ''; }
   idMov(en) { return this.movPorNombre.get(en) ?? -1; }
   idObj(en) { return this.objPorNombre.get(en) ?? -1; }

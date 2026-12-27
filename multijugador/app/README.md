@@ -14,14 +14,14 @@ Mayab son **mapas nuevos**, armados casilla por casilla con las piezas de la ROM
 Palacio de Gobierno y la Casa de Montejo del Centro, que son interiores propios. En la historia hay **mochila y
 dinero**, tiendas, Centros Pokémon y entrenadores en los sacbés, gimnasios y cuevas que te ven y
 te retan (ver [ENTRENADORES.md](ENTRENADORES.md)). Sin la historia de Mayab se juegan **Kanto, Johto y Hoenn
-completas** (las tres regiones clásicas que trae Quetzal: 256, 240 y 336 mapas con todas sus ciudades, rutas,
+completas** (las tres regiones clásicas que trae Quetzal: 256, 240 y 346 mapas con todas sus ciudades, rutas,
 cuevas e interiores) en **un solo servidor**: al entrar por primera vez eliges región y no sales de ella hasta
-ganarle a su liga. Cada una trae (en `proyectos/`, hechos con el editor y `herramientas/poblar.mjs`, ver
-[EDITOR.md](EDITOR.md)) entrenadores en sus rutas, **8 gimnasios con su líder y el Alto Mando**, las **MO** de verdad (SURF, CASCADA, CORTE, GOLPE ROCA y FUERZA, cada una con las medallas que
+ganarle a su liga. Cada una trae (en `proyectos/`, ver [EDITOR.md](EDITOR.md)) los entrenadores de la ROM en sus rutas,
+**8 gimnasios con su líder y el Alto Mando**, las **MO** de verdad (SURF, CASCADA, CORTE, GOLPE ROCA y FUERZA, cada una con las medallas que
 pide), bordillos que se saltan y quien te lleva a donde en la ROM se llega con un guion (barqueros, teleférico).
 **Hoenn, Kanto y Johto tienen historia propia**, completas y jugables con cuenta: «Hoenn en Quetzal»
-([historia/hoenn.md](historia/hoenn.md)), «Kanto Ceniza» ([historia/kanto.md](historia/kanto.md)) y «La Liga Podrida»
-([historia/johto.md](historia/johto.md)), con el mismo motor que Mayab (inicial, rival, villanos, legendarios, clima, mochila y Centros; ver [Las historias de Hoenn, Kanto y Johto](#las-historias-de-hoenn-kanto-y-johto)). Están los **NPCs** del juego con sus sprites: pasean, se giran y te hablan con sus
+([historia/hoenn.md](historia/hoenn.md)), «Kanto en Quetzal» ([historia/kanto.md](historia/kanto.md)) y «Johto en Quetzal»
+([historia/johto.md](historia/johto.md)), con las escenas, la gente, los objetos y los legendarios de la ROM y el mismo motor que Mayab (inicial, rival, villanos, legendarios, clima, mochila y Centros; ver [Las historias de Hoenn, Kanto y Johto](#las-historias-de-hoenn-kanto-y-johto)). Están los **NPCs** del juego con sus sprites: pasean, se giran y te hablan con sus
 textos de la ROM; los carteles y letreros también se leen. En la hierba alta de cada ruta salen sus
 Pokémon salvajes de verdad (su tabla de encuentros de la ROM), puedes retar a otro jugador, y los
 demás ven «⚔ Peleando» sobre tu cabeza y pueden entrar a mirar. Están todos los Pokémon de Quetzal
@@ -84,8 +84,8 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
    de encuentros de esa ruta. De cada especie salen también los EV que da al vencerla, su curva de
    experiencia, su proporción de sexo y sus evoluciones; y los **iconos de los objetos** (840, en
    `datos/interfaz/objetos.png`) para la mochila y los botones del menú.
-   Para rehacer solo los datos de combate y los iconos (sin borrar nada ni tocar mapas, sprites ni
-   música, con el servidor andando), agrega `--solo-combate`.
+   Para rehacer solo los datos de combate, los iconos y la ventana de pelea (sin tocar mapas, sprites
+   ni música, con el servidor andando), agrega `--solo-combate`.
 
    Y saca los **gritos** de los Pokémon (`datos/audio/gritos/`, 872 sonidos de la ROM; las megas y otras formas con
    grito propio usan el suyo, las demás el de su especie): la ROM los guarda con la compresión propia de Quetzal, que
@@ -96,9 +96,19 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
    (Gruñido, Rugido, Vozarrón...), con los modos del juego (tono, coro, al revés, cuánto duran). Para rehacer solo
    los gritos, agrega `--solo-gritos`. Para rehacer solo la música y los efectos (las mismas canciones en el mismo
    orden, así `muestras.bin` no cambia, más los efectos que falten), agrega `--solo-audio`.
-   Si ya tenías los datos y solo quieres poner al día Hoenn, corre en este orden: `spritesHistoria.mjs <rom>`,
-   `extraer.mjs <rom> --solo-cambiados`, `cinematicas.mjs <rom>`, `detalles.mjs <rom>`, `hallazgos.mjs <rom>` y
-   `extraer.mjs <rom> --solo-audio` (todos en `herramientas/`).
+
+   **Las historias de Hoenn, Kanto y Johto** (sus escenas, la gente, los entrenadores, los objetos...) se arman aparte, con
+   los mapas ya hechos. La primera vez, y cada vez que actualices la app con `datos/` ya hecho, corre esto (un minuto):
+
+   ```powershell
+   node herramientas/ponerAlDia.mjs "C:\ruta\a\PokemonQuetzalSpanishAlpha9v1.gba"
+   ```
+
+   Corre en orden `spritesHistoria`, `extraer --solo-combate`, `--solo-seguidores` y `--solo-cambiados`, `detalles`,
+   `cinematicas`, `gente`, `entrenadoresRom`, `hallazgos` y `extraer --solo-audio`. El orden importa (cada uno usa lo del
+   anterior): si vuelves a sacar los mapas, córrelo otra vez. `entrenadoresRom` escribe en `proyectos/kanto.json` y
+   `proyectos/johto.json`. Si `cinematicas` avisa de «gráficos sin sprite», agrégalos a `graficos` en
+   `historia/<región>-cinematicas.json` y vuelve a correrlo.
 
 2. **Enciende el servidor:**
 
@@ -299,6 +309,10 @@ reconecta sola (con cuenta, usando el pase).
   te la ofrece ni te la acepta (`servidor/trucos.mjs`). En las regiones sin historia cuentan tus
   medallas; los invitados y los retos de invitados tienen las cuatro. Los rivales de la historia sí
   las usan desde antes. Las cuentas que ya habían pasado esos gimnasios reciben el objeto al entrar.
+  **Los 24 líderes de Hoenn, Kanto y Johto megaevolucionan** a uno de los suyos desde el primer gimnasio: es
+  el último que sacan. Las piedras son las que les da la ROM (en los dos primeros gimnasios, las de su equipo
+  difícil o su revancha), menos las de PEGASO y DÉBORA. Los de la 5.ª, 6.ª y 7.ª medalla usan además la mecánica
+  que dan (tabla `MEGAS` de `herramientas/dificultad.mjs`).
 - **Lanzar la Poké Ball** (`publico/lanzamiento.js`): al empezar tu pelea entra desde la derecha
   tu personaje de espaldas si tiene dibujo grande: el chico y la chica de la ROM tal cual vienen en el juego, y
   **Potter**, **Des** y **Papuha** con sus dibujos (`arte/`); los demás personajes usan el del chico. Al sacar a tu Pokémon hace su animación de lanzar de la ROM (sus 4 cuadros
@@ -334,10 +348,12 @@ reconecta sola (con cuenta, usando el pase).
   pelea en vivo desde el lado de ese jugador; mientras peleas o miras, no te mueves.
 - **Qué incluye el motor:** fórmula de daño moderna, tabla de tipos de 18 tipos, críticos, estados,
   confusión, cambios de características, clima, terrenos, pantallas, trampas de entrada, movimientos
-  de dos turnos y de varios golpes, las habilidades y objetos más comunes, megaevolución (también
-  regresión primigenia y Ultraexplosión), movimientos Z (incluidos los exclusivos), Dinamax con
+  de dos turnos y de varios golpes, las habilidades y objetos más comunes (con las de las Megas de los
+  líderes: Amor Filial, Piel Dragontina, Turbotaladro, Aura Protectora, Salpicante, Revés, Sombra Trampa...),
+  megaevolución (también regresión primigenia y Ultraexplosión), movimientos Z (incluidos los exclusivos), Dinamax con
   Maximovimientos y Gigamax, y teracristalización. Los efectos raros que todavía no están hacen
-  el daño normal sin el extra. Es 1 contra 1 (no hay dobles).
+  el daño normal sin el extra. También hay **dobles**: al retar a otro jugador y contra las parejas de las rutas (GEMELAS,
+  PAREJA...) si llevas dos POKéMON en pie.
 
 ## El menú de abajo a la derecha (MMO)
 
@@ -583,13 +599,13 @@ Para cambiar uno:
 Cada región del servidor de regiones tiene su historia, con el mismo motor que Mayab
 (`servidor/historia.mjs`) y sus datos en `historia/<región>.json` (los carga `servidor/historias.mjs` junto con
 el proyecto de esa región: los líderes, la liga, las MO y los transportes son los del proyecto). Se juegan
-desde el despertar en tu cuarto hasta la Liga. Hoenn sigue el recorrido de Quetzal. Kanto y Johto conservan el argumento de La Fundición.
+desde el despertar en tu cuarto hasta la Liga, siguiendo el recorrido de Quetzal en las tres.
 
 | Región | Historia | Para leer | Capítulos | Legendarios y jefes |
 |---|---|---|---|---|
 | Hoenn | **Hoenn en Quetzal** | [`hoenn.md`](historia/hoenn.md) | prólogo y 1–11 | Groudon, Kyogre y Rayquaza |
-| Kanto | **Kanto Ceniza** | [`kanto.md`](historia/kanto.md) | prólogo y 1–10 | Articuno, Zapdos y Moltres (y el Gobernador con su Aggron) |
-| Johto | **La Liga Podrida** | [`johto.md`](historia/johto.md) | prólogo y 1–10 | Raikou, Entei, Suicune y Ho-Oh |
+| Kanto | **Kanto en Quetzal** | [`kanto.md`](historia/kanto.md) | prólogo y 1–9 | más de 70 parados por sus mapas (Articuno, Zapdos, Mewtwo, Mew...) |
+| Johto | **Johto en Quetzal** | [`johto.md`](historia/johto.md) | prólogo y 1–9 | Ho-Oh y Lugia en la historia, y 103 parados por sus mapas |
 
 Lo que el motor sabe hacer en estas historias (todo en el JSON):
 
@@ -604,17 +620,35 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   paso (`campeon`) y transportes de la historia (el Vuelo Eón de Latios en Hoenn).
 - **Cinemáticas de la ROM** (`datos/cinematicas.json`): `herramientas/cinematicas.mjs` sigue los guiones originales y
   guarda quién camina, a dónde, qué dice, qué suena y cuándo empieza la pelea. Qué guion es cada una está en
-  `historia/hoenn-cinematicas.json`; el navegador las repite (`publico/cinematica.js`) y el servidor decide cuándo
-  salen y qué dan (`servidor/cinematicas.mjs`). Un paso usa las suyas con `cine`; las que no son de un paso van en
-  `escenas` (`{ id, actor | npc | cine, desde, hasta, siempre, grupo }`; con `grupo`, verla en un mapa cuenta en todos).
+  `historia/<región>-cinematicas.json`; el navegador las repite (`publico/cinematica.js`) y el servidor decide cuándo
+  salen y qué dan (`servidor/cinematicas.mjs`). Un paso usa las suyas con `cine` (antes de pelear) y `tras` (al ganar); las que
+  no son de un paso van en `escenas` (`{ id, actor | npc | cine, desde, hasta, siempre, grupo }`; con `grupo`, verla en un mapa
+  cuenta en todos). Los nombres de escena son únicos entre las tres regiones: los de Kanto empiezan con `k-` y los de Johto con `j-`.
+- **Lo que una escena puede pedir o hacer**: salir cada vez que entras (`visita`) o solo mirando hacia un lado (`dir`); cobrar
+  (`paga`), curar (`cura`), llevarse un objeto (`toma`) o un POKéMON del equipo (`entrega`), mirar qué llevas (`pide`), empezar el
+  reto de un entrenador (`reta`), recordar algo (`pone`) y pedirlo (`si`), llevarte a otro lado (`va`) y no encadenar la de la
+  casilla donde te deja (`para`: los carros del gimnasio de Azalea, los remolinos). Si falta lo que pide, te dicen lo que diría la ROM.
 - **Quién está y cuándo**: `desde` y `fin` aceptan un paso, `e:<escena>`, `t:<entrenador>` y varios con `|`. `propios`
   hace lo mismo con la gente que la ROM ya puso en el mapa, `turnos` con los entrenadores del proyecto, y `releva` deja
   que dos compartan casilla sin salir a la vez. `agua`, `mesa`, `fondo` e `invisible` permiten ponerlos donde no se pisa.
+- **La gente de Kanto y Johto** (`datos/gente.json`, `herramientas/gente.mjs`): en la ROM cada persona aparece, se mueve, dice
+  otra cosa o se va según las banderas de la partida. `herramientas/linea.mjs` recorre la historia en nuestro orden, guion por
+  guion, y de ahí sale quién está en cada mapa en cada momento. Si escribes a alguien a mano en `historia/<región>.json`, manda el
+  tuyo. Con `node herramientas/linea.mjs <rom> kanto --mapa 37.58` se ve lo que cambia en un mapa.
+- **Los entrenadores de Kanto y Johto** (`herramientas/entrenadoresRom.mjs`) están en su sitio de la ROM, con su equipo, sus
+  palabras y su foto; el TEAM ROCKET, solo mientras dura su parte. Los líderes y la liga conservan el equipo de
+  `herramientas/dificultad.mjs`.
+- **POKéMON en los mapas**: los que la ROM pone como personajes (257 a 9999 en sus gráficos) usan el dibujo de los que te
+  siguen, con su forma, y dan su grito al hablarles.
+- **Ascensores, barcos y puertas** con sus reglas: se elige el piso y se sale caminando (`ascensor`), un paso puede cerrar un
+  camino hasta otro (`cerrados`, `cierra`) y hay viajes que solo abren después (`transportes` del proyecto).
 - **Objetos** (`datos/hallazgos.json`, `servidor/hallazgos.mjs`): las POKé BALL del suelo y los objetos escondidos (una
-  vez por jugador), las bayas que crecen, la gente que regala algo y las cañas de pescar.
+  vez por jugador), las bayas que crecen, la gente que regala algo (a veces a cambio de un objeto, de una respuesta o de cuántas
+  especies llevas), las cañas de pescar, las tiendas con su propia lista y las máquinas de bebidas.
 - **Lo que Quetzal añade a Hoenn**: los entrenadores del anime (salen cuando ABEDUL te da la POKéDEX NACIONAL, siendo
   campeón), el TEAM ROCKET en 16 pueblos (se le gana una vez) y los legendarios parados en los mapas. Cada legendario
   mira tu equipo **al entrar** a su mapa (`pide`, explicado en `servidor/legendarios.mjs`); si huyes, vuelve a salir al entrar otra vez.
+  Kanto y Johto tienen los suyos, el trío del TEAM ROCKET después de la Liga y a MAGNO y AQUILES con sus Prismas.
 - `herramientas/spritesHistoria.mjs <rom>` agrega al final de `datos/npcs.png` los sprites que piden las
   historias (sin cambiar el orden de los que ya están). `herramientas/npcsKanto.mjs <rom>` pone la gente de los
   **Centros Pokémon y tiendas de Kanto** (sus sprites vienen aparte en la ROM y antes no se sacaban: Kanto no
@@ -635,7 +669,7 @@ app/
 │   ├── pokemon.mjs    ← especies, movimientos, habilidades, objetos, sprites y encuentros
 │   ├── interfaz.mjs   ← gráficos de la pantalla de pelea: fondos de terreno, cajas, menús, letras
 │   ├── espaldas.mjs   ← el chico y la chica de espaldas lanzando la Poké Ball (4 cuadros) y su animación de la ROM
-│   ├── rivales.mjs    ← los 131 entrenadores de frente de la ROM y cuál le toca a cada sprite y a cada clase
+│   ├── rivales.mjs    ← los 285 entrenadores de frente de la ROM (los de Kanto y Johto, al final) y cuál le toca a cada sprite y clase
 │   ├── arte.mjs       ← agrega el arte propio (arte/) a espaldas.png y rivales.png; solo: node herramientas/arte.mjs
 │   ├── marcos.mjs     ← los 20 marcos de ventana (busca su tabla en la ROM y los dibuja)
 │   ├── animaciones.mjs ← guiones de animación de los 1015 movimientos, partículas y sus fondos
@@ -657,7 +691,11 @@ app/
 │   ├── efectosCampo.mjs ← los efectos del campo de la ROM: hierba, polvo, huellas, salpicaduras, sombra del salto
 │   ├── seguidores.mjs ← los POKéMON chiquitos que te siguen (formato FFP2 de Quetzal) y cuál le toca a cada especie
 │   ├── spritesHistoria.mjs ← agrega a datos/npcs.png los sprites que piden las historias de las regiones
+│   ├── ponerAlDia.mjs ← corre en orden todo lo que arma las historias de las tres regiones
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
+│   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
+│   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
+│   ├── entrenadoresRom.mjs ← los entrenadores de Kanto y Johto como los trae la ROM (los escribe en proyectos/)
 │   ├── detalles.mjs   ← completa los mapas ya sacados: cuevas con salvajes, SURF, pesca, recorridos fijos, agujeros
 │   ├── hallazgos.mjs  ← objetos del suelo y escondidos, bayas y gente que regala algo (datos/hallazgos.json)
 │   ├── npcsKanto.mjs  ← la gente de los Centros y tiendas de Kanto (sus sprites vienen aparte en la ROM)
@@ -668,6 +706,7 @@ app/
 │   ├── historia.mjs   ← la historia de Mayab por cuenta: pasos, diálogos, equipos de los rivales, zonas cerradas, colectivos, caja; el personaje que toca te ve y viene
 │   ├── historias.mjs  ← las historias de Hoenn, Kanto y Johto: lee historia/<región>.json con el mismo motor
 │   ├── cinematicas.mjs ← cuándo sale cada escena, con qué sigue y qué da
+│   ├── eventos.mjs, hoenn.mjs ← lo que cada región cuida en su historia (el rescate de la Ruta 101 es de Hoenn)
 │   ├── hallazgos.mjs  ← recoger objetos, bayas, regalos y pescar
 │   ├── legendarios.mjs ← qué equipo pide cada legendario de los mapas
 │   ├── mercado.mjs    ← el comercio: ofertas de Pokémon, objetos y dinero entre cuentas (desde la 3.ª medalla)
@@ -826,28 +865,29 @@ app/
 npm test
 ```
 
-(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 388:
+(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 443:
 
 - 22 del servidor con un mapa inventado (no necesitan la ROM, salvo la de los gritos): contraseña, versión, nombres raros,
   personajes que no existen, pasos tramposos (dos casillas, paredes, agua, puertas, tipos
   inválidos), velocidad, chat con caracteres de control y HTML, spam, mensajes enormes o binarios,
   nombre repetido, servidor lleno, rutas fuera de las carpetas públicas, archivos grandes con gzip y
   que los gritos se sirvan.
-- 21 de peleas (usan `datos/combate/`, así que primero hay que extraer; sin eso se saltan): nombres
+- 29 de peleas (usan `datos/combate/`, así que primero hay que extraer; sin eso se saltan): nombres
   en español sin desfase, equipos tramposos, eficacia y orden de los textos, Mega, Z, Dinamax,
   Tera, qué animación lleva cada ataque (normal, Z o Max), huir, cambios, orden de turno, 1000 peleas al azar sin errores, y en el servidor: hierba,
   «Peleando», mirar, retos, límite de espectadores, rendirse, desconexión, reloj del turno y
-  mensajes basura.
-- 7 del motor traducido (las que corren animaciones usan `datos/anim/`): la imagen dispersa de la
+  mensajes basura; y las dobles: dos órdenes por turno, a quién atacas, los ataques de área y una pelea completa de seis por lado.
+- 8 del motor traducido (las que corren animaciones usan `datos/anim/`): la imagen dispersa de la
   ROM, que la ROM no se escriba, Surf, Puño Fuego y Destructor, las animaciones generales, de estado
   y de megaevolución (que cambie el sprite), las que no deben lanzarse, el azar del juego (SFC32) y
   lanzar la Poké Ball (cuatro balls con los cinco finales): sus sonidos en orden, que solo al atraparlo
   pare la música y que la pelea siga en cuanto suena la fanfarria.
-- 3 de la ventana de pelea: qué animación del juego pide cada evento (varias características juntas,
+- 7 de la ventana de pelea: que los nombres largos vayan con la letra estrecha y el icono de Mega, Dinamax o Tera en el lugar del «Nv»,
+  que diga por qué no puedes cambiar de Pokémon, los cuatro puestos de una doble y cómo se elige al rival, qué animación del juego pide cada evento (varias características juntas,
   estados, Drenadoras, clima, cambios de forma, volver a la Ball) y que las claves raras no pidan nada.
 - 7 de puertas y salidas con mapas inventados: entrar, salir por la alfombra, escaleras, a dónde
   se llega y quién ve a quién.
-- 11 de cuentas: crear, entrar, pase, que ni la contraseña ni el pase queden en el archivo, pases
+- 14 de cuentas: crear, entrar, pase, que ni la contraseña ni el pase queden en el archivo, pases
   caducados, límites de intentos y de cuentas nuevas, archivo roto, colores tramposos, y en el
   servidor: volver con el pase, cambiar de personaje, nombre de cuenta usado por un invitado, la
   misma cuenta en dos ventanas, un personaje propio que los demás ven igual y un servidor sin cuentas.
@@ -864,7 +904,7 @@ npm test
   de experiencia, Master Ball, que la captura sea más fácil con poca vida y dormido, equipo lleno,
   Poción, y ganar a un salvaje (experiencia, EV, subir de nivel, el que no peleó gana la mitad y
   Charmander que evoluciona a Charmeleon).
-- 5 sociales con un servidor de prueba: amigos (pedir, aceptar, quitar, invitados no), conectados,
+- 6 sociales con un servidor de prueba: amigos (pedir, aceptar, quitar, invitados no), conectados,
   comercio completo con Machoke que evoluciona a Machamp y la Pokédex guardada en la cuenta,
   rechazar y cancelar, y qué pasa si uno se desconecta a media negociación.
 - 7 de la historia de Mayab: que todo lo mencionado exista, placeholders declarados, capítulos y
@@ -890,10 +930,10 @@ npm test
 - 5 de las regiones (4 usan `datos/`): cada grupo de mapas en una sola región, las tres completas desde
   su pueblo con sus ciudades y cuevas, las puertas de los tilesets de Rojo Fuego (las 3 de Pueblo Paleta),
   que ninguna puerta ni borde lleve a otra región y que los mapas de Mayab sigan siendo de Mayab.
-- 12 de proyectos y entrenadores automáticos (`proyectos.test.mjs`, `poblar.test.mjs`): la revisión de un
+- 15 de proyectos y entrenadores automáticos (`proyectos.test.mjs`, `poblar.test.mjs`): la revisión de un
   proyecto, el reto y las medallas en el servidor, el editor, y que los automáticos no tapen el paso ni toquen
   lo tuyo.
-- 11 de la liga y las regiones juntas (`liga.test.mjs`): SURF, CASCADA, bordillos y el suelo seco en un mapa
+- 12 de la liga y las regiones juntas (`liga.test.mjs`): SURF, CASCADA, bordillos y el suelo seco en un mapa
   inventado; el recorrido y el camino más barato; que en las tres regiones se llegue a cada gimnasio y a la liga
   en orden con sus MO y transportes; y en un servidor con las tres: elegir región y no salir de ella, el
   teleférico y el bote que pide medallas, el guardia, las salas, perder, ser campeón, salir a media liga,
@@ -901,19 +941,16 @@ npm test
 - 7 de los gritos (`gritos.test.mjs`): la tabla de la ROM desde su primera entrada (antes quedaba corrida 251
   lugares y cada Pokémon sonaba con el grito de otro), qué muestra le toca a cada especie y forma, los de internet
   (nombres de archivo, .wav, juntarlos), los modos del juego y, con tus datos, que nadie use el grito de otro.
-- Hoenn como en la ROM: `cinematicas` y `cinematicasServidor` (la historia entera con sus escenas, el TEAM ROCKET, un
-  entrenador del anime y un legendario que huye y vuelve), `legendarios` (lo que pide cada uno), `hallazgos` (objetos,
-  regalos, bayas y pesca), `movimientos` (los recorridos fijos), `navegador` (las escenas en un navegador de mentiras; tarda un minuto),
-  `navegadorMapas` (cada mapa se dibuja completo, con las Poké Balls y las bayas a la vista) y `navegadorPeleas`
-  (la pelea que sale de una cinemática se ve, ganes o pierdas, y luego puedes caminar).
-- La campaña de Hoenn (hoenn.test.mjs y cierres.test.mjs) comprueba el acceso a los eventos, los viajes, el inicial, las medallas, la Liga completa por WebSocket y el progreso de partidas anteriores. Véase [la verificación de Hoenn](historia/hoenn.md#comprobación-local).
-- 7 de la historia de Kanto (`kanto.test.mjs`): el guion contra los mapas (con los pájaros como jefes que curan
-  el clima de su zona), los Centros y tiendas de Kanto con su gente, y jugarla: el prólogo en Paleta, el Centro y
-  la tienda de Verde, Articuno (el anuncio y la nieve que se va de Fucsia) y la torre de La Fundición hasta el
-  final que apunta a Johto.
-- 6 de la historia de Johto (`johto.test.mjs`): el guion contra los mapas (nadie tapa el paso con ninguna
-  cantidad de medallas) y jugarla: el prólogo en Primavera, la visión de Celebi, Raikou en la Torre Quemada (y
-  adónde se llevan a Entei y Suicune, con su clima) y la Torre Campana con el [CAMPEÓN] y Ho-Oh hasta el final.
+- **Las tres regiones como en la ROM:** `hoenn`, `kanto` y `johto` (el guion contra los mapas, que nadie tape el paso y la
+  historia entera jugada por el protocolo, con sus escenas, hasta el Salón de la Fama), `cierres` (a dónde se llega y a dónde
+  no en cada paso, y que una partida guardada en cualquier paso de la versión anterior siga donde iba y llegue hasta el final), `cinematicas` (las 858 escenas se reproducen hasta el final y te dejan donde dicen),
+  `cinematicasServidor` (la historia de Hoenn con escenas, el TEAM ROCKET, un entrenador del anime, un legendario que huye y
+  vuelve y una puerta cerrada que no se repite sola), `legendarios` (lo que pide cada uno), `encargos` (los favores de Kanto y
+  Johto: la MILTANK, KENYA, BAOBA, la familia de los días, los carros de AZALEA...), `hallazgos` (objetos, regalos, bayas,
+  tiendas y pesca) y `movimientos` (los recorridos fijos). Véase [la verificación de Hoenn](historia/hoenn.md#comprobación-local).
+- **En un navegador de mentiras** (el `juego.js` de verdad sin pantalla; un minuto, a la vez): `navegador`, `navegadorKanto` y
+  `navegadorJohto` ven todas las escenas; `navegadorMapas`, `navegadorMapasKanto` y `navegadorMapasJohto` se paran en cada mapa
+  con gente o cosas; `navegadorPeleas` cuida que la pelea que sale de una escena se vea, ganes o pierdas, y luego puedas caminar.
 - 7 de las casillas que se mueven (`tiles.test.mjs`): el intérprete de Thumb (bucles, funciones, ganchos y
   que una función sin fin no cuelgue), qué cuadro toca en cada momento y qué casillas se pintan, que los datos de
   cada mapa quepan en su mapa y, con la ROM, que el tileset de Hoenn anime el agua, la orilla, la cascada y las
@@ -928,7 +965,11 @@ npm test
 - 5 de Mega, Z, Dinamax y Tera bloqueadas (`trucos.test.mjs`): que el motor no ofrezca ni acepte las que no
   tienes, cuáles tienes (objeto clave en la historia, medallas en una región, todas de invitado), que los objetos
   existan en la ROM y los den los líderes de Mayab y Hoenn, y que las cuentas de antes los reciban al entrar.
-- 7 de sacar un Pokémon (`lanzamiento.test.mjs`): el chico y la chica de espaldas con su animación de lanzar
+- 17 de las Megas de los líderes (`megas.test.mjs`): que los 24 lleven la suya, la usen en la pelea y esa forma tenga
+  dibujo; que salga la última; lo que hacen sus habilidades; que Sombra Trampa diga por qué no puedes cambiar; que nadie
+  les quite la piedra; y lo que se rompía: Ida y Vuelta y Voltiocambio de un entrenador, caer por las púas al entrar,
+  Forcejeo contra un Fantasma y subir de nivel dinamaximizado.
+- 8 de sacar un Pokémon (`lanzamiento.test.mjs`): el chico y la chica de espaldas con su animación de lanzar
   tal cual la ROM, qué cuadro toca en cada momento, entrar, irse y el arco de la Poké Ball con los tiempos del
   juego, el entrenador rival entrando y yéndose, su dibujo (por sprite, por clase o el genérico; casi todos los
   de los proyectos con uno propio), y el camino con el que la historia viene a ti.
@@ -936,7 +977,7 @@ npm test
   cuadrada, el eco del mezclador a 6 y 7 cuadros (y que el efecto incluya su cola), el eco de las notas, el límite
   y la prioridad de las voces, el canal del Game Boy de la pista más baja, las muestras fijas y el modo de sonido
   leído de m4aSoundInit en una ROM inventada.
-- 3 de los Pokémon de la zona (`salvajes.test.mjs`): el resumen de una tabla inventada (especies juntas,
+- 4 de los Pokémon de la zona (`salvajes.test.mjs`): que UNOWN salga con cualquiera de sus letras, el resumen de una tabla inventada (especies juntas,
   orden, niveles con y sin tu primer Pokémon, tablas que no sirven), que cuadre con 20 000 salvajes que saca
   el servidor en la Ruta 101 y que la tabla de cada mapa extraído sume 100 % con especies que existen.
 - 4 de la Pokédex y los movimientos (`pokedex.test.mjs`): «Dónde vive» con mapas inventados (pisos de una
@@ -949,7 +990,7 @@ npm test
   avisa al acabarse), que solo las cuentas de la lista
   usen el panel, regalar objetos, dinero y POKéMON shiny, ir, traer, curar, sacar, el aviso, la probabilidad
   guardada en el archivo y releída, y el saludo de un admin en un servidor de verdad.
-- 16 de la Isla Coliseo (`coliseo.test.mjs`): mosaicos de la ROM, semillas y llaves de 2 a 16 con pases libres, las reglas, los
+- 18 de la Isla Coliseo (`coliseo.test.mjs`): mosaicos de la ROM, semillas y llaves de 2 a 16 con pases libres, las reglas, los
   rings dentro del campo, el mapa de la isla y el barco de cada región, el equipo al nivel de la regla, las gradas
   grandes, el salón guardado, lo que revisa el navegador y el trofeo; y con un servidor de prueba: el barco solo
   para campeones (ida, quedarse al reconectar y vuelta), la inscripción, un torneo de 4 completo (rings, anuncios
@@ -957,9 +998,8 @@ npm test
 
 ## Lo que sigue (ideas)
 
-1. **Peleas dobles** (el motor es 1 contra 1: haría falta dos Pokémon activos por lado, elegir a
-   quién atacas, movimientos que pegan a los dos, la escena con cuatro Pokémon y sus cajas de PS) y
-   más efectos raros de movimientos y habilidades.
+1. Más efectos raros de movimientos y habilidades, y que las vitaminas, mentas y otros objetos que hoy no hacen nada
+   sirvan (hasta entonces, las tiendas especiales no los ofrecen).
 2. Los nombres definitivos de los personajes (hoy son placeholders).
 3. Más eventos del MMO (los del final de `historia/mayab.md`).
 4. La pantalla de equipo del juego (la de ahora es una versión simplificada) y más interiores

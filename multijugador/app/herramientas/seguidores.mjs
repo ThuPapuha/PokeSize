@@ -6,16 +6,18 @@
 //
 // Dónde están (Pokémon Quetzal, la ROM en español):
 // - gObjectEventGraphicsInfoPointers (TABLA): un puntero por gráfico. Los seguidores van del 257 en adelante:
-//   256 + número nacional (1-1025), y aparte las formas (3000-3175, 3500-3537 Alola y Galar, 4000-4097 megas) y
-//   los iniciales de Quetzal (1453-1461). +5000 es su versión shiny (con su propia paleta): sale a <gráfico>s.png.
+//   256 + número nacional hasta el 914 (Quaquaval); de ahí sigue el orden de las especies de la ROM, con las formas de
+//   Hisui y de Paldea en medio (1171-1337), Alcremie (1338-1399), las Gigamax (1400-1433), formas sueltas (1434-1452, 1462) y los iniciales de Quetzal
+//   (1453-1461). Las demás formas van aparte (3000-3175, 3500-3537 Alola y Galar, 4000-4097 megas). +5000 es su versión
+//   shiny (con su propia paleta): sale a <gráfico>s.png.
 //   De cada ObjectEventGraphicsInfo se usa: +2 la etiqueta de su paleta, +8/+10 ancho y alto, +0x1C sus imágenes.
 // - Sus paletas (PALETAS): { puntero a 16 colores, u16 etiqueta, u16 0 } hasta que se acaban.
 // - Las imágenes vienen en un formato propio de Quetzal, "FFP2": cabecera { "FFP2", 0xCDAFB9B9, u32 tamaño,
 //   u16 bytes por cuadro, u8 2, u8 cuadros } y un u32 por cuadro: con el bit 31 apagado es el desplazamiento del
 //   cuadro tal cual; prendido, el de un "parche" al cuadro anterior: { u16 n, u16 ?, n x (u8 tile, u8 cuántos) } y,
 //   desde (2n + 7) & ~3, los tiles nuevos seguidos (el juego lo hace en 0x8007f18 y 0x8007f48).
-// - Qué gráfico usa cada especie no está en una tabla (lo arma el código); se sacó comparando los sprites con los
-//   de combate: ver graficoDe.
+// - Qué gráfico usa cada especie no está en una tabla (lo arma el código); se sacó mirando los sprites uno por uno y
+//   con los legendarios, que en los mapas llevan el suyo: ver graficoDe.
 import fs from 'node:fs';
 import path from 'node:path';
 import { Imagen, dibujarTile, color555, BASE } from './rom.mjs';
@@ -26,13 +28,35 @@ const FFP2 = 0x32504646, FIRMA = 0xCDAFB9B9;
 export const CUADROS = 6;
 export const MAS_SHINY = 5000; // el gráfico shiny de cada seguidor está 5000 más adelante
 
+// La forma normal de cada número nacional: [del, al, cuánto se le suma]
+const NORMALES = [[1, 914, 256], [915, 1010, 277], [1011, 1017, 291], [1018, 1025, 310]];
+// Las especies que son otra forma y traen su propio gráfico, igual. Las que no están (megas, Castform…) usan la normal
+const FORMAS = [
+  [949, 983, 2551], [984, 985, 2552], // Alola y Galar (en medio va Darmanitan de Galar en modo daruma)
+  [986, 1000, 327], // Pikachu con traje o con gorra y Pichu Picoreja
+  [1001, 1027, 1999], // las letras de Unown
+  [1031, 1037, 1996], [1039, 1065, 1995], [1068, 1084, 1993], [1086, 1105, 1992], [1106, 1129, 1993], // Deoxys … Aegislash
+  [1137, 1138, 1986], [1140, 1144, 1985], [1146, 1165, 1984], [1172, 1183, 1978], [1186, 1186, 1976], // Zygarde … Toxtricity
+  [1028, 1030, 416], [1038, 1038, 409], [1066, 1066, 382], [1136, 1136, 299], [1184, 1185, 265], [1202, 1202, 232], [1204, 1204, 258], // Castform, Cherrim, Darmanitan, Xerneas, Cramorant, Eternatus y Zarude, al final de la tabla
+  [1189, 1196, 149], [1381, 1434, -35], // Alcremie
+  [1197, 1201, 1966], [1203, 1203, 1965], [1205, 1206, 1964], // Eiscue … Calyrex
+  [1223, 1243, -52], [1340, 1353, -52], [1361, 1361, -52], // Hisui, Paldea y las formas de la novena generación
+  [1364, 1366, -54], [1367, 1370, 69], [1379, 1380, -43], // las máscaras de Ogerpon y Terapagos
+  [1435, 1468, -35], [1469, 1470, -18], // Gigamax, y Pikachu y Eevee con gorra
+  [1520, 1528, -67], // Browt, Pombon y Gecqua con sus evoluciones
+];
+
 // El gráfico de seguidor de la especie sp (con su número nacional), o 0
 export function graficoDe(sp, num) {
-  if (sp >= 949 && sp <= 983) return 3500 + sp - 949; // Alola y Galar, en el orden de las especies
-  if (sp === 984 || sp === 985) return sp + 2552; // (en medio va Darmanitan de Galar en modo daruma)
-  if (sp >= 1520 && sp <= 1528) return 1453 + sp - 1520; // Browt, Pombon y Gecqua con sus evoluciones
-  // el resto (otras formas, megas) usa el de su especie normal
-  return Number.isInteger(num) && num >= 1 && num <= 1025 ? 256 + num : 0;
+  const de = (l, n) => { const r = l.find(([a, b]) => n >= a && n <= b); return r ? n + r[2] : 0; };
+  return de(FORMAS, sp) || (Number.isInteger(num) ? de(NORMALES, num) : 0);
+}
+
+// Al revés: qué especie es cada gráfico (la primera que lo usa). especies: la lista de datos/combate/especies.json
+export function especiesPorGrafico(especies) {
+  const r = new Map();
+  especies.forEach((e, sp) => { const g = e && sp ? graficoDe(sp, e.num) : 0; if (g && !r.has(g)) r.set(g, sp); });
+  return r;
 }
 
 // Los cuadros de una imagen FFP2 (Uint8Array de 4 bits por pixel, en tiles de 8x8 por filas), o null

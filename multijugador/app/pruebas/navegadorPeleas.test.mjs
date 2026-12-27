@@ -8,7 +8,7 @@ import path from 'node:path';
 import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
 import { DIRECCIONES, puedePisar, esAgua } from '../publico/reglas.js';
 import { expParaNivel } from '../publico/crecimiento.js';
-import { APP, sin, s, hoenn, prender, apagar, entrar, disparar, tecla, dormir } from './navegadorFalso.mjs';
+import { APP, sin, s, historia as hoenn, prender, apagar, entrar, disparar, tecla, dormir } from './navegadorFalso.mjs';
 
 // las clases de la pantalla que esconden las ventanas, según la hoja de estilos
 const css = fs.readFileSync(path.join(APP, 'publico', 'estilo.css'), 'utf8');
@@ -33,6 +33,8 @@ function equipo(nombre, nivel, movs) {
 }
 // siempre usa el primero: uno al que ningún tipo es inmune
 const fuerte = () => equipo('Rayquaza', 100, ['Flamethrower', 'Earthquake', 'Dragon Claw', 'Crunch']);
+// solo contra los seis del TEAM ROCKET, RAYQUAZA pierde una de cada cuatro (el veneno de ARBOK); MEWTWO, ninguna de 600
+const contraRocket = () => equipo('Mewtwo', 100, ['Psychic', 'Flamethrower', 'Ice Beam', 'Thunderbolt']);
 
 // Te para donde empieza la escena, con todo lo de antes de ese paso hecho (sin paso: la historia terminada)
 async function pararse(id, paso = null) {
@@ -64,11 +66,11 @@ async function pelear(que) {
     antes = ya;
     return libre() && !abierta();
   };
-  do { // libre de verdad: sin nada en camino desde el servidor
+  do { // libre de verdad: sin nada en camino desde el servidor (aquí el reloj del juego corre mucho más que el suyo)
     await jugar(mirar, que, 9000);
     await dormir(25);
     cuadros(1);
-  } while (!libre() || abierta());
+  } while (!libre() || abierta() || n.j.cine || n.j.pelea);
   assert.ok(escena > 0, `${que}: se vio la escena`);
   assert.equal(tapada(), false, `${que}: al terminar vuelven las ventanas`);
   assert.deepEqual(n.errores, []);
@@ -121,11 +123,11 @@ test('la demostración de BLASCO con su RALTS se ve', { skip: sin, timeout: 6000
 });
 
 // una de cada clase: entrenador de la ROM en medio de la escena, POKéMON fijo, y las que mandan una pelea tras otra
-for (const [id, clase] of [['rocket-0-0-10', 'el Team Rocket'], ['kecleon-0-34-35', 'un KECLEON invisible'], ['celebi', 'un legendario'], ['estratos', 'varias seguidas']]) {
+for (const [id, clase, lleva = fuerte] of [['rocket-0-0-10', 'el Team Rocket', contraRocket], ['kecleon-0-34-35', 'un KECLEON invisible'], ['celebi', 'un legendario'], ['estratos', 'varias seguidas']]) {
   test(`${clase}: la pelea de en medio de la escena se ve`, { skip: sin, timeout: 60000 }, async () => {
     const { j } = n, escena = hoenn.cine.porId.get(id);
     await pararse(escena.cine[0].split('#')[0]);
-    fuerte();
+    lleva();
     assert.ok(hoenn.cine.empezarEscena(j, escena), id);
     assert.ok(await pelear(id) >= (id === 'estratos' ? 2 : 1), `${id}: hubo pelea`);
     assert.ok(j.historia.escenas.has(id) || j.historia.escenas.has(escena.grupo), `${id}: queda vista`);

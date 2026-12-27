@@ -16,6 +16,7 @@ export const DIR = {
   evoluciones: 0x85A8600, // 11 x {u16 método, u16 parámetro, u16 especie, u16 relleno}
   formas: 0x85CFAB0, // punteros a {u16 método, u16 especie, u16 p1, u16 p2, u16 p3, u16 relleno}
   movimientos: 0x854FB48, // 24 bytes por movimiento
+  concurso: 0x920FF9C, // gContestMoves: 8 bytes por movimiento
   descMov: 0x92F0A58, // gMoveDescriptionPointers: un puntero por movimiento desde el 1 (el texto del resumen)
   movEN: 0x852D746, movES: 0x853156E, // 17 bytes por nombre
   habEN: 0x8546B1C, habES: 0x854804B, // 17 bytes por nombre
@@ -83,9 +84,11 @@ export function leerMovimientos(rom) {
       z: rom.u8(p + 14), // efecto Z de los movimientos de estado
       f: rom.u32(p + 15), // banderas (contacto, sonido, puño, mordisco...)
       g: (rom.u8(p + 18) >> 5) & 7, // golpes (Doble Patada = 2)
+      k: rom.u8(o(DIR.concurso) + id * 8 + 1) & 7, // concurso: 0 estilo, 1 belleza, 2 dulzura, 3 ingenio, 4 dureza
     });
   }
   comprobar(lista[1].en === 'Pound' && lista[1].p === 40, 'movimiento 1');
+  comprobar(lista[1].k === 4 && lista[45].k === 2 && lista[57].k === 1, 'categorías de concurso'); // Destructor, Gruñido, Surf
   const descripciones = leerDescripcionesMovimientos(rom);
   if (descripciones) lista.forEach((m, id) => { if (descripciones[id]) m.d = descripciones[id]; });
   else console.warn('  movimientos: no cuadró la tabla de descripciones; van sin ellas');
@@ -166,6 +169,7 @@ export function leerEspecies(rom) {
       y: [y[0], y[1], y[2], y[4], y[5], y[3]], // PS, Ata, Def, AtE, DfE, Vel
       cr: rom.u8(p + 0x15), // curva de experiencia (GROWTH_*)
       f: rom.u16(p + 0x20),
+      co: rom.u8(p + 0x1F) & 0x7F, // color: 0 rojo, 1 azul, 2 amarillo, 3 verde, 4 negro, 5 marrón, 6 morado, 7 gris, 8 blanco, 9 rosa
       p: peso || 500,
       a: aprende,
       e: [...new Set(ensenables)],
@@ -178,6 +182,7 @@ export function leerEspecies(rom) {
   // Bulbasaur da 1 EV de Ataque Especial; Blissey, 3 de PS
   comprobar(bulba.y.join() === '0,0,0,1,0,0' && especies[242]?.y[0] === 3, 'EVs que dan');
   comprobar(bulba.p === 69, 'peso de Bulbasaur');
+  comprobar(bulba.co === 3 && especies[25].co === 2, 'colores');
   // Ditto solo aprende Transformación; Lapras aprende muchas MT (la tabla va por especie, sin desfase)
   comprobar(especies[132]?.n === 'Ditto' && especies[132].e.length <= 1 && especies[131].e.length > 30, 'MT por especie');
   return especies;

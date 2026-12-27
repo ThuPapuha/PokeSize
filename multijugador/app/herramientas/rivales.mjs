@@ -35,7 +35,7 @@ function contarFotos(rom) {
   // Alpha 9 deja libre la entrada 131. Las fichas regionales continúan a partir de 132.
   if (n === 131) {
     n++;
-    while (n < 255 && rom.esPtr(rom.u32(o(DIR.fotos) + n * 8)) && rom.u16(o(DIR.fotos) + n * 8 + 6) === n) n++;
+    while (n < 1024 && rom.esPtr(rom.u32(o(DIR.fotos) + n * 8)) && rom.u16(o(DIR.fotos) + n * 8 + 6) === n) n++;
   }
   return n;
 }

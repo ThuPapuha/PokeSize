@@ -119,7 +119,21 @@ export function movimiento(tipo) {
   if (tipo >= 0x1D && tipo <= 0x34) return { mov: 'pasear', dir: RECORRIDOS[tipo - 0x19][0], dirs: TODAS };
   if ((tipo >= 0x40 && tipo <= 0x4B) || (tipo >= 0x4D && tipo <= 0x50)) return { mov: 'quieto', dir: [1, 2, 3, 4][(tipo - (tipo >= 0x4D ? 0x4D : 0x40)) % 4] };
   if (tipo >= 0x35 && tipo <= 0x38) return { mov: 'quieto', dir: 1 }; // copian al jugador: aquí solo miran
+  if (tipo >= 0x54 && tipo <= 0x57) return { mov: 'quieto', dir: tipo - 0x53 }; // los POKéMON, dando pasitos en su sitio
   return null; // árboles de bayas, disfraces, enterrados, invisibles...
+}
+
+// Los barcos (el S.S. TIDAL, el SUBMARINO y el S.S. ANNE) no caben en un sprite del GBA: van en varias piezas
+const BARCOS = new Set([140, 141, 16202]);
+const PIEZAS = [[[8, 8], [16, 16], [32, 32], [64, 64]], [[16, 8], [32, 8], [32, 16], [64, 32]], [[8, 16], [8, 32], [16, 32], [32, 64]]]; // [forma][tamaño]
+function piezasDe(rom, o) { // struct SubspriteTable { u8 n; struct Subsprite { s8 x, y; u16 forma:2, tamaño:2, tile:10, prioridad:2 } * }
+  const t = rom.off(rom.u32(o + 0x14)), n = rom.u8(t), l = rom.u32(t + 4), r = [];
+  for (let k = 0; k < Math.min(n, 32) && rom.esPtr(l); k++) {
+    const q = rom.off(l) + k * 4, v = rom.u16(q + 2), [w, h] = PIEZAS[v & 3]?.[(v >> 2) & 3] ?? [0, 0];
+    r.push({ x: (rom.u8(q) << 24) >> 24, y: (rom.u8(q + 1) << 24) >> 24, w, h, tile: (v >> 4) & 0x3FF });
+  }
+  const x0 = Math.min(...r.map((p) => p.x)), y0 = Math.min(...r.map((p) => p.y));
+  return r.map((p) => ({ ...p, x: p.x - x0, y: p.y - y0 }));
 }
 
 // Hoja de sprites de los NPCs: cada gráfico usado es una fila con sus cuadros (9 si camina, 1 si no).
@@ -133,6 +147,7 @@ export class HojaNpcs {
 
   // El ObjectEventGraphicsInfo de cualquier graphicsId, o -1
   info(gfx) {
+    if (BARCOS.has(gfx) && this.t.tabla !== null && this.rom.esPtr(this.rom.u32(this.t.tabla + gfx * 4))) return this.rom.u32(this.t.tabla + gfx * 4) - B;
     if (this.t.infos[gfx] >= 0 || !Number.isInteger(gfx) || gfx < MAX_GRAFICOS || gfx > 0xFFFF || this.t.tabla === null) return this.t.infos[gfx] ?? -1;
     const o = this.t.tabla + gfx * 4;
     return o + 4 <= this.rom.n && esInfo(this.rom, this.rom.u32(o)) ? this.rom.u32(o) - B : -1;
@@ -159,7 +174,7 @@ export class HojaNpcs {
     let i = -1;
     if (o >= 0 && this.t.paletas.has(this.rom.u16(o + 2))) {
       const rom = this.rom, w = rom.s16(o + 8), h = rom.s16(o + 10), tam = (w * h) / 2; // (el protagonista dice más en +6)
-      const camina = this.camina(o);
+      const camina = !BARCOS.has(gfx) && this.camina(o);
       const imgs = rom.off(rom.u32(o + 0x1C)), cuadros = [];
       for (let f = 0; f < (camina ? 9 : 1); f++) {
         const p = rom.u32(imgs + f * 8);
@@ -168,7 +183,7 @@ export class HojaNpcs {
       }
       if (cuadros.length === (camina ? 9 : 1)) {
         i = this.lista.length;
-        this.lista.push({ gfx, w, h, cuadros, paleta: rom.u16(o + 2) });
+        this.lista.push({ gfx, w, h, cuadros, paleta: rom.u16(o + 2), ...(BARCOS.has(gfx) ? { piezas: piezasDe(rom, o) } : {}) });
       }
     }
     this.usados.set(gfx, i);
@@ -185,7 +200,10 @@ export class HojaNpcs {
     for (const s of this.lista) {
       const pal = leerPaleta(this.rom, this.t.paletas.get(s.paleta));
       const porFila = s.w / 8;
-      s.cuadros.forEach((fo, f) => {
+      if (s.piezas) for (const p of s.piezas) for (let t = 0; t < (p.w * p.h) / 64; t++) {
+        dibujarTile(img, this.rom.b, s.cuadros[0] + (p.tile + t) * 32, pal, p.x + (t % (p.w / 8)) * 8, y + p.y + Math.floor(t / (p.w / 8)) * 8, 0, 0);
+      }
+      else s.cuadros.forEach((fo, f) => {
         for (let t = 0; t < (s.w * s.h) / 64; t++) {
           dibujarTile(img, this.rom.b, fo + t * 32, pal, f * s.w + (t % porFila) * 8, y + Math.floor(t / porFila) * 8, 0, 0);
         }
@@ -197,9 +215,10 @@ export class HojaNpcs {
   }
 }
 
-const GFX_ENFERMERA = new Set([58, 0x3F2A]); // OBJ_EVENT_GFX_NURSE y la de los Centros de Kanto
+export const GFX_ENFERMERA = new Set([58, 0x3F2A]); // OBJ_EVENT_GFX_NURSE y la de los Centros de Kanto
 // Obstáculos que se quitan con una MO (servidor/mo.mjs): árbol de CORTE, roca de GOLPE ROCA y roca de FUERZA
-export const OBSTACULOS = { 82: 'corte', 86: 'golpe', 87: 'fuerza' }; // OBJ_EVENT_GFX_CUTTABLE_TREE, BREAKABLE_ROCK, PUSHABLE_BOULDER
+// (OBJ_EVENT_GFX_CUTTABLE_TREE, BREAKABLE_ROCK, PUSHABLE_BOULDER, y los de Kanto)
+export const OBSTACULOS = { 82: 'corte', 86: 'golpe', 87: 'fuerza', 16127: 'corte', 16190: 'golpe', 16186: 'fuerza' };
 
 // NPCs visibles al empezar una partida nueva, con lo que dicen. banderas: las de banderasIniciales().
 // De la gente de Kanto (graphicsId desde KANTO_GFX) solo quedan los de los Centros Pokémon y las tiendas (la enfermera,
@@ -250,6 +269,25 @@ export function leerNpcs(rom, m, banderas, hoja) {
     q.s = hoja.sprite(deKanto.get(q));
     return q.s >= 0;
   });
+}
+
+// Los gráficos de los POKéMON (los mismos que te siguen: herramientas/seguidores.mjs)
+export const esPokemon = (g) => g >= MAX_GRAFICOS && g < 10000;
+// Cómo se dibuja uno que está en el mapa: { s, pk, animacion }
+export const caraPokemon = (sp, mov) => ({ s: 0, pk: sp, animacion: mov >= 0x54 && mov <= 0x57 ? 'marcha' : 'quieto' });
+
+// Los POKéMON que están siempre en el mapa y solo dicen lo suyo (los legendarios y los de una escena no: son de la
+// historia). pokemon: gráfico -> especie
+export function leerPokemon(rom, m, banderas, pokemon) {
+  const o = m.eventos, n = Math.min(rom.u8(o), MAX_NPCS), p = rom.u32(o + 4), lista = [];
+  for (let k = 0; k < n && rom.esPtr(p); k++) {
+    const e = rom.off(p) + k * 24, g = rom.u16(e + 2), flag = rom.u16(e + 20), guion = rom.u32(e + 16), mv = movimiento(rom.u8(e + 9));
+    if (!esPokemon(g) || flag || !mv || !rom.esPtr(guion) || !pokemon.has(g)) continue;
+    const textos = recorrer(rom, guion, new Set(banderas)).textos.map((t) => leerMensaje(rom, t)).filter(Boolean);
+    if (!textos.length || textos.some((t) => /[?]\s*$/.test(t)) || textos.every((t) => /^En construcci/.test(t))) continue; // (los que tapan lo que la ROM no ha terminado, no)
+    lista.push({ i: rom.u8(e), x: rom.s16(e + 4), y: rom.s16(e + 6), e: rom.u8(e + 8), ...caraPokemon(pokemon.get(g), rom.u8(e + 9)), mov: mv.mov, dir: mv.dir, textos });
+  }
+  return lista;
 }
 
 // Carteles y letreros que se leen: { x, y, e, dir (0 = de cualquier lado, si no hay que mirar hacia allá), textos }

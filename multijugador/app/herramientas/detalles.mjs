@@ -4,22 +4,25 @@
 //   encuentros, encuentrosAgua, encuentrosRoca, encuentrosPesca  sus tablas: caminando, con SURF, al romper una roca
 //             con GOLPE ROCA y pescando (10 ranuras: 2 de la CAÑA VIEJA, 3 de la BUENA y 5 de la SUPERCAÑA)
 //   celdas    los agujeros del suelo (el MONTE PÍRICO) se pueden pisar: caes al piso de abajo
-//   npcs[]: recorrido, vueltas, trote  los que caminan siempre por el mismo lado (detalleMovimiento en npcs.mjs)
+//   npcs[]: recorrido, vueltas, trote  los que caminan siempre por el mismo lado (detalleMovimiento en npcs.mjs) y, en
+//             Hoenn, los POKéMON que están en el mapa (en Kanto y Johto toda la gente la pone gente.mjs)
 // La ROM solo se lee. Se usa al sacar todos los mapas (extraer.mjs) o, con los que ya están:
-//   node herramientas/detalles.mjs <rom.gba> [--datos <carpeta>] [--region hoenn]
+//   node herramientas/detalles.mjs <rom.gba> [--datos <carpeta>] [--region hoenn]   (sin --region, las tres)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Rom } from './rom.mjs';
 import { buscarGrupos, leerMapa, comportamiento } from './mapas.mjs';
 import { leerTablasSalvajes } from './pokemon.mjs';
-import { detalleMovimiento } from './npcs.mjs';
+import { detalleMovimiento, leerPokemon } from './npcs.mjs';
+import { especiesPorGrafico } from './seguidores.mjs';
+import { banderasIniciales } from './guiones.mjs';
 import { escribirHabitat } from './habitat.mjs';
 
 // MB_LONG_GRASS, MB_DEEP_SAND, MB_CAVE, MB_INDOOR_ENCOUNTER, MB_ASHGRASS, MB_FOOTPRINTS (la hierba alta va en `hierba`)
 const MB_SALVAJES = new Set([0x03, 0x06, 0x08, 0x0B, 0x24, 0x25]);
 const MB_AGUJERO = 0x0F;
-export const REGION_DETALLES = 'hoenn';
+export const REGIONES_DETALLES = ['hoenn', 'kanto', 'johto'];
 
 function tramos(rom, m) {
   const r = [];
@@ -32,7 +35,7 @@ function tramos(rom, m) {
 }
 
 // datos: el JSON del mapa (se cambia ahí mismo); tablas: leerTablasSalvajes(rom)[id]
-export function detallarMapa(rom, m, datos, tablas = {}) {
+export function detallarMapa(rom, m, datos, tablas = {}, { banderas = null, pokemon = null } = {}) {
   for (const k of ['salvajes', 'encuentrosAgua', 'encuentrosRoca', 'encuentrosPesca']) delete datos[k];
   const mas = tablas.tierra ? tramos(rom, m) : [];
   if (mas.length) datos.salvajes = mas;
@@ -50,20 +53,27 @@ export function detallarMapa(rom, m, datos, tablas = {}) {
     for (const [k, v] of Object.entries({ recorrido, vueltas, trote })) if (v === undefined) delete q[k]; else q[k] = v;
     if (recorrido) q.dir = recorrido[0];
   }
+  if (datos.region === 'hoenn' && banderas && pokemon) { // al final, para que los demás no cambien de lugar en la lista
+    const ya = (datos.npcs ?? []).filter((q) => !q?.pk);
+    datos.npcs = [...ya, ...leerPokemon(rom, m, banderas, pokemon).filter((q) => !ya.some((n) => n?.i === q.i))];
+  }
   return datos;
 }
 
-export function detallarMapas(rom, carpeta, region = REGION_DETALLES) {
+export function detallarMapas(rom, carpeta, regiones = REGIONES_DETALLES) {
+  const banderas = banderasIniciales(rom);
+  let pokemon = null;
+  try { pokemon = especiesPorGrafico(JSON.parse(fs.readFileSync(path.join(carpeta, '..', 'combate', 'especies.json'), 'utf8'))); } catch { /* sin combate no hay cómo dibujarlos */ }
   const grupos = buscarGrupos(rom), tablas = leerTablasSalvajes(rom), r = { mapas: 0, tierra: 0, agua: 0, roca: 0, fijos: 0 };
   for (const f of fs.readdirSync(carpeta)) {
     const id = /^(\d+\.\d+)\.json$/.exec(f)?.[1];
     if (!id) continue;
     const archivo = path.join(carpeta, f), antes = fs.readFileSync(archivo, 'utf8'), datos = JSON.parse(antes);
-    if (datos.region !== region || datos.diseno) continue;
+    if (!regiones.includes(datos.region) || datos.diseno) continue;
     let m;
     try { m = leerMapa(rom, grupos, ...id.split('.').map(Number)); } catch { continue; }
     if (m.ancho !== datos.ancho || m.alto !== datos.alto) continue;
-    detallarMapa(rom, m, datos, tablas[id]);
+    detallarMapa(rom, m, datos, tablas[id], { banderas, pokemon });
     r.mapas++; r.tierra += Boolean(datos.salvajes); r.agua += Boolean(datos.encuentrosAgua); r.roca += Boolean(datos.encuentrosRoca);
     r.fijos += (datos.npcs ?? []).filter((q) => q?.recorrido || q?.vueltas || q?.trote).length;
     const texto = JSON.stringify(datos);
@@ -78,7 +88,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [ruta] = process.argv.slice(2), opcion = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   if (!ruta || ruta.startsWith('--')) { console.error('uso: node herramientas/detalles.mjs <rom.gba> [--datos <carpeta>] [--region hoenn]'); process.exit(1); }
   const datos = opcion('--datos') ?? fileURLToPath(new URL('../datos/', import.meta.url));
-  const r = detallarMapas(new Rom(fs.readFileSync(ruta)), path.join(datos, 'mapas'), opcion('--region') ?? REGION_DETALLES);
+  const r = detallarMapas(new Rom(fs.readFileSync(ruta)), path.join(datos, 'mapas'), opcion('--region') ? [opcion('--region')] : REGIONES_DETALLES);
   const h = escribirHabitat(datos);
   console.log(`Detalles: ${r.mapas} mapas; salvajes fuera de la hierba en ${r.tierra}, con SURF en ${r.agua}, bajo las rocas en ${r.roca}; ${r.fijos} personajes con recorrido fijo. Pokédex: ${h.especies} especies en ${h.lugares} lugares.`);
 }

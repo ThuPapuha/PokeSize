@@ -1,5 +1,5 @@
 // Un navegador de mentiras para correr publico/juego.js de verdad en las pruebas: una pantalla que se traga los dibujos
-// (pero truena con números que no lo son) y un servidor de prueba con todo Hoenn y una cuenta ya creada.
+// (pero truena con números que no lo son) y un servidor de prueba con toda una región y una cuenta ya creada.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,21 +15,23 @@ const leerJson = (...p) => JSON.parse(fs.readFileSync(path.join(APP, ...p), 'utf
 const hay = ['indice.json', 'cinematicas.json', 'hallazgos.json', 'combate'].every((f) => fs.existsSync(path.join(DATOS, f)));
 export const sin = hay && leerJson('datos', 'indice.json').regiones?.hoenn ? false : 'faltan datos/ (con las cinemáticas)';
 
-export let s, hoenn, base, pase;
-export async function prender() {
+export let s, historia, base, pase;
+let region = 'hoenn';
+export async function prender(cual = 'hoenn') {
+  region = cual;
   const indice = leerJson('datos', 'indice.json'), datos = cargarDatos(path.join(DATOS, 'combate'));
   const cuentas = new Cuentas({ scryptOpciones: { N: 1024, r: 8, p: 1 } });
-  const crudos = Object.entries(indice.mapas).filter(([, m]) => m.region === 'hoenn').map(([id]) => leerJson('datos', 'mapas', `${id}.json`));
-  const r = cargarProyecto(leerJson('proyectos', 'hoenn.json'), { mapas: crudos, datos, sprites: indice.npcs ?? [] });
-  const h = cargarHistoriaRegion(leerJson('historia', 'hoenn.json'), { proyecto: 'hoenn', dirDatos: DATOS, datos });
+  const crudos = Object.entries(indice.mapas).filter(([, m]) => m.region === region).map(([id]) => leerJson('datos', 'mapas', `${id}.json`));
+  const r = cargarProyecto(leerJson('proyectos', `${region}.json`), { mapas: crudos, datos, sprites: indice.npcs ?? [] });
+  const h = cargarHistoriaRegion(leerJson('historia', `${region}.json`), { proyecto: region, dirDatos: DATOS, datos });
   for (const id of ponerActores(crudos, h).cambiados) r.mapasJson.set(id, JSON.stringify(crudos.find((m) => m.id === id)));
   s = crearServidor({
-    puerto: 0, host: '127.0.0.1', mapa: crudos.find((m) => m.id === indice.regiones.hoenn.inicio), mapas: crudos, max: 8,
+    puerto: 0, host: '127.0.0.1', mapa: crudos.find((m) => m.id === indice.regiones[region].inicio), mapas: crudos, max: 8,
     personajes: ['chica', 'chico'], cuentas, combate: datos, log: () => {}, opcionesPelea: { encuentro: 0 }, hallazgos: leerHallazgos(DATOS),
-    proyectos: [{ id: 'hoenn', nombre: r.proyecto.nombre, mapasJson: r.mapasJson, resumen: r.proyecto, region: 'hoenn', nombreRegion: 'Hoenn', inicio: indice.regiones.hoenn.inicio, historia: h }],
+    proyectos: [{ id: region, nombre: r.proyecto.nombre, mapasJson: r.mapasJson, resumen: r.proyecto, region, nombreRegion: indice.regiones[region].nombre, inicio: indice.regiones[region].inicio, historia: h }],
   });
   base = `127.0.0.1:${await s.escuchar()}`;
-  hoenn = s.juego.historias.get('hoenn');
+  historia = s.juego.historias.get(region);
   pase = (await cuentas.crear('Ana', 'secreto1', { base: 'chica', colores: {} }, '10.2.0.1')).token;
 }
 export async function apagar() {
@@ -115,11 +117,11 @@ export async function entrar() {
       adelanto += 200; // 12 cuadros a 60 por segundo
       try { cuadros(12); } catch (e) { e.message = `${que}: ${e.message}`; throw e; }
       if (estado.dialogo || estado.opciones) tecla('KeyZ');
-      if (k % 4 === 0) await dormir(1);
+      if (k % 4 === 0) await (k % 40 ? new Promise(setImmediate) : dormir(1)); // (que pasen los mensajes; un reloj de 1 ms aquí tarda 15)
     }
   };
   await jugar(() => estado.mundo && estado.atlas, 'cargar');
-  estado.region = 'hoenn';
+  estado.region = region;
   disparar(document.getElementById('entrar'), 'submit'); // con la sesión guardada
   await jugar(() => estado.fase === 'jugando' && estado.yo, 'entrar', 1500);
   const j = [...s.juego.jugadores.values()][0];

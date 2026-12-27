@@ -3515,7 +3515,8 @@
      ],
      "naturaleza": 13,
      "tera": "Roca",
-     "objeto": "Oran Berry"
+     "truco": "mega",
+     "objeto": "Aerodactylite"
     }
    ],
    "entrenadorRom": 265,
@@ -3676,7 +3677,8 @@
      ],
      "naturaleza": 14,
      "tera": "Lucha",
-     "objeto": "Oran Berry"
+     "truco": "mega",
+     "objeto": "Lucarionite"
     }
    ],
    "entrenadorRom": 266,
@@ -3919,7 +3921,8 @@
      ],
      "naturaleza": 14,
      "tera": "Eléctrico",
-     "objeto": "Sitrus Berry"
+     "truco": "mega",
+     "objeto": "Raichunite Y"
     }
    ],
    "entrenadorRom": 267,
@@ -4165,7 +4168,8 @@
      ],
      "naturaleza": 14,
      "tera": "Fuego",
-     "objeto": "Sitrus Berry"
+     "truco": "mega",
+     "objeto": "Scovillainite"
     }
    ],
    "entrenadorRom": 268,
@@ -4319,21 +4323,22 @@
      ],
      "naturaleza": 13,
      "tera": "Normal",
-     "objeto": "Sitrus Berry"
+     "truco": "z",
+     "objeto": "Normalium Z"
     },
     {
      "especie": 115,
      "nivel": 31,
      "movs": [
-      70,
-      280,
-      58,
-      44
+      34,
+      242,
+      89,
+      612
      ],
      "naturaleza": 13,
      "tera": "Normal",
-     "truco": "z",
-     "objeto": "Normalium Z"
+     "truco": "mega",
+     "objeto": "Kangaskhanite"
     }
    ],
    "entrenadorRom": 269,
@@ -4410,6 +4415,7 @@
      ],
      "naturaleza": 3,
      "tera": "Volador",
+     "truco": "tera",
      "objeto": "Sitrus Berry"
     },
     {
@@ -4423,8 +4429,8 @@
      ],
      "naturaleza": 13,
      "tera": "Volador",
-     "truco": "tera",
-     "objeto": "Life Orb"
+     "truco": "mega",
+     "objeto": "Hawluchanite"
     }
    ],
    "entrenadorRom": 270,
@@ -4687,7 +4693,8 @@
      ],
      "naturaleza": 10,
      "tera": "Psíquico",
-     "objeto": "Sitrus Berry"
+     "truco": "mega",
+     "objeto": "Gardevoirite"
     },
     {
      "especie": 65,

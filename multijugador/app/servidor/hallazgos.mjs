@@ -36,7 +36,7 @@ export class Hallazgos {
     for (const [id, s] of Object.entries(crudo.mapas ?? {})) {
       const m = juego.mapas.get(id);
       if (!m) continue;
-      const lugar = (x, y) => y * m.ancho + x, r = { bolas: new Map(), ocultos: new Map(), arboles: new Map(), regalos: s.regalos ?? {} };
+      const lugar = (x, y) => y * m.ancho + x, r = { bolas: new Map(), ocultos: new Map(), arboles: new Map(), regalos: s.regalos ?? {}, vende: s.vende ?? {} };
       for (const [i, x, y, obj, n] of s.bolas ?? []) if (this.sirve(obj)) r.bolas.set(lugar(x, y), { clave: `${id}#${i}`, obj, n });
       for (const [k, x, y, obj, n] of s.ocultos ?? []) if (this.sirve(obj)) r.ocultos.set(lugar(x, y), { clave: `${id}@${k}`, obj, n });
       for (const [a, x, y, baya] of s.arboles ?? []) { r.arboles.set(lugar(x, y), a); this.arboles.set(a, this.bayas[baya] ? baya : 0); }
@@ -45,6 +45,9 @@ export class Hallazgos {
   }
 
   get activos() { return this.mapas.size > 0; }
+
+  // La lista de quien vende lo suyo (los números de sus objetos, o [número, precio]), o null si es una tienda de las de siempre
+  loQueVende(mapa, i) { const l = this.mapas.get(mapa)?.vende[i]; return Array.isArray(l) ? l : null; }
 
   sirve(obj) { return this.juego.mochila.existe(obj); }
 
@@ -176,25 +179,59 @@ export class Hallazgos {
     const r = id === undefined || (!n.regalo && (!n.da || (n.actor && !n.actor.startsWith('propio-')))) ? null : this.mapas.get(mapa.id)?.regalos[id];
     if (!r || (n.actor && this.juego.historiaDe(j)?.visible(j, n.actor) === false)) return false;
     const clave = `r:${mapa.id}#${id}`, ya = r.ya.length ? r.ya : r.antes.slice(0, 1);
-    if (!this.activa(j) || j.pelea) { this.dialogo(j, ya); return true; }
+    if (!this.activa(j) || j.pelea) { this.dialogo(j, r.sin ?? ya); return true; }
     if (!r.siempre && (r.diario ? j.regalosHoy[clave] === hoy() : j.hallazgos.has(clave))) { this.dialogo(j, ya); return true; }
+    if (r.varios) { this.cambiar(j, clave, r); return true; }
+    if (!this.trae(j, r)) { this.dialogo(j, r.sin); return true; }
     if (!r.pregunta) { this.dar(j, clave, r, r.antes); return true; }
-    this.dialogo(j, r.antes, { opciones: ['SÍ', 'NO'], seguir: true });
+    this.dialogo(j, r.antes, { opciones: r.menu ?? ['SÍ', 'NO'], seguir: true });
     this.esperar(j, { tipo: 'regalo', clave, r });
     return true;
   }
 
+  // ¿Llevas lo que te pide a cambio?
+  trae(j, r) { return (r.toma ?? []).every(([obj, n]) => (j.mochila.get(obj) ?? 0) >= n); }
+
+  // Quien te cambia varias cosas, una vez cada una (la niña con sed de CIUDAD AZULONA): eliges cuál le das de las que llevas
+  cambiar(j, clave, r) {
+    const [mapa, i] = clave.split('#'), quedan = r.varios.map((v, k) => ({ r: v, clave: `${mapa}#${Number(i) + 1000 * (k + 1)}` })).filter((v) => !j.hallazgos.has(v.clave));
+    const lleva = quedan.filter((v) => this.trae(j, v.r));
+    if (!lleva.length) return this.dialogo(j, quedan.length ? r.sin : r.ya);
+    this.dialogo(j, r.antes, { opciones: [...lleva.map((v) => this.juego.mochila.nombre(v.r.toma[0][0]).toUpperCase()), 'NO'], seguir: true });
+    return this.esperar(j, { tipo: 'regalo', cambios: lleva });
+  }
+
+  // Cuántas especies de KANTO tiene registradas (las cuentan los AYUDANTES del PROF. OAK)
+  registradas(j) { return new Set([...(j.dex?.atrapados ?? [])].map((sp) => this.datos.especie(sp)?.num).filter((n) => esEntero(n, 1, 151))).size; }
+
   dar(j, clave, r, antes) {
     if (r.paga && j.dinero < r.paga) return this.dialogo(j, ['No te alcanza el dinero…']);
+    if (!this.trae(j, r)) return undefined;
     const falta = r.da.find(([obj, n]) => !this.juego.mochila.cabe(j, obj, n));
     if (falta) return this.dialogo(j, [...antes, `¡Pero no te cabe ${this.llama(...falta)} en la MOCHILA!`]);
+    for (const [obj, n] of r.toma ?? []) this.juego.mochila.quitar(j, obj, n);
     for (const [obj, n] of r.da) this.meter(j, obj, n);
     if (r.paga) j.dinero -= r.paga;
     if (r.diario) j.regalosHoy[clave] = hoy(); else if (!r.siempre) j.hallazgos.add(clave);
     this.guardar(j);
     this.juego.mochila.enviar(j, '');
-    this.dialogo(j, [...antes, ...r.da.map(([obj, n]) => `¡${j.nombre} obtuvo ${this.llama(obj, n)}!`), ...r.luego], { fan: [antes.length, this.fanfarria(r.da[0][0])] });
+    this.dialogo(j, [...antes, ...r.da.map(([obj, n], k) => r.dice?.[k] ?? `¡${j.nombre} obtuvo ${this.llama(obj, n)}!`), ...r.luego], { fan: [antes.length, this.fanfarria(r.da[0][0])] });
     this.juego.log?.(`a ${j.nombre} le dieron ${r.da.map(([obj, n]) => this.llama(obj, n)).join(' y ')} (${clave})`);
+  }
+
+  // Lo que da un líder (o MAGNO y AQUILES, sus PRISMAS) al ganarle (n.premio, del proyecto): lo mete en la mochila y devuelve lo que dice; null si no da nada o
+  // ya lo tienes
+  premio(j, n) {
+    const p = n?.premio, clave = `r:${j.mapa}#${p?.i}`;
+    if (!p || !this.activa(j) || j.hallazgos.has(clave)) return null;
+    const da = p.da.map(([en, k]) => [this.datos.idObj(en), k]).filter(([obj]) => this.sirve(obj)), falta = da.find(([obj, k]) => !this.juego.mochila.cabe(j, obj, k));
+    if (!da.length) return null;
+    if (falta) return [...p.antes, `¡Pero no te cabe ${this.llama(...falta)} en la MOCHILA! Vuelve cuando tengas sitio.`];
+    for (const [obj, k] of da) this.meter(j, obj, k);
+    j.hallazgos.add(clave);
+    this.guardar(j);
+    this.juego.mochila.enviar(j, '');
+    return [...p.antes, ...da.map(([obj, k]) => `¡${j.nombre} obtuvo ${this.llama(obj, k)}!`), ...p.luego];
   }
 
   // ------------------------------------------------------------ los árboles de bayas (con los textos del juego)
@@ -230,11 +267,15 @@ export class Hallazgos {
 
   // Contestaste a un regalo o a un árbol (lo llama Historia.seguir: ya revisó el mapa y la hora)
   seguir(j, m, e) {
-    if (!this.activa(j)) return;
+    if (!this.activa(j)) return undefined;
     if (e.tipo === 'regalo') {
-      if (m.opcion !== 0) return this.dialogo(j, e.r.no ?? []);
-      if (!e.r.siempre && (j.hallazgos.has(e.clave) || j.regalosHoy[e.clave] === hoy())) return;
-      return this.dar(j, e.clave, e.r, e.r.si ?? []);
+      const { clave, r } = e.cambios ? e.cambios[m.opcion] ?? {} : e;
+      if (!r) return undefined;
+      if (!e.cambios && m.opcion !== (r.buena ?? 0)) return this.dialogo(j, r.no ?? []);
+      if (!r.siempre && (j.hallazgos.has(clave) || j.regalosHoy[clave] === hoy())) return undefined;
+      const n = r.vistos ? this.registradas(j) : 0, con = (l) => l.map((t) => t.replaceAll('{VISTOS}', n));
+      if (n < (r.vistos ?? 0)) return this.dialogo(j, con(r.faltan));
+      return this.dar(j, clave, r, e.cambios ? r.antes : con(r.si ?? []));
     }
     const p = this.planta(j, e.a);
     if (e.plantar) {

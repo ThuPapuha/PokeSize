@@ -106,7 +106,7 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
   const archivo = path.join(APP, 'proyectos', `${region}.json`);
   const falta = sin || (!indice?.regiones?.[region] || !fs.existsSync(archivo) ? `falta proyectos/${region}.json` : false);
 
-  test(`${region}: los líderes y la liga tienen equipos pensados, legales y con su as`, { skip: falta }, () => {
+  test(`${region}: los líderes y la liga tienen equipos pensados, legales y con sus ases`, { skip: falta }, () => {
     const crudo = JSON.parse(fs.readFileSync(archivo, 'utf8'));
     const mapas = Object.entries(indice.mapas).filter(([, m]) => m.region === region).map(([id]) => JSON.parse(fs.readFileSync(path.join(DATOS, 'mapas', `${id}.json`), 'utf8')));
     const { proyecto, avisos } = cargarProyecto(crudo, { mapas, datos, sprites: indice.npcs ?? [] });
@@ -115,7 +115,7 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
     assert.ok(fuertes.length >= 13, 'los 8 líderes y la liga');
     for (const t of fuertes) {
       const fuerza = t.tipo === 'lider' ? t.requiere + 1 : 9;
-      if (['LÍDER BROCK', 'LÍDER MISTY', 'LÍDER PEGASO'].includes(t.nombre)) assert.equal(t.equipo.length, 2);
+      if (['LÍDER MISTY', 'LÍDER PEGASO'].includes(t.nombre)) assert.equal(t.equipo.length, 2);
       else assert.ok(t.equipo.length >= 3, `${t.nombre}: al menos 3 Pokémon`);
       for (const s of t.equipo) {
         const quien = `${t.nombre}: ${datos.nombreEspecie(s.especie)}`;
@@ -125,8 +125,10 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
         assert.ok(Number.isInteger(s.naturaleza), `${quien} tiene naturaleza`);
         if (fuerza >= 5) assert.ok(s.objeto, `${quien} lleva objeto`);
       }
-      const ases = t.equipo.filter((s) => s.truco);
-      if (fuerza >= 5) assert.equal(ases.length, 1, `${t.nombre}: su as usa una mecánica`);
+      // todos los líderes, una Mega (MEGAS); los de los gimnasios 5, 6 y 7, además la mecánica de su medalla; la liga, una cada quien
+      const ases = t.equipo.filter((s) => s.truco), otra = { 5: 'z', 6: 'tera', 7: 'dinamax' }[fuerza];
+      if (t.tipo === 'lider') assert.deepEqual(ases.map((s) => s.truco).sort(), ['mega', ...(otra ? [otra] : [])].sort(), `${t.nombre}: sus mecánicas`);
+      else assert.equal(ases.length, 1, `${t.nombre}: su as usa una mecánica`);
       for (const s of ases) {
         const obj = s.objeto ? datos.idObj(s.objeto) : 0;
         if (s.truco === 'z') assert.ok(s.movs.some((m) => datos.mov(m).t === Z_TIPO[obj - Z_PRIMERO]), `${t.nombre}: su cristal Z va con uno de sus movimientos`);

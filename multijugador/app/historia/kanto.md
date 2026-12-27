@@ -1,39 +1,51 @@
 # Kanto en Quetzal
 
-39 pasos desde casa hasta el Hall de la Fama. El servidor carga [el guion](kanto.json) con [el proyecto](../proyectos/kanto.json). Entra con cuenta, elige Kanto y sigue el objetivo. Las visitas como invitado sirven para explorar.
+42 pasos desde tu casa hasta el Salón de la Fama, con las escenas, la gente, los entrenadores y los objetos de la ROM. El servidor carga [el guion](kanto.json) con [el proyecto](../proyectos/kanto.json); qué guion de la ROM es cada escena está en [kanto-cinematicas.json](kanto-cinematicas.json). Entra con cuenta, elige Kanto y sigue el objetivo. De invitado se puede explorar.
 
 ## Recorrido
 
 | Capítulo | Objetivos | Líder | Medalla |
 |---|---|---|---|
-| 0. La hierba alta de Pueblo Paleta | Habla con MAMÁ en PUEBLO PALETA. Ve a la salida norte de PUEBLO PALETA. Elige un compañero en el laboratorio de OAK. Reta a AZUL antes de salir del laboratorio. Recoge el pedido de OAK en la tienda de CIUDAD VERDE, al norte de la RUTA 1. Lleva el paquete al laboratorio de PUEBLO PALETA. |  |  |
+| 0. La hierba alta de Pueblo Paleta | Habla con MAMÁ en PUEBLO PALETA. El PROF. OAK te busca. Sal de PUEBLO PALETA por el norte. Elige un compañero en el laboratorio de OAK. Reta a AZUL antes de salir del laboratorio. Recoge el pedido de OAK en la tienda de CIUDAD VERDE, al norte de la RUTA 1. Lleva el paquete al laboratorio de PUEBLO PALETA. |  |  |
 | 1. El camino a Plateada | Busca a AZUL al oeste de CIUDAD VERDE, en la RUTA 22. Cruza el BOSQUE VERDE hacia CIUDAD PLATEADA. | LÍDER BROCK | MEDALLA ROCA |
-| 2. Los fósiles del Monte Moon | Detén al TEAM ROCKET en el sótano del MONTE MOON. Habla con MIGUEL junto a los fósiles del MONTE MOON. Encuentra a AZUL en el PUENTE PEPITA de la RUTA 24, al norte de CELESTE. Visita la casa de BILL al final de la RUTA 25. Recoge el billete de BILL en su casa. | LÍDER MISTY | MEDALLA CASCADA |
+| 2. Los fósiles del Monte Moon | Detén al TEAM ROCKET en el sótano del MONTE MOON. Habla con MIGUEL junto a los fósiles del MONTE MOON. Encuentra a AZUL al norte de CIUDAD CELESTE, camino del PUENTE PEPITA. Visita la casa de BILL al final de la RUTA 25. Usa el PC de la casa de BILL para poner en marcha el separador celular. Recoge el billete de BILL en su casa. | LÍDER MISTY | MEDALLA CASCADA |
 | 3. El S.S. Anne | Sube al S.S. ANNE en CARMÍN. Busca a AZUL junto al camarote del capitán. Ayuda al CAPITÁN en su camarote del S.S. ANNE. | LÍDER LT. SURGE | MEDALLA TRUENO |
-| 4. El escondite de Azulona | Entra en la GUARIDA ROCKET bajo el casino de AZULONA. Baja hasta el despacho de GIOVANNI en la GUARIDA ROCKET. | LÍDER ERIKA | MEDALLA ARCOÍRIS |
+| 4. El escondite de Azulona | Investiga el cartel del CASINO ROCKET de AZULONA: un ROCKET lo vigila. Busca al ROCKET que tiene la LLAVE del ASCENSOR en el último sótano de la GUARIDA ROCKET. Usa el ascensor de la GUARIDA ROCKET para llegar al despacho de GIOVANNI. | LÍDER ERIKA | MEDALLA ARCOÍRIS |
 | 5. El fantasma de Lavanda | Sube al segundo piso de la TORRE POKéMON de LAVANDA. Usa el SCOPE SILPH ante el fantasma que custodia la última escalera. Expulsa al último ROCKET de la cima de la torre. Habla con el SR. FUJI en lo alto de la TORRE POKéMON. Despierta al SNORLAX de la RUTA 12 al sur de LAVANDA. | LÍDER KOGA | MEDALLA ALMA |
-| 6. Silph S. A. | Busca a AZUL en el séptimo piso de SILPH S. A., en AZAFRÁN. Libera al presidente en el último piso de SILPH S. A. Habla con el presidente de SILPH S. A. | LÍDER SABRINA | MEDALLA PANTANO |
-| 7. Los diarios de Isla Canela | Investiga los diarios de la MANSIÓN POKéMON de ISLA CANELA. Encuentra la LLAVE SECRETA en el sótano de la mansión. | LÍDER BLAINE | MEDALLA VOLCÁN |
-| 8. El último líder | Regresa al gimnasio de CIUDAD VERDE. | LÍDER GIOVANNI | MEDALLA TIERRA |
-| 9. La Meseta Añil | Cruza de nuevo la RUTA 22 rumbo a la LIGA. Presenta tus medallas al guardia de la RUTA 23. Entra en la LIGA de la MESETA AÑIL. Vence al ALTO MANDO y a AZUL. |  |  |
+| 6. Silph S. A. | Los guardias de AZAFRÁN tienen sed. Pide TÉ a la anciana de la MANSIÓN AZULONA. Busca a AZUL en el séptimo piso de SILPH S. A., en AZAFRÁN. Libera al presidente en el último piso de SILPH S. A. Habla con el presidente de SILPH S. A. | LÍDER SABRINA | MEDALLA PANTANO |
+| 7. Los diarios de Isla Canela | Lee los diarios que dejaron en la MANSIÓN POKéMON de ISLA CANELA. Encuentra la LLAVE SECRETA en el sótano de la MANSIÓN POKéMON. | LÍDER BLAINE | MEDALLA VOLCÁN |
+| 8. El último líder | El líder ha vuelto: regresa a CIUDAD VERDE. | LÍDER GIOVANNI | MEDALLA TIERRA |
+| 9. La Meseta Añil | Cruza de nuevo la RUTA 22 rumbo a la LIGA. Muestra tus ocho medallas a los guardias de la RUTA 23. Entra en la LIGA de la MESETA AÑIL. Vence al ALTO MANDO y a AZUL. |  |  |
 
-El orden de la Liga es ALTO MANDO LORELEI → ALTO MANDO BRUNO → ALTO MANDO AGATHA → ALTO MANDO LANCE → CAMPEÓN AZUL.
+La Liga va así: ALTO MANDO LORELEI → ALTO MANDO BRUNO → ALTO MANDO AGATHA → ALTO MANDO LANCE → CAMPEÓN AZUL.
 
-## Fuente y adaptación
+## Cómo se adaptó la fuente
 
-Las fichas de Azul cambian con el inicial rival de Kanto. En la Liga se usan 8630, 8631 y 8632. Para las páginas adicionales del selector se adapta el inicial del rival en los duelos y se usa la primera formación en la Liga. El intercambio de Bill, el Scope Silph, la Poké Flauta y los diarios son pasos de historia. La Master Ball se entrega a la mochila.
+Todo sale de la edición española Alpha 9 v1 aportada, que solo se lee. `herramientas/linea.mjs` recorre la historia en el orden de aquí corriendo en papel los guiones de la ROM; de ahí salen la gente (`herramientas/gente.mjs`) y los entrenadores (`herramientas/entrenadoresRom.mjs`) de cada momento.
 
-Los gráficos, mapas y equipos proceden de la edición española Alpha 9 v1 aportada. El campo `entrenadorRom` identifica la ficha usada en 56 de los 149 puestos del proyecto, incluidos los ocho líderes y las cinco salas de la Liga. El resto conserva entrenadores de apoyo del proyecto. Los equipos de la historia se definen aparte. Los retratos de Kanto se asignaron visualmente en la hoja disponible. Algunos puestos se desplazaron a casillas accesibles.
+- **Gente**: 502 personas que están siempre igual y 123 que aparecen, se mueven, dicen otra cosa o se van según por dónde vas. En la torre de LAVANDA, SILPH S. A. y la GUARIDA ROCKET, los ROCKET se van cuando toca.
+- **Entrenadores**: 325 de rutas, cuevas y gimnasios en su sitio, con su equipo, su foto y sus palabras (8 parejas, que pelean en doble si llevas dos POKéMON), más los 8 líderes y las 5 salas de la Liga, que conservan el equipo de `herramientas/dificultad.mjs`. Los ocho megaevolucionan con la piedra que les da la ROM; a BROCK se le suma por eso el BARBARACLE de su equipo difícil.
+- **AZUL** lleva el inicial que le gana al tuyo, con las fichas de la ROM; si elegiste uno de otra página, se adapta el suyo en los duelos.
+- **Objetos**: 128 POKé BALLS del suelo (dos de la CENTRAL ENERGÍA son ELECTRODE), 112 escondidos, 20 personas que regalan algo, 13 tiendas con su propia lista y las 3 máquinas de la azotea de AZULONA.
+- **Favores**: los ayudantes del PROF. OAK (cuentan las especies de KANTO que tienes), la niña con sed, el BONO de la BICI, la DENTADURA del GUARDA de FUCSIA, el EEVEE de AZULONA, los HITMON del DOJO, el LAPRAS de SILPH, el vendedor de MAGIKARP y el TÉ para los guardias de AZAFRÁN.
+- **Ascensores** de la GUARIDA ROCKET (con su LLAVE), SILPH y los grandes almacenes; el S.S. ANNE zarpa después de ayudar al CAPITÁN.
+- **Legendarios**: más de 70 parados por los mapas, cada uno con lo que pide la ROM a tu equipo (ver `servidor/legendarios.mjs`), y los que salen de un sueño: MEW, DARKRAI y ARCEUS.
+- **Después de la Liga**: el trío del TEAM ROCKET aparece en CIUDAD AZAFRÁN (se le gana una vez y deja un PIKACHU con gorra) y MAGNO y AQUILES esperan con sus Prismas. El barco de la ISLA COLISEO sale de CARMÍN.
 
-Los desafíos incluyen diálogos extraídos y adaptaciones en español. Las escenas usan el sistema multijugador de aproximación, diálogo, animación y salida. Los objetos de trama se registran en los pasos. Las MO se entregan con las medallas. El motor elige movimientos y objetos legales. Los encuentros de trama se pueden resolver al vencer o capturar. Los puzles, las secuencias y las ramas de la consola se han simplificado para este motor. La campaña termina tras la Liga.
+Las MO se entregan con las medallas y piden las de la ROM: CORTE 2, FUERZA 4, SURF 5, GOLPE ROCA 6 y CASCADA 7.
+
+## Lo que no está
+
+Las ISLAS SETE, el casino y sus premios, la gente del cable link, andar en la BICI y el BUSCAOBJETOS. Las tiendas especiales no ofrecen las vitaminas, mentas y otros objetos que aquí todavía no hacen nada.
 
 ## Guardados y comprobación
 
-Al ingresar con un progreso anterior se respeta el campeonato, se convierten los nombres de las medallas y se reconstruye el trayecto hasta la última medalla o el hito de introducción. Puede haber que repetir eventos posteriores a esa medalla. La historia anterior se conserva en `proyectos.kanto.historiaAnterior`.
-
-El verificador local compara fichas, niveles, gráficos y eventos. La prueba de alcance recorre las casillas disponibles en cada paso. Las pruebas WebSocket usan cuentas en memoria, sitúan al personaje junto a cada interlocutor y resuelven los combates con equipos de prueba de nivel 100.
+Al entrar con un avance de antes se respeta el campeonato y se busca la última medalla o el último hito del principio; desde ahí sigue la historia, así que puede tocar repetir algo de después de esa medalla. Los pasos nuevos que quedan antes de donde vas no te hacen retroceder. Los entrenadores que ya venciste siguen vencidos si son los mismos de la ROM. La historia anterior se conserva en `proyectos.kanto.historiaAnterior`.
 
 ```powershell
 node herramientas/verificarRegiones.mjs "$HOME/Downloads/PokemonQuetzalSpanishAlpha9v1.gba"
-node --test pruebas/kanto.test.mjs pruebas/cierres.test.mjs pruebas/liga.test.mjs
+node --test pruebas/kanto.test.mjs pruebas/cierres.test.mjs pruebas/liga.test.mjs pruebas/encargos.test.mjs
+node --test pruebas/navegadorKanto.test.mjs pruebas/navegadorMapasKanto.test.mjs
 ```
+
+La primera compara equipos, niveles y sitios con las tablas de la ROM. Las demás recorren los mapas en cada paso, juegan la historia entera por el protocolo con equipos de nivel 100 (no miden la dificultad) y ven todas las escenas en un navegador de mentiras.

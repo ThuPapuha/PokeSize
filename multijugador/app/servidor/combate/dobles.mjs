@@ -17,6 +17,7 @@ export class BatallaDoble extends Batalla {
   }
 
   pareja(i) { const l = this.lados[i]; return l.puestos.map(k => l.equipo[k]); }
+  enfrente(p) { return this.pareja(1-p.lado); }
   enPie(l) { return l.puestos.filter(k => l.equipo[k].ps > 0); }
   enCampo() { return [...this.pareja(0), ...this.pareja(1)]; }
   reservas(l) { return l.equipo.flatMap((p,k) => p.ps && !l.puestos.includes(k) ? [k] : []); }
@@ -140,7 +141,7 @@ export class BatallaDoble extends Batalla {
       if (p.ps <= 0) break;
       if (r.lado !== p.lado) this.lado(r).activo = this.lado(r).equipo.indexOf(r);
       const poder = blancos.length > 1 && uso.poder > 1 ? Math.floor(uso.poder*.75) : uso.poder;
-      if (super.resolverMovimiento(p,{...uso,poder},r)) acierto = true;
+      if (super.resolverMovimiento(p,{...uso,poder,varios:blancos.length > 1},r)) acierto = true;
     }
     return acierto;
   }

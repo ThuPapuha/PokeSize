@@ -1,15 +1,15 @@
 // Texto con las fuentes del juego (sacadas de la ROM a datos/combate/interfaz/fuentes.png).
-// En la imagen cada letra ocupa una celda de 16x16 (32 por fila): la fuente normal arriba y la
-// pequeña abajo. El rojo es el color de la letra y el verde su sombra; aquí se pintan con los
+// En la imagen cada letra ocupa una celda de 16x16 (32 por fila): la fuente normal arriba, la
+// pequeña en medio y la estrecha abajo. El rojo es el color de la letra y el verde su sombra; aquí se pintan con los
 // colores que se pidan (como hace el juego con la paleta de cada ventana).
 const CELDA = 16;
 const POR_FILA = 32;
-const BASE = { normal: 0, pequena: 256 };
+const BASE = { normal: 0, pequena: 256, estrecha: 512 };
 
 export class Fuente {
   constructor() {
     this.listo = false;
-    this.anchos = { normal: [], pequena: [] };
+    this.anchos = { normal: [], pequena: [], estrecha: [] };
     this.letras = new Map();
     this.colores = {};
     this.tintadas = new Map();
@@ -20,8 +20,8 @@ export class Fuente {
       fetch(`${ruta}/interfaz.json`).then((r) => { if (!r.ok) throw new Error('faltan los datos de la interfaz'); return r.json(); }),
       cargarImagen(`${ruta}/fuentes.png`),
     ]);
-    for (const k of ['normal', 'pequena']) {
-      const lista = Array.isArray(info.anchos?.[k]) ? info.anchos[k] : [];
+    for (const k of Object.keys(BASE)) {
+      const lista = Array.isArray(info.anchos?.[k]) && img.height >= BASE[k] + 256 ? info.anchos[k] : []; // (los datos de antes no traen la estrecha)
       this.anchos[k] = lista.map((w) => (Number.isInteger(w) && w >= 0 && w <= 16 ? w : 6));
     }
     for (const [c, v] of Object.entries(info.letras || {})) if (typeof c === 'string' && Number.isInteger(v) && v >= 0 && v < 512) this.letras.set(c, v);
@@ -54,6 +54,16 @@ export class Fuente {
     let w = 0;
     for (const c of String(texto)) w += this.anchoLetra(this.codigo(c), fuente);
     return w;
+  }
+
+  // Para que un nombre quepa en `ancho` píxeles: la primera de esas fuentes en la que entra, como hace el juego; si no
+  // entra en ninguna, la última con el texto recortado
+  ajustar(texto, ancho, fuentes = ['pequena', 'estrecha']) {
+    const hay = fuentes.filter((f, k) => !k || this.anchos[f]?.length);
+    const fuente = hay.find((f) => this.ancho(texto, f) <= ancho) ?? hay.at(-1);
+    let t = String(texto);
+    while (t.length && this.ancho(t, fuente) > ancho) t = t.slice(0, -1);
+    return { texto: t, fuente };
   }
 
   // Copia de la hoja de letras pintada con [color, sombra] (RGB). Como todo lienzo que se pinta una vez y se guarda, va

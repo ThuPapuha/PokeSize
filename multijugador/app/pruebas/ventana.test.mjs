@@ -2,10 +2,12 @@
 // evento del servidor. La escena del juego se reemplaza por un doble que anota lo que le piden.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 globalThis.Image ??= class { }; // spriteDe crea imágenes; aquí no se cargan
 
 const { VentanaCombate } = await import('../publico/combate.js');
+const { Fuente } = await import('../publico/texto.js');
 
 function ventana() {
   const pedidas = [];
@@ -22,6 +24,50 @@ function ventana() {
   return { v, pedidas };
 }
 const mon = (sp) => ({ n: 'X', sp, nv: 50, ps: 10, max: 10 });
+
+test('dobles: cada puesto mantiene su Pokémon, su objetivo y sus efectos al invertir la perspectiva', () => {
+  const { v, pedidas } = ventana();
+  v.doble = true;
+  v.lado = 1;
+  v.vista = Array.from({ length: 4 }, () => v.ladoVacio());
+  v.turnoAnim = v.vista.map(() => ({ a: -1, n: 0 }));
+  const estado = { lados: [{ pareja: [mon(6), mon(9)] }, { pareja: [mon(25), mon(3)] }] };
+  v.sincronizar(estado);
+  assert.deepEqual(v.monsGba().map(p => p.especie), [6, 25, 9, 3]);
+  v.gba.movimiento = (id, opciones) => { pedidas.push([id, opciones.atacante, opciones.objetivo]); return true; };
+  v.aplicar({ e: 'usa', l: 1, puesto: 1, objetivo: 1, a: 85 });
+  v.aplicar({ e: 'ps', l: 0, puesto: 1, ps: 3, max: 10 });
+  assert.equal(v.vista[2].ps, 10, 'la barra no salta al valor final');
+  assert.equal(v.vista[2].p.ps, 3);
+  assert.equal(v.vista[0].p.ps, 10);
+  const otra = { e: 'etapa', l: 0, puesto: 1, s: 'df', n: -1 };
+  v.cola = [otra];
+  v.aplicar({ e: 'etapa', l: 0, puesto: 0, s: 'at', n: -1 });
+  v.aplicar(otra);
+  assert.deepEqual(pedidas, [[85, 3, 2], { tabla: 'general', id: 0, pant: 0, arg: 21 }, { tabla: 'general', id: 0, pant: 2, arg: 22 }]);
+  estado.lados[0].pareja[0].ps = 0;
+  v.aplicar({ e: 'parejas', estado });
+  assert.deepEqual(v.monsGba().map(p => p?.especie), [undefined, 25, 9, 3]);
+});
+
+test('dobles: se puede tocar el rival, su caja o su nombre, y el campo vacío no confirma', () => {
+  const { v } = ventana();
+  const acciones = [];
+  v.doble = true;
+  v.raiz = { hidden: false };
+  v.enviar = ({ a }) => acciones.push(a.objetivo);
+  v.lienzo = { getBoundingClientRect: () => ({ left: 20, top: 10, width: 480, height: 320 }) };
+  const clic = (x, y) => v.clic({ clientX: 20 + 2 * x, clientY: 10 + 2 * y });
+  const pide = { movs: [{ dirigido: true }], objetivos: ['X', 'X'] };
+  for (const [x, y] of [[148, 36], [205, 36], [31, 12], [31, 34], [160, 124], [160, 143]]) {
+    v.menu = { modo: 'movs', cursor: 0, pide };
+    v.elegir({ tipo: 'mov', i: 0 });
+    clic(160, 74);
+    assert.equal(v.menu.modo, 'objetivo');
+    clic(x, y);
+  }
+  assert.deepEqual(acciones, [0, 1, 0, 1, 0, 1]);
+});
 
 test('ventana: cambios de características, una sola animación si suben varias juntas', () => {
   const { v, pedidas } = ventana();
@@ -79,4 +125,49 @@ test('ventana: claves raras del servidor no piden nada', () => {
   ]) v.aplicar(ev);
   assert.deepEqual(pedidas, []);
   assert.equal(v.vista[1].p.est, null);
+});
+
+test('ventana: un nombre largo va con la letra estrecha, y el icono de la Mega en el lugar del «Nv»', () => {
+  const F = new Fuente();
+  F.letras = new Map([...'BarclePidgy12'].map((c, k) => [c, k + 1]));
+  F.anchos = { normal: [], pequena: Array(512).fill(5), estrecha: Array(512).fill(4) };
+  assert.deepEqual(F.ajustar('Pidgey', 47), { texto: 'Pidgey', fuente: 'pequena' });
+  assert.deepEqual(F.ajustar('Barbaracle', 47), { texto: 'Barbaracle', fuente: 'estrecha' });
+  assert.deepEqual(F.ajustar('Barbaracle', 30), { texto: 'Barbara', fuente: 'estrecha' }, 'si ni así cabe, se recorta');
+  F.anchos.estrecha = [];
+  assert.deepEqual(F.ajustar('Barbaracle', 47), { texto: 'Barbaracl', fuente: 'pequena' }, 'con los datos de antes, como antes');
+  F.anchos.estrecha = Array(512).fill(4);
+  // la caja del rival, sin Mega y con ella
+  const caja = (extra) => {
+    const { v } = ventana(), escrito = [], puesto = [], ps = {}, botones = {};
+    F.escribir = (g, t, x, y, o) => escrito.push([t, x, o.fuente]);
+    Object.assign(v, { fuente: F, colores: { menu: [] }, img: { ps, botones }, vista: [{ p: { ...mon(689), n: 'Barbaracle', nv: 12, genero: '♀', tera: null, ...extra }, ps: 10 }, { p: null }] });
+    v.pintarCaja({ drawImage: (im, ...r) => { if (im === botones || r[1] === 120) puesto.push([im === ps ? 'ps' : 'botones', r[0], r[4]]); }, fillRect() {} }, 0);
+    return { nombre: escrito[0], nivel: escrito[1], puesto };
+  };
+  const sin = caja({}), con = caja({ mega: true }), tera = caja({ tera: 10 });
+  assert.deepEqual(sin.nombre, ['Barbaracle', 20, 'estrecha']);
+  assert.deepEqual([sin.nivel[0].slice(1), sin.nivel[0].length, sin.puesto], ['12', 3, []]);
+  assert.deepEqual([con.nombre, con.nivel[0]], [sin.nombre, '12']);
+  assert.deepEqual(con.puesto, [['ps', 0, sin.nivel[1]]]);
+  assert.equal(con.nivel[1], sin.nivel[1] + 5, 'el número no se mueve (aquí el «Nv» mide 5)');
+  assert.equal(tera.puesto[0][0], 'botones');
+  // y con las letras de la ROM caben todos los nombres enteros
+  const datos = new URL('../datos/combate/', import.meta.url), lee = (n) => { try { return JSON.parse(fs.readFileSync(new URL(n, datos), 'utf8')); } catch { return null; } };
+  const info = lee('interfaz/interfaz.json'), especies = lee('especies.json');
+  if (!info?.anchos?.estrecha || !especies) return;
+  const R = new Fuente(); R.letras = new Map(Object.entries(info.letras)); R.anchos = info.anchos;
+  for (const e of especies) if (e?.n) { const n = e.n.replace(/[♀♂]$/, ''); assert.equal(R.ajustar(n, 47).texto, n); }
+});
+
+test('ventana: si no puedes cambiar de Pokémon, dice por qué y vuelve al menú sin gastar el turno', () => {
+  const { v } = ventana(), elegido = [];
+  const pide = { equipo: [{ ok: false }, { ok: true }], puedeCambiar: false, noCambia: '¡Sombra Trampa del Gengar enemigo impide el cambio!' };
+  Object.assign(v, { menu: { modo: 'equipo', pide, cursor: 1, obligado: false }, elegir: (a) => elegido.push(a) });
+  v.aceptar();
+  assert.deepEqual(v.cola, [{ e: 'txt', t: pide.noCambia }]);
+  assert.deepEqual([v.menu, v.pide, elegido], [null, pide, []]);
+  // si sí puede, o si hay que sacar a otro, cambia
+  for (const m of [{ pide: { ...pide, puedeCambiar: true, noCambia: null }, obligado: false }, { pide, obligado: true }]) { v.menu = { modo: 'equipo', cursor: 1, ...m }; v.aceptar(); }
+  assert.deepEqual(elegido, [{ tipo: 'cambio', i: 1 }, { tipo: 'cambio', i: 1 }]);
 });

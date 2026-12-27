@@ -22,7 +22,7 @@ export const ARGS = [
   /* B0 */ 4, 7, 0, 2, 2, 2, 5, 0, 4, 4, 4, 5, 5, 4, 4, 5,
   /* C0 */ 2, 2, 2, 1, 7, 0, 3, 1, 4, 0, 0, 0, 5, 2, 2, 0,
   /* D0 */ 2, 7, 3, 2, 0, 2, 0, 7, 0, 0, 0, 4, 1, 3, 3, 4,
-  /* E0 */ 7, 3, 5,
+  /* E0 */ 7, 3, 5, , 0, , , , , 2, 2, 0, 5, 2, 1, 2, // (de Quetzal: 0xE9 da uno especial y 0xEA lo recoge, 0xEC setwildbattle de un shiny, 0xED y 0xEE miran el que eliges, 0xEF el HUEVO RARO)
 ];
 const OP = {
   END: 0x02, RETURN: 0x03, CALL: 0x04, GOTO: 0x05, GOTO_IF: 0x06, CALL_IF: 0x07, GOTO_STD: 0x08, CALL_STD: 0x09,
@@ -41,7 +41,9 @@ const VAR_RESULT = 0x800D;
 // tabla de condiciones de goto_if (<, =, >, <=, >=, !=) contra el resultado de la última comparación (0 <, 1 =, 2 >)
 const CONDICION = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [1, 0, 1]];
 // tamaño de trainerbattle según su tipo (después de tipo, entrenador y número de objeto): de Esmeralda
-export const LARGO_ENTRENADOR = [8, 12, 12, 4, 12, 8, 16, 12, 16, 8, 8, 8, 8];
+// (el 13 es de Kanto, trainerbattle_earlyrival: no reta con texto; trae lo que dice al perder y al ganar)
+export const LARGO_ENTRENADOR = [8, 12, 12, 4, 12, 8, 16, 12, 16, 8, 8, 8, 8, 8];
+export const SIN_RETO = new Set([3, 13]);
 
 const MAX_PASOS = 600;
 const MAX_TEXTOS = 6;
@@ -118,7 +120,7 @@ export function recorrer(rom, ptr, banderas = new Set()) {
       case OP.TRAINERBATTLE: {
         // reto de un entrenador: lo que dice al verte (el tipo 3 no tiene texto de reto)
         const tipo = a8(0);
-        if (tipo !== 3 && !r.entrenador) r.entrenador = a32(5);
+        if (!SIN_RETO.has(tipo) && !r.entrenador) r.entrenador = a32(5);
         r.idEntrenador = a16(1);
         return r;
       }

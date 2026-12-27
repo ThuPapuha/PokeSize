@@ -9,7 +9,7 @@ import { botonPlegar } from './ventanas.js';
 import { TIPOS } from './reglas.js';
 import { Fuente, cargarImagen } from './texto.js';
 import { Animador } from './animacion.js';
-import { cargarMotorGba, EscenaCombate } from './escenaCombate.js';
+import { cargarMotorGba, centroDoble, EscenaCombate } from './escenaCombate.js';
 import { lineaMov } from './movimientos.js';
 import { LANZAR, cuadroAnim, duracionAnim, xEntrando, xLanzando, xRivalEntrando, xRivalSaliendo, fotoDe, tieneFoto, vueloBola } from './lanzamiento.js';
 
@@ -25,6 +25,13 @@ const CAJA = [
   { x: 126, y: 72, fy: 0, h: 64, nombre: 16, nivel: 72, barra: 31, estado: 16 }, // tuyo (abajo)
 ];
 const MON = [{ x: 176, y: 40 }, { x: 72, y: 80 }]; // centro de cada Pokémon
+// Columnas de izquierda a derecha: rival 0, propio 0, rival 1, propio 1.
+const ALTURA_DOBLE = [32, 80, 40, 84];
+const CAJA_DOBLE = [
+  { ...CAJA[0], x: 4, y: -2 }, { ...CAJA[1], x: 124, y: 59 },
+  { ...CAJA[0], x: 12, y: 21 }, { ...CAJA[1], x: 132, y: 84 },
+];
+const esPropio = (pant) => (pant & 1) === 1;
 const BOLA_TIRO = 1; // el icono de la POKé BALL (la que vuela al sacar un Pokémon: lanzamiento.js)
 const TERRENO = { salvaje: 0, jugadores: 8 }; // hierba alta / edificio (como los combates por cable)
 // Clase de combate -> la fanfarria al ganar (las dos son nombres de indice.audio.combate)
@@ -100,7 +107,7 @@ const MANTENER = 50; // cuadros que queda un mensaje antes de pasar al siguiente
 const POS_ACCION = [[136, 121], [192, 121], [136, 137], [192, 137]];
 const POS_MOV = [[16, 121], [88, 121], [16, 137], [88, 137]];
 const POS_EQUIPO = [0, 1, 2, 3, 4, 5].map((i) => [2 + (i % 2) * 120, 2 + Math.floor(i / 2) * 37]);
-const BOTON_TRUCO = { x: 106, y: 70 };
+const BOTON_TRUCO = { x: 106, y: 70, tam: 32 }, BOTON_DOBLE = { x: 96, y: 46, tam: 24 };
 // Iconos de objetos de la ROM (datos/interfaz/objetos.png: 32 por fila, 24x24, el índice es el número del objeto)
 export const ICONOS = { ruta: '/datos/interfaz/objetos.png', porFila: 32, tam: 24 };
 const FILAS_MOCHILA = 7; // filas de la lista de la mochila que caben arriba de la caja de texto
@@ -284,19 +291,17 @@ export class VentanaCombate {
     this.ultimo = false;
     this.raiz.classList.remove('ultimo-pk');
     this.doble = m.estado?.doble === true;
-    this.parejas = [[],[]];
-    this.impulso = null;
-    this.usaGba = !this.doble && Boolean(this.gba);
+    this.usaGba = Boolean(this.gba);
     this.rol = m.rol === 'jugador' ? 'jugador' : 'espectador';
     this.demo = m.demo === true; // la demostración de BLASCO: se mira y se cierra sola
     this.lado = m.lado === 1 ? 1 : 0;
     this.tipo = ['jugadores', 'entrenador'].includes(m.tipo) ? m.tipo : 'salvaje';
     this.estilo = Object.hasOwn(ESTILOS, m.estilo) ? m.estilo : this.tipo === 'salvaje' ? 'salvaje' : 'entrenador';
     this.terreno = this.tipo === 'jugadores' || BAJO_TECHO.has(this.estilo) ? TERRENO.jugadores : TERRENO.salvaje;
-    if (this.usaGba) this.gba.empezar(this.terreno);
+    if (this.usaGba) this.gba.empezar(this.terreno, this.doble);
     const nombres = Array.isArray(m.nombres) ? m.nombres.map((n) => texto(n, 16)) : ['', ''];
     this.nombres = nombres;
-    this.vista = [this.ladoVacio(), this.ladoVacio()];
+    this.vista = Array.from({ length: this.doble ? 4 : 2 }, () => this.ladoVacio());
     this.campo = { clima: null, terreno: null };
     this.cola = [];
     this.etapasHechas = new WeakSet(); // cambios de características ya mostrados junto con otro
@@ -311,7 +316,7 @@ export class VentanaCombate {
     this.brillos = []; // los shiny que acaban de salir: [{ pant, k }] (estrellasBrillo)
     this.msg = null;
     this.esperandoTexto = '';
-    this.turnoAnim = [{ a: -1, n: 0 }, { a: -1, n: 0 }];
+    this.turnoAnim = this.vista.map(() => ({ a: -1, n: 0 }));
     this.reloj = 0;
     const rival = this.tipo === 'salvaje' ? 'un Pokémon salvaje' : nombres[1 - this.lado];
     this.titulo.textContent = this.rol === 'jugador' ? `Pelea contra ${rival}` : `Mirando: ${nombres[this.lado]} contra ${rival}`;
@@ -326,14 +331,11 @@ export class VentanaCombate {
     this.ayuda.hidden = this.rol !== 'jugador';
     this.raiz.hidden = false;
     const eventos = Array.isArray(m.eventos) ? m.eventos : [];
-    if (this.doble) {
-      this.titulo.textContent = 'Dobles · ' + nombres[0] + ' vs. ' + nombres[1];
-      this.sincronizar(m.estado);
-    }
+    if (this.doble) this.titulo.textContent = 'Dobles · ' + nombres[0] + ' vs. ' + nombres[1];
     // al empezar tu pelea, tu personaje de espaldas entra desde la derecha y lanza tu primera Poké Ball
     let quien = 'chico';
     try { const p = this.espalda?.(); if (typeof p === 'string' && p) quien = p; } catch { /* el chico */ }
-    this.entrenador = !this.doble && this.rol === 'jugador' && eventos.some((e) => e?.e === 'entra' && e.l === this.lado)
+    this.entrenador = this.rol === 'jugador' && eventos.some((e) => e?.e === 'entra' && e.l === this.lado)
       ? { quien, k: 0, lanza: null } : null;
     // el entrenador que te reta: entra de frente desde la izquierda y se va por la derecha cuando saca a su Pokémon
     // (contra otro jugador, solo si su personaje tiene dibujo de frente: rivales.json porPersonaje)
@@ -341,7 +343,7 @@ export class VentanaCombate {
     try { g = m.npc && entero(m.npc.s, 0, 4095) ? this.graficoNpc?.(m.npc.s) ?? null : null; } catch { /* sin sprite */ }
     if (this.tipo === 'jugadores') try { personaje = this.personajeDe?.(nombres[1 - this.lado]) ?? null; } catch { /* sin dibujo */ }
     const conFoto = this.tipo === 'entrenador' || (this.tipo === 'jugadores' && tieneFoto(this.rivales?.info, personaje));
-    this.entrenadorRival = !this.doble && conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
+    this.entrenadorRival = conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
       ? { foto: m.npc?.foto, g: entero(g, 0, 65535) ? g : null, personaje: this.tipo === 'jugadores' ? personaje : null, nombre: nombres[1 - this.lado] ?? '', k: 0, sale: null } : null;
     if (eventos.length) this.cola.push(...eventos.slice(0, 500), { e: '_estado', estado: m.estado });
     else {
@@ -363,7 +365,7 @@ export class VentanaCombate {
     v.oculto = false;
     v.ef = { tipo: 'entra', k: 0, dur: 24 };
     this.sonido.efecto('pokeball');
-    const sp = v.p.sp, pan = pant === 1 ? -0.2 : 0.2;
+    const sp = v.p.sp, pan = esPropio(pant) ? -0.2 : 0.2;
     setTimeout(() => this.sonido.grito?.(sp, pan), 300);
     if (v.p.shiny) this.brillos = [...this.brillos.filter((b) => b.pant !== pant), { pant, k: 0 }];
   }
@@ -371,7 +373,7 @@ export class VentanaCombate {
   // Un cuadro del brillo de los shiny (ver BRILLO)
   pasoBrillos() {
     for (const b of this.brillos) {
-      if (b.k === BRILLO.espera) this.sonido.se?.(SE_SHINY, b.pant === 1 ? -1 : 1);
+      if (b.k === BRILLO.espera) this.sonido.se?.(SE_SHINY, esPropio(b.pant) ? -1 : 1);
       b.k++;
     }
     this.brillos = this.brillos.filter((b) => b.k < FIN_BRILLO && this.vista[b.pant]?.p && !this.vista[b.pant].oculto);
@@ -381,7 +383,7 @@ export class VentanaCombate {
     const img = this.estrellas;
     if (!img) return;
     for (const b of this.brillos) {
-      const c = MON[b.pant];
+      const c = this.doble ? this.centroMon(b.pant) : MON[b.pant];
       for (const e of estrellasBrillo(b.k)) {
         const x = c.x + e.x, y = c.y + e.y;
         if (e.t === 0) { // la grande: tiles 0-3 (16x16)
@@ -509,27 +511,35 @@ export class VentanaCombate {
 
   // ------------------------------------------------------------ reproducción de eventos
 
-  // Lado de la pantalla (0 = arriba, rival; 1 = abajo, el tuyo) para el lado del motor
-  pantallaDe(l) { return l === this.lado ? 1 : 0; }
+  // En individuales solo existe la primera columna.
+  pantallaDe(l, puesto = 0) {
+    if (!entero(l, 0, 1) || !entero(puesto, 0, this.doble ? 1 : 0)) return -1;
+    return (l === this.lado ? 1 : 0) + 2 * puesto;
+  }
 
   centroMon(p) {
     const v = this.vista?.[p];
     const s = v?.p ? spriteDe(v.p.sp, v.p.shiny) : null;
-    return { x: MON[p].x, y: MON[p].y + (s?.listo ? s.des[p] : 0) };
+    const des = s?.listo ? s.des[p & 1] : 0;
+    if (this.doble) return centroDoble(p, ALTURA_DOBLE[p] + des);
+    return { x: MON[p].x, y: MON[p].y + des };
   }
 
   sincronizar(e) {
     if (!e || !Array.isArray(e.lados)) return;
     e.lados.slice(0, 2).forEach((l, i) => {
-      const v = this.vista[this.pantallaDe(i)];
-      if (this.doble) this.parejas[this.pantallaDe(i)] = l.pareja.map(pokemonDe);
-      const p = pokemonDe(l.activo);
-      if (p && !(v.oculto && p.ps === 0)) {
-        if (!v.p || v.p.sp !== p.sp) v.ps = p.ps;
-        v.p = p;
-        if (p.ps > 0) v.oculto = false;
+      const equipo = Array.isArray(l.equipo) ? l.equipo.filter((x) => entero(x, 0, 2)).slice(0, 6) : [];
+      const activos = this.doble ? l.pareja : [l.activo];
+      for (let puesto = 0; puesto < (this.doble ? 2 : 1); puesto++) {
+        const v = this.vista[this.pantallaDe(i, puesto)], p = pokemonDe(activos?.[puesto]);
+        v.equipo = equipo;
+        if (this.doble && !p?.ps) { v.p = null; v.ps = 0; v.oculto = true; continue; }
+        if (p && !(v.oculto && p.ps === 0)) {
+          if (!v.p || v.p.sp !== p.sp) v.ps = p.ps;
+          v.p = p;
+          if (p.ps > 0) v.oculto = false;
+        }
       }
-      v.equipo = Array.isArray(l.equipo) ? l.equipo.filter((x) => entero(x, 0, 2)).slice(0, 6) : [];
     });
     if (this.enTorneo && !this.ultimo && this.vista.every(v => v.equipo.some(Boolean))
         && this.vista.some(v => v.equipo.filter(Boolean).length === 1)) {
@@ -591,16 +601,9 @@ export class VentanaCombate {
   }
 
   aplicar(ev) {
-    const vistaDe = (l) => (entero(l, 0, 1) ? this.vista[this.pantallaDe(l)] : null);
-    if (this.doble) {
-      if (ev.e === 'parejas') { this.sincronizar(ev.estado); return; }
-      if (ev.e === 'usa') {
-        this.impulso = { pant:this.pantallaDe(ev.l), puesto:ev.puesto };
-        this.espera = 24;
-        this.sonido.efecto('seleccion');
-      }
-      if (!['txt','fin','_estado'].includes(ev.e)) return;
-    }
+    if (ev.e === 'parejas') { this.sincronizar(ev.estado); return; }
+    const pant = this.pantallaDe(ev.l, ev.puesto);
+    const v = this.vista[pant];
     switch (ev.e) {
       case 'txt': {
         const t = texto(ev.t);
@@ -612,14 +615,13 @@ export class VentanaCombate {
         return;
       }
       case 'entra': {
-        const v = vistaDe(ev.l), p = pokemonDe(ev.p);
+        const p = pokemonDe(ev.p);
         if (!v || !p) return;
-        const pant = this.pantallaDe(ev.l);
         v.p = p; v.ps = p.ps;
         spriteDe(p.sp, p.shiny);
         // antes, su Poké Ball: la tuya vuela en arco (la primera la lanza tu personaje); la de un entrenador
         // rival aparece en su sitio; los salvajes salen sin más
-        if (pant === 1) {
+        if (esPropio(pant)) {
           const e = this.entrenador, mano = Boolean(e && e.lanza === null && this.espaldas);
           if (mano) e.lanza = 0;
           this.tiro = { pant, k: 0, mano };
@@ -634,17 +636,14 @@ export class VentanaCombate {
         return;
       }
       case 'sale': {
-        const v = vistaDe(ev.l);
         if (!v?.p) return;
         // con la escena del juego: la luz roja de la Poké Ball y el Pokémon se encoge hasta desaparecer
         // (B_ANIM_SWITCH_OUT_PLAYER_MON / OPPONENT_MON); el efecto de siempre queda para esconderlo al terminar
-        const pant = this.pantallaDe(ev.l);
-        this.animGba([{ tabla: 'especial', id: pant === 1 ? ANIM_ESPECIAL.VUELVE_JUGADOR : ANIM_ESPECIAL.VUELVE_RIVAL, pant }]);
+        this.animGba([{ tabla: 'especial', id: esPropio(pant) ? ANIM_ESPECIAL.VUELVE_JUGADOR : ANIM_ESPECIAL.VUELVE_RIVAL, pant }]);
         v.ef = { tipo: 'sale', k: 0, dur: 16 };
         return;
       }
       case 'xp': {
-        const v = vistaDe(ev.l);
         if (!v?.p || !entero(ev.nv, 1, 100) || !Number.isFinite(ev.xp)) return;
         const desde = v.p.nv === ev.nv ? fraccionXp(v.p) : 0;
         const { nv, xp, inicioXp, siguienteXp } = ev;
@@ -654,7 +653,6 @@ export class VentanaCombate {
         return;
       }
       case 'ps': {
-        const v = vistaDe(ev.l);
         if (!v?.p || !entero(ev.ps, 0, 99999) || !entero(ev.max, 1, 99999)) return;
         const bajo = ev.ps < v.p.ps;
         v.p.ps = ev.ps; v.p.max = ev.max;
@@ -666,27 +664,26 @@ export class VentanaCombate {
         return;
       }
       case 'est': {
-        const v = vistaDe(ev.l);
         if (!v?.p) return;
         v.p.est = de(ICONO_ESTADO, ev.est) !== undefined ? ev.est : null;
-        if (v.p.est) this.animGba([{ tabla: 'estado', id: de(ANIM_ESTADO, v.p.est), pant: this.pantallaDe(ev.l) }]);
+        if (v.p.est) this.animGba([{ tabla: 'estado', id: de(ANIM_ESTADO, v.p.est), pant }]);
         return;
       }
       // daño o efecto de un estado al final del turno o al intentar moverse (quemadura, sueño, confusión...)
       case 'residual': {
-        if (!vistaDe(ev.l)?.p) return;
-        const pant = this.pantallaDe(ev.l);
+        if (!v?.p) return;
         // Drenadoras: las bolitas van del sembrado al rival (la animación toma los dos de animArg)
-        if (ev.k === 'drenadoras') this.animGba([{ tabla: 'general', id: ANIM.DRENADORAS, pant: 1 - pant, objetivo: pant, batalladoresEnArg: true }]);
-        else if (de(ANIM_ESTADO, ev.k) !== undefined) this.animGba([{ tabla: 'estado', id: de(ANIM_ESTADO, ev.k), pant }]);
+        if (ev.k === 'drenadoras') {
+          const origen = this.pantallaDe(1 - ev.l, ev.objetivo);
+          this.animGba([{ tabla: 'general', id: ANIM.DRENADORAS, pant: origen, objetivo: pant, batalladoresEnArg: true }]);
+        } else if (de(ANIM_ESTADO, ev.k) !== undefined) this.animGba([{ tabla: 'estado', id: de(ANIM_ESTADO, ev.k), pant }]);
         else if (de(ANIM_RESIDUAL, ev.k) !== undefined) this.animGba([{ tabla: 'general', id: de(ANIM_RESIDUAL, ev.k), pant }]);
         return;
       }
       case 'etapa': this.animEtapas(ev); return;
       case 'forma': {
-        const v = vistaDe(ev.l), p = pokemonDe(ev.p);
+        const p = pokemonDe(ev.p);
         if (!v || !p) return;
-        const pant = this.pantallaDe(ev.l);
         const cambia = v.p && v.p.sp !== p.sp;
         let ids = de(ANIM_FORMA, ev.tipo);
         if (ev.tipo === 'fin_dinamax' && cambia) ids = [ANIM.CAMBIO_FORMA]; // el Gigamax vuelve a su forma
@@ -702,38 +699,36 @@ export class VentanaCombate {
         return;
       }
       case 'cae': {
-        const v = vistaDe(ev.l);
         if (!v?.p) return;
         v.p.ps = 0;
         v.ef = { tipo: 'cae', k: 0, dur: 28 };
-        this.sonido.grito?.(v.p.sp, this.pantallaDe(ev.l) === 1 ? -0.2 : 0.2, 'debil');
+        this.sonido.grito?.(v.p.sp, esPropio(pant) ? -0.2 : 0.2, 'debil');
         this.sonido.efecto('debilitado');
         return;
       }
       case 'usa': {
-        const v = vistaDe(ev.l);
         if (!v?.p) return;
-        const pant = this.pantallaDe(ev.l);
         const id = entero(ev.a, 0, 4095) ? ev.a : -1;
         const t = this.turnoAnim[pant];
         t.n = t.a === id ? t.n + 1 : 0;
         t.a = id;
-        const opciones = { atacante: pant, objetivo: 1 - pant, tipo: entero(ev.t, 0, 18) ? ev.t : 0, turno: t.n };
+        const objetivo = ev.propio ? pant : this.pantallaDe(1 - ev.l, ev.objetivo);
+        if (objetivo < 0) return;
+        const opciones = { atacante: pant, objetivo, tipo: entero(ev.t, 0, 18) ? ev.t : 0, turno: t.n };
         if (this.usaGba) this.gba.ponerMons(this.monsGba());
         const ok = id >= 0 && (this.usaGba ? this.gba.movimiento(id, opciones) : this.anim.iniciar(id, opciones));
         if (!ok) v.ef = { tipo: 'ataca', k: 0, dur: 12 };
         return;
       }
       case 'z': {
-        const v = vistaDe(ev.l);
-        if (v?.p && !this.animGba([{ tabla: 'general', id: ANIM.PODER_Z, pant: this.pantallaDe(ev.l) }])) v.ef = { tipo: 'forma', k: 0, dur: 30 };
+        if (v?.p && !this.animGba([{ tabla: 'general', id: ANIM.PODER_Z, pant }])) v.ef = { tipo: 'forma', k: 0, dur: 30 };
         return;
       }
       case 'clima': {
         this.campo.clima = texto(ev.c, 12) || null;
         // al empezar o seguir el clima (fin de turno), su animación
         const id = ev.anim === true ? de(ANIM_CLIMA, ev.c) : undefined;
-        if (id !== undefined) this.animGba([{ tabla: 'general', id, pant: this.vista[1].p ? 1 : 0 }]);
+        if (id !== undefined) this.animGba([{ tabla: 'general', id, pant: this.vista[1].p ? 1 : this.vista.findIndex((x) => x.p && !x.oculto) }]);
         return;
       }
       case 'terreno': this.campo.terreno = texto(ev.c, 12) || null; return;
@@ -775,26 +770,27 @@ export class VentanaCombate {
   // Paz Mental, Cuerpo Maldito...), el juego muestra una sola animación para todos.
   animEtapas(ev) {
     if (this.etapasHechas.has(ev)) return;
-    const v = this.vista[this.pantallaDe(ev.l)];
+    const pant = this.pantallaDe(ev.l, ev.puesto);
+    const v = this.vista[pant];
     const stat = de(STAT_GBA, ev.s);
-    if (!entero(ev.l, 0, 1) || !v.p || stat === undefined || !entero(Math.abs(ev.n), 1, 12)) return;
+    if (!entero(ev.l, 0, 1) || !v?.p || stat === undefined || !entero(Math.abs(ev.n), 1, 12)) return;
     const sube = ev.n > 0;
     const mucho = Math.abs(ev.n) > 1;
     const vistos = new Set([ev.s]);
     for (const otro of this.cola) {
       if (otro?.e === 'txt') continue;
-      if (otro?.e !== 'etapa' || otro.l !== ev.l || otro.n > 0 !== sube || vistos.has(otro.s) || de(STAT_GBA, otro.s) === undefined) break;
+      if (otro?.e !== 'etapa' || otro.l !== ev.l || otro.puesto !== ev.puesto || otro.n > 0 !== sube || vistos.has(otro.s) || de(STAT_GBA, otro.s) === undefined) break;
       vistos.add(otro.s);
       this.etapasHechas.add(otro);
     }
     const clave = (sube ? 'sube' : 'baja') + (mucho ? 'Mucho' : '');
     const arg = vistos.size > 1 ? STAT_ANIM_VARIAS[clave] : STAT_ANIM[clave] + stat;
-    this.animGba([{ tabla: 'general', id: ANIM.ETAPAS, pant: this.pantallaDe(ev.l), arg }]);
+    this.animGba([{ tabla: 'general', id: ANIM.ETAPAS, pant, arg }]);
   }
 
   // Pokémon que tiene que mostrar la escena del juego (por pantalla)
   monsGba() {
-    return this.vista.map((v) => (v.p ? { especie: v.p.sp, shiny: v.p.shiny } : null));
+    return this.vista.map((v) => (v.p && !(this.doble && v.oculto) ? { especie: v.p.sp, shiny: v.p.shiny } : null));
   }
 
   // Efectos simples de combate.js para la escena del juego: entrar, salir, caer, parpadear...
@@ -894,23 +890,19 @@ export class VentanaCombate {
     const g = this.g;
     g.imageSmoothingEnabled = false;
     if (!this.listo) { g.fillStyle = '#000'; g.fillRect(0, 0, ANCHO, ALTO); return; }
-    if (this.doble) {
-      this.pintarDobles(g);
-    } else if (this.usaGba) {
+    if (this.usaGba) {
       this.gba.pintar(g); // el clima se ve con su animación al empezar y al final de cada turno, como en el juego
     } else {
       this.pintarFondo(g);
-      this.pintarMon(g, 0);
-      this.pintarMon(g, 1);
+      for (const i of this.doble ? [0, 2, 1, 3] : [0, 1]) this.pintarMon(g, i);
       this.anim.dibujar(g);
     }
     this.pintarLanzar(g);
     this.pintarBola(g);
     this.pintarBrillos(g);
     // durante las animaciones el juego esconde las cajas de PS
-    if (!this.doble && (!this.usaGba || this.gba.cajasVisibles)) {
-      this.pintarCaja(g, 0);
-      this.pintarCaja(g, 1);
+    if (!this.usaGba || this.gba.cajasVisibles) {
+      for (let i = 0; i < this.vista.length; i++) this.pintarCaja(g, i);
     }
     this.pintarTexto(g);
     this.ponerAyuda();
@@ -998,7 +990,7 @@ export class VentanaCombate {
     if (t.oculto) return;
     const s = spriteDe(v.p.sp, v.p.shiny);
     if (!s.listo) return;
-    const marco = s.marcos[pant === 0 ? 0 : 1];
+    const marco = s.marcos[pant & 1];
     const c = this.centroMon(pant);
     const ef = v.ef && v.ef.k < v.ef.dur ? v.ef : null;
     const f = ef ? ef.k / ef.dur : 1;
@@ -1008,7 +1000,7 @@ export class VentanaCombate {
     if (ef?.tipo === 'cae') dy = f * 64;
     if (ef?.tipo === 'golpe' && Math.floor(ef.k / 4) % 2 === 0) return; // parpadea al recibir el golpe
     if (ef?.tipo === 'forma') blanco = Math.sin(f * Math.PI);
-    if (ef?.tipo === 'ataca') dx = Math.sin(f * Math.PI) * 8 * (pant === 1 ? 1 : -1);
+    if (ef?.tipo === 'ataca') dx = Math.sin(f * Math.PI) * 8 * (esPropio(pant) ? 1 : -1);
     let fuente = marco;
     const tinte = blanco > 0.05 ? { color: [255, 255, 255], a: blanco } : t.tinte;
     if (tinte) fuente = this.anim.tintar(marco, tinte);
@@ -1023,39 +1015,6 @@ export class VentanaCombate {
     g.restore();
   }
 
-  pintarDobles(g) {
-    g.drawImage(this.img.fondos,0,this.terreno*160,240,160,0,0,240,160);
-    if (this.menu?.modo !== 'movs' && this.parejas[1].length) {
-      g.fillStyle = '#10243e'; g.fillRect(0,50,240,13);
-      const salud = this.parejas[1].map((p,k) => (k+1)+' · '+p.ps+'/'+p.max+' PS').join('    ');
-      this.fuente.escribir(g,salud,120,49,{ fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
-    }
-    for (const [pant, pareja] of this.parejas.entries()) pareja.forEach((p,k) => {
-      if (!p?.ps) return;
-      const x = pant ? 132 : 4, y = (pant ? 65 : 3) + k*23;
-      const elegido = pant ? this.menu?.pide?.puesto === k : this.menu?.modo === 'objetivo' && this.menu.cursor === k;
-      g.fillStyle = elegido ? '#f29831' : '#284656'; g.fillRect(x,y,104,22);
-      g.fillStyle = elegido ? '#fff2bc' : '#f9ffe7'; g.fillRect(x+2,y+2,100,18);
-      const opts = { fuente:'pequena', colores:this.colores.menu };
-      const nombre = p.n.replace(/[♀♂]$/, '').slice(0,10);
-      this.fuente.escribir(g, (k+1)+' '+nombre,x+4,y,opts);
-      this.pintarGenero(g,p.genero,x+68,y+4);
-      this.fuente.escribir(g,NV+p.nv,x+100,y,{...opts,alinear:'derecha'});
-      g.fillStyle = '#3a4852'; g.fillRect(x+4,y+14,95,4);
-      g.fillStyle = p.ps*4<=p.max ? '#ee5750' : p.ps*2<=p.max ? '#e5b13b' : '#36bf75';
-      g.fillRect(x+4,y+14,Math.ceil(95*p.ps/p.max),4);
-      if (pant) {
-        g.drawImage(this.img.ps,16,34,80,4,x+12,y+18,80,4);
-        pintarXp(g, x+28, y+19, fraccionXp(p));
-      }
-      const s = spriteDe(p.sp,p.shiny);
-      if (!s.listo) return;
-      const ataca = this.impulso?.pant === pant && this.impulso.puesto === k;
-      const dx = ataca ? Math.round(10*Math.sin(this.espera*Math.PI/24))*(pant ? 1 : -1) : 0;
-      g.drawImage(s.marcos[pant],(pant?4:119)+55*k+dx,(pant?61:0)+k*3,50,50);
-    });
-  }
-
   pintarGenero(g, sexo, x, y) {
     if (!sexo) return;
     const filas = sexo === '♀' ? ['01110','10001','10001','01110','00100','01110','00100']
@@ -1068,39 +1027,77 @@ export class VentanaCombate {
     const v = this.vista[i];
     const p = v.oculto ? null : v.p;
     if (!p) return;
-    const c = CAJA[i], ps = this.img.ps, F = this.fuente, oscuro = this.colores.menu;
-    g.drawImage(ps, 0, c.fy, 128, c.h, c.x, c.y, 128, c.h);
-    let nombre = p.n.replace(/[♀♂]$/, '');
-    const espacio = c.nivel - c.nombre - (p.genero ? 9 : 0) - (p.mega || p.dmax || p.tera !== null ? 14 : 0);
-    while (nombre.length && F.ancho(nombre, 'pequena') > espacio) nombre = nombre.slice(0,-1);
-    F.escribir(g, nombre, c.x + c.nombre, c.y + 3, { fuente: 'pequena', colores: oscuro });
-    this.pintarGenero(g, p.genero, c.x + c.nombre + espacio + 1, c.y + 7);
+    const c = (this.doble ? CAJA_DOBLE : CAJA)[i], ps = this.img.ps, F = this.fuente, oscuro = this.colores.menu;
+    const propia = esPropio(i), compacta = this.doble && propia;
+    if (this.doble) {
+      // Juntar las dos filas sin escalar los píxeles del marco ni la barra de experiencia.
+      g.drawImage(ps, 0, c.fy, 104, 13, c.x, c.y, 104, 13);
+      const alto = propia ? 7 : 14;
+      g.drawImage(ps, 0, c.fy + 16, 104, alto, c.x, c.y + 13, 104, alto);
+      if (propia) g.drawImage(ps, 0, 31, 104, 7, c.x, c.y + 20, 104, 7);
+    } else g.drawImage(ps, 0, c.fy, 128, c.h, c.x, c.y, 128, c.h);
+    const fila = c.y + (this.doble ? 1 : 3);
+    const espacio = c.nivel - c.nombre - (p.genero ? 9 : 0), nombre = F.ajustar(p.n.replace(/[♀♂]$/, ''), espacio);
+    F.escribir(g, nombre.texto, c.x + c.nombre, fila, { fuente: nombre.fuente, colores: oscuro });
+    this.pintarGenero(g, p.genero, c.x + c.nombre + espacio + 1, fila + 4);
     const nv = String(p.nv);
     const xNv = c.x + c.nivel + 5 * (3 - nv.length);
-    F.escribir(g, NV + nv, xNv, c.y + 3, { fuente: 'pequena', colores: oscuro });
-    // icono de megaevolución, Dinamax o teratipo junto al nivel
-    if (p.tera !== null) g.drawImage(this.img.botones, (p.tera % 8) * 16, 64 + Math.floor(p.tera / 8) * 16, 16, 16, xNv - 16, c.y - 1, 16, 16);
-    else if (p.mega) g.drawImage(ps, 0, 120, 16, 16, xNv - 16, c.y - 1, 16, 16);
-    else if (p.dmax) g.drawImage(ps, 16, 120, 16, 16, xNv - 16, c.y - 1, 16, 16);
-    // barra de PS: la etiqueta "PS" y 6 cuadritos de 8 píxeles que acaban en el remate de la caja
-    // (con un estado alterado, su icono ocupa el lugar de la etiqueta, como en el juego)
-    const bx = c.x + c.barra, by = c.y + 16;
+    // icono de megaevolución, Dinamax o teratipo: va en el lugar del «Nv», como en el juego
+    const icono = p.tera !== null ? [this.img.botones, (p.tera % 8) * 16, 64 + Math.floor(p.tera / 8) * 16] : p.mega ? [ps, 0, 120] : p.dmax ? [ps, 16, 120] : null;
+    F.escribir(g, icono ? nv : NV + nv, icono ? xNv + F.ancho(NV, 'pequena') : xNv, fila, { fuente: 'pequena', colores: oscuro });
+    if (icono) g.drawImage(...icono, 16, 16, xNv, fila - 4, 16, 16);
+    const by = c.y + (this.doble ? 13 : 16), fin = c.x + c.barra + 64;
+    const cifras = `${Math.ceil(v.ps)}/${p.max}`;
+    const pequeno = { fuente: 'pequena', colores: oscuro, alinear: 'derecha' };
+    const mov = this.menu?.modo === 'movs' ? this.menu.cursor : this.menu?.accion?.i;
+    const factor = this.doble && !propia ? this.menu?.pide?.movs?.[mov]?.ambos?.[i >> 1] : null;
+    const ancho = this.doble && p.est ? 32 : compacta ? 40 : 48;
+    if (compacta) {
+      const n = p.est || F.ancho(cifras, 'pequena') > 39 ? String(Math.ceil(v.ps)) : cifras;
+      F.escribir(g, n, fin - ancho - 3, by - 3, pequeno);
+    } else if (factor != null) {
+      const colores = factor > 1 ? [[0, 120, 72], [168, 224, 160]] : factor < 1 ? [[192, 56, 40], [248, 184, 144]] : oscuro;
+      F.escribir(g, '×' + factor, fin - ancho - 3, by - 3, { ...pequeno, colores });
+    }
     if (p.est) {
       const k = ICONO_ESTADO[p.est];
       g.drawImage(ps, (k % 5) * 24, 104 + Math.floor(k / 5) * 8, 24, 8, c.x + c.estado, by, 24, 8);
-    } else g.drawImage(ps, 0, 96, 16, 8, bx, by, 16, 8);
-    const llenos = v.ps <= 0 ? 0 : limitar(Math.ceil((48 * v.ps) / p.max), 1, 48);
-    const col = llenos > 24 ? 0 : llenos > 9 ? 1 : 2;
-    for (let t = 0; t < 6; t++) {
-      const k = limitar(llenos - t * 8, 0, 8);
-      g.drawImage(ps, 16 + col * 16, 96, 8, 8, bx + 16 + t * 8, by, 8, 8);
-      if (k) g.drawImage(ps, 24 + col * 16, 96, k, 8, bx + 16 + t * 8, by, k, 8);
     }
-    if (i === 1) {
+    if (compacta || factor != null || (this.doble && p.est)) g.drawImage(ps, 0, 96, 2, 8, fin - ancho - 2, by, 2, 8);
+    else if (!p.est) g.drawImage(ps, 0, 96, 16, 8, fin - ancho - 16, by, 16, 8);
+    const llenos = v.ps <= 0 ? 0 : limitar(Math.ceil(ancho * v.ps / p.max), 1, ancho);
+    const col = llenos > ancho / 2 ? 0 : llenos > ancho / 5 ? 1 : 2;
+    for (let t = 0; t < ancho; t += 8) {
+      const k = limitar(llenos - t, 0, 8);
+      g.drawImage(ps, 16 + col * 16, 96, 8, 8, fin - ancho + t, by, 8, 8);
+      if (k) g.drawImage(ps, 24 + col * 16, 96, k, 8, fin - ancho + t, by, k, 8);
+    }
+    if (propia) {
       const b = v.barraXp;
-      pintarXp(g, c.x + 32, c.y + 35, b ? b.desde + (b.hasta - b.desde) * b.k / b.dur : fraccionXp(p));
+      pintarXp(g, c.x + 32, c.y + (compacta ? 24 : 35), b ? b.desde + (b.hasta - b.desde) * b.k / b.dur : fraccionXp(p));
+      if (!compacta) F.escribir(g, cifras, fin, c.y + 20, pequeno);
     }
-    if (i === 1) F.escribir(g, `${Math.ceil(v.ps)}/${p.max}`, bx + 64, c.y + 20, { fuente: 'pequena', colores: oscuro, alinear: 'derecha' });
+    if (this.doble && this.menu?.pide) {
+      const objetivo = this.menu.modo === 'objetivo';
+      const elegido = objetivo ? this.menu.cursor * 2 : this.menu.pide.puesto * 2 + 1;
+      if (i === elegido) {
+        const x = propia ? c.x + 2 : c.x + 98;
+        this.flecha(g, x, c.y + 12, propia ? 1 : -1);
+        if (objetivo) this.flecha(g, this.centroMon(i).x, 6, 0);
+      }
+    }
+  }
+
+  // Cursor de selección con borde claro y oscuro para que se vea en cualquier terreno.
+  flecha(g, x, y, dir) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(-dir * Math.PI / 2);
+    for (const [r, dy, color] of [[7, -4, '#383848'], [5, -3, '#ffffff'], [3, -2, '#f85838']]) {
+      g.fillStyle = color;
+      for (let k = 0; k <= r; k++) g.fillRect(k - r, dy + k, 2 * (r - k) + 1, 1);
+    }
+    g.restore();
   }
 
   tira(g, cual) {
@@ -1142,8 +1139,10 @@ export class VentanaCombate {
     this.tira(g, TIRA.accion);
     let lineas, opciones;
     if (menu.modo === 'objetivo') {
-      lineas = ['Elige el','objetivo'];
-      opciones = menu.pide.objetivos.map((n,k) => [(k+1)+' '+n,true]);
+      const m = menu.pide.movs[menu.accion.i];
+      const nombre = (menu.accion.z && m.z) || (menu.accion.dinamax && m.dmax) || m.n;
+      lineas = [nombre, '¿A quién?'];
+      opciones = menu.pide.objetivos.map(n => [n, true]);
     } else if (menu.modo === 'confirmar') {
       lineas = F.partir(menu.pregunta, 100);
       opciones = [['SÍ', true], ['NO', true]];
@@ -1151,7 +1150,10 @@ export class VentanaCombate {
       lineas = ['¿Qué hará', `${menu.pide.nombre || this.vista[1].p?.n || 'tu POKéMON'}?`];
       opciones = [['LUCHA', true], ['MOCHILA', this.hayMochila(menu.pide)], ['POKéMON', true], ['HUIR', true]];
     }
-    lineas.slice(0, 2).forEach((l, k) => F.escribir(g, l, 12, 121 + k * 16, { colores: this.colores.mensaje }));
+    lineas.slice(0, 2).forEach((l, k) => {
+      const corta = this.doble && F.ancho(l) > 104;
+      F.escribir(g, l, 12, 121 + k * 16 + (corta ? 2 : 0), { fuente: corta ? 'pequena' : 'normal', colores: this.colores.mensaje });
+    });
     const pos = menu.modo !== 'accion' ? [[136, 121], [136, 137]] : POS_ACCION;
     opciones.forEach(([n, ok], k) => F.escribir(g, n, pos[k][0], pos[k][1], { colores: ok ? oscuro : GRIS }));
     const [cx, cy] = pos[menu.cursor];
@@ -1196,10 +1198,10 @@ export class VentanaCombate {
     const m = movs[menu.cursor];
     if (!m) return;
     const valor = n => n == null ? 'Estado' : n === 0 ? 'Inmune' : (n > 1 ? 'Muy eficaz' : n < 1 ? 'Poco eficaz' : 'Normal') + ' x' + n;
-    const eficacia = m.ambos ? m.ambos.map((n,i) => (i+1) + ' ' + (menu.pide.objetivos[i] ? valor(n) : '-')).join('   ') : valor(m.eficacia);
-    const x = this.doble ? 0 : 112, y = this.doble ? 50 : 0;
-    g.fillStyle = '#10243e'; g.fillRect(x,y,240-x,13);
-    F.escribir(g, eficacia, 120+x/2, y-1, { fuente:'pequena', colores:this.colores.mensaje, alinear:'centro' });
+    if (!this.doble) {
+      g.fillStyle = '#10243e'; g.fillRect(112, 0, 128, 13);
+      F.escribir(g, valor(m.eficacia), 176, -1, { fuente: 'pequena', colores: this.colores.mensaje, alinear: 'centro' });
+    }
     const fr = m.max ? m.pp / m.max : 0;
     const colPp = m.pp === 0 ? [[230, 65, 65], [255, 205, 205]] : fr <= 0.25 ? [[230, 130, 50], [255, 222, 189]] : fr <= 0.5 ? [[214, 180, 0], [255, 240, 170]] : oscuro;
     F.escribir(g, 'PP', 168, 121, { colores: oscuro });
@@ -1220,11 +1222,12 @@ export class VentanaCombate {
     if (!lista.length) return;
     const actual = this.menu.truco || lista[0];
     const col = TRUCOS.indexOf(actual);
-    g.drawImage(this.img.botones, col * 32, this.menu.truco ? 32 : 0, 32, 32, BOTON_TRUCO.x, BOTON_TRUCO.y, 32, 32);
+    const { x, y, tam } = this.doble ? BOTON_DOBLE : BOTON_TRUCO;
+    g.drawImage(this.img.botones, col * 32, this.menu.truco ? 32 : 0, 32, 32, x, y, tam, tam);
     // la tecla, en una etiqueta junto al botón
     g.fillStyle = '#283840';
-    g.fillRect(BOTON_TRUCO.x + 25, BOTON_TRUCO.y + 21, 9, 10);
-    this.fuente.escribir(g, 'E', BOTON_TRUCO.x + 27, BOTON_TRUCO.y + 21, { fuente: 'pequena', colores: this.colores.mensaje });
+    g.fillRect(x + tam - 7, y + tam - 11, 9, 10);
+    this.fuente.escribir(g, 'E', x + tam - 5, y + tam - 14, { fuente: 'pequena', colores: this.colores.mensaje });
   }
 
   pintarEquipo(g) {
@@ -1366,7 +1369,11 @@ export class VentanaCombate {
           this.elegir({ tipo: 'objeto', obj: menu.objeto.id, i: menu.cursor });
           return;
         }
-        if (!x || !x.ok || (!menu.obligado && !pide.puedeCambiar)) { this.sonido.efecto('choque'); return; }
+        if (!x || !x.ok || (!menu.obligado && !pide.puedeCambiar)) {
+          this.sonido.efecto('choque');
+          if (x?.ok && texto(pide.noCambia)) { this.error({ texto: pide.noCambia, pide }); this.menu = null; } // Sombra Trampa, Atadura... y vuelve al menú
+          return;
+        }
         this.elegir({ tipo: 'cambio', i: menu.cursor });
         return;
       }
@@ -1428,8 +1435,16 @@ export class VentanaCombate {
     const dentro = (x0, y0, w, h) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
     if (!menu || menu.modo === 'fin') { if (menu) this.aceptar(); else this.saltar(); return; }
     if (menu.modo === 'objetivo') {
-      const k = y < 112 ? (y < 26 ? 0 : 1) : (y < 136 ? 0 : 1);
-      menu.cursor = k; this.aceptar(); return;
+      // El menú, la ficha y el propio Pokémon eligen el mismo puesto.
+      let k = [0, 1].findIndex((puesto) => {
+        const c = CAJA_DOBLE[2 * puesto];
+        return dentro(c.x, c.y + 2, 100, 23) || dentro(124, 118 + 17 * puesto, 112, 17);
+      });
+      if (k < 0 && dentro(116, 0, 121, CAJA_DOBLE[1].y + 2)) {
+        k = x < (this.centroMon(0).x + this.centroMon(2).x) / 2 ? 0 : 1;
+      }
+      if (k >= 0) { menu.cursor = k; this.aceptar(); }
+      return;
     }
     if (menu.modo === 'accion' || menu.modo === 'confirmar') {
       const pos = menu.modo !== 'accion' ? [[136, 121], [136, 137]] : POS_ACCION;
@@ -1438,7 +1453,8 @@ export class VentanaCombate {
       return;
     }
     if (menu.modo === 'movs') {
-      if (dentro(BOTON_TRUCO.x, BOTON_TRUCO.y, 32, 32)) { this.cambiarTruco(); return; }
+      const boton = this.doble ? BOTON_DOBLE : BOTON_TRUCO;
+      if (dentro(boton.x, boton.y, boton.tam, boton.tam)) { this.cambiarTruco(); return; }
       const k = POS_MOV.findIndex(([px, py]) => dentro(px - 8, py - 1, 72, 16));
       if (k >= 0 && menu.pide.movs[k]) { menu.cursor = k; this.aceptar(); return; }
       if (y < 112) this.cancelar();

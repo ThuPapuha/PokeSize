@@ -48,6 +48,32 @@ test('núcleo: la ROM no se escribe y la traza marca solo lo leído', () => {
   assert.equal(traza[0], 0);
 });
 
+test('dobles en el GBA: cuatro sprites, ataque cruzado y un puesto libre sin mover al compañero', { skip: !hayMotor && 'falta datos/anim' }, async () => {
+  const modulo = await import(new URL('motor.js', DATOS).href);
+  const { EscenaGba } = await import('../publico/gba/escena.js');
+  const { EscenaCombate } = await import('../publico/escenaCombate.js');
+  const rom = expandirRom(new Uint8Array(fs.readFileSync(new URL('rom.bin', DATOS))));
+  const escena = Object.create(EscenaCombate.prototype); // sin el lienzo del navegador
+  const esc = escena.esc = new EscenaGba(modulo, rom);
+  escena.empezar(8, true);
+  const mons = [9, 6, 3, 25].map(especie => ({ especie }));
+  escena.ponerMons(mons);
+  escena.paso([], true);
+  assert.deepEqual(esc.batalladores.map(b => b.mon.especie), [6, 3, 25, 9]);
+  assert.ok(escena.movimiento(85, { atacante: 3, objetivo: 0 }));
+  assert.equal(esc.n.$r8(esc.p.sim('gBattlerAttacker')), 2);
+  assert.equal(esc.n.$r8(esc.p.sim('gBattlerTarget')), 3);
+  for (let k = 0; escena.animando && k < 900; k++) escena.paso([], false);
+  assert.equal(escena.animando, false);
+  mons[1] = null;
+  escena.ponerMons(mons);
+  escena.paso([], true);
+  assert.deepEqual(esc.batalladores.map(b => b.mon?.especie), [undefined, 3, 25, 9]);
+  escena.empezar(0);
+  escena.ponerMons(mons.slice(2));
+  assert.deepEqual(esc.batalladores.map(b => b.mon.especie), [25, 3]);
+});
+
 test('animaciones del juego: Surf, Puño Fuego y Destructor terminan con la ROM dispersa', { skip: !hayMotor && 'falta datos/anim (correr el extractor)' }, async () => {
   const modulo = await import(new URL('motor.js', DATOS).href);
   const { EscenaGba } = await import('../publico/gba/escena.js');

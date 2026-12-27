@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Seguidor, HojasSeguidores, CUADROS, SALTITO, distanciaPara } from '../publico/seguidores.js';
-import { graficoDe, cuadrosFFP2 } from '../herramientas/seguidores.mjs';
+import { graficoDe, especiesPorGrafico, cuadrosFFP2 } from '../herramientas/seguidores.mjs';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
 import { crearServidor, PROTOCOLO } from '../servidor/servidor.mjs';
@@ -185,6 +185,21 @@ test('seguidores de la ROM: qué gráfico usa cada especie', () => {
   assert.equal(graficoDe(1528, 1034), 1461); // Gecqua 3
   assert.equal(graficoDe(899, 3), 259); // una mega: el de su especie normal
   assert.equal(graficoDe(5, 0), 0);
+  // de la novena generación en adelante las formas de Hisui van en medio
+  assert.equal(graficoDe(1222, 914), 1170); // Quaquaval
+  assert.equal(graficoDe(1244, 915), 1192); // Lechonk
+  assert.equal(graficoDe(1336, 1007), 1284); // Koraidon
+  assert.equal(graficoDe(1354, 1011), 1302); // Dipplin
+  assert.equal(graficoDe(1378, 1025), 1335); // Pecharunt
+  // las formas con su propio sprite
+  assert.equal(graficoDe(1001, 201), 3000); // Unown B
+  assert.equal(graficoDe(1045, 479), 3040); // Rotom corte
+  assert.equal(graficoDe(1053, 493), 3048); // Arceus de tipo bicho
+  assert.equal(graficoDe(1183, 801), 3161); // Magearna de color vetusto
+  assert.equal(graficoDe(1223, 58), 1171); // Growlithe de Hisui
+  assert.equal(graficoDe(1365, 1017), 1311); // Ogerpon con la máscara horno
+  const por = especiesPorGrafico([null, { num: 1 }, { num: 2 }, { num: 1 }]);
+  assert.deepEqual([...por], [[257, 1], [258, 2]]); // la primera que lo usa
 });
 
 test('seguidores de la ROM: el formato FFP2 (cuadros completos y parches al de antes)', () => {

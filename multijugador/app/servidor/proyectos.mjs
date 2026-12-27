@@ -18,6 +18,7 @@ export const VISTA_MAX = 8;
 const MAX_EQUIPO = 6;
 const TRUCOS_SET = ['mega', 'z', 'dinamax', 'tera'];
 const MAX_TEXTOS = 6;
+const MOMENTO = /^[a-z0-9:|-]{1,160}$/;
 const LARGO_TEXTO = 300;
 const LARGO_NOMBRE = 24;
 const LARGO_MEDALLA = 30;
@@ -47,10 +48,11 @@ function textos(lista, porDefecto) {
 }
 
 // ¿Se puede parar alguien en (x, y)? (suelo, no una puerta ni una salida, y sin nadie más)
-export function casillaLibre(m, x, y, ocupada = () => false) {
+// (enPuerta: también vale la casilla de una escalera o una puerta, para el que tapa el paso hasta que le ganas)
+export function casillaLibre(m, x, y, ocupada = () => false, enPuerta = false) {
   if (!esEntero(x, 0, m.ancho - 1) || !esEntero(y, 0, m.alto - 1)) return false;
   if (!puedePisar(m, x, y, 0)) return false;
-  if ((m.warps || []).some((w) => w && w.x === x && w.y === y)) return false;
+  if (!enPuerta && (m.warps || []).some((w) => w && w.x === x && w.y === y)) return false;
   return !ocupada(x, y);
 }
 
@@ -92,8 +94,10 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
     const suyos = r.entrenadores.filter((o) => o.mapa === m.id && releva.includes(o.clave));
     const ocupada = (x, y) => (ya.has(`${x},${y}`) && !suyos.some((o) => [o, o.pareja].some((q) => q?.x === x && q.y === y)))
       || m.npcs.some((n, i) => n && !ocultosAqui.has(i) && n.x === x && n.y === y && !releva.includes(`#${n.i}`));
-    if (!casillaLibre(m, t.x, t.y, ocupada)) { avisos.push(`${enMapa}: ahí no se puede parar nadie (pared, agua, puerta u otro NPC); se quitó.`); continue; }
-    const s = esEntero(t.s, 0, sprites.length - 1) ? t.s : null;
+    if (!casillaLibre(m, t.x, t.y, ocupada, t.enPuerta === true)) { avisos.push(`${enMapa}: ahí no se puede parar nadie (pared, agua, puerta u otro NPC); se quitó.`); continue; }
+    // g: el sprite por su graphicsId de la ROM, que no depende del orden de la hoja (s: su fila)
+    const g = esEntero(t.g, 0, 0xFFFF) ? t.g : null, fila = filaDe(sprites, g, t.s);
+    const s = fila >= 0 ? fila : esEntero(t.s, 0, sprites.length - 1) ? t.s : null;
     if (s === null) { avisos.push(`${enMapa}: sprite inválido; se quitó.`); continue; }
     const equipo = [];
     for (const x of (Array.isArray(t.equipo) ? t.equipo : []).slice(0, MAX_EQUIPO)) {
@@ -127,26 +131,34 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
     const dir = esEntero(t.dir, 1, 4) ? t.dir : 1;
     const dirs = mov !== 'quieto' ? [...new Set((Array.isArray(t.dirs) ? t.dirs : []).filter((d) => esEntero(d, 1, 4)))] : [];
     const e = {
-      ...(esEntero(t.foto, 0, 255) ? { foto: t.foto } : {}),
+      ...(esEntero(t.foto, 0, 1023) ? { foto: t.foto } : {}),
       ...(esEntero(t.entrenadorRom, 1, 65535) ? { entrenadorRom: t.entrenadorRom } : {}),
-      clave: t.clave, tipo: lider ? 'lider' : liga ? 'liga' : 'ruta', mapa: m.id, x: t.x, y: t.y, s, dir, mov,
+      clave: t.clave, tipo: lider ? 'lider' : liga ? 'liga' : 'ruta', mapa: m.id, x: t.x, y: t.y, s, ...(fila >= 0 ? { g } : {}), dir, mov,
       ...(mov !== 'quieto' ? { dirs: dirs.length >= 2 ? dirs : [1, 2, 3, 4] } : {}),
       ...(mov === 'pasear' ? { rx: esEntero(t.rx,0,15) ? t.rx : 0, ry: esEntero(t.ry,0,15) ? t.ry : 0 } : {}),
       ...movimientoFijo(t, mov),
-      ...parejaDe(t, m, datos),
+      ...parejaDe(t, m, sprites),
       ...(releva.length ? { releva } : {}),
+      // en qué parte de la historia de la región está (pasos, "e:<escena>" o "t:<clave>"; ver servidor/historias.mjs)
+      ...Object.fromEntries(['desde', 'fin'].filter((k) => typeof t[k] === 'string' && MOMENTO.test(t[k])).map((k) => [k, t[k]])),
+      ...(esEntero(t.eventoRom, 0, 255) ? { eventoRom: t.eventoRom } : {}), ...(t.enPuerta === true ? { enPuerta: true } : {}),
       ...(t.alerta === true && !lider && !liga ? { alerta: true } : {}), // te ve por cualquier lado y se voltea
       vista: esEntero(t.vista, 0, VISTA_MAX) ? t.vista : lider || liga ? 0 : 4,
       nombre: limpiarTexto(typeof t.nombre === 'string' ? t.nombre : '', LARGO_NOMBRE) || (lider ? 'LÍDER' : liga ? 'ALTO MANDO' : 'ENTRENADOR'),
       estilo: ESTILOS_PROYECTO.includes(t.estilo) ? t.estilo : lider || liga ? 'gimnasio' : 'entrenador',
       reto: textos(t.reto, ['¡A pelear!']),
       vencido: textos(t.vencido, ['¡Qué fuerte eres!']),
+      ...(textos(t.despues, null) ? { despues: textos(t.despues, null) } : {}), // si le vuelves a hablar
       equipo,
     };
     if (lider) {
       e.medalla = limpiarTexto(typeof t.medalla === 'string' ? t.medalla : '', LARGO_MEDALLA) || 'MEDALLA';
       e.requiere = esEntero(t.requiere, 0, 50) ? t.requiere : 0;
+      if (typeof t.medallaTras === 'string' && MOMENTO.test(t.medallaTras)) e.medallaTras = t.medallaTras; // no la da al ganarle, sino después de eso (BLANCA, que llora; DÉBORA, que no lo acepta)
     }
+    // lo que te da al ganarle (un líder, además de la medalla): { antes: [textos], da: [["Assault Vest", 1]], luego: [textos] }
+    const da = (Array.isArray(t.premio?.da) ? t.premio.da : []).filter((q) => Array.isArray(q) && datos?.idObj?.(q[0]) > 0 && esEntero(q[1], 1, 99)).slice(0, 5);
+    if (da.length && e.eventoRom !== undefined) e.premio = { antes: textos(t.premio.antes, []), da: da.map(([n, k]) => [n, k]), luego: textos(t.premio.luego, []) };
     if (liga) { // Alto Mando y campeón: piden medallas y a los de antes; al ganarles te llevan a la sala siguiente
       e.requiere = esEntero(t.requiere, 0, 50) ? t.requiere : 0;
       const antes = (Array.isArray(t.antes) ? t.antes : []).filter((k) => typeof k === 'string' && CLAVE_PROYECTO.test(k)).slice(0, MAX_ANTES);
@@ -217,6 +229,7 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
       textos: textos(t.textos, ['¿Te llevo?']), destino, requiere: esEntero(t.requiere, 0, 50) ? t.requiere : 0,
       ...(typeof t.falta === 'string' && t.falta.trim() ? { falta: limpiarTexto(t.falta, LARGO_TEXTO) } : {}),
       ...(con ? { con: con.clave } : {}), ...(typeof t.opcion === 'string' && t.opcion.trim() ? { opcion: limpiarTexto(t.opcion, LARGO_NOMBRE) } : {}),
+      ...(esEntero(t.eventoRom, 0, 255) ? { eventoRom: t.eventoRom } : {}), // (quien hace de él en la ROM: no se pone dos veces)
       ...(t.soloCampeones === true ? { soloCampeones: true } : {}), // (el barco a la Isla Coliseo: solo quien ganó la liga)
     });
   }
@@ -230,13 +243,17 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
   return { proyecto: r, avisos };
 }
 
+// La fila de la hoja de un sprite por su graphicsId (la que ya decía, si es la suya)
+const filaDe = (sprites, g, s) => (g === null ? -1 : sprites[s]?.g === g ? s : sprites.findIndex((q) => q?.g === g));
+
 // Una pareja que pelea en dobles (trainerbattle_double): los dos retan con el mismo equipo y se les gana a la vez.
 // doble: true, faltan: lo que dicen si no traes dos Pokémon, pareja: { x, y, s, dir, reto, vencido } el otro
-function parejaDe(t, m) {
+function parejaDe(t, m, sprites) {
   if (t.doble !== true || !Array.isArray(t.equipo) || t.equipo.length < 2) return {};
   const p = t.pareja, dicen = (v) => (Array.isArray(v) ? v.map((x) => limpiarTexto(String(x), 400)).filter(Boolean).slice(0, 12) : []);
-  const otro = p && esEntero(p.x, 0, m.ancho - 1) && esEntero(p.y, 0, m.alto - 1) && esEntero(p.s, 0, 4095)
-    ? { x: p.x, y: p.y, s: p.s, dir: esEntero(p.dir, 1, 4) ? p.dir : 1, reto: dicen(p.reto), vencido: dicen(p.vencido) } : null;
+  const g = esEntero(p?.g, 0, 0xFFFF) ? p.g : null, fila = filaDe(sprites, g, p?.s);
+  const otro = p && esEntero(p.x, 0, m.ancho - 1) && esEntero(p.y, 0, m.alto - 1) && (fila >= 0 || esEntero(p.s, 0, 4095))
+    ? { x: p.x, y: p.y, s: fila >= 0 ? fila : p.s, ...(fila >= 0 ? { g } : {}), dir: esEntero(p.dir, 1, 4) ? p.dir : 1, reto: dicen(p.reto), vencido: dicen(p.vencido) } : null;
   return { doble: true, ...(typeof t.faltan === 'string' && t.faltan ? { faltan: limpiarTexto(t.faltan, 400) } : {}), ...(otro?.reto.length && otro.vencido.length ? { pareja: otro } : {}) };
 }
 
@@ -264,12 +281,14 @@ export function npcDe(m, e) {
     ...(e.alerta ? { alerta: true } : {}),
     ...Object.fromEntries(FIJOS.filter((k) => e[k] !== undefined).map((k) => [k, e[k]])),
     ...(Number.isInteger(e.foto) ? { foto: e.foto } : {}),
-    textos: e.reto, ruta: e.clave, entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido,
+    textos: e.reto, ruta: e.clave, entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido, ...(e.despues ? { despues: e.despues } : {}),
+    ...(e.desde ? { desde: e.desde } : {}), ...(e.fin ? { fin: e.fin } : {}), ...(e.eventoRom !== undefined ? { rom: e.eventoRom } : {}),
     equipo: { sets: e.equipo.map((s) => ({ ...s })) },
     cuantos: e.equipo.length, proyecto: true, ...(e.doble ? { doble: true, ...(e.faltan ? { faltan: e.faltan } : {}) } : {}),
     // qué tan fuerte es (IVs, EVs y mochila): los líderes por su gimnasio, la liga y su campeón más
     ...(e.tipo === 'lider' ? { fuerza: Math.min(8, e.requiere + 1) } : e.tipo === 'liga' ? { fuerza: e.campeon ? 10 : 9 } : {}),
-    ...(e.tipo === 'lider' ? { lider: true, medalla: e.medalla, requiere: e.requiere } : {}),
+    ...(e.premio ? { premio: { ...e.premio, i: e.eventoRom } } : {}),
+    ...(e.tipo === 'lider' ? { lider: true, medalla: e.medalla, requiere: e.requiere, ...(e.medallaTras ? { medallaTras: e.medallaTras } : {}) } : {}),
     ...(e.tipo === 'liga' ? {
       liga: true, requiere: e.requiere, ...(e.antes ? { antes: e.antes } : {}), ...(e.luego ? { luego: e.luego } : {}),
       ...(e.salida ? { salida: e.salida } : {}), ...(e.campeon ? { campeon: true } : {}),

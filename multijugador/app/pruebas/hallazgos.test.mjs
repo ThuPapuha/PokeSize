@@ -44,6 +44,7 @@ afterEach(async () => { for (const c of [...abiertos]) await cerrar(c); });
 async function cerrar(c) { c.ws.close(); await c.cerrado; await new Promise((ok) => setTimeout(ok, 50)); }
 
 async function conectar(nombre) {
+  cuentas.porIp.clear(); // (todas las pruebas entran desde aquí)
   pases[nombre] ??= (await cuentas.crear(nombre, 'secreto1', { base: 'chica', colores: {} }, `10.3.${Object.keys(pases).length}.1`)).token;
   const ws = new WebSocket(`ws://127.0.0.1:${puerto}/ws`), cola = [], esperas = [];
   ws.onmessage = (e) => { const m = JSON.parse(e.data), w = esperas.shift(); if (w) w(m); else cola.push(m); };
@@ -157,6 +158,30 @@ test('la gente regala su objeto una vez; si pregunta, hay que decir que sí', { 
   c.j.regalosHoy['r:0.29#14'] = '2020-1-1';
   await hablar('0.29', 14);
   assert.equal(c.j.mochila.get(obj), n + 1);
+});
+
+test('quien vende lo suyo (gemas, mochis) lo vende, y la tienda de siempre, lo de siempre', { skip: sin }, async () => {
+  const c = await conectar('Tendera'), moch = s.juego.mochila;
+  const abre = async (mapa, i) => {
+    const m = s.juego.mapas.get(mapa), k = m.npcs.findIndex((q) => q?.i === i), n = m.npcs[k], p = moch.frenteA(m, n);
+    assert.ok(n.tienda, `${mapa}#${i}`);
+    s.juego.teletransportar(c.j, mapa, p.x, p.y, p.dir);
+    await c.hasta('viaje');
+    c.enviar({ t: 'hablar', i: k });
+    return (await c.hasta('tienda')).venta;
+  };
+  const gemas = await abre('13.20', 3);
+  assert.equal(gemas.length, 18);
+  assert.ok(gemas.every(([id, precio]) => datos.equipablesSet.has(id) && precio === 25000 && / Gem$/.test(datos.enObj(id))));
+  c.j.dinero = 60000;
+  c.enviar({ t: 'mochila', accion: 'comprar', obj: gemas[0][0], n: 2 });
+  await c.hasta('mochila');
+  assert.deepEqual([tengo(c, 'Normal Gem'), c.j.dinero], [2, 10000]);
+  c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('Poké Ball'), n: 1 });
+  assert.match((await c.hasta('mochila')).texto, /no se vende/);
+  assert.deepEqual((await abre('0.1', 22)).map(([id]) => datos.enObj(id)), ['Health Mochi', 'Muscle Mochi', 'Resist Mochi', 'Genius Mochi', 'Clever Mochi', 'Swift Mochi', 'Fresh Start Mochi'], 'los que pide PECHARUNT');
+  // quien vende cosas que aquí no hacen nada (vitaminas) es una tienda como las demás
+  assert.ok((await abre('13.18', 4)).some(([id]) => datos.enObj(id) === 'Poké Ball'));
 });
 
 test('los árboles: recoger, plantar, regar y esperar a que crezca', { skip: sin }, async () => {

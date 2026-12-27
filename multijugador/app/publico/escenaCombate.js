@@ -6,9 +6,16 @@ import { EscenaGba } from './gba/escena.js';
 import { expandirRom } from './gba/romDispersa.js';
 
 const ANCHO = 240, ALTO = 160;
-// combate.js numera la pantalla: 0 = arriba (rival), 1 = abajo (tuyo). En el juego el batallador 0 es el
-// jugador y el 1 el rival.
-const BATALLADOR = [1, 0];
+// La ventana enumera rival y jugador por columnas, de izquierda a derecha. El GBA
+// enumera desde la perspectiva de cada entrenador: el rival 1 está a nuestra derecha.
+const INDIVIDUAL = [1, 0], DOBLE = [3, 0, 1, 2];
+// Las dos cajas propias empiezan en la fila 61. Subir los rivales lo justo
+// para despejar sus pies, sin cortar los sprites altos por el borde superior.
+export function centroDoble(pant, y) {
+  if (pant === 0) return { x: 148, y: Math.max(32, y - 6) };
+  if (pant === 2) return { x: 205, y: Math.max(32, y - 11) };
+  return { x: pant === 1 ? 32 : 90, y };
+}
 const N_ESPECIES = 1530;
 const B_ANIM_BALL_THROW = 3; // tabla especial
 const RGB_BLANCO = 0x7FFF;
@@ -49,6 +56,7 @@ export class EscenaCombate {
     const p = this.esc.pantalla;
     this.imagen = new ImageData(new Uint8ClampedArray(p.buffer, p.byteOffset, ANCHO * ALTO * 4), ANCHO, ALTO);
     this.terreno = 0;
+    this.batallador = INDIVIDUAL;
     this.mons = [null, null]; // por pantalla: { especie } o null
     this.clave = '';
     this.pendiente = false;
@@ -58,9 +66,10 @@ export class EscenaCombate {
   get animando() { return this.esc.animando || this.siguientes.length > 0; }
 
   // Empieza un combate (terreno 0-9, como gBattleEnvironment)
-  empezar(terreno) {
+  empezar(terreno, doble = false) {
     this.terreno = entero(terreno, 0, 9) ? terreno : 0;
-    this.mons = [null, null];
+    this.batallador = doble ? DOBLE : INDIVIDUAL;
+    this.mons = this.batallador.map(() => null);
     this.clave = '';
     this.cajasVisibles = true;
     this.rehacer();
@@ -68,7 +77,7 @@ export class EscenaCombate {
 
   // Pokémon en pantalla: si cambió alguno se rehace la escena (8 ms), pero nunca a mitad de una animación
   ponerMons(lista) {
-    const mons = [0, 1].map((p) => {
+    const mons = this.batallador.map((_, p) => {
       const m = lista[p];
       return m && entero(m.especie, 1, N_ESPECIES - 1) ? { especie: m.especie, shiny: m.shiny === true } : null;
     });
@@ -84,9 +93,15 @@ export class EscenaCombate {
     this.pendiente = false;
     this.siguientes = [];
     const mon = (m) => (m ? { especie: m.especie, shiny: m.shiny, personalidad: 0, ps: 1, psMax: 1, nivel: 50 } : null);
+    // Conservar los huecos cuando cae un Pokémon: su compañero no cambia de puesto.
+    const porId = [];
+    this.batallador.forEach((b, i) => { porId[b] = mon(this.mons[i]); });
+    this.blancoPrevio = [];
+    this.cajasVisibles = true;
     this.esc.preparar({
-      jugador: [mon(this.mons[1])].filter(Boolean),
-      rival: [mon(this.mons[0])].filter(Boolean),
+      dobles: this.batallador === DOBLE,
+      jugador: [porId[0], porId[2]],
+      rival: [porId[1], porId[3]],
       terreno: this.terreno,
     });
     this.recien = true;
@@ -96,8 +111,8 @@ export class EscenaCombate {
   movimiento(id, { atacante, objetivo, tipo = null, turno = 0 }) {
     if (this.animando || this.pendiente) return false;
     if (!this.mons[atacante]) return false;
-    const atk = BATALLADOR[atacante];
-    const def = this.mons[objetivo] ? BATALLADOR[objetivo] : atk ^ 1;
+    const atk = this.batallador[atacante];
+    const def = this.mons[objetivo] ? this.batallador[objetivo] : atk ^ 1;
     try {
       return this.esc.lanzarMovimiento(id, atk, def, { turno: Math.min(turno, 1), tipo: entero(tipo, 0, 18) ? tipo : null });
     } catch (e) {
@@ -122,8 +137,8 @@ export class EscenaCombate {
 
   lanzar({ tabla, id, pant, objetivo = pant, arg = 0, batalladoresEnArg = false }) {
     if (!this.mons[pant]) return false;
-    const atk = BATALLADOR[pant];
-    const def = this.mons[objetivo] ? BATALLADOR[objetivo] : atk;
+    const atk = this.batallador[pant];
+    const def = this.mons[objetivo] ? this.batallador[objetivo] : atk;
     try {
       return this.esc.lanzarAnimacion(tabla, id, atk, def, { arg: batalladoresEnArg ? atk | (def << 8) : arg });
     } catch (e) {
@@ -141,7 +156,7 @@ export class EscenaCombate {
    */
   cambiarForma(pant, especie, lista) {
     if (this.animando || this.pendiente || !this.mons[pant] || !entero(especie, 1, N_ESPECIES - 1)) return false;
-    const b = this.esc.batalladores?.[BATALLADOR[pant]];
+    const b = this.esc.batalladores?.[this.batallador[pant]];
     if (!b?.mon) return false;
     b.mon.especie = especie;
     this.mons[pant] = { ...this.mons[pant], especie };
@@ -157,9 +172,9 @@ export class EscenaCombate {
    */
   lanzarBall(pant, objetivo, { objeto, caso }) {
     if (this.animando || this.pendiente || !this.mons[objetivo] || !entero(caso, 0, 4)) return false;
-    const atk = this.mons[pant] ? BATALLADOR[pant] : BATALLADOR[objetivo] ^ 1;
+    const atk = this.mons[pant] ? this.batallador[pant] : this.batallador[objetivo] ^ 1;
     try {
-      return this.esc.lanzarAnimacion('especial', B_ANIM_BALL_THROW, atk, BATALLADOR[objetivo], { bola: { objeto, caso } });
+      return this.esc.lanzarAnimacion('especial', B_ANIM_BALL_THROW, atk, this.batallador[objetivo], { bola: { objeto, caso } });
     } catch (e) {
       console.warn('Poké Ball', e.message);
       this.rehacer();
@@ -202,11 +217,15 @@ export class EscenaCombate {
     const { n, p } = this.esc;
     const { fn, sim, sprite, poner } = p;
     let ventana = null;
-    for (const pant of [0, 1]) {
-      const b = BATALLADOR[pant];
+    for (const [pant, b] of this.batallador.entries()) {
       if (!this.mons[pant] || !fn('IsBattlerSpritePresent')(b)) continue;
       const id = n.$r8(sim('gBattlerSpriteIds') + b);
       const s = sprite(id);
+      if (this.batallador === DOBLE && !(pant & 1)) {
+        const c = centroDoble(pant, fn('GetBattlerSpriteDefault_Y')(b));
+        poner(s, 'Sprite', 'x', c.x);
+        poner(s, 'Sprite', 'y', c.y);
+      }
       const ef = efectos?.[pant] ?? {};
       const f = Number.isFinite(ef.f) ? Math.max(0, Math.min(1, ef.f)) : 1;
       let x2 = 0, y2 = 0, invisible = Boolean(ef.oculto), escala = 1, blanco = 0;
@@ -217,7 +236,7 @@ export class EscenaCombate {
         case 'cae': y2 = Math.round(f * 64); ventana = { pant, s }; break;
         case 'golpe': invisible ||= Math.floor(f * 5) % 2 === 0 && f < 1; break;
         case 'forma': blanco = Math.sin(f * Math.PI); break;
-        case 'ataca': x2 = Math.round(Math.sin(f * Math.PI) * 8 * (pant === 1 ? 1 : -1)); break;
+        case 'ataca': x2 = Math.round(Math.sin(f * Math.PI) * 8 * (pant & 1 ? 1 : -1)); break;
         default:
       }
       poner(s, 'Sprite', 'x2', x2);
@@ -236,8 +255,8 @@ export class EscenaCombate {
       // destello blanco con la paleta del Pokémon (como BlendPalette en las animaciones)
       const pal = 0x100 + p.leer(s, 'OamData', 'paletteNum') * 16;
       const coef = Math.round(blanco * 16);
-      if (coef !== (this.blancoPrevio?.[pant] ?? 0)) fn('BlendPalette')(pal, 16, coef, RGB_BLANCO);
-      (this.blancoPrevio ??= [0, 0])[pant] = coef;
+      if (coef !== (this.blancoPrevio[pant] ?? 0)) fn('BlendPalette')(pal, 16, coef, RGB_BLANCO);
+      this.blancoPrevio[pant] = coef;
     }
     // al caer, lo que baja del suelo no se ve: la ventana 0 tapa los sprites debajo de esa línea.
     // Se quita un cuadro después de terminar, porque los registros cambian ya y el OAM un cuadro más tarde.

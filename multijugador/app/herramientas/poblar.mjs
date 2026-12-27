@@ -7,6 +7,7 @@
 //                                                    trae `gimnasios`, `liga` y `transportes`, eso también: liga.mjs)
 //       node herramientas/poblar.mjs hoenn --quitar   quita los automáticos (deja los tuyos)
 //       node herramientas/poblar.mjs hoenn --proyecto proyectos/otro.json
+// Los proyectos principales de las tres regiones ya llevan a los entrenadores de la ROM: ahí no corre (usa otro nombre).
 //
 // Dónde los pone: en suelo al que se llega caminando desde las entradas del mapa (los bordes con otros mapas y las
 // puertas), mirando hacia el camino entre esas entradas, separados entre sí, lejos de puertas, carteles y otros
@@ -470,6 +471,10 @@ function main() {
   if (fs.existsSync(archivo)) {
     proyecto = JSON.parse(fs.readFileSync(archivo, 'utf8'));
     if (proyecto.region && proyecto.region !== conf.region) { console.error(`${nombre}.json es de ${proyecto.region}, no de ${conf.region}.`); process.exit(1); }
+    if (proyecto.entrenadores?.some((e) => e.entrenadorRom !== undefined)) {
+      console.error(`${nombre}.json lleva los entrenadores de la ROM y esto los reemplazaría por inventados. Usa otro archivo: --proyecto proyectos/otro.json`);
+      process.exit(1);
+    }
   }
   const t0 = Date.now();
   const r = poblar({ conf, mapas, datos, sprites: indice.npcs, clases: reglas.clases, ellas: reglas.ellas, proyecto, quitar: op.quitar });

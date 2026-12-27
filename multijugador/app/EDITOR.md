@@ -68,7 +68,9 @@ solo no aparece cuando juegas con ese proyecto.
 
 ## Llenar las rutas de una vez (entrenadores automáticos)
 
-El proyecto principal de Hoenn ya contiene las fichas de Quetzal. Usa otro archivo para generar entrenadores aleatorios y conservar esas fichas.
+Los proyectos principales de Hoenn, Kanto y Johto ya llevan a los entrenadores de Quetzal, en su sitio y con su equipo
+(los de Kanto y Johto los escribe `herramientas/entrenadoresRom.mjs`). Este script no corre sobre ellos: para generar
+entrenadores inventados usa otro archivo.
 
 Hoenn, Kanto y Johto tienen muchísimas rutas y cuevas: para no ponerlos uno por uno, un script las llena con
 entrenadores **nuevos** (no los de la ROM: nombre, equipo, lo que dicen y dónde se paran salen de aquí) y tú te
@@ -78,8 +80,8 @@ encargas de lo importante de tu historia (líderes, villanos, rivales):
 node herramientas/poblar.mjs hoenn --proyecto proyectos/otro.json
 ```
 
-(o `kanto`, o `johto`). Escribe en `proyectos/<región>.json` (si ya existe, **no toca lo que pusiste tú**). Con
-las recetas de ahora salen:
+(o `kanto`, o `johto`). Escribe en ese archivo (si ya existe, **no toca lo que pusiste tú**). Con las recetas de ahora
+salen:
 
 | Región | Cuántos | Dónde | Niveles | Libres para tu historia |
 |---|---|---|---|---|
@@ -101,14 +103,14 @@ las recetas de ahora salen:
   y lejos de puertas, carteles y NPCs. El script comprueba que **ninguno tape el paso**. En el agua no pone a
   nadie, así que las rutas de mar casi no llevan.
 - **Los entrenadores de la ROM** de esos mapas quedan ocultos en el proyecto (los nuevos los reemplazan). Puedes
-  volver a mostrar cualquiera en el editor. (Kanto en esta versión de Quetzal no trae ninguno en sus rutas.)
+  volver a mostrar cualquiera en el editor.
 - **Textos, clases y nombres**: son los mismos para las tres regiones y están en `herramientas/poblar/comun.json`
   (`clases`, `generico`, `nombres`, y qué clases salen en cada `ambiente`); `{region}` se cambia por el nombre
   de la región. Si una región trae alguno de esos en su propia receta, gana el suyo.
 - Sale siempre igual. Volver a correrlo rehace solo los automáticos (su clave empieza con `auto-`).
 - En el editor salen marcados como **Automático**: si les cambias algo (moverlo, su equipo, lo que dicen) pasan a
   ser tuyos y el script ya no los toca.
-- `node herramientas/poblar.mjs hoenn --quitar` borra los automáticos (y vuelve a mostrar los de la ROM).
+- Con `--quitar` borra los automáticos (y vuelve a mostrar los de la ROM).
 
 Después de correrlo, **recarga el editor** (si lo tenías abierto, no guardes lo de antes encima) y reinicia el
 servidor del juego.
@@ -248,10 +250,12 @@ Los del Alto Mando, `"tipo": "liga"`, `"requiere"`, `"antes"` (claves a las que 
 `"luego"` y `"salida"` (`{ mapa, x, y, dir }`: a dónde te lleva ganar y perder) y `"campeon": true` el último.
 Cada Pokémon del equipo puede traer, además, `"objeto"` (su nombre en inglés: `"Sitrus Berry"`, una megapiedra o un
 cristal Z), `"naturaleza"` (0 a 24), `"habilidad"` (0 a 2) y `"truco"` (`"mega"`, `"z"`, `"dinamax"` o `"tera"`:
-la mecánica que usa ese Pokémon, el as). Los líderes y la liga pelean más fuerte que los de los caminos: IVs y EVs
+la mecánica que usa ese Pokémon, el as; con `"mega"`, su `"objeto"` es la megapiedra). Los líderes y la liga pelean más fuerte que los de los caminos: IVs y EVs
 según su gimnasio (la liga, al máximo) y medicinas que usan cuando a su Pokémon le queda poca vida.
 `node herramientas/dificultad.mjs` les piensa los equipos (movimientos, objeto, naturaleza y as); córrelo otra vez
-si vuelves a generar los gimnasios o la liga con `herramientas/liga.mjs`.
+si vuelves a generar los gimnasios o la liga con `herramientas/liga.mjs`. Cada líder megaevoluciona a uno de los suyos:
+cuál, con qué piedra y quién se queda la otra mecánica de su gimnasio está en la tabla `MEGAS` de ese archivo; con
+`node herramientas/dificultad.mjs --megas [región]` se ponen solo las Megas, sin tocar lo demás.
 Además puede traer `"transportes"` (`{ clave, mapa, x, y, s, dir, nombre, textos, destino, requiere, falta }`),
 `"mo"` (`{ "corte": 1, "surf": 5, … }`) y `"liga"` (`{ "salas": [mapas], "salida": { mapa, x, y, dir } }`).
 Se puede editar a mano, pero el editor y el servidor revisan todo al abrirlo.
@@ -271,8 +275,9 @@ Se puede editar a mano, pero el editor y el servidor revisan todo al abrirlo.
 | `herramientas/poblar.mjs` | Los entrenadores automáticos (dónde caben, sus equipos y nombres). |
 | `herramientas/poblar/` | Las recetas: `comun.json` (clases por ambiente, textos y nombres) y una por región (niveles por lugar, gimnasios, liga, MO, transportes). |
 | `herramientas/liga.mjs` | Gimnasios, Alto Mando, guardias y transportes automáticos; revisa que se juegue en orden (`revisarOrden`). |
-| `herramientas/dificultad.mjs` | Piensa los equipos de los líderes y la liga: movimientos de su tipo, cobertura, apoyo, naturaleza, objeto y la mecánica del as. |
-| `pruebas/dificultad.test.mjs` | Que esos equipos sean legales y tengan su as, y que la IA use bien lo de estado, se cure y remate (sin mirar tu jugada). |
+| `herramientas/dificultad.mjs` | Piensa los equipos de los líderes y la liga: movimientos de su tipo, cobertura, apoyo, naturaleza, objeto y la mecánica del as; y la Mega de cada líder (`MEGAS`, `--megas`). |
+| `pruebas/dificultad.test.mjs` | Que esos equipos sean legales y tengan sus ases, y que la IA use bien lo de estado, se cure y remate (sin mirar tu jugada). |
+| `pruebas/megas.test.mjs` | Que cada líder use su Mega en la pelea, y las habilidades de esas formas. |
 | `herramientas/alcance.mjs` | A dónde se llega caminando, surfeando y en transporte (`recorrerRegion`) y el camino que pide quitar menos NPCs (`caminoMasBarato`). |
 | `servidor/mo.mjs` | CORTE, GOLPE ROCA y FUERZA fuera de las peleas, y qué MO puedes usar. |
 | `pruebas/poblar.test.mjs` | Que los automáticos pasen la revisión, vean el camino, no tapen el paso ni toquen lo tuyo. |

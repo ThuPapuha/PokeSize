@@ -115,6 +115,8 @@ export const TEXTO = {};
   .forEach((c, i) => { TEXTO[0xA1 + i] = c; });
 TEXTO[0x51] = '¿'; TEXTO[0x52] = '¡'; TEXTO[0x5A] = 'Í'; TEXTO[0x5B] = '%'; TEXTO[0x5C] = '('; TEXTO[0x5D] = ')';
 TEXTO[0x68] = 'â'; TEXTO[0x6F] = 'í'; TEXTO[0xF0] = ':';
+TEXTO[0x2D] = '&'; TEXTO[0x2E] = '+'; TEXTO[0x35] = '='; TEXTO[0x36] = ';'; // «GEMELAS LEA&PIA»
+'ÄÖÜäöü'.split('').forEach((c, k) => { TEXTO[0xF1 + k] = c; }); // «vergüenza»
 
 export function leerTexto(rom, o, max = 40) {
   let s = '';

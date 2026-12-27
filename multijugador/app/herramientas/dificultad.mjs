@@ -6,9 +6,11 @@
 //   - uno de apoyo si lo tiene: subirse el ataque (los que pegan fuerte), dormir o paralizar, o curarse,
 //   - y lo que falte, otro de cobertura o uno con prioridad para rematar.
 // El as (el de más nivel) usa la mecánica que el jugador desbloquea con esa medalla (Z en el 5.º gimnasio, Tera en el
-// 6.º, Dinamax en el 7.º y megaevolución en el 8.º, si puede) y en la liga cada uno la suya. Las IVs, EVs y medicinas
-// salen de su fuerza (servidor/entrenadores.mjs). A algunos líderes les suma un Pokémon de su tipo (SUMAR).
+// 6.º, Dinamax en el 7.º y megaevolución en el 8.º, si puede) y en la liga cada uno la suya. Además, todos los líderes
+// megaevolucionan a uno de los suyos (MEGAS). Las IVs, EVs y medicinas salen de su fuerza (servidor/entrenadores.mjs).
+// A algunos líderes les suma un Pokémon de su tipo (SUMAR).
 //   node herramientas/dificultad.mjs [kanto johto hoenn]   (sin región: las tres; --ver solo imprime)
+//   node herramientas/dificultad.mjs --megas [región]      (solo pone las Megas de los líderes: lo demás se queda igual)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +20,7 @@ import { CURATIVOS, PROPIO, DOS_TURNOS } from '../servidor/combate/efectos.mjs';
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const datos = cargarDatos(path.join(APP, 'datos', 'combate'));
 if (!datos) { console.error('faltan los datos de combate (datos/combate)'); process.exit(1); }
-const ver = process.argv.includes('--ver');
+const ver = process.argv.includes('--ver'), soloMegas = process.argv.includes('--megas');
 const regiones = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
 // Un Pokémon más para los líderes que tienen pocos (de su tipo), al nivel que se indica
@@ -34,6 +36,46 @@ export const SUMAR = {
 export const CAMBIAR = {
   kanto: { 'auto-gim-5-1': { Bellossom: 'Arbok' } },
   johto: { 'auto-gim-3-2': { Azumarill: 'Furret' } },
+};
+
+// La Mega de cada líder: la que lleva en la ROM. Los dos primeros de cada región ahí van sin piedra: PETRA, BROCK, MISTY y
+// ANTÓN usan la de su equipo del modo difícil; MARCIAL, la de su revancha, y PEGASO, la de su Skarmory. (DÉBORA lleva la
+// Garchompita y no la Garchompita Z de la ROM: va con sus ataques físicos.)
+//   de, piedra   quién megaevoluciona y con qué
+//   pasa         quién se queda la mecánica de ese gimnasio si la tenía él (y su cristal, si es un movimiento Z)
+//   movs         sus ataques, si los que tenía no aprovechan la forma nueva (el Gengar de MORTI pegaba por lo físico)
+//   suma         no está en su equipo normal y ninguno de los suyos puede: se le añade, con este nivel y estos ataques
+export const MEGAS = {
+  hoenn: {
+    'auto-gim-1': { de: 'Aerodactyl', piedra: 'Aerodactylite' },
+    'auto-gim-2': { de: 'Lucario', piedra: 'Lucarionite' },
+    'auto-gim-3': { de: 'Raichu', piedra: 'Raichunite Y' },
+    'auto-gim-4': { de: 'Scovillain', piedra: 'Scovillainite' },
+    'auto-gim-5': { de: 'Kangaskhan', piedra: 'Kangaskhanite', pasa: ['Obstagoon', 'Normalium Z'], movs: ['Body Slam', 'Crunch', 'Earthquake', 'Power-Up Punch'] },
+    'auto-gim-6': { de: 'Hawlucha', piedra: 'Hawluchanite', pasa: ['Corviknight'] },
+    'auto-gim-7': { de: 'Gardevoir', piedra: 'Gardevoirite' },
+    'auto-gim-8': { de: 'Feraligatr', piedra: 'Feraligite' },
+  },
+  kanto: {
+    'auto-gim-1': { de: 'Barbaracle', piedra: 'Barbaracite', suma: { nivel: 12, movs: ['Rock Throw', 'Water Gun', 'Fury Cutter', 'Screech'] } },
+    'auto-gim-2': { de: 'Starmie', piedra: 'Starminite' },
+    'auto-gim-3': { de: 'Raichu', piedra: 'Raichunite X', movs: ['Thunder Punch', 'Brick Break', 'Nuzzle', 'Quick Attack'] },
+    'auto-gim-4': { de: 'Victreebel', piedra: 'Victreebelite' },
+    'auto-gim-5': { de: 'Scolipede', piedra: 'Scolipite', pasa: ['Crobat', 'Flyinium Z'] },
+    'auto-gim-6': { de: 'Alakazam', piedra: 'Alakazite', pasa: ['Hatterene'] },
+    'auto-gim-7': { de: 'Chandelure', piedra: 'Chandelurite', pasa: ['Arcanine'] },
+    'auto-gim-8': { de: 'Excadrill', piedra: 'Excadrite' },
+  },
+  johto: {
+    'auto-gim-1': { de: 'Skarmory', piedra: 'Skarmorite' },
+    'auto-gim-2': { de: 'Scizor', piedra: 'Scizorite' },
+    'auto-gim-3': { de: 'Kangaskhan', piedra: 'Kangaskhanite' },
+    'auto-gim-4': { de: 'Gengar', piedra: 'Gengarite', movs: ['Hex', 'Venoshock', 'Giga Drain', 'Hypnosis'] },
+    'auto-gim-5': { de: 'Lucario', piedra: 'Lucarionite Z' },
+    'auto-gim-6': { de: 'Steelix', piedra: 'Steelixite', pasa: ['Magnezone'] },
+    'auto-gim-7': { de: 'Froslass', piedra: 'Froslassite' },
+    'auto-gim-8': { de: 'Garchomp', piedra: 'Garchompite' },
+  },
 };
 
 // Lo que no conviene darle a la IA: se debilita sola, carga dos turnos, depende de algo que no controla o casi no hace nada
@@ -182,6 +224,26 @@ export function pensarEquipo(t, { fuerza, orden = 0, sumar = [], tipoGym = null 
   });
 }
 
+// Le pone su Mega al equipo de un líder (ver MEGAS). Hacerlo dos veces deja lo mismo
+export function conMega(equipo, m, tipoGym = null) {
+  const especie = (n) => datos.especies.findIndex((e) => e?.sel && e.n === n), pos = (n) => equipo.findIndex((s) => datos.especie(s.especie)?.n === n);
+  if (pos(m.de) < 0) {
+    if (!m.suma) throw new Error(`no lleva a ${m.de}`);
+    const sp = especie(m.de), e = datos.especie(sp);
+    equipo.push({ especie: sp, nivel: m.suma.nivel, movs: m.suma.movs.map((n) => datos.idMov(n)), naturaleza: NATURALEZA[lado(e)][e.b[5] >= 80 ? 1 : 0], ...(tipoGym !== null ? { tera: TIPOS[tipoGym] } : {}) });
+  }
+  // (en el orden de siempre: lo suyo, su mecánica y su objeto)
+  const con = (s, truco, objeto) => { const { truco: _, objeto: antes, ...r } = s; return { ...r, ...(truco ? { truco } : {}), ...(objeto ?? antes ? { objeto: objeto ?? antes } : {}) }; };
+  const k = pos(m.de), suya = equipo[k].truco;
+  if (suya && suya !== 'mega') {
+    if (!m.pasa || pos(m.pasa[0]) < 0) throw new Error(`¿quién se queda su ${suya}?`);
+    equipo[pos(m.pasa[0])] = con(equipo[pos(m.pasa[0])], suya, m.pasa[1]);
+  }
+  equipo[k] = con(equipo[k], 'mega', m.piedra);
+  if (m.movs) equipo[k].movs = m.movs.map((n) => datos.idMov(n));
+  return equipo;
+}
+
 // El tipo de cada gimnasio y de cada sala de la liga (la receta de herramientas/poblar/<región>.json)
 const sinAcentos = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const idTipo = (n) => { const k = TIPOS.findIndex((t) => sinAcentos(t) === sinAcentos(n)); return k >= 0 && k !== T.MISTERIO ? k : null; };
@@ -197,6 +259,12 @@ function hacer(region) {
   const receta = JSON.parse(fs.readFileSync(path.join(APP, 'herramientas', 'poblar', `${region}.json`), 'utf8'));
   const liga = p.entrenadores.filter((t) => t.tipo === 'liga').sort((a, b) => a.clave.localeCompare(b.clave));
   for (const t of p.entrenadores) {
+    if (soloMegas) {
+      if (t.tipo !== 'lider') continue;
+      conMega(t.equipo, MEGAS[region][t.clave], tipoDe(receta, t, liga));
+      console.log(`${region} ${t.nombre}: ${t.equipo.map((s) => `${datos.nombreEspecie(s.especie)} ${s.nivel}${s.truco ? ` [${s.truco}] @${s.objeto ?? '-'}` : ''}`).join(', ')}`);
+      continue;
+    }
     for (const s of t.equipo ?? []) { // los que no son de su gimnasio
       const otro = CAMBIAR[region]?.[t.clave]?.[datos.nombreEspecie(s.especie)];
       const sp = otro ? datos.especies.findIndex((e) => e?.sel && e.n === otro) : -1;
@@ -206,6 +274,7 @@ function hacer(region) {
     const fuerza = t.tipo === 'lider' ? Math.min(8, (t.requiere ?? 0) + 1) : t.campeon || t === liga[liga.length - 1] ? 10 : 9;
     const tipoGym = tipoDe(receta, t, liga);
     t.equipo = pensarEquipo(t, { fuerza, orden: liga.indexOf(t), sumar: SUMAR[region]?.[t.clave] ?? [], tipoGym });
+    if (MEGAS[region]?.[t.clave]) conMega(t.equipo, MEGAS[region][t.clave], tipoGym);
     console.log(`${region} ${t.nombre} (fuerza ${fuerza})`);
     for (const s of t.equipo) {
       console.log(`  ${datos.nombreEspecie(s.especie)} ${s.nivel}${s.truco ? ` [${s.truco}]` : ''} @${s.objeto ?? '-'}: ${s.movs.map((m) => datos.mov(m).en).join(', ')}`);

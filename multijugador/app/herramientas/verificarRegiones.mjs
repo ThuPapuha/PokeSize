@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Rom, leerTexto } from './rom.mjs';
 import { buscarGrupos, leerMapa } from './mapas.mjs';
 import { recorrer } from './guiones.mjs';
+import { MEGAS } from './dificultad.mjs';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 
 if (!process.argv[2]?.toLowerCase().endsWith('.gba')) throw Error('Indica la ruta a la ROM .gba.');
@@ -43,7 +44,8 @@ for (const region of ['kanto', 'johto']) {
   let enlaces = 0;
   for (const t of p.entrenadores) {
     if (!t.entrenadorRom) continue;
-    comprobar(t.entrenadorRom,t.equipo);
+    const mega = MEGAS[region]?.[t.clave]; // lo que se le añadió para su Mega no está en la ROM (el Barbaracle de BROCK)
+    comprobar(t.entrenadorRom, mega?.suma ? t.equipo.filter(s => datos.especie(s.especie)?.n !== mega.de) : t.equipo);
     const o = leerMapa(rom, grupos, ...t.mapa.split('.').map(Number)).eventos;
     const objetos = Array.from({length: rom.u8(o)}, (_,n) => rom.off(rom.u32(o+4)) + n*24);
     const candidatos = objetos.filter(e => rom.u16(e+2) === indice.npcs[t.s].g);

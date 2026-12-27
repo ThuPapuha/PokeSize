@@ -339,14 +339,14 @@ export class Juego {
     if (m.t === 'paso') return this.paso(j, m);
     if (m.t === 'pasar') return this.pasar(j, m);
     if (m.t === 'hablar') {
-      if (this.historiaDe(j)?.hoenn?.enEscena(j)) return;
+      if (this.historiaDe(j)?.eventos?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
       if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
       return undefined;
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
-      if (!j.acciones.tomar() || this.historiaDe(j)?.hoenn?.enEscena(j)) return undefined;
+      if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
       this.hallazgos.buscar(j);
       return undefined;
     }
@@ -547,7 +547,7 @@ export class Juego {
       || (m.correr !== undefined && typeof m.correr !== 'boolean')) {
       return this.error(j, 'mensaje_malo', 'Paso inválido.');
     }
-    const eventos = this.historiaDe(j)?.hoenn;
+    const eventos = this.historiaDe(j)?.eventos;
     if (eventos?.enEscena(j)) return this.corregir(j);
     if (x === j.x && y === j.y) { // solo gira
       if (dir !== j.dir) { j.dir = dir; this.difundirEn(j.mapa, { t: 'gira', id: j.id, dir }, j); }
@@ -621,7 +621,7 @@ export class Juego {
     const destino = this.mapas.get(idMapa);
     if (!destino || j.pelea || celda(destino, x, y) === null) return false;
     const h = this.historiaDe(j);
-    if (h?.hoenn?.rescate(j) && destino.id !== j.mapa && j.equipo.some(s => s.ps !== 0)) return false;
+    if (h?.eventos?.rescate(j) && destino.id !== j.mapa && j.equipo.some(s => s.ps !== 0)) return false;
     if (this.otraRegion(j, destino)) { this.aviso(j, this.avisoRegion(j)); return false; }
     this.difundirEn(j.mapa, { t: 'se_va', id: j.id, como: 'puerta' }, j);
     j.vuelta = null;
@@ -637,7 +637,7 @@ export class Juego {
   // parado, o una puerta delante si empujas hacia arriba. Igual que TryArrowWarp y TryDoorWarp del juego.
   pasar(j, m) {
     if (!esEntero(m.dir, 1, 4)) return this.error(j, 'mensaje_malo', 'Dirección inválida.');
-    if (this.historiaDe(j)?.hoenn?.enEscena(j)) return this.error(j, 'viaje', 'Termina la escena antes de salir.');
+    if (this.historiaDe(j)?.eventos?.enEscena(j)) return this.error(j, 'viaje', 'Termina la escena antes de salir.');
     if (j.pelea) return this.error(j, 'viaje', 'No puedes irte en plena pelea.');
     if (!j.viajes.tomar()) return this.error(j, 'viaje', 'Espera un momento.');
     const mapa = this.mapaDe(j);

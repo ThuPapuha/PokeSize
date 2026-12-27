@@ -279,8 +279,11 @@ export class Entrenadores {
     if (!this.activa(j)) { this.dialogo(j, [`${nombre}: ¡Cuando tengas tu propia aventura, ven a retarme!`]); return true; }
     if (j.pelea) return true;
     if (this.vencidos(j).has(n.ruta)) {
-      const ya = n.lider && n.medalla ? [`Ya tienes la ${n.medalla}.`] : [];
-      const textos = [...(n.vencido?.length ? n.vencido : ['¡Qué fuerte eres!']).map((t) => dice(nombre, t)), ...ya];
+      if (this.juego.historiaDe(j)?.cine?.alHablar(j, n)) return true; // la escena de después (BLANCA, cuando deja de llorar)
+      const premio = this.juego.hallazgos?.premio(j, n); // (le ganaste antes de que diera algo, o no te cabía)
+      if (premio) { this.dialogo(j, premio); return true; }
+      const ya = n.lider && n.medalla && this.progreso(j).medallas.has(n.medalla) ? [`Ya tienes la ${n.medalla}.`] : [];
+      const textos = [...(n.despues?.length ? n.despues : n.vencido?.length ? n.vencido : ['¡Qué fuerte eres!']).map((t) => dice(nombre, t)), ...ya];
       // al del Alto Mando que ya ganaste: te deja pasar a la sala siguiente
       if (n.liga && n.luego) { this.dialogo(j, [...textos, `${nombre}: ¡Adelante!`], { seguir: true }); this.esperarViaje(j, n.luego); return true; }
       this.dialogo(j, textos);
@@ -298,6 +301,7 @@ export class Entrenadores {
       return true;
     }
     if (n.doble && enPie(j.equipo) < 2) { this.dialogo(j, [dice(nombre, n.faltan ?? '¡Somos dos! Vuelve cuando traigas dos POKéMON.')]); return true; }
+    if (this.juego.historiaDe(j)?.cine?.alHablar(j, n)) return true; // la escena de antes (ANÍBAL y sus rocas), que acaba en la pelea
     this.retar(j, i, s);
     return true;
   }
@@ -399,12 +403,10 @@ export class Entrenadores {
     this.vencidos(j).add(pelea.ruta);
     const textos = n?.vencido?.length ? n.vencido.map((t) => dice(n.nombre ?? 'ENTRENADOR', t)) : [];
     if (pr) {
-      const p = this.progreso(j), medallas = p.medallas;
-      const nueva = Boolean(n?.lider && n.medalla && !medallas.has(n.medalla));
-      if (nueva) {
-        medallas.add(n.medalla);
-        textos.push(`¡${j.nombre} recibió la ${n.medalla}! (Llevas ${medallas.size} ${medallas.size === 1 ? 'medalla' : 'medallas'}.)`);
-      }
+      const p = this.progreso(j), historia = this.juego.historiaDe(j);
+      const luego = Boolean(n?.medallaTras && historia?.activa(j) && !historia.hecho(j, n.medallaTras)); // te la da más adelante
+      const suya = luego ? [] : this.darMedalla(j, n), nueva = suya.length > 0;
+      textos.push(...suya, ...(n && !n.lider ? this.juego.hallazgos?.premio(j, n) ?? [] : []));
       if (n?.campeon && !p.liga) {
         p.liga = true;
         textos.push(`¡${j.nombre} es CAMPEÓN de ${pr.nombreRegion ?? pr.nombre}! Pronto podrás viajar a otras regiones.`);
@@ -419,14 +421,45 @@ export class Entrenadores {
         return;
       }
       this.dialogo(j, textos);
-      if (nueva) this.juego.historiaDe(j)?.alGanarMedalla(j); // en una región con historia: lo que esperaba esa medalla
-      if (nueva) this.juego.mercado?.alGanarMedalla(j); // con la 3.ª se abre el comercio
+      if (nueva) this.trasMedalla(j);
+      else if (historia?.activa(j)) { historia.enviarEstado(j); historia.revisarSolos(j); } // el paso que era ganarle
       return;
     }
     const h = this.juego.historiaDe(j);
     h?.guardar(j);
     this.dialogo(j, textos);
     h?.enviarEstado(j); // el navegador sabe a quién ya le ganaste
+    if (h?.activa(j)) h.revisarSolos(j);
+  }
+
+  // La medalla del líder n (y lo que regala): lo que se dice, o [] si ya la tenías
+  darMedalla(j, n) {
+    const { medallas } = this.progreso(j);
+    if (!n?.lider || !n.medalla || medallas.has(n.medalla)) return [];
+    medallas.add(n.medalla);
+    return [`¡${j.nombre} recibió la ${n.medalla}! (Llevas ${medallas.size} ${medallas.size === 1 ? 'medalla' : 'medallas'}.)`, ...(this.juego.hallazgos?.premio(j, n) ?? [])];
+  }
+
+  trasMedalla(j) {
+    this.juego.historiaDe(j)?.alGanarMedalla(j); // en una región con historia: lo que esperaba esa medalla
+    this.juego.mercado?.alGanarMedalla(j); // con la 3.ª se abre el comercio
+  }
+
+  // Ya pasó en tu historia `momento` (un paso o "e:<escena>"): el líder al que ya le ganaste y que esperaba eso
+  // (`medallaTras`) te da su medalla
+  alPasar(j, momento) {
+    if (!this.juego.proyectoDe(j) || !this.activa(j)) return;
+    for (const m of this.juego.mapas.values()) {
+      for (const n of m.npcs ?? []) {
+        if (n?.medallaTras !== momento || !this.vencidos(j).has(n.ruta)) continue;
+        const textos = this.darMedalla(j, n);
+        if (!textos.length) continue;
+        this.guardarProyecto(j);
+        this.juego.mo?.enviar(j);
+        this.dialogo(j, textos);
+        this.trasMedalla(j);
+      }
+    }
   }
 
   // Para el navegador: a cuáles ya les ganaste (no te ven)

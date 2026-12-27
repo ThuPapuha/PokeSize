@@ -108,7 +108,7 @@ test('otro jugador que te reta: su dibujo de frente si su personaje tiene uno', 
 
 test('los entrenadores de frente de la ROM y a quién le toca cada uno', { skip: hayRivales ? false : 'falta datos/combate/interfaz/rivales.* (corre el extractor)' }, () => {
   const info = JSON.parse(fs.readFileSync(path.join(INTERFAZ, 'rivales.json'), 'utf8'));
-  assert.equal(info.cuantos, 255 + Object.keys(info.propios ?? {}).length, '255 posiciones de la ROM y luego el arte propio');
+  assert.equal(info.cuantos, 285 + Object.keys(info.propios ?? {}).length, '285 posiciones de la ROM y luego el arte propio');
   const png = fs.readFileSync(path.join(INTERFAZ, 'rivales.png'));
   assert.equal(png.readUInt32BE(16), info.porFila * 64);
   assert.equal(png.readUInt32BE(20), Math.ceil(info.cuantos / info.porFila) * 64);

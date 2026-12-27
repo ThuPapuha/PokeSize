@@ -15,8 +15,8 @@ import { mudanza } from './mudanza.mjs';
 //       servidor andando; usa datos/combate/especies.json).
 //       --solo-shiny saca los POKéMON con sus colores shiny: los de combate (datos/pokemon-shiny) y los que te siguen
 //       (datos/seguidores/<gráfico>s.png); se puede correr con el servidor andando.
-//       --solo-combate rehace los datos de combate (especies, movimientos...) y los iconos de objetos, sin
-//       tocar mapas, sprites ni animaciones (se puede correr con el servidor andando).
+//       --solo-combate rehace los datos de combate (especies, movimientos...), los iconos de objetos, las piezas y letras de la
+//       ventana de pelea y los entrenadores de frente, sin tocar mapas, sprites ni animaciones (con el servidor andando también).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,7 @@ import { extraerInterfaz, escribirFuentesWeb } from './interfaz.mjs';
 import { extraerEspaldas } from './espaldas.mjs';
 import { extraerRivales } from './rivales.mjs';
 import { agregarArte } from './arte.mjs';
-import { extraerSeguidores } from './seguidores.mjs';
+import { extraerSeguidores, especiesPorGrafico } from './seguidores.mjs';
 import { extraerMarcos, marcoAmpliado, NUM_MARCOS } from './marcos.mjs';
 import { extraerRegion } from './region.mjs';
 import { extraerIniciales } from './iniciales.mjs';
@@ -50,8 +50,9 @@ import { HojaNpcs, leerNpcs, leerCarteles, OBSTACULOS } from './npcs.mjs';
 import { banderasIniciales } from './guiones.mjs';
 import { generarMayab } from './mayab.mjs';
 import { escribirHabitat } from './habitat.mjs';
-import { detallarMapa, REGION_DETALLES } from './detalles.mjs';
+import { detallarMapa, REGIONES_DETALLES } from './detalles.mjs';
 import { hallarMapas } from './hallazgos.mjs';
+import { nombrar } from './cinematicas.mjs';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { escribirAnimMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { escribirAtlas } from './atlas.mjs';
@@ -254,7 +255,7 @@ function extraerCombate(rom, { soloDatos = false } = {}) {
     return [...lista].sort((a, b) => a - b);
   });
   const compactas = especies.map((e, sp) => e && {
-    n: e.n, num: e.num, t: e.t, b: e.b, h: e.h, p: e.p, f: e.f, c: e.c, x: e.x, sel: e.sel, y: e.y, cr: e.cr, g: e.g,
+    n: e.n, num: e.num, t: e.t, b: e.b, h: e.h, p: e.p, f: e.f, co: e.co, c: e.c, x: e.x, sel: e.sel, y: e.y, cr: e.cr, g: e.g,
     evo: e.ev.length ? 1 : 0, ev: e.ev.map(([metodo, param, destino]) => [metodo, param, destino]), fc: e.fc,
     nv: e.a.filter(([, nivel]) => nivel <= 100).map(([m, nivel]) => [m, nivel]),
   });
@@ -430,7 +431,7 @@ function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
     npcs: leerNpcs(rom, m, npcs.banderas, npcs.hoja),
     carteles: leerCarteles(rom, m, npcs.banderas),
   });
-  if (datos.region === REGION_DETALLES) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id]);
+  if (REGIONES_DETALLES.includes(datos.region)) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id], { banderas: npcs.banderas, pokemon: (npcs.pokemon ??= graficosPokemon()) });
   datos.inicio = buscarInicio(datos);
   delete datos.puertasSet;
   for (const k of ['hierbaSet', 'salvajesSet', 'cascadasSet', 'secosSet', 'saltosMap']) delete datos[k];
@@ -750,6 +751,11 @@ function escribirShiny(rom, especies) {
   console.log(`  shiny: ${r.n} sprites${r.fallos ? ` (${r.fallos} fallaron)` : ''} y ${iconos} iconos`);
 }
 
+// Qué especie es cada gráfico de POKéMON de los mapas (las especies ya se sacaron con el combate)
+function graficosPokemon() {
+  try { return especiesPorGrafico(JSON.parse(fs.readFileSync(path.join(DATOS, 'combate', 'especies.json'), 'utf8'))); } catch { return new Map(); }
+}
+
 // Los POKéMON chiquitos que te siguen (datos/seguidores), con las especies de datos/combate/especies.json
 function escribirSeguidores(rom) {
   const especies = JSON.parse(fs.readFileSync(path.join(DATOS, 'combate', 'especies.json'), 'utf8'));
@@ -799,6 +805,10 @@ function main() {
   }
   if (argumentos.includes('--solo-combate')) {
     const r = extraerCombate(rom, { soloDatos: true });
+    extraerInterfaz(rom, path.join(DATOS, 'combate', 'interfaz')); // (vacía su carpeta: las otras tres van siempre detrás)
+    extraerEspaldas(rom, path.join(DATOS, 'combate', 'interfaz'));
+    extraerRivales(rom, path.join(DATOS, 'combate', 'interfaz'));
+    agregarArte(path.join(DATOS, 'combate', 'interfaz'));
     const rutaIndice = path.join(DATOS, 'indice.json');
     if (fs.existsSync(rutaIndice)) {
       const indice = JSON.parse(fs.readFileSync(rutaIndice, 'utf8'));
@@ -909,7 +919,7 @@ function conDisenos(base, disenos) {
 // Las Poké Balls del suelo, lo escondido, los árboles de bayas y lo que regala la gente (herramientas/hallazgos.mjs)
 function armarHallazgos(rom) {
   const datos = cargarDatos(path.join(DATOS, 'combate'));
-  const r = hallarMapas(rom, DATOS, { primeraBaya: datos.idObj('Cheri Berry'), nombre: (t, n) => (t === 'E' ? datos.nombreEspecie(n) : datos.nombreObj(n)) || '???' });
+  const r = hallarMapas(rom, DATOS, { primeraBaya: datos.idObj('Cheri Berry'), nombre: nombrar(datos) });
   console.log(`  hallazgos: ${r.bolas} Poké Balls, ${r.ocultos} escondidos, ${r.arboles} árboles de bayas y ${r.regalos} regalos`);
 }
 

@@ -48,6 +48,7 @@ test('datos: nombres en español y aprendizajes por especie sin desfase', { skip
   assert.equal(datos.nombreMov(mv('Dragon Pulse')), 'Pulso Dragón');
   assert.equal(datos.nombreMov(mv('Giga Drain')), 'Gigadrenado');
   assert.equal(datos.nombreObj(ob('Venusaurite')), 'Venusaurita');
+  assert.equal(datos.nombreObj(0), '', 'sin objeto no sale «????????» en el menú de equipo');
   assert.ok(datos.aprende[sp('Lapras')].has(mv('Surf')));
   assert.deepEqual([...datos.aprende[sp('Ditto')]], [mv('Transform')]);
 });
@@ -508,6 +509,11 @@ test('dobles: dos órdenes, blanco elegido, reserva única y rendición', {skip:
   b.elegir(1,{tipo:'mov',i:1});
   const r = b.elegir(1,{tipo:'mov',i:1});
   assert.ok(r.eventos);
+  assert.deepEqual(r.eventos.filter(e => e.e === 'sale' || e.e === 'entra').map(e => [e.e, e.l, e.puesto]),
+    [['sale', 0, 0], ['entra', 0, 0]]);
+  const golpe = r.eventos.find(e => e.e === 'usa' && e.l === 0);
+  assert.deepEqual([golpe.puesto, golpe.objetivo], [1, 1]);
+  assert.deepEqual(r.eventos.filter(e => e.e === 'ps').map(e => [e.l, e.puesto]), [[1, 1]]);
   assert.equal(b.pareja(1)[0].ps,b.pareja(1)[0].stats.ps);
   assert.ok(b.pareja(1)[1].ps < b.pareja(1)[1].stats.ps);
   assert.deepEqual(b.lados[0].puestos,[2,1]);
@@ -525,6 +531,8 @@ test('dobles: área, PP y una pelea completa de seis por lado con relevos', {ski
     const r = b.elegir(i,a);
     assert.ifError(r.error);
     if (n===3) {
+      const receptores = r.eventos.filter(e => e.e === 'ps').map(e => 2 * e.l + e.puesto);
+      assert.deepEqual(new Set(receptores), new Set([0, 1, 2, 3]));
       assert.ok(b.enCampo().every(p=>p.ps<p.stats.ps));
       assert.ok(b.enCampo().every(p=>p.movs[0].pp>=p.movs[0].max-1));
     }

@@ -70,3 +70,10 @@ test('cada mapa con hierba y Pokémon tiene un resumen que suma 100 % y especies
   }
   assert.ok(conPokemon > 50, `solo ${conPokemon} mapas con Pokémon`);
 });
+
+test('UNOWN sale con cualquiera de sus 28 letras', { skip: sin }, () => {
+  const tabla = { tasa: 20, ranuras: Array.from({ length: 12 }, () => [5, 5, 201]) }, azar = new Azar(7), letras = new Set();
+  for (let k = 0; k < 1500; k++) letras.add(salvaje(datos, tabla, azar).set.especie);
+  assert.equal(letras.size, 28);
+  assert.ok(letras.has(201) && [...letras].every((sp) => datos.especie(sp).num === 201));
+});

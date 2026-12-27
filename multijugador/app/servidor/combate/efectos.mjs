@@ -95,7 +95,7 @@ function forzarCambio(b, p, r) {
   const opciones = lr.equipo.map((x, i) => (x.ps > 0 && i !== lr.activo && !lr.puestos?.includes(i) ? i : -1)).filter((i) => i >= 0);
   if (!opciones.length) return fallo(b);
   b.salir(r);
-  b.ev.push({ e: 'sale', l: lr.i });
+  b.ev.push({ e: 'sale', ...b.posicion(r) });
   b.entrar(lr.i, b.azar.elegir(opciones));
   b.t(`¡${b.Nombre(b.activo(lr.i))} fue arrastrado al combate!`);
   b.alEntrar([b.activo(lr.i)]);
@@ -174,7 +174,7 @@ export function efectoDeEstado(b, p, r, uso) {
       b.quitarPs(p, coste);
       p.v.sustituto = coste;
       b.t(`¡${b.Nombre(p)} creó un sustituto!`);
-      b.ev.push({ e: 'sustituto', l: p.lado, si: true });
+      b.ev.push({ e: 'sustituto', ...b.posicion(p), si: true });
       return true;
     }
     case 81: {
@@ -229,7 +229,7 @@ export function efectoDeEstado(b, p, r, uso) {
     }
     case 100: {
       for (const x of lp.equipo) if (x.estado) { x.estado = null; x.sueno = 0; }
-      b.ev.push({ e: 'est', l: p.lado, est: null });
+      b.ev.push({ e: 'est', ...b.posicion(p), est: null });
       b.t('¡El equipo se curó de todos sus problemas de estado!');
       return true;
     }
@@ -333,7 +333,7 @@ export function efectoDeEstado(b, p, r, uso) {
       b.t(`¡${b.Nombre(r)} se dejó llevar por la Mofa!`);
       return true;
     case 172: {
-      if (!p.objeto && !r.objeto) return fallo(b);
+      if ((!p.objeto && !r.objeto) || b.objetoFijo(p) || b.objetoFijo(r)) return fallo(b);
       [p.objeto, r.objeto] = [r.objeto, p.objeto];
       b.t(`¡${b.Nombre(p)} intercambió objetos con ${b.nombre(r)}!`);
       if (p.objeto) b.t(`¡${b.Nombre(p)} obtuvo ${b.datos.nombreObj(p.objeto)}!`);
@@ -488,8 +488,8 @@ export function efectoDeEstado(b, p, r, uso) {
     }
     case 426: {
       quitarTrampas(b, lp); quitarTrampas(b, lr);
-      if (r.v.sustituto) { r.v.sustituto = 0; b.ev.push({ e: 'sustituto', l: r.lado, si: false }); }
-      if (p.v.sustituto) { p.v.sustituto = 0; b.ev.push({ e: 'sustituto', l: p.lado, si: false }); }
+      if (r.v.sustituto) { r.v.sustituto = 0; b.ev.push({ e: 'sustituto', ...b.posicion(r), si: false }); }
+      if (p.v.sustituto) { p.v.sustituto = 0; b.ev.push({ e: 'sustituto', ...b.posicion(p), si: false }); }
       b.t('¡Se ordenó todo el campo!');
       return b.etapas(p, { at: 1, ve: 1 }, p);
     }
@@ -590,7 +590,7 @@ export function poderVariable(b, p, r, uso) {
     case 166: return { poder: r.estado === 'par' ? base * 2 : base };
     case 212: return { poder: r.estado === 'dor' ? base * 2 : base };
     case 180: return { poder: p.v.golpeado ? base * 2 : base };
-    case 183: return { poder: r.objeto && !b.datos.esCristalZ(r.objeto) ? Math.floor(base * 1.5) : base };
+    case 183: return { poder: r.objeto && !b.objetoFijo(r) ? Math.floor(base * 1.5) : base };
     case 185: return { poder: Math.max(1, Math.floor((base * p.ps) / p.stats.ps)) };
     case 191: {
       const kg = r.peso / 10;
@@ -687,11 +687,11 @@ export function efectoTrasGolpe(b, p, r, uso, total) {
   if (ef === 195 && p.ps > 0) { b.pivotar(p); }
   if (r.ps <= 0) return;
   // los objetos se quitan aunque el golpe sea de Fuerza Bruta
-  if (ef === 183 && r.objeto && !b.datos.esCristalZ(r.objeto) && p.ps > 0) {
+  if (ef === 183 && r.objeto && !b.objetoFijo(r) && p.ps > 0) {
     b.t(`¡${b.Nombre(p)} le quitó ${b.datos.nombreObj(r.objeto)} ${b.a(r)}!`);
     b.quitarObjeto(r);
   }
-  if (ef === 103 && !p.objeto && r.objeto && !b.datos.esCristalZ(r.objeto) && p.ps > 0) {
+  if (ef === 103 && !p.objeto && r.objeto && !b.objetoFijo(r) && p.ps > 0) {
     b.t(`¡${b.Nombre(p)} robó ${b.datos.nombreObj(r.objeto)} ${b.a(r)}!`);
     p.objeto = r.objeto;
     b.quitarObjeto(r);

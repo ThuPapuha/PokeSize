@@ -29,52 +29,7 @@
    "HM07"
   ]
  },
- "ocultar": {
-  "34.41": [
-   2
-  ],
-  "34.59": [
-   4
-  ],
-  "34.72": [
-   0,
-   2
-  ],
-  "34.86": [
-   0
-  ],
-  "34.103": [
-   1
-  ],
-  "34.124": [
-   0,
-   1
-  ],
-  "35.1": [
-   0,
-   1
-  ],
-  "35.3": [
-   1
-  ],
-  "35.9": [
-   6,
-   7
-  ],
-  "35.107": [
-   1
-  ],
-  "35.36": [
-   0,
-   1
-  ],
-  "34.83": [
-   0
-  ],
-  "34.94": [
-   1
-  ]
- },
+ "ocultar": {},
  "puntos": {
   "casa": {
    "mapa": "35.2",
@@ -115,7 +70,7 @@
   },
   "34.23": {
    "paso": "farmacia",
-   "aviso": "El reto de ANÍBAL aún no está disponible. Cruza el mar y pide la medicina en CIUDAD ORQUÍDEA."
+   "aviso": "El reto de ANÍBAL aún no está disponible. Primero pide la medicina de AMPHI en la farmacia."
   },
   "35.5": {
    "paso": "amphi",
@@ -126,8 +81,32 @@
    "aviso": "El reto de FREDO aún no está disponible. Desconecta el generador junto a LANCE."
   },
   "34.8": {
-   "paso": "dragon",
-   "aviso": "El reto de DÉBORA aún no está disponible. Busca al maestro en la GUARIDA DRAGÓN al norte de ENDRINO."
+   "paso": "helada",
+   "aviso": "El reto de DÉBORA aún no está disponible. Atraviesa la RUTA HELADA."
+  },
+  "35.62#12": {
+   "paso": "e:j-sensor-ho-oh",
+   "aviso": "La puerta de piedra está cerrada. Hay un sensor antiguo al lado…"
+  },
+  "35.62#14": {
+   "paso": "e:j-sensor-kabuto",
+   "aviso": "La puerta de piedra está cerrada. Hay un sensor antiguo al lado…"
+  },
+  "35.62#16": {
+   "paso": "e:j-sensor-omanyte",
+   "aviso": "La puerta de piedra está cerrada. Hay un sensor antiguo al lado…"
+  },
+  "35.62#18": {
+   "paso": "e:j-sensor-aerodactyl",
+   "aviso": "La puerta de piedra está cerrada. Hay un sensor antiguo al lado…"
+  },
+  "35.21": {
+   "paso": "tienda",
+   "aviso": "La escalera está tapada por un mueble."
+  },
+  "34.87": {
+   "paso": "doble",
+   "aviso": "La puerta está cerrada…"
   }
  },
  "actores": {
@@ -135,69 +114,113 @@
    "nombre": "MAMÁ",
    "mapa": "35.1",
    "x": 8,
-   "y": 5,
-   "dir": 1,
-   "g": 20,
+   "y": 4,
+   "dir": 3,
+   "g": 215,
+   "eventoRom": 1,
    "charla": [
-    "MAMÁ: ¡Estás en casa! Descansa un poco."
+    "MAMÁ: ¡Hola, {JUGADOR}! ¿Cómo va tu aventura? Descansa un poco antes de seguir."
    ]
   },
-  "bolsa": {
+  "mama": {
+   "nombre": "MAMÁ",
+   "mapa": "35.1",
+   "x": 9,
+   "y": 3,
+   "dir": 1,
+   "g": 215,
+   "soloTexto": true,
+   "desde": "mudanza",
+   "fin": "mama",
+   "charla": [
+    "MAMÁ: ¡Ah, {JUGADOR}! Nuestro vecino, el PROF. ELM, te estaba buscando. Dijo que quería pedirte un favor."
+   ]
+  },
+  "elm": {
    "nombre": "PROF. ELM",
    "mapa": "35.0",
    "x": 6,
-   "y": 3,
+   "y": 4,
    "dir": 1,
    "g": 16042,
+   "soloTexto": true,
+   "desde": "mama",
+   "fin": "elm",
    "charla": [
-    "PROF. ELM: El SR. POKéMON ha encontrado algo increíble. ¿Irías a verlo por mí? Llévate a uno de estos POKéMON de viaje."
+    "ELM: ¡{JUGADOR}! ¡Ahí estás! Necesitaba pedirte un favor."
+   ]
+  },
+  "bolsa": {
+   "nombre": "POKé BALL",
+   "mapa": "35.0",
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "mesa": true,
+   "inicia": "bolsa",
+   "charla": [
+    "¡Será mejor no tocarlo!"
    ],
-   "ver": [
-    [
-     0,
-     0
-    ]
-   ],
-   "desde": "mudanza",
+   "x": 8,
+   "eventoRom": 4,
    "fin": "bolsa"
+  },
+  "bola-robada": {
+   "nombre": "POKé BALL",
+   "mapa": "35.0",
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "mesa": true,
+   "inicia": "bolsa",
+   "charla": [
+    "¡Será mejor no tocarlo!"
+   ],
+   "x": 9,
+   "eventoRom": 5,
+   "fin": "huevo"
+  },
+  "bola-sobra": {
+   "nombre": "POKé BALL",
+   "mapa": "35.0",
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "mesa": true,
+   "inicia": "bolsa",
+   "charla": [
+    "¡Será mejor no tocarlo!"
+   ],
+   "x": 10,
+   "eventoRom": 6
   },
   "huevo": {
    "nombre": "SR. POKéMON",
    "mapa": "35.36",
-   "x": 5,
-   "y": 4,
+   "x": 7,
+   "y": 5,
    "dir": 1,
    "g": 48,
+   "soloTexto": true,
+   "desde": "bolsa",
+   "fin": "huevo",
    "charla": [
     "SR. POKéMON: ¡Por fin! Mis amigos de la guardería encontraron esto. ¿Qué saldrá de este HUEVO MISTERIOSO?"
-   ],
-   "ver": [
-    [
-     0,
-     0
-    ]
-   ],
-   "desde": "bolsa",
-   "fin": "huevo"
+   ]
   },
   "primer-duelo": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "mapa": "34.16",
-   "x": 64,
+   "x": 56,
    "y": 10,
    "dir": 1,
    "g": 16053,
+   "soloTexto": true,
+   "desde": "huevo",
+   "fin": "primer-duelo",
    "charla": [
     "PLATA: ¿Tienes un POKéMON del laboratorio? ¡Qué desperdicio! Te enseñaré lo que es la fuerza."
-   ],
-   "ver": [
-    [
-     0,
-     0
-    ]
-   ],
-   "desde": "huevo",
-   "fin": "primer-duelo"
+   ]
   },
   "pokedex": {
    "nombre": "PROF. ELM",
@@ -206,17 +229,26 @@
    "y": 4,
    "dir": 1,
    "g": 16042,
+   "soloTexto": true,
+   "desde": "primer-duelo",
+   "fin": "pokedex",
    "charla": [
     "PROF. ELM: ¡Alguien robó uno de los POKéMON! ¿PLATA, dices? Informaré a la policía."
-   ],
-   "ver": [
-    [
-     0,
-     0
-    ]
-   ],
-   "desde": "primer-duelo",
-   "fin": "pokedex"
+   ]
+  },
+  "master": {
+   "nombre": "PROF. ELM",
+   "mapa": "35.0",
+   "x": 6,
+   "y": 3,
+   "dir": 1,
+   "g": 16042,
+   "eventoRom": 2,
+   "desde": "medalla-8",
+   "fin": "master",
+   "charla": [
+    "ELM: ¡{JUGADOR}! ¡Has reunido las ocho MEDALLAS! ¡Llévate esta MASTER BALL!"
+   ]
   },
   "sabio": {
    "nombre": "MAESTRO LI",
@@ -225,425 +257,480 @@
    "y": 3,
    "dir": 1,
    "g": 16036,
+   "eventoRom": 4,
+   "desde": "pokedex",
+   "fin": "sabio",
    "charla": [
     "MAESTRO LI: Mira cómo se mece la columna. Hasta lo más fuerte ha de saber ceder. ¡Enséñame cómo entrenas!"
-   ],
-   "ver": [
-    [
-     1,
-     1
-    ]
-   ],
-   "desde": "pokedex",
-   "fin": "sabio"
+   ]
   },
   "cesar": {
    "nombre": "CÉSAR",
-   "mapa": "34.0",
-   "x": 13,
-   "y": 12,
+   "mapa": "34.3",
+   "x": 4,
+   "y": 3,
    "dir": 1,
-   "g": 16067,
+   "g": 16031,
+   "eventoRom": 1,
+   "desde": "medalla-1",
+   "fin": "cesar",
    "charla": [
     "CÉSAR: ¡El TEAM ROCKET está cortando colas de SLOWPOKE para venderlas! ¡Me voy al pozo!"
-   ],
-   "ver": [
-    [
-     2,
-     2
-    ]
-   ],
-   "desde": "medalla-1",
-   "fin": "cesar"
+   ]
   },
   "proton": {
    "nombre": "PROTÓN",
    "mapa": "35.77",
-   "x": 15,
-   "y": 4,
+   "x": 14,
+   "y": 3,
    "dir": 1,
    "g": 16044,
+   "eventoRom": 4,
+   "desde": "cesar",
+   "fin": "proton",
    "charla": [
     "PROTÓN: Creías que el TEAM ROCKET había desaparecido, ¿verdad? ¡Nos hemos reorganizado!"
-   ],
-   "ver": [
-    [
-     2,
-     2
-    ]
-   ],
-   "desde": "cesar",
-   "fin": "proton"
+   ]
   },
   "azalea": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "mapa": "34.0",
-   "x": 19,
+   "x": 11,
    "y": 16,
    "dir": 1,
    "g": 16053,
+   "soloTexto": true,
+   "desde": "medalla-2",
+   "fin": "azalea",
    "charla": [
     "PLATA: ¿Tú derrotaste al TEAM ROCKET? No te creo. ¡Demuéstralo!"
-   ],
-   "ver": [
-    [
-     3,
-     3
-    ]
-   ],
-   "desde": "medalla-2",
-   "fin": "azalea"
+   ]
   },
-  "pato": {
+  "pato-a": {
    "nombre": "FARFETCH’D",
    "mapa": "34.94",
-   "x": 31,
-   "y": 35,
    "dir": 1,
    "pk": "Farfetch’d",
-   "charla": [
-    "FARFETCH’D: ¡Cuaaa! El FARFETCH’D se asusta al pisar una rama. Te acercas por detrás y lo devuelves a su aprendiz."
-   ],
-   "ver": [
-    [
-     3,
-     3
-    ]
-   ],
+   "animacion": "marcha",
    "desde": "azalea",
    "fin": "pato",
-   "animacion": "salto"
+   "charla": [
+    "¡Cuaaa! ¡Cuaaaa!"
+   ],
+   "x": 42,
+   "y": 47,
+   "eventoRom": 3,
+   "si": {
+    "pato": 0
+   }
+  },
+  "pato-b": {
+   "nombre": "FARFETCH’D",
+   "mapa": "34.94",
+   "dir": 1,
+   "pk": "Farfetch’d",
+   "animacion": "marcha",
+   "desde": "azalea",
+   "fin": "pato",
+   "charla": [
+    "¡Cuaaa! ¡Cuaaaa!"
+   ],
+   "x": 42,
+   "y": 39,
+   "eventoRom": 13,
+   "si": {
+    "pato": 1
+   }
+  },
+  "pato-c": {
+   "nombre": "FARFETCH’D",
+   "mapa": "34.94",
+   "dir": 1,
+   "pk": "Farfetch’d",
+   "animacion": "marcha",
+   "desde": "azalea",
+   "fin": "pato",
+   "charla": [
+    "¡Cuaaa! ¡Cuaaaa!"
+   ],
+   "x": 64,
+   "y": 40,
+   "eventoRom": 15,
+   "si": {
+    "pato": 2
+   }
+  },
+  "pato-d": {
+   "nombre": "FARFETCH’D",
+   "mapa": "34.94",
+   "dir": 1,
+   "pk": "Farfetch’d",
+   "animacion": "marcha",
+   "desde": "azalea",
+   "fin": "pato",
+   "charla": [
+    "¡Cuaaa! ¡Cuaaaa!"
+   ],
+   "x": 61,
+   "y": 49,
+   "eventoRom": 14,
+   "si": {
+    "pato": 3
+   }
+  },
+  "pato-e": {
+   "nombre": "FARFETCH’D",
+   "mapa": "34.94",
+   "dir": 1,
+   "pk": "Farfetch’d",
+   "animacion": "marcha",
+   "desde": "azalea",
+   "fin": "pato",
+   "charla": [
+    "¡Cuaaa! ¡Cuaaaa!"
+   ],
+   "x": 33,
+   "y": 51,
+   "eventoRom": 3,
+   "si": {
+    "pato": 4
+   }
+  },
+  "carbon": {
+   "nombre": "APRENDIZ",
+   "mapa": "34.94",
+   "x": 26,
+   "y": 43,
+   "dir": 1,
+   "g": 36,
+   "soloTexto": true,
+   "desde": "pato",
+   "fin": "carbon",
+   "charla": [
+    "¡Has devuelto a FARFETCH’D! ¡Muchísimas gracias!"
+   ]
   },
   "radio": {
    "nombre": "LOCUTORA",
-   "mapa": "34.59",
+   "mapa": "34.79",
    "x": 14,
-   "y": 22,
-   "dir": 1,
-   "g": 16029,
+   "y": 10,
+   "dir": 2,
+   "g": 16002,
+   "eventoRom": 5,
+   "desde": "carbon",
+   "fin": "radio",
    "charla": [
     "LOCUTORA: ¡Última pregunta! ¿Se fabrican POKé BALL con bonguris?"
-   ],
-   "ver": [
-    [
-     3,
-     3
-    ]
-   ],
-   "desde": "pato",
-   "fin": "radio"
+   ]
   },
   "regadera": {
    "nombre": "FLORISTA",
-   "mapa": "34.59",
-   "x": 21,
-   "y": 13,
-   "dir": 1,
-   "g": 16039,
+   "mapa": "34.72",
+   "x": 2,
+   "y": 4,
+   "dir": 2,
+   "g": 8,
+   "eventoRom": 1,
+   "desde": "medalla-3",
+   "fin": "regadera",
    "charla": [
     "FLORISTA: ¿Has visto el árbol que baila en la RUTA 36? Mi hermana intentó regarlo y salió corriendo. Toma la REGADERA."
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "medalla-3",
-   "fin": "regadera"
+   ]
   },
   "arbol": {
-   "nombre": "SUDOWOODO",
-   "mapa": "34.58",
-   "x": 9,
-   "y": 4,
-   "dir": 1,
+   "nombre": "ÁRBOL RARO",
+   "mapa": "35.44",
+   "x": 39,
+   "y": 19,
+   "dir": 2,
+   "eventoRom": 6,
    "pk": "Sudowoodo",
-   "charla": [
-    "SUDOWOODO: ¡Las ramas se agitan! ¡No es un árbol, es un SUDOWOODO!"
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "regadera",
+   "animacion": "temblar",
    "fin": "arbol",
-   "animacion": "temblar"
+   "charla": [
+    "¡Este árbol es muy raro!"
+   ]
   },
   "quemada": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "mapa": "34.14",
-   "x": 17,
-   "y": 13,
+   "x": 15,
+   "y": 12,
    "dir": 1,
    "g": 16053,
+   "soloTexto": true,
+   "desde": "arbol",
+   "fin": "quemada",
    "charla": [
     "PLATA: He venido en busca de los POKéMON legendarios. ¡No me estorbes!"
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "arbol",
-   "fin": "quemada"
+   ]
   },
   "bestias": {
    "nombre": "SUICUNE",
    "mapa": "34.15",
-   "x": 14,
-   "y": 11,
+   "x": 16,
+   "y": 10,
    "dir": 1,
+   "soloTexto": true,
+   "desde": "quemada",
+   "fin": "bestias",
    "pk": "Suicune",
    "charla": [
-    "SUICUNE: El suelo tiembla. ¡RAIKOU y ENTEI se despiertan!"
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "quemada",
-   "fin": "bestias",
-   "animacion": "salto"
-  },
-  "entei": {
-   "nombre": "ENTEI",
-   "mapa": "34.15",
-   "x": 13,
-   "y": 11,
-   "dir": 1,
-   "pk": "Entei",
-   "charla": [
-    "…"
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "quemada",
-   "fin": "bestias",
-   "animacion": "salto"
-  },
-  "raikou": {
-   "nombre": "RAIKOU",
-   "mapa": "34.15",
-   "x": 17,
-   "y": 11,
-   "dir": 1,
-   "pk": "Raikou",
-   "charla": [
-    "…"
-   ],
-   "ver": [
-    [
-     4,
-     4
-    ]
-   ],
-   "desde": "quemada",
-   "fin": "bestias",
-   "animacion": "salto"
+    "El suelo tiembla. ¡RAIKOU y ENTEI se despiertan!"
+   ]
   },
   "faro": {
    "nombre": "YASMINA",
    "mapa": "35.9",
-   "x": 137,
+   "x": 156,
    "y": 9,
-   "dir": 1,
+   "dir": 2,
    "g": 16026,
+   "eventoRom": 12,
+   "desde": "medalla-4",
+   "fin": "faro",
    "charla": [
     "YASMINA: AMPHI está enfermo. Lleva años iluminando el mar. No puedo dejarlo solo… ¿Cruzarías hasta ORQUÍDEA a buscar la medicina?"
-   ],
-   "ver": [
-    [
-     5,
-     5
-    ]
-   ],
-   "desde": "medalla-4",
-   "fin": "faro"
+   ]
   },
   "farmacia": {
    "nombre": "FARMACÉUTICO",
-   "mapa": "34.22",
-   "x": 17,
-   "y": 20,
+   "mapa": "34.28",
+   "x": 8,
+   "y": 7,
    "dir": 1,
-   "g": 48,
+   "g": 16003,
+   "eventoRom": 1,
+   "desde": "faro",
+   "fin": "farmacia",
    "charla": [
     "FARMACÉUTICO: ¿Es para el AMPHAROS del faro? Toma la POCIÓN SECRETA. ¡Es muy fuerte! Solo necesita unas gotas."
-   ],
-   "ver": [
-    [
-     5,
-     5
-    ]
-   ],
-   "desde": "faro",
-   "fin": "farmacia"
+   ]
   },
   "amphi": {
-   "nombre": "AMPHI",
+   "nombre": "YASMINA",
    "mapa": "35.9",
-   "x": 136,
+   "x": 156,
    "y": 9,
-   "dir": 1,
-   "pk": "Ampharos",
-   "charla": [
-    "AMPHI: AMPHI bebe la medicina… ¡Paraaa!"
-   ],
-   "ver": [
-    [
-     6,
-     6
-    ]
-   ],
+   "dir": 2,
+   "g": 16026,
+   "eventoRom": 12,
+   "releva": "faro",
    "desde": "medalla-5",
    "fin": "amphi",
-   "animacion": "destello"
+   "charla": [
+    "AMPHI bebe la medicina… ¡Paraaa!"
+   ]
   },
   "furia": {
    "nombre": "GYARADOS",
    "mapa": "34.97",
    "x": 32,
-   "y": 35,
-   "dir": 1,
-   "pk": "Gyarados",
-   "charla": [
-    "GYARADOS: ¡Un rugido sacude el lago! ¡El GYARADOS rojo se revuelve!"
-   ],
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
+   "y": 28,
+   "dir": 4,
+   "g": 16064,
+   "eventoRom": 8,
+   "agua": true,
    "desde": "medalla-6",
    "fin": "furia",
-   "animacion": "salto",
-   "shiny": true
+   "charla": [
+    "¡GRAAAAHHH!"
+   ]
   },
   "lance": {
    "nombre": "LANCE",
    "mapa": "34.97",
    "x": 30,
    "y": 37,
-   "dir": 1,
+   "dir": 2,
    "g": 16032,
+   "eventoRom": 3,
+   "desde": "furia",
+   "fin": "lance",
    "charla": [
     "LANCE: Una señal de radio está forzando a los MAGIKARP a evolucionar. Viene de la tienda de CAOBA. ¡Vamos, DRAGONITE!"
-   ],
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
-   "desde": "furia",
-   "fin": "lance"
+   ]
+  },
+  "tienda": {
+   "nombre": "LANCE",
+   "mapa": "34.104",
+   "x": 5,
+   "y": 8,
+   "dir": 1,
+   "g": 16032,
+   "soloTexto": true,
+   "desde": "lance",
+   "fin": "tienda",
+   "charla": [
+    "LANCE: ¡DRAGONITE, HIPERRAYO!"
+   ]
   },
   "petrel": {
    "nombre": "PETREL",
    "mapa": "35.23",
    "x": 10,
    "y": 3,
-   "dir": 1,
+   "dir": 2,
    "g": 16023,
+   "eventoRom": 16,
+   "desde": "tienda",
+   "fin": "petrel",
    "charla": [
     "PETREL: ¡Ja, ja! ¿Pensabas que era GIOVANNI? Soy un maestro del disfraz."
-   ],
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
-   "desde": "lance",
-   "fin": "petrel"
+   ]
+  },
+  "contrasena": {
+   "nombre": "MURKROW",
+   "mapa": "35.22",
+   "x": 15,
+   "y": 23,
+   "dir": 1,
+   "soloTexto": true,
+   "desde": "petrel",
+   "fin": "contrasena",
+   "pk": "Murkrow",
+   "charla": [
+    "MURKROW: La contraseña es… ¡Viva GIOVANNI!"
+   ]
   },
   "ariana": {
    "nombre": "ARIANA",
    "mapa": "35.22",
    "x": 15,
-   "y": 27,
+   "y": 18,
    "dir": 1,
    "g": 16001,
+   "soloTexto": true,
+   "desde": "contrasena",
+   "fin": "ariana",
    "charla": [
     "ARIANA: ¿Crees que puedes entrar aquí sin permiso? ¡Tendrás que vértelas conmigo!"
-   ],
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
-   "desde": "petrel",
-   "fin": "ariana"
+   ]
   },
-  "generador": {
+  "electrode-1": {
    "nombre": "ELECTRODE",
    "mapa": "35.22",
-   "x": 20,
-   "y": 21,
-   "dir": 1,
+   "x": 11,
+   "y": 9,
+   "dir": 4,
+   "eventoRom": 4,
    "pk": "Electrode",
+   "animacion": "temblar",
+   "fin": "electrode-1",
    "charla": [
-    "ELECTRODE: ¡El ELECTRODE que alimenta la señal se agita!"
-   ],
-   "ver": [
-    [
-     7,
-     7
-    ]
-   ],
-   "desde": "ariana",
+    "¡Electro!"
+   ]
+  },
+  "electrode-2": {
+   "nombre": "ELECTRODE",
+   "mapa": "35.22",
+   "x": 11,
+   "y": 12,
+   "dir": 4,
+   "eventoRom": 5,
+   "pk": "Electrode",
+   "animacion": "temblar",
+   "fin": "electrode-2",
+   "charla": [
+    "¡Electro!"
+   ]
+  },
+  "electrode-3": {
+   "nombre": "ELECTRODE",
+   "mapa": "35.22",
+   "x": 11,
+   "y": 15,
+   "dir": 4,
+   "eventoRom": 6,
+   "pk": "Electrode",
+   "animacion": "temblar",
+   "fin": "electrode-3",
+   "charla": [
+    "¡Electro!"
+   ]
+  },
+  "generador": {
+   "nombre": "LANCE",
+   "mapa": "35.22",
+   "x": 14,
+   "y": 17,
+   "dir": 1,
+   "g": 16032,
+   "soloTexto": true,
+   "desde": "electrode-3",
    "fin": "generador",
-   "animacion": "temblar"
+   "charla": [
+    "LANCE: La señal de radio se ha detenido. ¡Los POKéMON del lago están a salvo!"
+   ]
+  },
+  "puerta-14": {
+   "nombre": "PUERTA",
+   "mapa": "35.22",
+   "x": 14,
+   "y": 20,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "La puerta está cerrada. Hace falta una contraseña…"
+   ],
+   "fin": "contrasena"
+  },
+  "puerta-15": {
+   "nombre": "PUERTA",
+   "mapa": "35.22",
+   "x": 15,
+   "y": 20,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "La puerta está cerrada. Hace falta una contraseña…"
+   ],
+   "fin": "contrasena"
+  },
+  "puerta-16": {
+   "nombre": "PUERTA",
+   "mapa": "35.22",
+   "x": 16,
+   "y": 20,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "La puerta está cerrada. Hace falta una contraseña…"
+   ],
+   "fin": "contrasena"
   },
   "doble": {
-   "nombre": "FALSO DIRECTOR",
+   "nombre": "DIRECTOR",
    "mapa": "34.83",
    "x": 11,
-   "y": 8,
+   "y": 9,
    "dir": 1,
    "g": 48,
+   "eventoRom": 1,
+   "fondo": true,
+   "desde": "medalla-7",
+   "fin": "doble",
    "charla": [
     "FALSO DIRECTOR: ¡Atención, GIOVANNI! ¡El TEAM ROCKET ha vuelto! …¿Que dónde está el director de verdad?"
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "medalla-7",
-   "fin": "doble"
+   ]
   },
   "subterraneo": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "mapa": "34.87",
-   "x": 35,
-   "y": 4,
+   "x": 26,
+   "y": 5,
    "dir": 1,
    "g": 16053,
+   "soloTexto": true,
+   "desde": "doble",
+   "fin": "subterraneo",
    "charla": [
     "PLATA: Te he estado siguiendo para encontrar a LANCE. ¡Esta vez no voy a perder!"
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "doble",
-   "fin": "subterraneo"
+   ]
   },
   "director": {
    "nombre": "DIRECTOR",
@@ -652,55 +739,40 @@
    "y": 8,
    "dir": 1,
    "g": 48,
+   "eventoRom": 7,
+   "desde": "subterraneo",
+   "fin": "director",
    "charla": [
     "DIRECTOR: ¡Gracias! Esta TARJETA abre la persiana de la TORRE RADIO. ¡Detén la emisión!"
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "subterraneo",
-   "fin": "director"
+   ]
   },
   "radio-proton": {
    "nombre": "PROTÓN",
    "mapa": "34.82",
    "x": 28,
    "y": 9,
-   "dir": 1,
+   "dir": 2,
    "g": 16044,
+   "eventoRom": 6,
+   "desde": "director",
+   "fin": "radio-proton",
    "charla": [
     "PROTÓN: ¡Tú otra vez! No pienso repetir lo que ocurrió en el pozo."
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "director",
-   "fin": "radio-proton"
+   ]
   },
   "radio-ariana": {
    "nombre": "ARIANA",
    "mapa": "34.83",
    "x": 28,
    "y": 10,
-   "dir": 1,
+   "dir": 4,
    "g": 16001,
+   "eventoRom": 3,
+   "desde": "radio-proton",
+   "fin": "radio-ariana",
    "charla": [
     "ARIANA: ¡Nos volvemos a ver! Esta vez LANCE no vendrá a rescatarte."
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "radio-proton",
-   "fin": "radio-ariana"
+   ]
   },
   "archer": {
    "nombre": "ARCHER",
@@ -709,119 +781,3251 @@
    "y": 12,
    "dir": 1,
    "g": 16000,
+   "eventoRom": 2,
+   "desde": "radio-ariana",
+   "fin": "archer",
    "charla": [
     "ARCHER: ¡Basta con que el jefe oiga nuestra emisión! ¡El TEAM ROCKET renacerá!"
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "radio-ariana",
-   "fin": "archer"
-  },
-  "helada": {
-   "nombre": "VIAJERO",
-   "mapa": "34.89",
-   "x": 27,
-   "y": 14,
-   "dir": 1,
-   "g": 44,
-   "charla": [
-    "VIAJERO: ¡Cuidado con el hielo! Busca apoyo en las rocas y recoge CASCADA antes de salir."
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "archer",
-   "fin": "helada"
+   ]
   },
   "dragon": {
    "nombre": "MAESTRO",
-   "mapa": "34.33",
-   "x": 26,
-   "y": 40,
+   "mapa": "34.35",
+   "x": 6,
+   "y": 15,
    "dir": 1,
    "g": 16036,
+   "soloTexto": true,
+   "desde": "debora",
+   "fin": "dragon",
    "charla": [
     "MAESTRO: ¿Qué te hace falta para vencer? ¿Fuerza, estrategia… o confianza en tus compañeros?"
-   ],
-   "ver": [
-    [
-     8,
-     8
-    ]
-   ],
-   "desde": "helada",
-   "fin": "dragon"
+   ]
   },
-  "kimono": {
-   "nombre": "SAYO",
+  "campana": {
+   "nombre": "CHICA KIMONO",
    "mapa": "35.91",
-   "x": 9,
-   "y": 11,
+   "x": 10,
+   "y": 13,
    "dir": 1,
    "g": 16029,
+   "soloTexto": true,
+   "desde": "kimono",
+   "fin": "campana",
    "charla": [
-    "SAYO: Hemos seguido tu viaje desde PRIMAVERA. Ahora, al son de las campanas, eleva el ALA ARCOÍRIS."
-   ],
-   "ver": [
-    [
-     9,
-     9
-    ]
-   ],
-   "desde": "medalla-8",
-   "fin": "kimono"
+    "Las CHICAS KIMONO bailan al son de la CAMPANA CLARA…"
+   ]
   },
   "arcoiris": {
    "nombre": "HO-OH",
    "mapa": "35.91",
    "x": 10,
-   "y": 7,
+   "y": 6,
    "dir": 1,
+   "eventoRom": 8,
    "pk": "Ho-Oh",
-   "charla": [
-    "¡Kraaaa!"
-   ],
-   "ver": [
-    [
-     9,
-     9
-    ]
-   ],
-   "desde": "kimono",
+   "animacion": "volar",
+   "fondo": true,
+   "desde": "campana",
    "fin": "arcoiris",
-   "animacion": "volar"
+   "charla": [
+    "La luz se descompone en siete colores. ¡HO-OH desciende entre las nubes!"
+   ]
+  },
+  "marea": {
+   "nombre": "CHICA KIMONO",
+   "mapa": "35.115",
+   "x": 29,
+   "y": 22,
+   "dir": 1,
+   "g": 16029,
+   "soloTexto": true,
+   "desde": "arcoiris",
+   "fin": "marea",
+   "charla": [
+    "Las CHICAS KIMONO bailan al son de la CAMPANA OLEAJE…"
+   ]
+  },
+  "lugia": {
+   "nombre": "LUGIA",
+   "mapa": "35.115",
+   "x": 29,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": "Lugia",
+   "animacion": "volar",
+   "agua": true,
+   "desde": "marea",
+   "fin": "lugia",
+   "charla": [
+    "LUGIA: ¡Gyaaas!"
+   ]
   },
   "victoria": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "mapa": "35.99",
-   "x": 19,
-   "y": 11,
+   "x": 28,
+   "y": 7,
    "dir": 1,
    "g": 16053,
+   "soloTexto": true,
+   "desde": "lugia",
+   "fin": "victoria",
    "charla": [
     "PLATA: He aprendido que no basta con hacerse fuerte. ¡Mira cómo luchamos juntos!"
+   ]
+  },
+  "evento-35-61-18": {
+   "nombre": "DUDUNSPARCE",
+   "mapa": "35.61",
+   "x": 34,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 1348,
+   "animacion": "marcha",
+   "fin": "e:j-dudunsparce",
+   "charla": [
+    "DUDUNSPARCE está perforando la pared.\fParece decidido a terminar su túnel."
+   ]
+  },
+  "evento-34-14-3": {
+   "nombre": "SILVER",
+   "mapa": "34.14",
+   "x": 18,
+   "y": 12,
+   "dir": 4,
+   "g": 16053,
+   "eventoRom": 3,
+   "fin": "quemada",
+   "charla": []
+  },
+  "evento-35-91-4": {
+   "nombre": "ZUKI",
+   "dir": 1,
+   "g": 16029,
+   "eventoRom": 4,
+   "mapa": "35.91",
+   "charla": [
+    "ZUKI: Ve y enfréntate a HO-OH."
    ],
-   "ver": [
-    [
-     9,
-     9
-    ]
+   "x": 10,
+   "y": 12,
+   "desde": "e:j-kimonos",
+   "fin": "campana"
+  },
+  "evento-35-91-4-b": {
+   "nombre": "ZUKI",
+   "dir": 1,
+   "g": 16029,
+   "eventoRom": 4,
+   "mapa": "35.91",
+   "charla": [
+    "ZUKI: Ve y enfréntate a HO-OH."
    ],
+   "x": 11,
+   "y": 12,
+   "desde": "campana",
+   "fin": "arcoiris"
+  },
+  "evento-35-115-4": {
+   "nombre": "ZUKI",
+   "dir": 1,
+   "g": 16029,
+   "eventoRom": 4,
+   "mapa": "35.115",
+   "charla": [
+    "ZUKI: Ve y enfréntate a LUGIA."
+   ],
+   "x": 29,
+   "y": 21,
    "desde": "arcoiris",
-   "fin": "victoria"
+   "fin": "marea"
+  },
+  "evento-35-115-4-b": {
+   "nombre": "ZUKI",
+   "dir": 1,
+   "g": 16029,
+   "eventoRom": 4,
+   "mapa": "35.115",
+   "charla": [
+    "ZUKI: Ve y enfréntate a LUGIA."
+   ],
+   "x": 28,
+   "y": 21,
+   "desde": "marea",
+   "fin": "lugia"
+  },
+  "panel-kabuto": {
+   "nombre": "PANELES",
+   "mapa": "35.62",
+   "x": 21,
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Hay paneles deslizantes que representan un POKÉMON dibujado por los antiguos."
+   ]
+  },
+  "panel-ho-oh": {
+   "nombre": "PANELES",
+   "mapa": "35.62",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Hay paneles deslizantes que representan un POKÉMON dibujado por los antiguos."
+   ]
+  },
+  "panel-omanyte": {
+   "nombre": "PANELES",
+   "mapa": "35.62",
+   "x": 5,
+   "y": 21,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Hay paneles deslizantes que representan un POKÉMON dibujado por los antiguos."
+   ]
+  },
+  "panel-aerodactyl": {
+   "nombre": "PANELES",
+   "mapa": "35.62",
+   "x": 21,
+   "y": 21,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Hay paneles deslizantes que representan un POKÉMON dibujado por los antiguos."
+   ]
+  },
+  "ruinas-kabuto": {
+   "nombre": "FÓSIL",
+   "mapa": "35.59",
+   "x": 21,
+   "y": 4,
+   "dir": 1,
+   "g": 199,
+   "eventoRom": 4,
+   "mesa": true,
+   "desde": "e:j-panel-kabuto",
+   "fin": "e:j-ruinas-kabuto",
+   "charla": [
+    "Hay algo aquí."
+   ]
+  },
+  "ruinas-aerodactyl": {
+   "nombre": "FÓSIL",
+   "mapa": "35.59",
+   "x": 21,
+   "y": 21,
+   "dir": 1,
+   "g": 199,
+   "eventoRom": 5,
+   "mesa": true,
+   "desde": "e:j-panel-aerodactyl",
+   "fin": "e:j-ruinas-aerodactyl",
+   "charla": [
+    "Hay algo aquí."
+   ]
+  },
+  "ruinas-omanyte": {
+   "nombre": "FÓSIL",
+   "mapa": "35.59",
+   "x": 5,
+   "y": 21,
+   "dir": 1,
+   "g": 199,
+   "eventoRom": 6,
+   "mesa": true,
+   "desde": "e:j-panel-omanyte",
+   "fin": "e:j-ruinas-omanyte",
+   "charla": [
+    "Hay algo aquí."
+   ]
+  },
+  "ruinas-ho-oh": {
+   "nombre": "BOLA",
+   "mapa": "35.59",
+   "x": 5,
+   "y": 4,
+   "dir": 1,
+   "g": 15006,
+   "eventoRom": 7,
+   "mesa": true,
+   "desde": "e:j-panel-ho-oh",
+   "fin": "e:j-ruinas-ho-oh",
+   "charla": [
+    "Hay algo aquí."
+   ]
+  },
+  "sensor-ho-oh": {
+   "nombre": "SENSOR",
+   "mapa": "35.62",
+   "x": 4,
+   "y": 1,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Parece una especie de sensor antiguo. ¿Qué estará buscando?"
+   ]
+  },
+  "sensor-kabuto": {
+   "nombre": "SENSOR",
+   "mapa": "35.62",
+   "x": 20,
+   "y": 1,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Parece una especie de sensor antiguo. ¿Qué estará buscando?"
+   ]
+  },
+  "sensor-omanyte": {
+   "nombre": "SENSOR",
+   "mapa": "35.62",
+   "x": 4,
+   "y": 18,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Parece una especie de sensor antiguo. ¿Qué estará buscando?"
+   ]
+  },
+  "sensor-aerodactyl": {
+   "nombre": "SENSOR",
+   "mapa": "35.62",
+   "x": 20,
+   "y": 18,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "Parece una especie de sensor antiguo. ¿Qué estará buscando?"
+   ]
+  },
+  "altar-celebi": {
+   "nombre": "SANTUARIO",
+   "mapa": "34.94",
+   "x": 32,
+   "y": 36,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "charla": [
+    "SANTUARIO del ENCINAR… Está dedicado al protector del bosque…"
+   ]
+  },
+  "trio-27": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "34.59",
+   "x": 8,
+   "y": 22,
+   "dir": 1,
+   "g": 10576,
+   "eventoRom": 27,
+   "desde": "liga",
+   "fin": "e:j-trio",
+   "fondo": true,
+   "charla": [
+    "¡El TEAM ROCKET despega a la velocidad de la luz!"
+   ]
+  },
+  "trio-28": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "34.59",
+   "x": 9,
+   "y": 22,
+   "dir": 1,
+   "g": 15003,
+   "eventoRom": 28,
+   "desde": "liga",
+   "fin": "e:j-trio",
+   "fondo": true,
+   "charla": [
+    "¡El TEAM ROCKET despega a la velocidad de la luz!"
+   ]
+  },
+  "trio-29": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "34.59",
+   "x": 9,
+   "y": 21,
+   "dir": 1,
+   "g": 15004,
+   "eventoRom": 29,
+   "desde": "liga",
+   "fin": "e:j-trio",
+   "fondo": true,
+   "charla": [
+    "¡El TEAM ROCKET despega a la velocidad de la luz!"
+   ]
+  },
+  "trio-30": {
+   "nombre": "TEAM ROCKET",
+   "mapa": "34.59",
+   "x": 10,
+   "y": 22,
+   "dir": 1,
+   "g": 10567,
+   "eventoRom": 30,
+   "desde": "liga",
+   "fin": "e:j-trio",
+   "fondo": true,
+   "charla": [
+    "¡El TEAM ROCKET despega a la velocidad de la luz!"
+   ]
+  },
+  "ascensor-trigal": {
+   "nombre": "ASCENSOR",
+   "mapa": "34.63",
+   "x": 0,
+   "y": 2,
+   "dir": 1,
+   "g": 15006,
+   "invisible": true,
+   "ascensor": {
+    "pisos": [
+     [
+      "1F",
+      "34.64"
+     ],
+     [
+      "2F",
+      "34.65"
+     ],
+     [
+      "3F",
+      "34.66"
+     ],
+     [
+      "4F",
+      "34.67"
+     ],
+     [
+      "5F",
+      "34.68"
+     ],
+     [
+      "6F",
+      "34.69"
+     ]
+    ]
+   },
+   "charla": [
+    "¿A qué piso quieres ir?"
+   ]
+  },
+  "legendario-articuno": {
+   "nombre": "ARTICUNO",
+   "mapa": "34.92",
+   "x": 14,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 144,
+   "animacion": "marcha",
+   "fin": "e:j-articuno",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-articuno-galar": {
+   "nombre": "ARTICUNO",
+   "mapa": "34.118",
+   "x": 20,
+   "y": 53,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 975,
+   "animacion": "marcha",
+   "fin": "e:j-articuno-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-articuno"
+    ],
+    "delante": [
+     144
+    ],
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zapdos": {
+   "nombre": "ZAPDOS",
+   "mapa": "35.9",
+   "x": 156,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 145,
+   "animacion": "marcha",
+   "fin": "e:j-zapdos",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zapdos-galar": {
+   "nombre": "ZAPDOS",
+   "mapa": "35.55",
+   "x": 28,
+   "y": 50,
+   "dir": 1,
+   "eventoRom": 16,
+   "pk": 976,
+   "animacion": "marcha",
+   "fin": "e:j-zapdos-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-zapdos"
+    ],
+    "delante": [
+     145
+    ],
+    "tipos": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-moltres": {
+   "nombre": "MOLTRES",
+   "mapa": "34.111",
+   "x": 17,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 146,
+   "animacion": "marcha",
+   "fin": "e:j-moltres",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-moltres-galar": {
+   "nombre": "MOLTRES",
+   "mapa": "34.14",
+   "x": 16,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 977,
+   "animacion": "marcha",
+   "fin": "e:j-moltres-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-moltres"
+    ],
+    "delante": [
+     146
+    ],
+    "tipos": [
+     17
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-mewtwo": {
+   "nombre": "MEWTWO",
+   "mapa": "35.23",
+   "x": 12,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 150,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-mewtwo",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-mew"
+    ],
+    "delante": [
+     151
+    ],
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-mew": {
+   "nombre": "MEW",
+   "mapa": "34.94",
+   "x": 74,
+   "y": 42,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 151,
+   "animacion": "marcha",
+   "fin": "e:j-mew",
+   "pide": {
+    "cuantos": 6,
+    "mov": 144
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-raikou": {
+   "nombre": "RAIKOU",
+   "mapa": "35.3",
+   "x": 40,
+   "y": 51,
+   "dir": 1,
+   "eventoRom": 21,
+   "pk": 243,
+   "animacion": "marcha",
+   "desde": "bestias",
+   "fin": "e:j-raikou",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     135
+    ],
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-entei": {
+   "nombre": "ENTEI",
+   "mapa": "34.36",
+   "x": 25,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 28,
+   "pk": 244,
+   "animacion": "marcha",
+   "desde": "bestias",
+   "fin": "e:j-entei",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     136
+    ],
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-suicune": {
+   "nombre": "SUICUNE",
+   "mapa": "34.97",
+   "x": 32,
+   "y": 23,
+   "dir": 1,
+   "eventoRom": 16,
+   "pk": 245,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "bestias",
+   "fin": "e:j-suicune",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-suicune-r42",
+     "j-eusine-orquidea"
+    ],
+    "delante": [
+     134
+    ],
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regirock": {
+   "nombre": "REGIROCK",
+   "mapa": "35.62",
+   "x": 20,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 377,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-regirock",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-panel-kabuto"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice": {
+   "nombre": "REGICE",
+   "mapa": "35.62",
+   "x": 4,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 378,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-regice",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-panel-omanyte"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-registeel": {
+   "nombre": "REGISTEEL",
+   "mapa": "35.62",
+   "x": 20,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 20,
+   "pk": 379,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-registeel",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-panel-aerodactyl"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-latias": {
+   "nombre": "LATIAS",
+   "mapa": "35.29",
+   "x": 33,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 13,
+   "pk": 380,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-latias",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "objetos": [
+      111
+     ]
+    },
+    "sexo": "f"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-latios": {
+   "nombre": "LATIOS",
+   "mapa": "35.25",
+   "x": 7,
+   "y": 63,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 381,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-latios",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "objetos": [
+      109
+     ]
+    },
+    "sexo": "m"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kyogre": {
+   "nombre": "KYOGRE",
+   "mapa": "34.45",
+   "x": 14,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 382,
+   "animacion": "marcha",
+   "desde": "t:rom-35-115-9",
+   "fin": "e:j-kyogre",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "t:rom-35-115-9"
+    ],
+    "lleva": 291
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-groudon": {
+   "nombre": "GROUDON",
+   "mapa": "34.45",
+   "x": 14,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 383,
+   "animacion": "marcha",
+   "desde": "t:rom-35-91-9",
+   "fin": "e:j-groudon",
+   "releva": "legendario-kyogre",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "t:rom-35-91-9"
+    ],
+    "lleva": 290
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-rayquaza": {
+   "nombre": "RAYQUAZA",
+   "mapa": "34.45",
+   "x": 14,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 384,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-rayquaza",
+   "releva": [
+    "legendario-groudon",
+    "legendario-kyogre"
+   ],
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-groudon",
+     "j-kyogre"
+    ],
+    "delante": [
+     383,
+     382
+    ],
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-jirachi": {
+   "nombre": "JIRACHI",
+   "mapa": "34.115",
+   "x": 43,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 385,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-jirachi",
+   "pide": {
+    "cuantos": 6,
+    "mov": 273
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-deoxys": {
+   "nombre": "DEOXYS",
+   "mapa": "34.114",
+   "x": 16,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 386,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-deoxys",
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-uxie": {
+   "nombre": "UXIE",
+   "mapa": "35.61",
+   "x": 29,
+   "y": 35,
+   "dir": 1,
+   "eventoRom": 20,
+   "pk": 480,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "medalla-8",
+   "fin": "e:j-uxie",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     14
+    ],
+    "primero": {
+     "concurso": 3
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-mesprit": {
+   "nombre": "MESPRIT",
+   "mapa": "34.97",
+   "x": 40,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 481,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "medalla-8",
+   "fin": "e:j-mesprit",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     14
+    ],
+    "primero": {
+     "concurso": 2
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-azelf": {
+   "nombre": "AZELF",
+   "mapa": "34.33",
+   "x": 24,
+   "y": 32,
+   "dir": 1,
+   "eventoRom": 22,
+   "pk": 482,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "medalla-8",
+   "fin": "e:j-azelf",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     14
+    ],
+    "primero": {
+     "concurso": 4
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-dialga": {
+   "nombre": "DIALGA",
+   "mapa": "35.93",
+   "x": 53,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 483,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-dialga",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-uxie",
+     "j-mesprit",
+     "j-azelf"
+    ],
+    "delante": [
+     480,
+     481,
+     482
+    ],
+    "primeros": [
+     3,
+     {
+      "mov": 433
+     }
+    ],
+    "tipos": [
+     8
+    ],
+    "mov": 433
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-palkia": {
+   "nombre": "PALKIA",
+   "mapa": "35.93",
+   "x": 39,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 484,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-palkia",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-uxie",
+     "j-mesprit",
+     "j-azelf"
+    ],
+    "delante": [
+     480,
+     481,
+     482
+    ],
+    "primeros": [
+     3,
+     {
+      "mov": 433
+     }
+    ],
+    "tipos": [
+     11
+    ],
+    "mov": 433
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-heatran": {
+   "nombre": "HEATRAN",
+   "mapa": "34.111",
+   "x": 17,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 485,
+   "animacion": "marcha",
+   "fin": "e:j-heatran",
+   "pide": {
+    "cuantos": 6,
+    "primeros": [
+     3,
+     {
+      "tipos": [
+       10
+      ]
+     }
+    ],
+    "aparte": 3,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regigigas": {
+   "nombre": "REGIGIGAS",
+   "mapa": "35.59",
+   "x": 13,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 486,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-regigigas",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-regirock",
+     "j-regice",
+     "j-registeel",
+     "j-regieleki",
+     "j-regidrago"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "lista": "regi"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-giratina": {
+   "nombre": "GIRATINA",
+   "mapa": "34.32",
+   "x": 36,
+   "y": 19,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 487,
+   "animacion": "marcha",
+   "fin": "e:j-giratina",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-dialga",
+     "j-palkia"
+    ],
+    "pareja": [
+     [
+      483
+     ],
+     [
+      484
+     ]
+    ],
+    "tipos": [
+     7
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-cresselia": {
+   "nombre": "CRESSELIA",
+   "mapa": "35.73",
+   "x": 7,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 488,
+   "animacion": "marcha",
+   "fin": "e:j-cresselia",
+   "pide": {
+    "cuantos": 6,
+    "mov": 236
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-manaphy": {
+   "nombre": "MANAPHY",
+   "mapa": "35.113",
+   "x": 35,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 490,
+   "animacion": "marcha",
+   "agua": true,
+   "fin": "e:j-manaphy",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-darkrai": {
+   "nombre": "DARKRAI",
+   "mapa": "34.31",
+   "x": 32,
+   "y": 32,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 491,
+   "animacion": "marcha",
+   "fin": "e:j-darkrai",
+   "pide": {
+    "cuantos": 1,
+    "tras": [
+     "j-cresselia"
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-shaymin": {
+   "nombre": "SHAYMIN",
+   "mapa": "34.122",
+   "x": 24,
+   "y": 28,
+   "dir": 1,
+   "eventoRom": 35,
+   "pk": 492,
+   "animacion": "marcha",
+   "fin": "e:j-shaymin",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     12
+    ],
+    "distintos": "especie",
+    "primero": {
+     "mov": 230
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus": {
+   "nombre": "ARCEUS",
+   "mapa": "35.116",
+   "x": 15,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 493,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-arceus",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-articuno",
+     "j-articuno-galar",
+     "j-zapdos",
+     "j-zapdos-galar",
+     "j-moltres",
+     "j-moltres-galar",
+     "j-mewtwo",
+     "j-mew",
+     "j-raikou",
+     "j-entei",
+     "j-suicune",
+     "j-regirock",
+     "j-regice",
+     "j-registeel",
+     "j-latias",
+     "j-latios",
+     "j-kyogre",
+     "j-groudon",
+     "j-rayquaza",
+     "j-jirachi",
+     "j-deoxys",
+     "j-uxie",
+     "j-mesprit",
+     "j-azelf",
+     "j-dialga",
+     "j-palkia",
+     "j-heatran",
+     "j-regigigas",
+     "j-giratina",
+     "j-cresselia",
+     "j-manaphy",
+     "j-darkrai",
+     "j-shaymin"
+    ],
+    "delante": [
+     201,
+     1017,
+     1002,
+     1004,
+     1020,
+     1018
+    ],
+    "primeros": [
+     6,
+     {
+      "nivel": 100
+     }
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-victini": {
+   "nombre": "VICTINI",
+   "mapa": "35.9",
+   "x": 19,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 20,
+   "pk": 494,
+   "animacion": "marcha",
+   "fin": "e:j-victini",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 105
+    },
+    "aparte": 1,
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-cobalion": {
+   "nombre": "COBALION",
+   "mapa": "34.107",
+   "x": 19,
+   "y": 42,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 638,
+   "animacion": "marcha",
+   "fin": "e:j-cobalion",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 154
+    },
+    "aparte": 1,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-terrakion": {
+   "nombre": "TERRAKION",
+   "mapa": "35.100",
+   "x": 23,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 639,
+   "animacion": "marcha",
+   "fin": "e:j-terrakion",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 154
+    },
+    "aparte": 1,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-virizion": {
+   "nombre": "VIRIZION",
+   "mapa": "35.54",
+   "x": 37,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 640,
+   "animacion": "marcha",
+   "fin": "e:j-virizion",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 154
+    },
+    "aparte": 1,
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tornadus": {
+   "nombre": "TORNADUS",
+   "mapa": "35.57",
+   "x": 52,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 13,
+   "pk": 641,
+   "animacion": "marcha",
+   "fin": "e:j-tornadus",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     2
+    ],
+    "ataques": [
+     2
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-thundurus": {
+   "nombre": "THUNDURUS",
+   "mapa": "35.51",
+   "x": 41,
+   "y": 20,
+   "dir": 1,
+   "eventoRom": 45,
+   "pk": 642,
+   "animacion": "marcha",
+   "agua": true,
+   "fin": "e:j-thundurus",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ],
+    "ataques": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-reshiram": {
+   "nombre": "RESHIRAM",
+   "mapa": "34.35",
+   "x": 8,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 643,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-reshiram",
+   "pide": {
+    "cuantos": 6,
+    "color": 8
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zekrom": {
+   "nombre": "ZEKROM",
+   "mapa": "34.35",
+   "x": 4,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 644,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-zekrom",
+   "pide": {
+    "cuantos": 6,
+    "color": 4
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-landorus": {
+   "nombre": "LANDORUS",
+   "mapa": "35.58",
+   "x": 25,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 645,
+   "animacion": "marcha",
+   "fin": "e:j-landorus",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-tornadus",
+     "j-thundurus"
+    ],
+    "delante": [
+     641,
+     642
+    ],
+    "tipos": [
+     4
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kyurem": {
+   "nombre": "KYUREM",
+   "mapa": "34.93",
+   "x": 18,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 646,
+   "animacion": "marcha",
+   "fin": "e:j-kyurem",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-reshiram",
+     "j-zekrom"
+    ],
+    "pareja": [
+     [
+      643
+     ],
+     [
+      644
+     ]
+    ],
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-keldeo": {
+   "nombre": "KELDEO",
+   "mapa": "34.109",
+   "x": 31,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 647,
+   "animacion": "marcha",
+   "fin": "e:j-keldeo",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cobalion",
+     "j-terrakion",
+     "j-virizion"
+    ],
+    "delante": [
+     638,
+     639,
+     640
+    ],
+    "primeros": [
+     3,
+     {
+      "mov": 533
+     }
+    ],
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-meloetta": {
+   "nombre": "MELOETTA",
+   "mapa": "34.44",
+   "x": 12,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 648,
+   "animacion": "marcha",
+   "desde": "lugia",
+   "fin": "e:j-meloetta",
+   "pide": {
+    "cuantos": 6,
+    "bandera": 65536
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-genesect": {
+   "nombre": "GENESECT",
+   "mapa": "35.60",
+   "x": 4,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 649,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-genesect",
+   "pide": {
+    "cuantos": 6,
+    "lista": "fosil"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-xerneas": {
+   "nombre": "XERNEAS",
+   "mapa": "34.94",
+   "x": 29,
+   "y": 25,
+   "dir": 1,
+   "eventoRom": 20,
+   "pk": 716,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-xerneas",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     1023
+    ],
+    "tipos": [
+     18
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-yveltal": {
+   "nombre": "YVELTAL",
+   "mapa": "34.15",
+   "x": 16,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 717,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-yveltal",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     1024
+    ],
+    "tipos": [
+     17
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zygarde": {
+   "nombre": "ZYGARDE",
+   "mapa": "35.98",
+   "x": 3,
+   "y": 33,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 1139,
+   "animacion": "marcha",
+   "fin": "e:j-zygarde",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-xerneas",
+     "j-yveltal"
+    ],
+    "delante": [
+     1025
+    ],
+    "tipos": [
+     4,
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-diancie": {
+   "nombre": "DIANCIE",
+   "mapa": "34.29",
+   "x": 25,
+   "y": 27,
+   "dir": 1,
+   "eventoRom": 12,
+   "pk": 719,
+   "animacion": "marcha",
+   "fin": "e:j-diancie",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     703
+    ],
+    "primeros": [
+     1,
+     {
+      "objetos": [
+       339,
+       340,
+       341,
+       342,
+       343,
+       344,
+       345,
+       346,
+       347,
+       348,
+       349,
+       350,
+       351,
+       352,
+       353,
+       354,
+       355,
+       356
+      ]
+     }
+    ],
+    "objetos": [
+     339,
+     340,
+     341,
+     342,
+     343,
+     344,
+     345,
+     346,
+     347,
+     348,
+     349,
+     350,
+     351,
+     352,
+     353,
+     354,
+     355,
+     356
+    ],
+    "distintos": "objeto"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-hoopa": {
+   "nombre": "HOOPA",
+   "mapa": "34.45",
+   "x": 14,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 1141,
+   "animacion": "marcha",
+   "fin": "e:j-hoopa",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-rayquaza"
+    ],
+    "lleva": 699,
+    "mov": 168
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-volcanion": {
+   "nombre": "VOLCANION",
+   "mapa": "34.109",
+   "x": 24,
+   "y": 27,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 721,
+   "animacion": "marcha",
+   "fin": "e:j-volcanion",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "mov": 503
+    },
+    "aparte": 1,
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-type-null": {
+   "nombre": "TYPE: NULL",
+   "mapa": "35.23",
+   "x": 28,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 772,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-type-null",
+   "pide": {
+    "cuantos": 6,
+    "lista": "artificial"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-koko": {
+   "nombre": "TAPU KOKO",
+   "mapa": "34.59",
+   "x": 9,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 26,
+   "pk": 785,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-tapu-koko",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 226
+    },
+    "aparte": 1,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-lele": {
+   "nombre": "TAPU LELE",
+   "mapa": "34.36",
+   "x": 31,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 27,
+   "pk": 786,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-tapu-lele",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 227
+    },
+    "aparte": 1,
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-bulu": {
+   "nombre": "TAPU BULU",
+   "mapa": "34.0",
+   "x": 50,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 787,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-tapu-bulu",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 229
+    },
+    "aparte": 1,
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-tapu-fini": {
+   "nombre": "TAPU FINI",
+   "mapa": "34.22",
+   "x": 22,
+   "y": 26,
+   "dir": 1,
+   "eventoRom": 14,
+   "pk": 788,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "medalla-8",
+   "fin": "e:j-tapu-fini",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 228
+    },
+    "aparte": 1,
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-cosmog": {
+   "nombre": "COSMOG",
+   "mapa": "34.110",
+   "x": 8,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 789,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-cosmog",
+   "pide": {
+    "cuantos": 6,
+    "pareja": [
+     [
+      337
+     ],
+     [
+      338
+     ]
+    ],
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-nihilego": {
+   "nombre": "NIHILEGO",
+   "mapa": "35.113",
+   "x": 45,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 793,
+   "animacion": "marcha",
+   "agua": true,
+   "fin": "e:j-nihilego",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "especies": [
+     72,
+     73,
+     592,
+     593
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-buzzwole": {
+   "nombre": "BUZZWOLE",
+   "mapa": "35.74",
+   "x": 18,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 794,
+   "animacion": "marcha",
+   "fin": "e:j-buzzwole",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     6
+    ],
+    "sexo": "m"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pheromosa": {
+   "nombre": "PHEROMOSA",
+   "mapa": "35.71",
+   "x": 20,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 795,
+   "animacion": "marcha",
+   "fin": "e:j-pheromosa",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     6
+    ],
+    "sexo": "f"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-xurkitree": {
+   "nombre": "XURKITREE",
+   "mapa": "35.22",
+   "x": 15,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 17,
+   "pk": 796,
+   "animacion": "marcha",
+   "fin": "e:j-xurkitree",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     13
+    ],
+    "mov": 268
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-celesteela": {
+   "nombre": "CELESTEELA",
+   "mapa": "35.90",
+   "x": 12,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 797,
+   "animacion": "marcha",
+   "fin": "e:j-celesteela",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "mov": 19
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kartana": {
+   "nombre": "KARTANA",
+   "mapa": "35.81",
+   "x": 6,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 798,
+   "animacion": "marcha",
+   "fin": "e:j-kartana",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "bandera": 262144
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-guzzlord": {
+   "nombre": "GUZZLORD",
+   "mapa": "34.86",
+   "x": 19,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 799,
+   "animacion": "marcha",
+   "fin": "e:j-guzzlord",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "habilidad": 82
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-necrozma": {
+   "nombre": "NECROZMA",
+   "mapa": "34.110",
+   "x": 11,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 800,
+   "animacion": "marcha",
+   "fin": "e:j-necrozma",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog",
+     "j-nihilego",
+     "j-buzzwole",
+     "j-pheromosa",
+     "j-xurkitree",
+     "j-celesteela",
+     "j-kartana",
+     "j-guzzlord",
+     "j-stakataka",
+     "j-blacephalon"
+    ],
+    "primero": {
+     "especies": [
+      791,
+      792
+     ],
+     "nivel": 100
+    },
+    "aparte": 1,
+    "lista": "ultraente",
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-magearna-antigua": {
+   "nombre": "MAGEARNA",
+   "mapa": "34.87",
+   "x": 4,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 1183,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-magearna-antigua",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ],
+    "primero": {
+     "objetos": [
+      152
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-marshadow": {
+   "nombre": "MARSHADOW",
+   "mapa": "35.79",
+   "x": 5,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 802,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-marshadow",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     1,
+     7
+    ],
+    "primero": {
+     "ataques": [
+      1,
+      7
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-poipole": {
+   "nombre": "POIPOLE",
+   "mapa": "35.0",
+   "x": 11,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 803,
+   "animacion": "marcha",
+   "fin": "e:j-poipole",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     3
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-stakataka": {
+   "nombre": "STAKATAKA",
+   "mapa": "35.101",
+   "x": 20,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 805,
+   "animacion": "marcha",
+   "fin": "e:j-stakataka",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     5,
+     8
+    ],
+    "misma": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-blacephalon": {
+   "nombre": "BLACEPHALON",
+   "mapa": "35.43",
+   "x": 17,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 16,
+   "pk": 806,
+   "animacion": "marcha",
+   "fin": "e:j-blacephalon",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "algunMov": [
+     120,
+     153,
+     730
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zeraora": {
+   "nombre": "ZERAORA",
+   "mapa": "35.40",
+   "x": 28,
+   "y": 28,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 807,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-zeraora",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ],
+    "primero": {
+     "habilidad": 10
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-meltan": {
+   "nombre": "MELTAN",
+   "mapa": "34.60",
+   "x": 7,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 808,
+   "animacion": "marcha",
+   "fin": "e:j-meltan",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "habilidad": 42
+    },
+    "aparte": 1,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zacian": {
+   "nombre": "ZACIAN",
+   "mapa": "34.95",
+   "x": 9,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 888,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-zacian",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "mov": 533
+    },
+    "aparte": 1,
+    "tipos": [
+     18
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zamazenta": {
+   "nombre": "ZAMAZENTA",
+   "mapa": "34.95",
+   "x": 13,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 889,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-zamazenta",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "mov": 588
+    },
+    "aparte": 1,
+    "tipos": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-eternatus": {
+   "nombre": "ETERNATUS",
+   "mapa": "34.95",
+   "x": 11,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 890,
+   "animacion": "marcha",
+   "fin": "e:j-eternatus",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-zacian",
+     "j-zamazenta"
+    ],
+    "pareja": [
+     [
+      888
+     ],
+     [
+      889
+     ]
+    ],
+    "gigamax": true,
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-kubfu": {
+   "nombre": "KUBFU",
+   "mapa": "34.109",
+   "x": 17,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 891,
+   "animacion": "marcha",
+   "fin": "e:j-kubfu",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-karate-monte"
+    ],
+    "tipos": [
+     1
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zarude": {
+   "nombre": "ZARUDE",
+   "mapa": "34.94",
+   "x": 10,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 21,
+   "pk": 1204,
+   "animacion": "marcha",
+   "fin": "e:j-zarude",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-celebi"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regieleki": {
+   "nombre": "REGIELEKI",
+   "mapa": "35.62",
+   "x": 3,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 21,
+   "pk": 894,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-regieleki",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-panel-ho-oh"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regidrago": {
+   "nombre": "REGIDRAGO",
+   "mapa": "35.62",
+   "x": 6,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 22,
+   "pk": 895,
+   "animacion": "marcha",
+   "desde": "medalla-8",
+   "fin": "e:j-regidrago",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-panel-ho-oh"
+    ],
+    "delante": [
+     321
+    ],
+    "ultimo": {
+     "especies": [
+      369
+     ]
+    },
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-glastrier": {
+   "nombre": "GLASTRIER",
+   "mapa": "34.90",
+   "x": 17,
+   "y": 32,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 896,
+   "animacion": "marcha",
+   "fin": "e:j-glastrier",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ],
+    "distintos": "especie",
+    "primero": {
+     "mas": [
+      "at",
+      "ae"
+     ],
+     "ataques": [
+      15
+     ],
+     "clase": 0
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-spectrier": {
+   "nombre": "SPECTRIER",
+   "mapa": "35.80",
+   "x": 17,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 897,
+   "animacion": "marcha",
+   "desde": "medalla-7",
+   "fin": "e:j-spectrier",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     7
+    ],
+    "distintos": "especie",
+    "primero": {
+     "mas": [
+      "ae",
+      "at"
+     ],
+     "ataques": [
+      7
+     ],
+     "clase": 1
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-calyrex": {
+   "nombre": "CALYREX",
+   "mapa": "34.118",
+   "x": 23,
+   "y": 41,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 898,
+   "animacion": "marcha",
+   "fin": "e:j-calyrex",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-glastrier",
+     "j-spectrier"
+    ],
+    "pareja": [
+     [
+      896
+     ],
+     [
+      897
+     ]
+    ],
+    "primeros": [
+     2,
+     {
+      "bolsillo": 4
+     }
+    ],
+    "tipos": [
+     12,
+     14
+    ],
+    "bolsillo": 4,
+    "distintos": "objeto"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-enamorus": {
+   "nombre": "ENAMORUS",
+   "mapa": "34.122",
+   "x": 34,
+   "y": 47,
+   "dir": 1,
+   "eventoRom": 36,
+   "pk": 1213,
+   "animacion": "marcha",
+   "fin": "e:j-enamorus",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-tornadus",
+     "j-thundurus",
+     "j-landorus"
+    ],
+    "delante": [
+     641,
+     642,
+     645
+    ],
+    "tipos": [
+     18
+    ],
+    "sexo": "f"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-wo-chien": {
+   "nombre": "WO-CHIEN",
+   "mapa": "34.6",
+   "x": 35,
+   "y": 43,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 1330,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-wo-chien",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     17
+    ],
+    "primero": {
+     "tipos": [
+      12
+     ],
+     "objetos": [
+      429
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chien-pao": {
+   "nombre": "CHIEN-PAO",
+   "mapa": "34.90",
+   "x": 15,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 1331,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-chien-pao",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     17
+    ],
+    "primero": {
+     "tipos": [
+      15
+     ],
+     "objetos": [
+      430
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ting-lu": {
+   "nombre": "TING-LU",
+   "mapa": "34.106",
+   "x": 29,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 1332,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-ting-lu",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     17
+    ],
+    "primero": {
+     "tipos": [
+      4
+     ],
+     "objetos": [
+      433
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chi-yu": {
+   "nombre": "CHI-YU",
+   "mapa": "34.15",
+   "x": 9,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 1333,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-chi-yu",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     17
+    ],
+    "primero": {
+     "tipos": [
+      10
+     ],
+     "objetos": [
+      426
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-koraidon": {
+   "nombre": "KORAIDON",
+   "mapa": "35.61",
+   "x": 20,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 1336,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-koraidon",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     251
+    ],
+    "lista": "pasado"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-miraidon": {
+   "nombre": "MIRAIDON",
+   "mapa": "34.84",
+   "x": 15,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1337,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-miraidon",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     251
+    ],
+    "lista": "futuro"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-walking-wake": {
+   "nombre": "WALKING WAKE",
+   "mapa": "34.97",
+   "x": 32,
+   "y": 23,
+   "dir": 1,
+   "eventoRom": 17,
+   "pk": 1338,
+   "animacion": "marcha",
+   "agua": true,
+   "desde": "liga",
+   "fin": "e:j-walking-wake",
+   "releva": "legendario-suicune",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-koraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     11
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-iron-leaves": {
+   "nombre": "IRON LEAVES",
+   "mapa": "35.54",
+   "x": 37,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 13,
+   "pk": 1339,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-iron-leaves",
+   "releva": "legendario-virizion",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-miraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     12
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-okidogi": {
+   "nombre": "OKIDOGI",
+   "mapa": "35.55",
+   "x": 33,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 17,
+   "pk": 1357,
+   "animacion": "marcha",
+   "fin": "e:j-okidogi",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-ogerpon"
+    ],
+    "delante": [
+     1360
+    ],
+    "tipos": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-munkidori": {
+   "nombre": "MUNKIDORI",
+   "mapa": "35.43",
+   "x": 12,
+   "y": 24,
+   "dir": 1,
+   "eventoRom": 15,
+   "pk": 1358,
+   "animacion": "marcha",
+   "fin": "e:j-munkidori",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-ogerpon"
+    ],
+    "delante": [
+     1360
+    ],
+    "tipos": [
+     14
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-fezandipiti": {
+   "nombre": "FEZANDIPITI",
+   "mapa": "35.57",
+   "x": 85,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 14,
+   "pk": 1359,
+   "animacion": "marcha",
+   "fin": "e:j-fezandipiti",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-ogerpon"
+    ],
+    "delante": [
+     1360
+    ],
+    "tipos": [
+     18
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ogerpon": {
+   "nombre": "OGERPON",
+   "mapa": "35.33",
+   "x": 60,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1360,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-ogerpon",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     12,
+     11,
+     10,
+     5
+    ],
+    "cubre": [
+     12,
+     11,
+     10,
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-gouging-fire": {
+   "nombre": "GOUGING FIRE",
+   "mapa": "34.36",
+   "x": 25,
+   "y": 18,
+   "dir": 1,
+   "eventoRom": 29,
+   "pk": 1373,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-gouging-fire",
+   "releva": "legendario-entei",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-koraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-raging-bolt": {
+   "nombre": "RAGING BOLT",
+   "mapa": "35.3",
+   "x": 40,
+   "y": 51,
+   "dir": 1,
+   "eventoRom": 22,
+   "pk": 1374,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-raging-bolt",
+   "releva": "legendario-raikou",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-koraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-iron-boulder": {
+   "nombre": "IRON BOULDER",
+   "mapa": "35.100",
+   "x": 23,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 1375,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-iron-boulder",
+   "releva": "legendario-terrakion",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-miraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-iron-crown": {
+   "nombre": "IRON CROWN",
+   "mapa": "34.107",
+   "x": 19,
+   "y": 42,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 1376,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:j-iron-crown",
+   "releva": "legendario-cobalion",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-miraidon"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-terapagos": {
+   "nombre": "TERAPAGOS",
+   "mapa": "35.97",
+   "x": 21,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 1377,
+   "animacion": "marcha",
+   "fin": "e:j-terapagos",
+   "pide": {
+    "cuantos": 6,
+    "distintos": "tera"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pecharunt": {
+   "nombre": "PECHARUNT",
+   "mapa": "34.104",
+   "x": 2,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 1378,
+   "animacion": "marcha",
+   "fin": "e:j-pecharunt",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "j-ogerpon",
+     "j-okidogi",
+     "j-munkidori",
+     "j-fezandipiti"
+    ],
+    "delante": [
+     1360,
+     1357,
+     1358,
+     1359
+    ],
+    "primero": {
+     "objetos": [
+      516
+     ]
+    },
+    "tipos": [
+     3
+    ]
+   },
+   "charla": [
+    "…"
+   ]
   }
  },
  "equipos": {
   "primer-duelo": {
-   "nombre": "PLATA",
-   "entrenadorRom": 4347,
+   "nombre": "SILVER",
+   "entrenadorRom": 4701,
    "equipo": [
     {
      "especie": "Zubat",
@@ -857,7 +4061,7 @@
     }
    ],
    "foto": 217,
-   "estilo": "malo"
+   "estilo": "gimnasio"
   },
   "proton": {
    "nombre": "PROTÓN",
@@ -880,8 +4084,8 @@
    "estilo": "malo"
   },
   "azalea": {
-   "nombre": "PLATA",
-   "entrenadorRom": 4348,
+   "nombre": "SILVER",
+   "entrenadorRom": 4721,
    "equipo": [
     {
      "especie": "Zubat",
@@ -904,8 +4108,8 @@
    "estilo": "rival"
   },
   "quemada": {
-   "nombre": "PLATA",
-   "entrenadorRom": 4349,
+   "nombre": "SILVER",
+   "entrenadorRom": 4422,
    "equipo": [
     {
      "especie": "Houndoom",
@@ -937,19 +4141,43 @@
    "equipo": [
     {
      "especie": "Zoroark",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Hyper Voice",
+      "Shadow Ball",
+      "Flamethrower",
+      "Nasty Plot"
+     ]
     },
     {
      "especie": "Weezing",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Sludge Bomb",
+      "Strange Steam",
+      "Will-o-Wisp",
+      "Flamethrower"
+     ]
     },
     {
      "especie": "Electrode",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Thunderbolt",
+      "Energy Ball",
+      "Thunder Wave",
+      "Taunt"
+     ]
     },
     {
      "especie": "Forretress",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Bug Bite",
+      "Gyro Ball",
+      "Body Press",
+      "Explosion"
+     ]
     }
    ],
    "foto": 218,
@@ -961,46 +4189,88 @@
    "equipo": [
     {
      "especie": "Arbok",
-     "nivel": 31
+     "nivel": 31,
+     "movs": [
+      "Poison Jab",
+      "Crunch",
+      "Rock Slide",
+      "Glare"
+     ]
     },
     {
      "especie": "Honchkrow",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Drill Peck",
+      "Night Slash",
+      "Heat Wave",
+      "Tailwind"
+     ]
     },
     {
      "especie": "Vileplume",
-     "nivel": 30
+     "nivel": 30,
+     "movs": [
+      "Giga Drain",
+      "Sludge Bomb",
+      "Moonblast",
+      "Sleep Powder"
+     ]
     }
    ],
    "foto": 203,
    "estilo": "malo"
   },
   "doble": {
-   "nombre": "FALSO DIRECTOR",
+   "nombre": "PETREL",
    "entrenadorRom": 4374,
    "equipo": [
     {
      "especie": "Zoroark",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Shadow Ball",
+      "Hyper Voice",
+      "Flamethrower",
+      "Nasty Plot"
+     ]
     },
     {
      "especie": "Electrode",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Thunderbolt",
+      "Giga Drain",
+      "Explosion",
+      "Reflect"
+     ]
     },
     {
      "especie": "Forretress",
-     "nivel": 39
+     "nivel": 39,
+     "movs": [
+      "Iron Head",
+      "Body Press",
+      "Spikes",
+      "Explosion"
+     ]
     },
     {
      "especie": "Weezing",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Sludge Bomb",
+      "Strange Steam",
+      "Flamethrower",
+      "Will-o-Wisp"
+     ]
     }
    ],
    "foto": 218,
    "estilo": "malo"
   },
   "subterraneo": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "entrenadorRom": 4599,
    "equipo": [
     {
@@ -1037,23 +4307,53 @@
    "equipo": [
     {
      "especie": "Crobat",
-     "nivel": 36
+     "nivel": 36,
+     "movs": [
+      "Cross Poison",
+      "Acrobatics",
+      "Crunch",
+      "Roost"
+     ]
     },
     {
      "especie": "Nidoqueen",
-     "nivel": 37
+     "nivel": 37,
+     "movs": [
+      "Earth Power",
+      "Sludge Bomb",
+      "Ice Beam",
+      "Thunderbolt"
+     ]
     },
     {
      "especie": "Weezing",
-     "nivel": 36
+     "nivel": 36,
+     "movs": [
+      "Sludge Bomb",
+      "Flamethrower",
+      "Will-o-Wisp",
+      "Pain Split"
+     ]
     },
     {
      "especie": "Toxicroak",
-     "nivel": 37
+     "nivel": 37,
+     "movs": [
+      "Drain Punch",
+      "Poison Jab",
+      "Sucker Punch",
+      "Ice Punch"
+     ]
     },
     {
      "especie": "Toxtricity",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Overdrive",
+      "Sludge Bomb",
+      "Boomburst",
+      "Snarl"
+     ]
     }
    ],
    "foto": 220,
@@ -1065,23 +4365,53 @@
    "equipo": [
     {
      "especie": "Arbok",
-     "nivel": 39
+     "nivel": 39,
+     "movs": [
+      "Gunk Shot",
+      "Crunch",
+      "Earthquake",
+      "Glare"
+     ]
     },
     {
      "especie": "Salazzle",
-     "nivel": 40
+     "nivel": 40,
+     "movs": [
+      "Flamethrower",
+      "Sludge Bomb",
+      "Dragon Pulse",
+      "Nasty Plot"
+     ]
     },
     {
      "especie": "Vileplume",
-     "nivel": 39
+     "nivel": 39,
+     "movs": [
+      "Sleep Powder",
+      "Sludge Bomb",
+      "Giga Drain",
+      "Moonblast"
+     ]
     },
     {
      "especie": "Gyarados",
-     "nivel": 40
+     "nivel": 40,
+     "movs": [
+      "Waterfall",
+      "Ice Fang",
+      "Crunch",
+      "Dragon Dance"
+     ]
     },
     {
      "especie": "Honchkrow",
-     "nivel": 40
+     "nivel": 40,
+     "movs": [
+      "Brave Bird",
+      "Night Slash",
+      "Sucker Punch",
+      "Superpower"
+     ]
     }
    ],
    "foto": 203,
@@ -1093,30 +4423,60 @@
    "equipo": [
     {
      "especie": "Porygon-Z",
-     "nivel": 39
+     "nivel": 39,
+     "movs": [
+      "Tri Attack",
+      "Dark Pulse",
+      "Ice Beam",
+      "Thunderbolt"
+     ]
     },
     {
      "especie": "Mabosstiff",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Crunch",
+      "Play Rough",
+      "Fire Fang",
+      "Psychic Fangs"
+     ]
     },
     {
      "especie": "Weezing",
-     "nivel": 39
+     "nivel": 39,
+     "movs": [
+      "Sludge Bomb",
+      "Strange Steam",
+      "Flamethrower",
+      "Will-o-Wisp"
+     ]
     },
     {
      "especie": "Kingambit",
-     "nivel": 38
+     "nivel": 38,
+     "movs": [
+      "Kowtow Cleave",
+      "Iron Head",
+      "Sucker Punch",
+      "Low Kick"
+     ]
     },
     {
      "especie": "Houndoom",
-     "nivel": 40
+     "nivel": 40,
+     "movs": [
+      "Flamethrower",
+      "Dark Pulse",
+      "Sludge Bomb",
+      "Nasty Plot"
+     ]
     }
    ],
    "foto": 202,
-   "estilo": "malo"
+   "estilo": "jefe"
   },
   "victoria": {
-   "nombre": "PLATA",
+   "nombre": "SILVER",
    "entrenadorRom": 4322,
    "equipo": [
     {
@@ -1156,63 +4516,90 @@
     {
      "id": "mudanza",
      "actor": "familia",
-     "objetivo": "Baja a hablar con MAMÁ en PUEBLO PRIMAVERA.",
+     "objetivo": "Baja con MAMÁ en tu casa de PUEBLO PRIMAVERA.",
      "texto": [
-      "MAMÁ: ¡El PROF. ELM te busca! Tu POKéGEAR acaba de volver del taller. No te olvides de llamar a casa."
+      "MAMÁ: ¡{JUGADOR}! ¿Ya te levantaste? Baja, que tengo algo que decirte."
      ],
      "escena": "despertar"
     },
     {
+     "id": "mama",
+     "actor": "mama",
+     "objetivo": "Baja con MAMÁ: tiene un recado para ti.",
+     "texto": [
+      "MAMÁ: ¡Ah, {JUGADOR}! Nuestro vecino, el PROF. ELM, te estaba buscando. Dijo que quería pedirte un favor."
+     ],
+     "cine": [
+      "j-mama"
+     ]
+    },
+    {
+     "id": "elm",
+     "actor": "elm",
+     "objetivo": "El PROF. ELM te busca. Ve a su laboratorio de PUEBLO PRIMAVERA.",
+     "texto": [
+      "ELM: ¡{JUGADOR}! ¡Ahí estás! Necesitaba pedirte un favor.",
+      "Quiero que visites al SR. POKéMON. ¡Y para el camino, elige a uno de los POKéMON de estas BALLS!"
+     ],
+     "cine": [
+      "j-elm"
+     ]
+    },
+    {
      "id": "bolsa",
      "actor": "bolsa",
-     "objetivo": "Ve al laboratorio de ELM en PUEBLO PRIMAVERA.",
+     "objetivo": "Elige un compañero de la mesa del PROF. ELM.",
      "texto": [
-      "PROF. ELM: El SR. POKéMON ha encontrado algo increíble. ¿Irías a verlo por mí? Llévate a uno de estos POKéMON de viaje."
+      "¡Adelante! ¡Elige!"
      ],
      "elegir": "inicial",
-     "gana": [
-      "ELM: Su casa queda al norte de CEREZO, en la RUTA 30."
+     "trasInicial": [
+      "j-encargo",
+      "j-encargo",
+      "j-encargo"
      ]
     },
     {
      "id": "huevo",
      "actor": "huevo",
-     "objetivo": "Visita al SR. POKéMON en la casa del norte de la RUTA 30.",
+     "objetivo": "Visita al SR. POKéMON en su casa, al norte de CEREZO, en la RUTA 30.",
      "texto": [
       "SR. POKéMON: ¡Por fin! Mis amigos de la guardería encontraron esto. ¿Qué saldrá de este HUEVO MISTERIOSO?",
       "OAK: Soy amigo de ELM. Voy a confiarte esta POKéDEX para que registres tus hallazgos.",
       "¡Riiing! ELM: ¡Ha ocurrido algo terrible! ¡Vuelve enseguida!"
+     ],
+     "cine": [
+      "j-sr-pokemon"
+     ],
+     "da": [
+      "Mystery Egg"
      ]
     },
     {
      "id": "primer-duelo",
      "actor": "primer-duelo",
-     "objetivo": "Vuelve por CEREZO hacia la RUTA 29. Un chico pelirrojo te corta el paso.",
+     "objetivo": "Vuelve al laboratorio de ELM. En CIUDAD CEREZO, alguien te corta el paso.",
      "texto": [
-      "PLATA: ¿Tienes un POKéMON del laboratorio? ¡Qué desperdicio! Te enseñaré lo que es la fuerza."
+      "SILVER: ¿Tienes un POKéMON del laboratorio? ¡Qué desperdicio! Te enseñaré lo que es la fuerza."
      ],
      "pelea": "primer-duelo",
      "gana": [
       "¡Eh! ¡Devuélveme el carnet! …Has visto mi nombre."
+     ],
+     "cine": [
+      "j-primer-duelo"
      ]
     },
     {
      "id": "pokedex",
      "actor": "pokedex",
-     "objetivo": "Regresa al laboratorio de ELM con el huevo.",
+     "objetivo": "Regresa al laboratorio de ELM con el HUEVO.",
      "texto": [
-      "PROF. ELM: ¡Alguien robó uno de los POKéMON! ¿PLATA, dices? Informaré a la policía.",
+      "PROF. ELM: ¡Alguien robó uno de los POKéMON! ¿SILVER, dices? Informaré a la policía.",
       "¿Es un huevo de POKéMON? ¡Lo investigaré! Tú deberías intentar ganar las medallas de JOHTO. Empieza en MALVA."
      ],
-     "da": [
-      [
-       "Poké Ball",
-       5
-      ],
-      [
-       "Potion",
-       2
-      ]
+     "cine": [
+      "j-policia"
      ]
     }
    ]
@@ -1231,6 +4618,9 @@
      "pelea": "sabio",
      "gana": [
       "Te preocupas por tus POKéMON. Ojalá el muchacho de pelo rojo lo entendiera."
+     ],
+     "cine": [
+      "j-sabio"
      ]
     },
     {
@@ -1250,9 +4640,12 @@
     {
      "id": "cesar",
      "actor": "cesar",
-     "objetivo": "Busca a CÉSAR en PUEBLO AZALEA.",
+     "objetivo": "Busca a CÉSAR en su casa de PUEBLO AZALEA.",
      "texto": [
       "CÉSAR: ¡El TEAM ROCKET está cortando colas de SLOWPOKE para venderlas! ¡Me voy al pozo!"
+     ],
+     "cine": [
+      "j-cesar"
      ]
     },
     {
@@ -1265,6 +4658,13 @@
      "pelea": "proton",
      "gana": [
       "CÉSAR: ¡Mis pobres SLOWPOKE! Ya podéis volver al pueblo."
+     ],
+     "cine": [
+      "j-proton"
+     ],
+     "tras": [
+      "j-proton#1",
+      "j-cesar-ball"
      ]
     },
     {
@@ -1286,29 +4686,58 @@
      "actor": "azalea",
      "objetivo": "Ve hacia la salida oeste de AZALEA.",
      "texto": [
-      "PLATA: ¿Tú derrotaste al TEAM ROCKET? No te creo. ¡Demuéstralo!"
+      "SILVER: ¿Tú derrotaste al TEAM ROCKET? No te creo. ¡Demuéstralo!"
      ],
      "pelea": "azalea",
      "gana": [
       "Los débiles siempre buscan excusas. Yo me haré más fuerte."
+     ],
+     "cine": [
+      "j-azalea"
      ]
     },
     {
      "id": "pato",
-     "actor": "pato",
-     "objetivo": "Busca al FARFETCH’D perdido en el ENCINAR.",
+     "actor": "pato-e",
+     "objetivo": "Atrapa al FARFETCH’D del aprendiz en el ENCINAR: acércate por detrás, sin que te oiga.",
      "texto": [
-      "¡Cuaaa! El FARFETCH’D se asusta al pisar una rama. Te acercas por detrás y lo devuelves a su aprendiz.",
-      "APRENDIZ: ¡Lo has conseguido! Con CORTE puedes cruzar el bosque."
+      "¡Atrapaste al FARFETCH’D!"
+     ],
+     "cine": [
+      "j-pato-e"
+     ],
+     "actores": [
+      "pato-a",
+      "pato-b",
+      "pato-c",
+      "pato-d",
+      "pato-e"
+     ]
+    },
+    {
+     "id": "carbon",
+     "actor": "carbon",
+     "objetivo": "Vuelve con el aprendiz, a la entrada del ENCINAR.",
+     "texto": [
+      "¡Has devuelto a FARFETCH’D! ¡Muchísimas gracias!"
+     ],
+     "cine": [
+      "j-carbon"
+     ],
+     "da": [
+      "Charcoal"
      ]
     },
     {
      "id": "radio",
      "actor": "radio",
-     "objetivo": "Pásate por la TORRE RADIO de CIUDAD TRIGAL.",
+     "objetivo": "Responde el concurso de la TORRE RADIO de CIUDAD TRIGAL.",
      "texto": [
       "LOCUTORA: ¡Última pregunta! ¿Se fabrican POKé BALL con bonguris?",
       "¡Correcto! BLANCA también estaba haciendo el concurso. ¡Acaba de volver al gimnasio!"
+     ],
+     "cine": [
+      "j-concurso"
      ]
     },
     {
@@ -1328,9 +4757,12 @@
     {
      "id": "regadera",
      "actor": "regadera",
-     "objetivo": "Pide a la florista de TRIGAL una REGADERA.",
+     "objetivo": "Pide a la florista de CIUDAD TRIGAL una REGADERA.",
      "texto": [
       "FLORISTA: ¿Has visto el árbol que baila en la RUTA 36? Mi hermana intentó regarlo y salió corriendo. Toma la REGADERA."
+     ],
+     "cine": [
+      "j-regadera"
      ]
     },
     {
@@ -1347,6 +4779,9 @@
      },
      "gana": [
       "Se ha despejado el camino hacia IRIS."
+     ],
+     "cine": [
+      "j-sudowoodo"
      ]
     },
     {
@@ -1354,11 +4789,14 @@
      "actor": "quemada",
      "objetivo": "Entra en la TORRE QUEMADA de CIUDAD IRIS.",
      "texto": [
-      "PLATA: He venido en busca de los POKéMON legendarios. ¡No me estorbes!"
+      "SILVER: He venido en busca de los POKéMON legendarios. ¡No me estorbes!"
      ],
      "pelea": "quemada",
      "gana": [
       "No he encontrado nada. Si quieres, baja al sótano."
+     ],
+     "cine": [
+      "j-quemada"
      ]
     },
     {
@@ -1369,6 +4807,9 @@
       "El suelo tiembla. ¡RAIKOU y ENTEI se despiertan!",
       "SUICUNE se detiene un instante ante ti y salta hacia la salida.",
       "MORTI: ¡Estaban aquí de verdad! Te esperaré en el gimnasio."
+     ],
+     "cine": [
+      "j-bestias"
      ]
     },
     {
@@ -1391,14 +4832,20 @@
      "objetivo": "Sube al FARO DE OLIVO y busca a YASMINA junto a la luz.",
      "texto": [
       "YASMINA: AMPHI está enfermo. Lleva años iluminando el mar. No puedo dejarlo solo… ¿Cruzarías hasta ORQUÍDEA a buscar la medicina?"
+     ],
+     "cine": [
+      "j-faro"
      ]
     },
     {
      "id": "farmacia",
      "actor": "farmacia",
-     "objetivo": "Cruza el mar y pide la medicina en CIUDAD ORQUÍDEA.",
+     "objetivo": "Cruza el mar y pide la medicina en la farmacia de CIUDAD ORQUÍDEA.",
      "texto": [
       "FARMACÉUTICO: ¿Es para el AMPHAROS del faro? Toma la POCIÓN SECRETA. ¡Es muy fuerte! Solo necesita unas gotas."
+     ],
+     "cine": [
+      "j-farmacia"
      ]
     },
     {
@@ -1423,6 +4870,9 @@
       "AMPHI bebe la medicina… ¡Paraaa!",
       "La lámpara inunda de luz el puerto. YASMINA sonríe.",
       "YASMINA: Muchas gracias. Ahora puedo volver al gimnasio."
+     ],
+     "cine": [
+      "j-amphi"
      ]
     },
     {
@@ -1454,6 +4904,9 @@
      },
      "gana": [
       "Encontraste una ESCAMA ROJA."
+     ],
+     "cine": [
+      "j-gyarados"
      ]
     },
     {
@@ -1462,12 +4915,27 @@
      "objetivo": "Habla con LANCE en la orilla del lago.",
      "texto": [
       "LANCE: Una señal de radio está forzando a los MAGIKARP a evolucionar. Viene de la tienda de CAOBA. ¡Vamos, DRAGONITE!"
+     ],
+     "cine": [
+      "j-lance"
+     ]
+    },
+    {
+     "id": "tienda",
+     "actor": "tienda",
+     "objetivo": "Reúnete con LANCE en la tienda de PUEBLO CAOBA.",
+     "texto": [
+      "LANCE: ¡DRAGONITE, HIPERRAYO!",
+      "La señal de radio que afecta a los POKéMON sale de aquí. ¡Bajemos!"
+     ],
+     "cine": [
+      "j-tienda"
      ]
     },
     {
      "id": "petrel",
      "actor": "petrel",
-     "objetivo": "Pide a LANCE que te abra el paso en la tienda de CAOBA. Busca a PETREL en el tercer sótano.",
+     "objetivo": "Baja a la GUARIDA ROCKET y busca al jefe en el tercer sótano: solo él sabe la contraseña.",
      "texto": [
       "PETREL: ¡Ja, ja! ¿Pensabas que era GIOVANNI? Soy un maestro del disfraz."
      ],
@@ -1475,34 +4943,104 @@
      "gana": [
       "MURKROW: ¡Viva GIOVANNI!",
       "La contraseña abre la sala del transmisor."
+     ],
+     "cine": [
+      "j-petrel"
+     ]
+    },
+    {
+     "id": "contrasena",
+     "actor": "contrasena",
+     "objetivo": "Dile la contraseña a la puerta del segundo sótano de la GUARIDA ROCKET.",
+     "texto": [
+      "MURKROW: La contraseña es… ¡Viva GIOVANNI!",
+      "¡La puerta se abrió!"
+     ],
+     "cine": [
+      "j-contrasena"
      ]
     },
     {
      "id": "ariana",
      "actor": "ariana",
-     "objetivo": "Reúnete con LANCE en la sala del transmisor del segundo sótano.",
+     "objetivo": "Entra en la sala del transmisor, en el segundo sótano de la GUARIDA ROCKET.",
      "texto": [
       "ARIANA: ¿Crees que puedes entrar aquí sin permiso? ¡Tendrás que vértelas conmigo!"
      ],
      "pelea": "ariana",
      "gana": [
       "LANCE: El generador funciona con ELECTRODE. Yo me encargo de este lado."
+     ],
+     "cine": [
+      "j-ariana"
+     ],
+     "tras": [
+      "j-ariana-fin"
      ]
     },
     {
-     "id": "generador",
-     "actor": "generador",
-     "objetivo": "Desconecta el generador junto a LANCE.",
+     "id": "electrode-1",
+     "grupo": "electrodes",
+     "actor": "electrode-1",
+     "objetivo": "Debilita a los tres ELECTRODE que alimentan el generador.",
      "texto": [
-      "¡El ELECTRODE que alimenta la señal se agita!"
+      "¡Electro!"
+     ],
+     "cine": [
+      "j-electrode-1"
      ],
      "encuentro": {
       "especie": "Electrode",
       "nivel": 30,
-      "vencer": true
-     },
-     "gana": [
-      "La radio vuelve a la normalidad. ¡El lago está a salvo!"
+      "vencer": true,
+      "estilo": null
+     }
+    },
+    {
+     "id": "electrode-2",
+     "grupo": "electrodes",
+     "actor": "electrode-2",
+     "objetivo": "Debilita a los tres ELECTRODE que alimentan el generador.",
+     "texto": [
+      "¡Electro!"
+     ],
+     "cine": [
+      "j-electrode-2"
+     ],
+     "encuentro": {
+      "especie": "Electrode",
+      "nivel": 30,
+      "vencer": true,
+      "estilo": null
+     }
+    },
+    {
+     "id": "electrode-3",
+     "grupo": "electrodes",
+     "actor": "electrode-3",
+     "objetivo": "Debilita a los tres ELECTRODE que alimentan el generador.",
+     "texto": [
+      "¡Electro!"
+     ],
+     "cine": [
+      "j-electrode-3"
+     ],
+     "encuentro": {
+      "especie": "Electrode",
+      "nivel": 30,
+      "vencer": true,
+      "estilo": null
+     }
+    },
+    {
+     "id": "generador",
+     "actor": "generador",
+     "objetivo": "La señal se apagó. Vuelve con LANCE.",
+     "texto": [
+      "LANCE: La señal de radio se ha detenido. ¡Los POKéMON del lago están a salvo!"
+     ],
+     "cine": [
+      "j-generador-fin"
      ]
     },
     {
@@ -1529,18 +5067,27 @@
      "pelea": "doble",
      "gana": [
       "PETREL: Está encerrado en el almacén del subterráneo. ¡Toma la llave!"
+     ],
+     "cine": [
+      "j-falso-director"
+     ],
+     "da": [
+      "Basement Key"
      ]
     },
     {
      "id": "subterraneo",
      "actor": "subterraneo",
-     "objetivo": "Enseña la llave al OPERARIO en el subterráneo de TRIGAL y busca a PLATA.",
+     "objetivo": "Abre la puerta del SUBTERRÁNEO de TRIGAL con la LLAVE SÓTANO y busca al DIRECTOR.",
      "texto": [
-      "PLATA: Te he estado siguiendo para encontrar a LANCE. ¡Esta vez no voy a perder!"
+      "SILVER: Te he estado siguiendo para encontrar a LANCE. ¡Esta vez no voy a perder!"
      ],
      "pelea": "subterraneo",
      "gana": [
       "LANCE dijo que no trataba bien a mis POKéMON… ¿Eso es lo que me falta?"
+     ],
+     "cine": [
+      "j-subterraneo"
      ]
     },
     {
@@ -1549,6 +5096,12 @@
      "objetivo": "Libera al DIRECTOR en el almacén subterráneo de TRIGAL.",
      "texto": [
       "DIRECTOR: ¡Gracias! Esta TARJETA abre la persiana de la TORRE RADIO. ¡Detén la emisión!"
+     ],
+     "cine": [
+      "j-director"
+     ],
+     "da": [
+      "Card Key"
      ]
     },
     {
@@ -1561,6 +5114,9 @@
      "pelea": "radio-proton",
      "gana": [
       "Los demás te esperan arriba."
+     ],
+     "cine": [
+      "j-radio-proton"
      ]
     },
     {
@@ -1573,6 +5129,9 @@
      "pelea": "radio-ariana",
      "gana": [
       "Todavía queda nuestro jefe."
+     ],
+     "cine": [
+      "j-radio-ariana"
      ]
     },
     {
@@ -1586,29 +5145,40 @@
      "gana": [
       "ARCHER: Se acabó. Disuelvo el TEAM ROCKET.",
       "DIRECTOR: La radio vuelve a ser de todos. Guarda esta ALA ARCOÍRIS."
+     ],
+     "cine": [
+      "j-archer"
+     ],
+     "da": [
+      "Rainbow Wing"
      ]
     },
     {
      "id": "helada",
-     "actor": "helada",
-     "objetivo": "Atraviesa la RUTA HELADA en dirección a ENDRINO.",
-     "texto": [
-      "VIAJERO: ¡Cuidado con el hielo! Busca apoyo en las rocas y recoge CASCADA antes de salir."
-     ]
+     "objetivo": "Atraviesa la RUTA HELADA en dirección a ENDRINO. Hay alguien atascado en el hielo.",
+     "cuando": "e:j-helada-chica"
+    },
+    {
+     "id": "debora",
+     "cuando": "t:auto-gim-8",
+     "objetivo": "Reta a DÉBORA en el gimnasio de CIUDAD ENDRINO."
     },
     {
      "id": "dragon",
      "actor": "dragon",
-     "objetivo": "Busca al maestro en la GUARIDA DRAGÓN al norte de ENDRINO.",
+     "objetivo": "DÉBORA no quiere darte la medalla. Responde al MAESTRO en la GUARIDA DRAGÓN, al norte de ENDRINO.",
      "texto": [
       "MAESTRO: ¿Qué te hace falta para vencer? ¿Fuerza, estrategia… o confianza en tus compañeros?",
       "DÉBORA: Abuelo, ya entiendo. Te esperaré en mi gimnasio."
+     ],
+     "cine": [
+      "j-dragon"
      ]
     },
     {
      "id": "medalla-8",
      "gimnasio": 8,
-     "objetivo": "Derrota a DÉBORA en el gimnasio de Endrino para conseguir la MEDALLA DRAGÓN.",
+     "objetivo": "Recibe la MEDALLA DRAGÓN de DÉBORA.",
      "gana": [
       "El maestro tenía razón. Mereces la MEDALLA DRAGÓN. ¡Recibe la MEDALLA DRAGÓN!"
      ]
@@ -1620,11 +5190,34 @@
    "titulo": "El arcoíris sobre Iris",
    "pasos": [
     {
-     "id": "kimono",
-     "actor": "kimono",
-     "objetivo": "Sube a la TORRE CAMPANA de CIUDAD IRIS con el ALA ARCOÍRIS.",
+     "id": "master",
+     "actor": "master",
+     "objetivo": "El PROF. ELM tiene algo para ti en su laboratorio de PUEBLO PRIMAVERA.",
      "texto": [
-      "SAYO: Hemos seguido tu viaje desde PRIMAVERA. Ahora, al son de las campanas, eleva el ALA ARCOÍRIS."
+      "ELM: ¡{JUGADOR}! ¡Has reunido las ocho MEDALLAS! ¡Llévate esta MASTER BALL!"
+     ],
+     "cine": [
+      "j-master"
+     ],
+     "da": [
+      "Master Ball"
+     ]
+    },
+    {
+     "id": "kimono",
+     "objetivo": "Las CHICAS KIMONO te esperan en el TEATRO DE DANZA de CIUDAD IRIS.",
+     "cuando": "e:j-kimonos"
+    },
+    {
+     "id": "campana",
+     "actor": "campana",
+     "objetivo": "Sube a lo alto de la TORRE CAMPANA de CIUDAD IRIS con la CAMPANA CLARA.",
+     "texto": [
+      "Las CHICAS KIMONO bailan al son de la CAMPANA CLARA…",
+      "¡HO-OH desciende entre las nubes!"
+     ],
+     "cine": [
+      "j-campana"
      ]
     },
     {
@@ -1636,23 +5229,54 @@
      ],
      "encuentro": {
       "especie": "Ho-Oh",
-      "nivel": 45,
+      "nivel": 50,
       "vencer": true
      },
-     "gana": [
-      "Una pluma cae en tus manos. Es hora de volver a PRIMAVERA y hacer SURF hacia el este."
+     "cine": [
+      "j-ho-oh"
      ]
+    },
+    {
+     "id": "marea",
+     "actor": "marea",
+     "objetivo": "Lleva la CAMPANA OLEAJE al fondo de las ISLAS REMOLINO, en el mar entre OLIVO y ORQUÍDEA.",
+     "texto": [
+      "Las CHICAS KIMONO bailan al son de la CAMPANA OLEAJE…",
+      "¡LUGIA surge de la cascada!"
+     ],
+     "cine": [
+      "j-lugia-llega"
+     ]
+    },
+    {
+     "id": "lugia",
+     "actor": "lugia",
+     "objetivo": "Acércate a LUGIA en el fondo de las ISLAS REMOLINO.",
+     "texto": [
+      "LUGIA: ¡Gyaaas!"
+     ],
+     "cine": [
+      "j-lugia"
+     ],
+     "encuentro": {
+      "especie": "Lugia",
+      "nivel": 50,
+      "vencer": true
+     }
     },
     {
      "id": "victoria",
      "actor": "victoria",
-     "objetivo": "Busca a PLATA antes de salir de la CALLE VICTORIA.",
+     "objetivo": "Haz SURF al este de PUEBLO PRIMAVERA hacia la LIGA. Busca a SILVER antes de salir de la CALLE VICTORIA.",
      "texto": [
-      "PLATA: He aprendido que no basta con hacerse fuerte. ¡Mira cómo luchamos juntos!"
+      "SILVER: He aprendido que no basta con hacerse fuerte. ¡Mira cómo luchamos juntos!"
      ],
      "pelea": "victoria",
      "gana": [
       "Ya sé qué tengo que mejorar. ¡No te atrevas a perder en la LIGA!"
+     ],
+     "cine": [
+      "j-victoria"
      ]
     },
     {
@@ -1667,37 +5291,7 @@
   }
  ],
  "graficos": [
-  16019,
-  16009,
-  16060,
-  16035,
-  16012,
-  16026,
-  16045,
-  16013,
-  16061,
-  16030,
-  16008,
-  16028,
-  16032,
-  35,
-  36,
-  32,
-  31,
-  55,
-  6,
-  37,
-  16,
-  17,
-  16046,
-  45,
-  20,
-  16050,
-  44,
-  30,
-  16039,
-  16016,
-  16015
+  15007
  ],
  "equivalencias": {
   "MEDALLA MALVA": "MEDALLA CÉFIRO",
@@ -1710,54 +5304,1749 @@
   "MEDALLA ENDRINO": "MEDALLA DRAGÓN"
  },
  "climas": [],
- "viajes": [
+ "viajes": [],
+ "escenas": [
   {
-   "mapa": "34.104",
-   "a": "35.21",
-   "abre": "lance",
-   "textos": [
-    {
-     "texto": [
-      "¡DRAGONITE, aparta ese mueble! La escalera está aquí."
+   "id": "j-no-te-vayas",
+   "siempre": true,
+   "desde": "elm",
+   "hasta": "bolsa"
+  },
+  {
+   "id": "j-sin-pokemon",
+   "siempre": true,
+   "desde": "mama",
+   "hasta": "bolsa"
+  },
+  {
+   "id": "j-pocion",
+   "desde": "bolsa",
+   "hasta": "huevo"
+  },
+  {
+   "id": "j-silver-ventana",
+   "siempre": true,
+   "desde": "mama",
+   "hasta": "huevo",
+   "npc": 3
+  },
+  {
+   "id": "j-guia",
+   "desde": "bolsa",
+   "hasta": "huevo"
+  },
+  {
+   "id": "j-llamada-robo",
+   "desde": "huevo",
+   "hasta": "primer-duelo"
+  },
+  {
+   "id": "j-pokeballs",
+   "desde": "pokedex",
+   "hasta": "sabio"
+  },
+  {
+   "id": "j-avisa-mama",
+   "siempre": true,
+   "desde": "pokedex",
+   "hasta": "e:j-mama-adios|sabio"
+  },
+  {
+   "id": "j-mama-adios",
+   "actor": "familia",
+   "desde": "pokedex",
+   "hasta": "sabio"
+  },
+  {
+   "id": "j-mar-cerrado",
+   "siempre": true,
+   "hasta": "lugia"
+  },
+  {
+   "id": "j-silver-torre",
+   "desde": "pokedex",
+   "hasta": "sabio"
+  },
+  {
+   "id": "j-llamada-huevo",
+   "desde": "medalla-1",
+   "hasta": "e:j-huevo-togepi|cesar"
+  },
+  {
+   "id": "j-huevo-togepi",
+   "npc": 6,
+   "desde": "medalla-1"
+  },
+  {
+   "id": "j-kimono-malva",
+   "desde": "e:j-huevo-togepi"
+  },
+  {
+   "id": "j-elm-togepi",
+   "npc": 2,
+   "desde": "e:j-huevo-togepi",
+   "pide": {
+    "cuantos": 1,
+    "primero": {
+     "especies": [
+      175,
+      176,
+      468
      ]
     }
+   }
+  },
+  {
+   "id": "j-r32-no",
+   "siempre": true,
+   "hasta": "sabio"
+  },
+  {
+   "id": "j-r32-gimnasio",
+   "siempre": true,
+   "desde": "sabio",
+   "hasta": "medalla-1"
+  },
+  {
+   "id": "j-r32-huevo",
+   "siempre": true,
+   "desde": "medalla-1",
+   "hasta": "e:j-huevo-togepi|cesar"
+  },
+  {
+   "id": "j-r32-pasa",
+   "desde": "e:j-huevo-togepi"
+  },
+  {
+   "id": "j-cola-slowpoke",
+   "desde": "medalla-1",
+   "hasta": "proton"
+  },
+  {
+   "id": "j-cura-r29",
+   "siempre": true,
+   "npc": 1,
+   "cura": true
+  },
+  {
+   "id": "j-slowking",
+   "npc": 1,
+   "desde": "proton"
+  },
+  {
+   "id": "j-pato-a",
+   "cine": "j-pato-a",
+   "actor": "pato-a",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    2,
+    3,
+    4
+   ],
+   "si": {
+    "pato": 0
+   },
+   "pone": {
+    "pato": 1
+   }
+  },
+  {
+   "id": "j-pato-a-frente",
+   "cine": "j-pato-a",
+   "actor": "pato-a",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    1
+   ],
+   "si": {
+    "pato": 0
+   },
+   "pone": {
+    "pato": 4
+   }
+  },
+  {
+   "id": "j-pato-b",
+   "cine": "j-pato-b",
+   "actor": "pato-b",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    2,
+    3,
+    4
+   ],
+   "si": {
+    "pato": 1
+   },
+   "pone": {
+    "pato": 2
+   }
+  },
+  {
+   "id": "j-pato-b-frente",
+   "cine": "j-pato-b",
+   "actor": "pato-b",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    1
+   ],
+   "si": {
+    "pato": 1
+   },
+   "pone": {
+    "pato": 0
+   }
+  },
+  {
+   "id": "j-pato-c",
+   "cine": "j-pato-c",
+   "actor": "pato-c",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    2,
+    3,
+    4
+   ],
+   "si": {
+    "pato": 2
+   },
+   "pone": {
+    "pato": 1
+   }
+  },
+  {
+   "id": "j-pato-c-frente",
+   "cine": "j-pato-c",
+   "actor": "pato-c",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    1
+   ],
+   "si": {
+    "pato": 2
+   },
+   "pone": {
+    "pato": 3
+   }
+  },
+  {
+   "id": "j-pato-d",
+   "cine": "j-pato-d",
+   "actor": "pato-d",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    2,
+    3,
+    4
+   ],
+   "si": {
+    "pato": 3
+   },
+   "pone": {
+    "pato": 2
+   }
+  },
+  {
+   "id": "j-pato-d-frente",
+   "cine": "j-pato-d",
+   "actor": "pato-d",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    1
+   ],
+   "si": {
+    "pato": 3
+   },
+   "pone": {
+    "pato": 0
+   }
+  },
+  {
+   "id": "j-pato-e-huye",
+   "cine": "j-pato-e",
+   "actor": "pato-e",
+   "siempre": true,
+   "desde": "azalea",
+   "hasta": "pato",
+   "dir": [
+    1,
+    4
+   ],
+   "si": {
+    "pato": 4
+   },
+   "pone": {
+    "pato": 0
+   }
+  },
+  {
+   "id": "j-kimono-bosque",
+   "desde": "carbon"
+  },
+  {
+   "id": "j-blanca-llora",
+   "desde": "t:auto-gim-3",
+   "hasta": "medalla-3"
+  },
+  {
+   "id": "j-blanca-medalla",
+   "npc": 4,
+   "desde": "e:j-blanca-llora",
+   "hasta": "medalla-3"
+  },
+  {
+   "id": "j-bill",
+   "npc": 6,
+   "desde": "medalla-3"
+  },
+  {
+   "id": "j-eusine-torre",
+   "desde": "arbol",
+   "hasta": "quemada"
+  },
+  {
+   "id": "j-teatro",
+   "desde": "arbol"
+  },
+  {
+   "id": "j-teatro-rocket",
+   "npc": 11,
+   "desde": "e:j-teatro"
+  },
+  {
+   "id": "j-teatro-surf",
+   "desde": "e:j-teatro-rocket"
+  },
+  {
+   "id": "j-suicune-r42",
+   "desde": "bestias"
+  },
+  {
+   "id": "j-silver-olivo",
+   "desde": "medalla-4",
+   "hasta": "amphi"
+  },
+  {
+   "id": "j-baoba",
+   "desde": "medalla-4"
+  },
+  {
+   "id": "j-eusine-orquidea",
+   "desde": "medalla-4"
+  },
+  {
+   "id": "j-vuelo",
+   "desde": "medalla-5"
+  },
+  {
+   "id": "j-gimnasio-olivo-1",
+   "desde": "amphi",
+   "hasta": "medalla-6"
+  },
+  {
+   "id": "j-gimnasio-olivo-2",
+   "desde": "amphi",
+   "hasta": "medalla-6"
+  },
+  {
+   "id": "j-safari-noticia",
+   "desde": "amphi"
+  },
+  {
+   "id": "j-safari-baoba",
+   "desde": "e:j-safari-noticia"
+  },
+  {
+   "id": "j-mirador-r29",
+   "siempre": true
+  },
+  {
+   "id": "j-mirador-union",
+   "siempre": true
+  },
+  {
+   "id": "j-cura-parque",
+   "siempre": true,
+   "npc": 9,
+   "cura": true
+  },
+  {
+   "id": "j-panel-kabuto",
+   "actor": "panel-kabuto",
+   "desde": "pokedex"
+  },
+  {
+   "id": "j-ruinas-kabuto",
+   "actor": "ruinas-kabuto",
+   "desde": "e:j-panel-kabuto"
+  },
+  {
+   "id": "j-panel-omanyte",
+   "actor": "panel-omanyte",
+   "desde": "pokedex"
+  },
+  {
+   "id": "j-ruinas-omanyte",
+   "actor": "ruinas-omanyte",
+   "desde": "e:j-panel-omanyte"
+  },
+  {
+   "id": "j-panel-aerodactyl",
+   "actor": "panel-aerodactyl",
+   "desde": "pokedex"
+  },
+  {
+   "id": "j-ruinas-aerodactyl",
+   "actor": "ruinas-aerodactyl",
+   "desde": "e:j-panel-aerodactyl"
+  },
+  {
+   "id": "j-panel-ho-oh",
+   "actor": "panel-ho-oh",
+   "desde": "pokedex"
+  },
+  {
+   "id": "j-ruinas-ho-oh",
+   "actor": "ruinas-ho-oh",
+   "desde": "e:j-panel-ho-oh"
+  },
+  {
+   "id": "j-ruinas",
+   "desde": "e:j-panel-kabuto"
+  },
+  {
+   "id": "j-sensor-ho-oh",
+   "actor": "sensor-ho-oh",
+   "pide": {
+    "cuantos": 1,
+    "primero": {
+     "especies": [
+      250
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-sensor-kabuto",
+   "actor": "sensor-kabuto",
+   "pide": {
+    "cuantos": 1,
+    "primero": {
+     "especies": [
+      140
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-sensor-omanyte",
+   "actor": "sensor-omanyte",
+   "pide": {
+    "cuantos": 1,
+    "primero": {
+     "especies": [
+      138
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-sensor-aerodactyl",
+   "actor": "sensor-aerodactyl",
+   "pide": {
+    "cuantos": 1,
+    "primero": {
+     "especies": [
+      142
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-caramelos",
+   "siempre": true,
+   "desde": "medalla-6",
+   "hasta": "archer",
+   "paga": 300
+  },
+  {
+   "id": "j-lance-cura",
+   "desde": "tienda",
+   "hasta": "petrel"
+  },
+  {
+   "id": "j-guarida-3",
+   "desde": "tienda",
+   "hasta": "petrel"
+  },
+  {
+   "id": "j-silver-guarida",
+   "desde": "tienda",
+   "hasta": "petrel"
+  },
+  {
+   "id": "j-murkrow",
+   "desde": "petrel",
+   "hasta": "ariana"
+  },
+  {
+   "id": "j-murkrow-pasa",
+   "desde": "petrel",
+   "hasta": "ariana"
+  },
+  {
+   "id": "j-alarma-1",
+   "desde": "tienda",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-alarma-2",
+   "desde": "tienda",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-alarma-3",
+   "desde": "tienda",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-alarma-4",
+   "desde": "tienda",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-alarma-5",
+   "desde": "tienda",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-lance-lado",
+   "siempre": true,
+   "desde": "ariana",
+   "hasta": "generador"
+  },
+  {
+   "id": "j-radio-tomada",
+   "desde": "medalla-7",
+   "hasta": "doble"
+  },
+  {
+   "id": "j-karate-monte",
+   "npc": 2,
+   "desde": "medalla-7"
+  },
+  {
+   "id": "j-trio-27",
+   "cine": "j-trio",
+   "grupo": "j-trio",
+   "actor": "trio-27",
+   "desde": "liga"
+  },
+  {
+   "id": "j-trio-28",
+   "cine": "j-trio",
+   "grupo": "j-trio",
+   "actor": "trio-28",
+   "desde": "liga"
+  },
+  {
+   "id": "j-trio-29",
+   "cine": "j-trio",
+   "grupo": "j-trio",
+   "actor": "trio-29",
+   "desde": "liga"
+  },
+  {
+   "id": "j-trio-30",
+   "cine": "j-trio",
+   "grupo": "j-trio",
+   "actor": "trio-30",
+   "desde": "liga"
+  },
+  {
+   "id": "j-subterraneo-lance",
+   "desde": "doble",
+   "hasta": "subterraneo"
+  },
+  {
+   "id": "j-machoke-3",
+   "npc": 8,
+   "desde": "director"
+  },
+  {
+   "id": "j-machoke-1",
+   "npc": 9,
+   "desde": "e:j-machoke-3"
+  },
+  {
+   "id": "j-machoke-2",
+   "npc": 10,
+   "desde": "e:j-machoke-3"
+  },
+  {
+   "id": "j-dudunsparce",
+   "npc": 18,
+   "desde": "liga"
+  },
+  {
+   "id": "j-remolino-34-33-9",
+   "npc": 9,
+   "dir": [
+    2,
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-10",
+   "npc": 10,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-11",
+   "npc": 11,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-12",
+   "npc": 12,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-14",
+   "npc": 14,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-15",
+   "npc": 15,
+   "dir": [
+    2,
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-17",
+   "npc": 17,
+   "dir": [
+    1,
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-34-33-18",
+   "npc": 18,
+   "dir": [
+    1,
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-15",
+   "npc": 15,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-16",
+   "npc": 16,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-17",
+   "npc": 17,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-18",
+   "npc": 18,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-19",
+   "npc": 19,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-20",
+   "npc": 20,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-22",
+   "npc": 22,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-23",
+   "npc": 23,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-24",
+   "npc": 24,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-25",
+   "npc": 25,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-26",
+   "npc": 26,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-28",
+   "npc": 28,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-29",
+   "npc": 29,
+   "dir": [
+    2
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-30",
+   "npc": 30,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-31",
+   "npc": 31,
+   "dir": [
+    1
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-33",
+   "npc": 33,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-34",
+   "npc": 34,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-35",
+   "npc": 35,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-37",
+   "npc": 37,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-38",
+   "npc": 38,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-39",
+   "npc": 39,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-41",
+   "npc": 41,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-42",
+   "npc": 42,
+   "dir": [
+    4
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-remolino-35-51-43",
+   "npc": 43,
+   "dir": [
+    3
+   ],
+   "desde": "medalla-7",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-monje-campana",
+   "npc": 3,
+   "desde": "kimono"
+  },
+  {
+   "id": "j-carro-6-39",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-6-27",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-6-23",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-6-11",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-11-39",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-11-27",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-11-23",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-11-11",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-16-39",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-16-27",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-16-23",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-carro-16-11",
+   "siempre": true,
+   "para": true
+  },
+  {
+   "id": "j-helada-chica",
+   "npc": 3,
+   "desde": "archer",
+   "dir": [
+    1
    ]
   },
   {
-   "mapa": "35.21",
-   "a": "34.104",
-   "abre": "lance",
-   "textos": [
-    {
-     "texto": [
-      "Por aquí se vuelve a la tienda."
-     ]
-    }
+   "id": "j-helada-chica-pide",
+   "siempre": true,
+   "hasta": "e:j-helada-chica",
+   "cine": "j-helada-chica",
+   "npc": 3,
+   "dir": [
+    2,
+    3,
+    4
    ]
   },
   {
-   "mapa": "34.88",
-   "a": "34.87",
-   "abre": "doble",
-   "textos": [
-    {
-     "texto": [
-      "¡Esa es la llave del sótano! Te abriré el paso."
-     ]
-    }
+   "id": "j-helada",
+   "siempre": true,
+   "hasta": "e:j-helada-chica"
+  },
+  {
+   "id": "j-helada-empuja",
+   "siempre": true,
+   "visita": true
+  },
+  {
+   "id": "j-guarida-no",
+   "siempre": true,
+   "hasta": "debora"
+  },
+  {
+   "id": "j-llamada-elm",
+   "desde": "medalla-8",
+   "hasta": "master"
+  },
+  {
+   "id": "j-silver-teatro",
+   "desde": "master",
+   "hasta": "arcoiris"
+  },
+  {
+   "id": "j-kimonos",
+   "desde": "master"
+  },
+  {
+   "id": "j-tohjo",
+   "desde": "lugia"
+  },
+  {
+   "id": "j-guardia-victoria",
+   "siempre": true,
+   "hasta": "lugia"
+  },
+  {
+   "id": "j-guardia-pasa",
+   "desde": "lugia"
+  },
+  {
+   "id": "j-mento",
+   "entrar": true,
+   "siempre": true
+  },
+  {
+   "id": "j-koga",
+   "entrar": true,
+   "siempre": true
+  },
+  {
+   "id": "j-bruno",
+   "entrar": true,
+   "siempre": true
+  },
+  {
+   "id": "j-karen",
+   "entrar": true,
+   "siempre": true
+  },
+  {
+   "id": "j-lance-liga",
+   "entrar": true,
+   "siempre": true
+  },
+  {
+   "id": "j-campeon",
+   "entrar": true,
+   "siempre": true,
+   "liga": true,
+   "cine": [
+    "j-campeon#1",
+    "j-salon"
+   ],
+   "va": [
+    "34.123",
+    16,
+    12,
+    1
    ]
   },
   {
-   "mapa": "34.87",
-   "a": "34.88",
-   "abre": "doble",
-   "textos": [
-    {
-     "texto": [
-      "Te acompaño a la salida."
+   "id": "j-llamada-liga",
+   "desde": "liga"
+  },
+  {
+   "id": "j-bill-liga",
+   "desde": "liga"
+  },
+  {
+   "id": "j-ticket",
+   "npc": 2,
+   "desde": "e:j-llamada-liga"
+  },
+  {
+   "id": "j-rojo",
+   "npc": 1,
+   "desde": "liga"
+  },
+  {
+   "id": "j-silver-liga",
+   "siempre": true,
+   "desde": "liga",
+   "npc": 7
+  },
+  {
+   "id": "j-abra",
+   "siempre": true,
+   "npc": 5
+  },
+  {
+   "id": "j-kenya",
+   "npc": 1
+  },
+  {
+   "id": "j-kenya-entrega",
+   "npc": 3,
+   "desde": "e:j-kenya",
+   "entrega": {
+    "especies": [
+     21
+    ]
+   }
+  },
+  {
+   "id": "j-kenya-premio",
+   "npc": 1,
+   "desde": "e:j-kenya-entrega"
+  },
+  {
+   "id": "j-shuckle",
+   "npc": 1
+  },
+  {
+   "id": "j-rotom",
+   "npc": 1,
+   "desde": "e:j-bill"
+  },
+  {
+   "id": "j-huevo-raro",
+   "npc": 2
+  },
+  {
+   "id": "j-dratini",
+   "npc": 1,
+   "desde": "dragon"
+  },
+  {
+   "id": "j-miltank-1",
+   "npc": 1,
+   "toma": [
+    "Oran Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-miltank-2",
+   "npc": 1,
+   "desde": "e:j-miltank-1",
+   "toma": [
+    "Oran Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-miltank-3",
+   "npc": 1,
+   "desde": "e:j-miltank-2",
+   "toma": [
+    "Oran Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-miltank-4",
+   "npc": 1,
+   "desde": "e:j-miltank-3",
+   "toma": [
+    "Oran Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-miltank-5",
+   "npc": 1,
+   "desde": "e:j-miltank-4",
+   "toma": [
+    "Oran Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-swinub",
+   "npc": 1,
+   "toma": [
+    "Aspear Berry",
+    1
+   ]
+  },
+  {
+   "id": "j-magikarp-100",
+   "npc": 1,
+   "siempre": true,
+   "desde": "generador",
+   "entrega": {
+    "especies": [
+     129
+    ],
+    "nivel": 100
+   }
+  },
+  {
+   "id": "j-magikarp",
+   "npc": 1,
+   "siempre": true,
+   "desde": "generador",
+   "entrega": {
+    "especies": [
+     129
+    ]
+   }
+  },
+  {
+   "id": "j-anibal",
+   "npc": 1,
+   "siempre": true,
+   "hasta": "t:auto-gim-5",
+   "reta": "auto-gim-5"
+  },
+  {
+   "id": "j-baoba-1",
+   "npc": 1,
+   "desde": "e:j-safari-baoba",
+   "pide": {
+    "cuantos": 1,
+    "alguno": {
+     "especies": [
+      331,
+      270,
+      296,
+      271,
+      328,
+      374,
+      329
      ]
     }
-   ]
+   }
+  },
+  {
+   "id": "j-baoba-2",
+   "npc": 1,
+   "desde": "e:j-baoba-1",
+   "pide": {
+    "cuantos": 1,
+    "alguno": {
+     "especies": [
+      357,
+      358,
+      359,
+      351
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-baoba-3",
+   "npc": 1,
+   "desde": "e:j-baoba-2",
+   "pide": {
+    "cuantos": 1,
+    "alguno": {
+     "especies": [
+      339,
+      340,
+      307,
+      322,
+      343,
+      359,
+      308,
+      323
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-baoba-4",
+   "npc": 1,
+   "desde": "e:j-baoba-3",
+   "pide": {
+    "cuantos": 1,
+    "alguno": {
+     "especies": [
+      293,
+      299,
+      371,
+      369,
+      349
+     ]
+    }
+   }
+  },
+  {
+   "id": "j-gs-ball",
+   "npc": 3,
+   "desde": "carbon",
+   "pide": {
+    "cuantos": 1,
+    "tras": [
+     "j-ruinas-ho-oh"
+    ]
+   }
+  },
+  {
+   "id": "j-encinar-agitado",
+   "desde": "e:j-gs-ball"
+  },
+  {
+   "id": "j-celebi",
+   "actor": "altar-celebi",
+   "desde": "e:j-encinar-agitado"
+  },
+  {
+   "id": "j-articuno",
+   "actor": "legendario-articuno"
+  },
+  {
+   "id": "j-articuno-galar",
+   "actor": "legendario-articuno-galar"
+  },
+  {
+   "id": "j-zapdos",
+   "actor": "legendario-zapdos"
+  },
+  {
+   "id": "j-zapdos-galar",
+   "actor": "legendario-zapdos-galar"
+  },
+  {
+   "id": "j-moltres",
+   "actor": "legendario-moltres"
+  },
+  {
+   "id": "j-moltres-galar",
+   "actor": "legendario-moltres-galar"
+  },
+  {
+   "id": "j-mewtwo",
+   "actor": "legendario-mewtwo"
+  },
+  {
+   "id": "j-mew",
+   "actor": "legendario-mew"
+  },
+  {
+   "id": "j-raikou",
+   "actor": "legendario-raikou"
+  },
+  {
+   "id": "j-entei",
+   "actor": "legendario-entei"
+  },
+  {
+   "id": "j-suicune",
+   "actor": "legendario-suicune"
+  },
+  {
+   "id": "j-regirock",
+   "actor": "legendario-regirock"
+  },
+  {
+   "id": "j-regice",
+   "actor": "legendario-regice"
+  },
+  {
+   "id": "j-registeel",
+   "actor": "legendario-registeel"
+  },
+  {
+   "id": "j-latias",
+   "actor": "legendario-latias"
+  },
+  {
+   "id": "j-latios",
+   "actor": "legendario-latios"
+  },
+  {
+   "id": "j-kyogre",
+   "actor": "legendario-kyogre"
+  },
+  {
+   "id": "j-groudon",
+   "actor": "legendario-groudon"
+  },
+  {
+   "id": "j-rayquaza",
+   "actor": "legendario-rayquaza"
+  },
+  {
+   "id": "j-jirachi",
+   "actor": "legendario-jirachi"
+  },
+  {
+   "id": "j-deoxys",
+   "actor": "legendario-deoxys"
+  },
+  {
+   "id": "j-uxie",
+   "actor": "legendario-uxie"
+  },
+  {
+   "id": "j-mesprit",
+   "actor": "legendario-mesprit"
+  },
+  {
+   "id": "j-azelf",
+   "actor": "legendario-azelf"
+  },
+  {
+   "id": "j-dialga",
+   "actor": "legendario-dialga"
+  },
+  {
+   "id": "j-palkia",
+   "actor": "legendario-palkia"
+  },
+  {
+   "id": "j-heatran",
+   "actor": "legendario-heatran"
+  },
+  {
+   "id": "j-regigigas",
+   "actor": "legendario-regigigas"
+  },
+  {
+   "id": "j-giratina",
+   "actor": "legendario-giratina"
+  },
+  {
+   "id": "j-cresselia",
+   "actor": "legendario-cresselia"
+  },
+  {
+   "id": "j-manaphy",
+   "actor": "legendario-manaphy"
+  },
+  {
+   "id": "j-darkrai",
+   "actor": "legendario-darkrai"
+  },
+  {
+   "id": "j-shaymin",
+   "actor": "legendario-shaymin"
+  },
+  {
+   "id": "j-arceus",
+   "actor": "legendario-arceus"
+  },
+  {
+   "id": "j-victini",
+   "actor": "legendario-victini"
+  },
+  {
+   "id": "j-cobalion",
+   "actor": "legendario-cobalion"
+  },
+  {
+   "id": "j-terrakion",
+   "actor": "legendario-terrakion"
+  },
+  {
+   "id": "j-virizion",
+   "actor": "legendario-virizion"
+  },
+  {
+   "id": "j-tornadus",
+   "actor": "legendario-tornadus"
+  },
+  {
+   "id": "j-thundurus",
+   "actor": "legendario-thundurus"
+  },
+  {
+   "id": "j-reshiram",
+   "actor": "legendario-reshiram"
+  },
+  {
+   "id": "j-zekrom",
+   "actor": "legendario-zekrom"
+  },
+  {
+   "id": "j-landorus",
+   "actor": "legendario-landorus"
+  },
+  {
+   "id": "j-kyurem",
+   "actor": "legendario-kyurem"
+  },
+  {
+   "id": "j-keldeo",
+   "actor": "legendario-keldeo"
+  },
+  {
+   "id": "j-meloetta",
+   "actor": "legendario-meloetta"
+  },
+  {
+   "id": "j-genesect",
+   "actor": "legendario-genesect"
+  },
+  {
+   "id": "j-xerneas",
+   "actor": "legendario-xerneas"
+  },
+  {
+   "id": "j-yveltal",
+   "actor": "legendario-yveltal"
+  },
+  {
+   "id": "j-zygarde",
+   "actor": "legendario-zygarde"
+  },
+  {
+   "id": "j-diancie",
+   "actor": "legendario-diancie"
+  },
+  {
+   "id": "j-hoopa",
+   "actor": "legendario-hoopa"
+  },
+  {
+   "id": "j-volcanion",
+   "actor": "legendario-volcanion"
+  },
+  {
+   "id": "j-type-null",
+   "actor": "legendario-type-null"
+  },
+  {
+   "id": "j-tapu-koko",
+   "actor": "legendario-tapu-koko"
+  },
+  {
+   "id": "j-tapu-lele",
+   "actor": "legendario-tapu-lele"
+  },
+  {
+   "id": "j-tapu-bulu",
+   "actor": "legendario-tapu-bulu"
+  },
+  {
+   "id": "j-tapu-fini",
+   "actor": "legendario-tapu-fini"
+  },
+  {
+   "id": "j-cosmog",
+   "actor": "legendario-cosmog"
+  },
+  {
+   "id": "j-nihilego",
+   "actor": "legendario-nihilego"
+  },
+  {
+   "id": "j-buzzwole",
+   "actor": "legendario-buzzwole"
+  },
+  {
+   "id": "j-pheromosa",
+   "actor": "legendario-pheromosa"
+  },
+  {
+   "id": "j-xurkitree",
+   "actor": "legendario-xurkitree"
+  },
+  {
+   "id": "j-celesteela",
+   "actor": "legendario-celesteela"
+  },
+  {
+   "id": "j-kartana",
+   "actor": "legendario-kartana"
+  },
+  {
+   "id": "j-guzzlord",
+   "actor": "legendario-guzzlord"
+  },
+  {
+   "id": "j-necrozma",
+   "actor": "legendario-necrozma"
+  },
+  {
+   "id": "j-magearna-antigua",
+   "actor": "legendario-magearna-antigua"
+  },
+  {
+   "id": "j-marshadow",
+   "actor": "legendario-marshadow"
+  },
+  {
+   "id": "j-poipole",
+   "actor": "legendario-poipole"
+  },
+  {
+   "id": "j-stakataka",
+   "actor": "legendario-stakataka"
+  },
+  {
+   "id": "j-blacephalon",
+   "actor": "legendario-blacephalon"
+  },
+  {
+   "id": "j-zeraora",
+   "actor": "legendario-zeraora"
+  },
+  {
+   "id": "j-meltan",
+   "actor": "legendario-meltan"
+  },
+  {
+   "id": "j-zacian",
+   "actor": "legendario-zacian"
+  },
+  {
+   "id": "j-zamazenta",
+   "actor": "legendario-zamazenta"
+  },
+  {
+   "id": "j-eternatus",
+   "actor": "legendario-eternatus"
+  },
+  {
+   "id": "j-kubfu",
+   "actor": "legendario-kubfu"
+  },
+  {
+   "id": "j-zarude",
+   "actor": "legendario-zarude"
+  },
+  {
+   "id": "j-regieleki",
+   "actor": "legendario-regieleki"
+  },
+  {
+   "id": "j-regidrago",
+   "actor": "legendario-regidrago"
+  },
+  {
+   "id": "j-glastrier",
+   "actor": "legendario-glastrier"
+  },
+  {
+   "id": "j-spectrier",
+   "actor": "legendario-spectrier"
+  },
+  {
+   "id": "j-calyrex",
+   "actor": "legendario-calyrex"
+  },
+  {
+   "id": "j-enamorus",
+   "actor": "legendario-enamorus"
+  },
+  {
+   "id": "j-wo-chien",
+   "actor": "legendario-wo-chien"
+  },
+  {
+   "id": "j-chien-pao",
+   "actor": "legendario-chien-pao"
+  },
+  {
+   "id": "j-ting-lu",
+   "actor": "legendario-ting-lu"
+  },
+  {
+   "id": "j-chi-yu",
+   "actor": "legendario-chi-yu"
+  },
+  {
+   "id": "j-koraidon",
+   "actor": "legendario-koraidon"
+  },
+  {
+   "id": "j-miraidon",
+   "actor": "legendario-miraidon"
+  },
+  {
+   "id": "j-walking-wake",
+   "actor": "legendario-walking-wake"
+  },
+  {
+   "id": "j-iron-leaves",
+   "actor": "legendario-iron-leaves"
+  },
+  {
+   "id": "j-okidogi",
+   "actor": "legendario-okidogi"
+  },
+  {
+   "id": "j-munkidori",
+   "actor": "legendario-munkidori"
+  },
+  {
+   "id": "j-fezandipiti",
+   "actor": "legendario-fezandipiti"
+  },
+  {
+   "id": "j-ogerpon",
+   "actor": "legendario-ogerpon"
+  },
+  {
+   "id": "j-gouging-fire",
+   "actor": "legendario-gouging-fire"
+  },
+  {
+   "id": "j-raging-bolt",
+   "actor": "legendario-raging-bolt"
+  },
+  {
+   "id": "j-iron-boulder",
+   "actor": "legendario-iron-boulder"
+  },
+  {
+   "id": "j-iron-crown",
+   "actor": "legendario-iron-crown"
+  },
+  {
+   "id": "j-terapagos",
+   "actor": "legendario-terapagos"
+  },
+  {
+   "id": "j-pecharunt",
+   "actor": "legendario-pecharunt"
   }
  ]
 }

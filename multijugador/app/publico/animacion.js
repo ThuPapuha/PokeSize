@@ -11,6 +11,7 @@ const MAX_SPRITES = 64;
 const MAX_CUADROS = 900; // 15 s como mucho por animación
 const VIDA_MAX = 240; // ninguna partícula dura más de 4 s
 const BASE = [{ x: 176, y: 40 }, { x: 72, y: 80 }]; // centro de cada Pokémon (0 = rival arriba, 1 = tuyo abajo)
+const esPropio = (pant) => (pant & 1) === 1; // 0 y 2 rivales; 1 y 3 propios
 const SUB = [40, 30]; // subprioridad de cada lado (más alto = más atrás)
 const ATAQUE = 0, OBJETIVO = 1;
 // Dónde está el número de guion en los comandos que saltan
@@ -41,7 +42,7 @@ export class Animador {
   get ocupado() { return Boolean(this.actual); }
 
   reiniciarEscena() {
-    this.mon = [monVacio(), monVacio()];
+    this.mon = Array.from({ length: 4 }, monVacio);
     this.sprites = [];
     this.tareas = [];
     this.sonidos = [];
@@ -114,7 +115,7 @@ export class Animador {
 
   // ------------------------------------------------------------ empezar / terminar
 
-  // Empieza la animación del movimiento "id". atacante/objetivo = lado de la pantalla (0 arriba, 1 abajo).
+  // Empieza la animación del movimiento "id". atacante/objetivo son puestos de la pantalla (0-3).
   iniciar(id, { atacante, objetivo, tipo = 0, turno = 0 }) {
     if (!this.datos || !Number.isInteger(id) || id < 0 || id >= this.datos.movs.length) return false;
     const gi = this.datos.movs[id];
@@ -122,7 +123,7 @@ export class Animador {
     this.reiniciarEscena();
     const A = {
       guion: gi, pc: 0, pila: [], espera: 0, esperaVisual: false, esperaFondo: false, terminando: false, listo: false,
-      args: new Array(8).fill(0), atacante: atacante ? 1 : 0, objetivo: objetivo ? 1 : 0, tipo, turno: turno & 1, cuadro: 0,
+      args: new Array(8).fill(0), atacante, objetivo, tipo, turno: turno & 1, cuadro: 0,
     };
     this.actual = A;
     const r = this.recursos(gi);
@@ -145,7 +146,7 @@ export class Animador {
   centro(b) { return this.posicion(this.lado(b)); }
   // como SetAnimSpriteInitialXOffset: los desplazamientos en x se invierten si el atacante está a la derecha
   signo() { const A = this.actual; return this.posicion(A.atacante).x > this.posicion(A.objetivo).x ? -1 : 1; }
-  atacanteRival() { return this.actual.atacante === 0; }
+  atacanteRival() { return !esPropio(this.actual.atacante); }
 
   enBatallador(s, b, a) {
     const c = this.centro(b);
@@ -223,7 +224,7 @@ export class Animador {
       case 'ponArg': A.args[num(c[1]) & 7] = s16(c[2]); return null;
       case 'siTipo': if (num(c[1]) === A.tipo) this.saltar(c[2]); return null;
       case 'fondo': this.cambiarFondo(c[1]); return null;
-      case 'fondoLado': this.cambiarFondo(A.objetivo === 1 ? c[2] : c[1]); return null;
+      case 'fondoLado': this.cambiarFondo(esPropio(A.objetivo) ? c[2] : c[1]); return null;
       case 'quitarFondo': this.cambiarFondo(null); return null;
       case 'esperaFondo': if (this.fundido) { A.esperaFondo = true; return 'parar'; } return null;
       case 'invisible': this.mon[this.lado(c[1])].oculto = true; return null;
@@ -290,7 +291,7 @@ export class Animador {
     const lado = (byte & 0x80) ? A.objetivo : A.atacante;
     const c0 = this.posicion(A.objetivo);
     const s = {
-      p, x: c0.x, y: c0.y, x2: 0, y2: 0, sub: SUB[lado] + (byte & 0x7F), orden: this.sprites.length,
+      p, x: c0.x, y: c0.y, x2: 0, y2: 0, sub: SUB[lado & 1] + (byte & 0x7F), orden: this.sprites.length,
       oculto: false, vivo: true, edad: 0, extra: 0, hf: 0, vf: 0, img: 0, d: {}, upd: () => true,
     };
     iniciarCuadros(s, 0);
@@ -674,7 +675,7 @@ const COMPORTAMIENTOS = {
     const c = this.posicion(this.lado(b));
     s.x = c.x + a[0]; s.y = c.y + a[1];
     s.extra = Math.max(0, a[6]) * 4;
-    const vel = this.lado(b) === 1 ? -a[3] : a[3];
+    const vel = esPropio(this.lado(b)) ? -a[3] : a[3];
     const parpadeo = Math.max(0, a[7] & 0x7FFF);
     let ang = a[4] & 255, k = 0;
     s.upd = () => {
@@ -858,7 +859,7 @@ Object.assign(COMPORTAMIENTOS, {
   caer(s, a) {
     const c = this.centro(bat(a[3]));
     s.x = c.x; s.x2 = a[0]; s.y = a[1]; s.y2 = -a[1];
-    if (this.lado(OBJETIVO) === 1) { s.y += 45; s.y2 -= 45; }
+    if (esPropio(this.lado(OBJETIVO))) { s.y += 45; s.y2 -= 45; }
     caida(s, Math.max(1, a[2]));
   },
   // AnimMoveTwisterParticle: gira alrededor del objetivo mientras sube
@@ -950,7 +951,7 @@ Object.assign(COMPORTAMIENTOS, {
   },
   // AnimFlyingParticle: cruza la pantalla de lado a lado en onda (hojas y plumas del viento)
   volando(s, a) {
-    const b = this.lado(a[6] ? OBJETIVO : ATAQUE), rival = b === 0, vx = rival ? a[3] : -a[3];
+    const b = this.lado(a[6] ? OBJETIVO : ATAQUE), rival = !esPropio(b), vx = rival ? a[3] : -a[3];
     s.x = rival ? -16 : 256;
     s.y = a[5] === 2 ? this.posicion(b).y + a[0] : a[5] === 3 ? this.centro(OBJETIVO).y + a[0] : a[0];
     let k = 0, ang = a[2] & 255;
@@ -965,7 +966,7 @@ Object.assign(COMPORTAMIENTOS, {
   // AnimCuttingSlice: un corte curvo sobre el objetivo
   corte(s, a) {
     const c = this.centro(OBJETIVO), dir = a[2] === 0 ? 1 : -1;
-    s.x = c.x + dir * a[0]; s.y = c.y + a[1] + (this.lado(OBJETIVO) === 1 ? 8 : 0);
+    s.x = c.x + dir * a[0]; s.y = c.y + a[1] + (esPropio(this.lado(OBJETIVO)) ? 8 : 0);
     let vx = -0x400 * dir, vy = 0x400, fx = 0, fy = 0, k = 0;
     s.upd = () => {
       if (k < 20) {
@@ -1126,7 +1127,7 @@ Object.assign(COMPORTAMIENTOS, {
   puff(s, a) { const c = this.centro(bat(a[0])); s.x = c.x; s.y = c.y; s.x2 = a[1]; s.y2 = a[2]; s.upd = () => !s.an.fin; },
   // AnimDracoMeteorRock
   meteoro(s, a) {
-    const sg = this.lado(OBJETIVO) === 1 ? -1 : 1, x = s.x, y = s.y;
+    const sg = esPropio(this.lado(OBJETIVO)) ? -1 : 1, x = s.x, y = s.y;
     trayecto(s, x + sg * a[0], y + a[1], x + sg * a[2], y + a[3], Math.max(1, a[4]));
   },
   // AnimRaiseSprite: sube (o baja) desde el atacante
@@ -1177,7 +1178,7 @@ Object.assign(COMPORTAMIENTOS, {
   },
   // AnimWeatherBallDown: la bola cae del cielo sobre el objetivo
   bolaClima(s, a) {
-    const x1 = s.x + a[4], y1 = s.y + a[5], tuyo = this.lado(OBJETIVO) === 1;
+    const x1 = s.x + a[4], y1 = s.y + a[5], tuyo = esPropio(this.lado(OBJETIVO));
     trayecto(s, x1 + (tuyo ? 30 : -30), a[5] - (tuyo ? 20 : 80), x1, y1, Math.max(1, a[2]));
   },
 });
@@ -1286,7 +1287,7 @@ const TAREAS = {
   },
   moverYVolver(a) {
     const m = this.mon[this.lado(a[0])];
-    const sg = this.lado(a[0]) === 0 ? -1 : 1;
+    const sg = !esPropio(this.lado(a[0])) ? -1 : 1;
     const fases = [[a[1] * sg, Math.max(1, a[2])], [a[1] * sg, Math.max(0, a[3])], [a[5] * sg, Math.max(1, a[4])], [0, Math.max(1, a[6])]];
     let i = 0, k = 0, desde = 0;
     return {

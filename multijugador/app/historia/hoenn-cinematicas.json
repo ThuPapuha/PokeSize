@@ -1,4 +1,4 @@
-{ "version": 1, "region": "hoenn", "graficos": [59, 88, 205, 206, 221, 222], "escenas": {
+{ "version": 1, "region": "hoenn", "graficos": [59, 88, 141, 205, 206, 221, 222], "escenas": {
   "llegada-villa": {"mapa":"0.9","guion":"mapa:2:4092=1","en":[[3,10,4]],"genero":0},
   "casa-nueva": {"mapa":"1.0","guion":"mapa:2:4092=3","en":[[8,8,2]],"genero":0},
   "casa-no-salgas": {"mapa":"1.0","guion":"cas","si":"4092=4","en":[[8,8]],"genero":0},

@@ -16,7 +16,7 @@ import { movsPorNivel } from '../servidor/historia.mjs';
 import { cargarProyecto } from '../servidor/proyectos.mjs';
 import { DIRECCIONES, OPUESTA, prepararMapa, pasoPosible, esAgua, esCascada, celda, puedePisar, warpEn } from '../publico/reglas.js';
 import { expParaNivel } from '../publico/crecimiento.js';
-import { recorrerRegion, caminoMasBarato } from '../herramientas/alcance.mjs';
+import { recorrerRegion, caminoMasBarato, viajesDeCarros } from '../herramientas/alcance.mjs';
 import { revisarOrden } from '../herramientas/liga.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -125,8 +125,10 @@ for (const region of REGIONES) {
     const ocultos = new Map(Object.entries(p.ocultos ?? {}).map(([id, l]) => [id, new Set(l)]));
     const m0 = porId.get(indice.regiones[region].inicio);
     const quitar = [];
+    // (los ARIADOS del gimnasio de AZALEA te llevan por su telaraña: servidor/cinematicas.mjs)
+    const carros = viajesDeCarros(JSON.parse(fs.readFileSync(path.join(APP, 'historia', `${region}.json`), 'utf8')).escenas?.filter((e) => !e.desde), JSON.parse(fs.readFileSync(path.join(DATOS, 'cinematicas.json'), 'utf8')).escenas);
     const r = revisarOrden({
-      porId, p, mo: p.mo, inicio: [m0.id, ...m0.inicio], guardias, total: 8,
+      porId, p, carros, mo: p.mo, inicio: [m0.id, ...m0.inicio], guardias, total: 8,
       lideres: lideres.map((e) => ({ k: e.requiere + 1, ciudad: e.nombre, mapa: e.mapa, x: e.x, y: e.y })),
       oculto: (id, i) => ocultos.get(id)?.has(i) ?? false, ocultar: (id, i) => quitar.push(`${id}#${i}`),
     });
