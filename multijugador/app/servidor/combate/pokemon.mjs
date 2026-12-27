@@ -34,21 +34,23 @@ const IVS_MAX = [31, 31, 31, 31, 31, 31];
 const SIN_EVS = [0, 0, 0, 0, 0, 0];
 // ♀, ♂ o nada. No se guarda en el Pokémon (las partidas antiguas no traen personalidad): sale de rasgos suyos que no
 // cambian al entrenar, así que siempre es el mismo.
-export function generoDe(e, { ivs = IVS_MAX, naturaleza = 0 } = {}) {
+// (genero: el que se le quedó al cambiarle los IV o la naturaleza con un objeto, o el de la Píldora Género)
+export function generoDe(e, { ivs = IVS_MAX, naturaleza = 0, genero = '' } = {}) {
   if (e?.g == null || e.g === 255) return '';
+  if (genero && e.g > 0 && e.g < 254) return genero;
   return e.g === 254 || ivs.reduce((n, iv) => (n * 37 + iv) & 255, naturaleza) < e.g ? '♀' : '♂';
 }
 // Curva de experiencia de una especie (los datos viejos no la traen: media rápida)
 export const curvaDe = (e) => curvaValida(e?.cr);
 
-// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, pp?, estado?, shiny?, mote?, eo? } (ya
+// set: { especie, nivel, movimientos, habilidad, objeto, tera, naturaleza?, ivs?, evs?, exp?, ps?, pp?, estado?, shiny?, mote?, eo?, genero? } (ya
 // validado). PS, PP y estado: lo que le quedó de la pelea anterior (en la historia); sin ellos, como nuevo.
 // Las opciones ivs/evs son para los que no las traen en el set (los salvajes de antes).
 export function crearPokemon(datos, set, { ivs = IVS_MAX, evs = SIN_EVS } = {}) {
   const e = datos.especie(set.especie);
   if (!e) throw new Error('especie inválida');
   const p = {
-    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true, mote: set.mote ?? '', eo: set.eo ?? '',
+    especie: set.especie, original: set.especie, nivel: set.nivel, shiny: set.shiny === true, mote: set.mote ?? '', eo: set.eo ?? '', genero: set.genero ?? '',
     ivs: ivsValidos(set.ivs) ? [...set.ivs] : [...ivs], evs: evsValidos(set.evs) ? [...set.evs] : [...evs],
     naturaleza: esNaturaleza(set.naturaleza) ? set.naturaleza : 0,
     exp: expValida(curvaDe(e), set.nivel, set.exp) ? set.exp : expParaNivel(curvaDe(e), set.nivel),
@@ -140,6 +142,7 @@ export function validarEquipo(datos, crudo) {
     const mote = limpiarMote(s.mote), eo = limpiarTexto(s.eo, NOMBRE_MAX); // su mote y su entrenador original (servidor/oficios.mjs); igual
     if (mote) set.mote = mote;
     if (eo) set.eo = eo;
+    if (['♀', '♂'].includes(s.genero)) set.genero = s.genero; // solo si ya no sale de sus IV y su naturaleza (servidor/mejoras.mjs)
     equipo.push(set);
   }
   return { equipo };

@@ -4,13 +4,14 @@
 // Los invitados no tienen mochila propia: en las peleas tienen de todo sin límite, como antes.
 // Nada de lo que llega se ejecuta: cada mensaje se revisa (número de objeto, cantidad, a quién) antes de tocar nada.
 import { MEDICINAS, efectoMedicina, esBall } from './combate/objetos.mjs';
-import { validarEquipo, calcularStats, curvaDe, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
+import { validarEquipo, calcularStats, curvaDe, generoDe, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { expParaNivel, NIVEL_MAX } from '../publico/crecimiento.js';
 import { puedePisar, casillaDeEnfrente, celda } from '../publico/reglas.js';
 import { movsPorNivel } from './historia.mjs';
 import { CANAS } from './hallazgos.mjs';
 import { BICIS } from './mo.mjs';
 import { evolutivos, porObjeto } from './evoluciones.mjs';
+import { esMejora, mejorar, topeDe } from './mejoras.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 
 export const DINERO_INICIAL = 3000;
@@ -303,7 +304,7 @@ export class Mochila {
   sirve(id) {
     const en = this.datos.enObj(id);
     if (!this.existe(id) || !(this.precio(id) > 0)) return false;
-    return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || en === 'Rare Candy' || PIDEN.has(en)
+    return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || en === 'Rare Candy' || PIDEN.has(en) || esMejora(this.datos, id)
       || this.datos.reglas.movDeMT.has(id) || evolutivos(this.datos).has(id));
   }
 
@@ -431,6 +432,7 @@ export class Mochila {
       return this.cambiar(j, i, nuevo, id, texto);
     }
     if (en === 'Rare Candy') return this.caramelo(j, i, id);
+    if (esMejora(this.datos, id)) return this.mejorar(j, i, id);
     const evo = porObjeto(this.datos, s, id);
     if (evo) {
       if (!this.cambiar(j, i, this.evolucionado(s, evo), id, `¡${quien} evolucionó en ${this.datos.nombreEspecie(evo)}!`)) return undefined;
@@ -462,6 +464,17 @@ export class Mochila {
     if (this.datos.bolsillo(id) !== BOLSILLO_CLAVE) this.quitar(j, id, 1); // (los pergaminos de KUBFU son objetos clave: no se gastan)
     this.listo(j, r.equipo, texto);
     return true;
+  }
+
+  // Vitaminas, mentas, chapas, caramelos de experiencia... (servidor/mejoras.mjs)
+  mejorar(j, i, id) {
+    const s = j.equipo[i], h = this.juego.historiaDe(j), quien = s.mote || this.datos.nombreEspecie(s.especie), e = this.datos.especie(s.especie);
+    const r = mejorar(this.datos, s, id, { quien, tope: topeDe(j.region, j.historia?.medallas?.length ?? 0, h?.esCampeon?.(j) === true) });
+    if (!r) return this.enviar(j, 'No tendría ningún efecto.');
+    if (s.ps !== undefined) r.set.ps = s.ps === 0 ? 0 : Math.max(1, s.ps + this.psMax(r.set) - this.psMax(s)); // los PS que gana se le suman
+    if (generoDe(e, r.set) !== generoDe(e, s)) r.set.genero = generoDe(e, s); // (sale de los IV y la naturaleza: que no cambie)
+    if (this.cambiar(j, i, r.set, id, r.texto) && r.sube) this.juego.evoluciones?.ofrecer(j, i);
+    return undefined;
   }
 
   // La especie nueva, con los movimientos que puede aprender (si ninguno, los de su nivel) y los PS en proporción
@@ -541,7 +554,7 @@ export class Mochila {
   textosFin(pelea) {
     const b = pelea.b, r = [];
     pelea.jugadores.forEach((j, lado) => {
-      if (!j || !this.activa(j) || !['salvaje', 'entrenador'].includes(pelea.tipo)) return;
+      if (!j || pelea.aparte || !this.activa(j) || !['salvaje', 'entrenador'].includes(pelea.tipo)) return; // (aparte: no es tu equipo, sino el de un concurso)
       if (pelea.tipo === 'entrenador' && b.ganador === lado && b.resultado === 'debilitados') {
         const nivel = Math.max(...b.lados[1 - lado].equipo.map((p) => p.nivel));
         const premio = (PREMIO[pelea.estilo] ?? PREMIO.entrenador) * nivel;

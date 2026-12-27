@@ -24,11 +24,12 @@ import { Thumb } from './thumb.mjs';
 import { LETRAS_BRAILLE } from '../publico/braille.js';
 import { animarMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { buscarTablaGraficos } from './npcs.mjs';
+import { treta } from './treta.mjs';
 
 export const REGIONES_ACERTIJOS = ['hoenn', 'kanto', 'johto'];
 const SOLIDO = 0xC00;
 // MB_* -> tipo de `empujes`. 1 abajo, 2 arriba, 3 izquierda, 4 derecha
-const MB_EMPUJES = new Map([[0x20, 'h'], [0x40, 'v4'], [0x41, 'v3'], [0x42, 'v2'], [0x43, 'v1'], [0x44, 'v4'], [0x45, 'v3'], [0x46, 'v2'], [0x47, 'v1'],
+const MB_EMPUJES = new Map([[0x20, 'h'], [0x48, 'h'], [0x40, 'v4'], [0x41, 'v3'], [0x42, 'v2'], [0x43, 'v1'], [0x44, 'v4'], [0x45, 'v3'], [0x46, 'v2'], [0x47, 'v1'],
   [0x50, 'v4'], [0x51, 'v3'], [0x52, 'v2'], [0x53, 'v1'], [0x54, 'g4'], [0x55, 'g3'], [0x56, 'g2'], [0x57, 'g1'], [0x58, 'a']]);
 export const MB_HIELO_FINO = 0x26;
 
@@ -146,7 +147,7 @@ export class Piezas {
 
 // ---------------------------------------------------------------- lo de cada mapa
 
-const FORMAS_GIRO = 0x1216C90, PUERTAS_GIRO = { '12.1': [0x12134C8, 8] };
+const FORMAS_GIRO = 0x1216C90, PUERTAS_GIRO = { '12.1': [0x12134C8, 8], '29.8': [0x1213508, 11] };
 const GFX_ESTATUA = 224;
 const TILE_FLECHAS = 0x250; // cinco filas de ocho: las cuatro primeras son las flechas (derecha, abajo, izquierda, arriba) de cada color
 
@@ -308,6 +309,8 @@ export const ACERTIJOS = {
   // ISLAS ESPUMA: con dos rocas en el agua la corriente se calma (y el mapa cambia por otro)
   '36.86': corrientes(899, { en: [[25, 18], [26, 18]], a: ['36.87', 27, 18] }), // sin calmarla, te tira por la cascada al último piso (sus guiones 0x841DED9 y 0x841E042)
   '36.87': corrientes(900),
+
+  ...treta(), // la CASA TRETA
 };
 const original = (rom, grupos, id, cambio = {}) => leerMapa(rom, grupos, ...id.split('.').map(Number), cambio);
 

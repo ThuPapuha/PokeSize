@@ -50,7 +50,9 @@ export class Batalla {
   // con +1 en todo y dinamaximizado (los tres primeros turnos), como en historia/hoenn.md (sección 7)
   // trucosPermitidos: las mecánicas que ese lado ya desbloqueó (['mega', 'z', 'dinamax', 'tera']); sin ella, todas
   // entrenador: la IA piensa (busca el mejor golpe) y usa su mecánica (trucos: { índice: 'mega'|'z'|'dinamax'|'tera' })
-  constructor({ datos, lados, azar = new Azar(), tipo = 'salvaje' }) {
+  // lugar: dónde es, para las Poké Balls (ver multiplicador en objetos.mjs)
+  constructor({ datos, lados, azar = new Azar(), tipo = 'salvaje', lugar = null }) {
+    this.lugar = lugar;
     this.datos = datos;
     this.azar = azar;
     this.tipo = tipo;
@@ -60,7 +62,7 @@ export class Batalla {
       trucos: l.trucos && typeof l.trucos === 'object' ? { ...l.trucos } : {}, intro: typeof l.intro === 'string' ? l.intro : '',
       equipo: l.equipo.map((s, k) => crearPokemon(datos, s, l.ivs?.[k] ? { ivs: l.ivs[k] } : {})),
       activo: 0, cond: {}, usados: {}, eleccion: null, participantes: new Set(), capturado: null,
-      mochila: l.mochila instanceof Map ? l.mochila : null, caja: Boolean(l.caja), gasto: false,
+      mochila: l.mochila instanceof Map ? l.mochila : null, caja: Boolean(l.caja), gasto: false, deJuego: l.deJuego === true,
       permitidos: Array.isArray(l.trucosPermitidos) ? new Set(l.trucosPermitidos) : null,
     }));
     // sale el primero que pueda pelear (en la historia los PS se guardan entre peleas)
@@ -246,7 +248,7 @@ export class Batalla {
       tipo: 'turno', turno: this.turno, movs, equipo, forzado: forzado !== null,
       puedeCambiar: this.puedeCambiar(p), noCambia: this.noCambia(p), huir: this.lados[1 - li].salvaje && !this.lados[1 - li].jefe,
       mochila: this.lados[1 - li].salvaje || this.lados[1 - li].entrenador
-        ? listaMochila(this.datos, lado.mochila, this.lados[1 - li].salvaje && !this.lados[1 - li].jefe).map(({ id, n, clase, c }) => ({ id, n, clase, c })) : null,
+        ? listaMochila(this.datos, lado.mochila, this.lados[1 - li].salvaje && !this.lados[1 - li].jefe, lado.deJuego).map(({ id, n, clase, c }) => ({ id, n, clase, c })) : null,
       mega: this.puedeMega(p), z: this.permite(lado, 'z') && movs.some((m) => m.z && m.ok) && !lado.usados.z && !p.dmax,
       dinamax: this.puedeDinamax(p), gigamax: Boolean(this.puedeDinamax(p) && this.formaGigamax(p)),
       tera: this.puedeTera(p) ? p.teraTipo : null,

@@ -16629,6 +16629,879 @@
    "releva": [
     "auto-0-35-4"
    ]
+  },
+  {
+   "clave": "rom-29-3-1",
+   "tipo": "ruta",
+   "mapa": "29.3",
+   "x": 14,
+   "y": 20,
+   "s": 12,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 6,
+   "nombre": "CHICA SUSANA",
+   "estilo": "entrenador",
+   "reto": [
+    "Me voy a hacer con la victoria gracias al movimiento que acabo de aprender."
+   ],
+   "vencido": [
+    "Vaya, contigo no funciona…"
+   ],
+   "despues": [
+    "Este nuevo movimiento es estupendo. ¡No me canso de usarlo!"
+   ],
+   "equipo": [
+    {
+     "especie": 597,
+     "nivel": 16,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 611,
+   "foto": 77,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-3-2",
+   "tipo": "ruta",
+   "mapa": "29.3",
+   "x": 14,
+   "y": 8,
+   "s": 8,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "JOVEN EDU",
+   "estilo": "entrenador",
+   "reto": [
+    "He llegado hasta esta casa tan rara sin querer…"
+   ],
+   "vencido": [
+    "Y encima voy y pierdo…"
+   ],
+   "despues": [
+    "Me he perdido, he perdido luchando y ahora… ¡no sé ni cómo volver a casa!"
+   ],
+   "equipo": [
+    {
+     "especie": 161,
+     "nivel": 14,
+     "movs": []
+    },
+    {
+     "especie": 949,
+     "nivel": 16,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 332,
+   "foto": 53,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-3-3",
+   "tipo": "ruta",
+   "mapa": "29.3",
+   "x": 2,
+   "y": 15,
+   "s": 12,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "CHICA ROBERTA",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Pero quién es ese MAESTRO TRETA?"
+   ],
+   "vencido": [
+    "¡Has vencido porque estaba sumida en mis pensamientos, que conste!"
+   ],
+   "despues": [
+    "¡Qué fuerte eres! ¿De dónde sales?"
+   ],
+   "equipo": [
+    {
+     "especie": 684,
+     "nivel": 14,
+     "movs": []
+    },
+    {
+     "especie": 755,
+     "nivel": 14,
+     "movs": []
+    },
+    {
+     "especie": 173,
+     "nivel": 14,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 612,
+   "foto": 77,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-4-1",
+   "tipo": "ruta",
+   "mapa": "29.4",
+   "x": 13,
+   "y": 10,
+   "s": 32,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "ESCOLAR TICO",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Qué interruptor cierra qué agujero?"
+   ],
+   "vencido": [
+    "Tras este combate, estoy todavía más liado…"
+   ],
+   "despues": [
+    "¿Por qué no te pones a pulsar interruptores y vemos qué pasa?"
+   ],
+   "equipo": [
+    {
+     "especie": 209,
+     "nivel": 17,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 274,
+   "foto": 48,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-4-2",
+   "tipo": "ruta",
+   "mapa": "29.4",
+   "x": 10,
+   "y": 17,
+   "s": 32,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 4,
+   "nombre": "ESCOLAR PAULINO",
+   "estilo": "entrenador",
+   "reto": [
+    "Anda, así que has aceptado tu segundo desafío de la CASA TRETA…"
+   ],
+   "vencido": [
+    "¿Así que también se te dan bien los combates?"
+   ],
+   "despues": [
+    "¡El MAESTRO TRETA preparó todos los trucos de esta casa él solito!"
+   ],
+   "equipo": [
+    {
+     "especie": 439,
+     "nivel": 15,
+     "movs": []
+    },
+    {
+     "especie": 546,
+     "nivel": 15,
+     "movs": []
+    },
+    {
+     "especie": 298,
+     "nivel": 15,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 275,
+   "foto": 48,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-4-3",
+   "tipo": "ruta",
+   "mapa": "29.4",
+   "x": 11,
+   "y": 9,
+   "s": 5,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "ESCOLAR GREGORIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Quiero tener mi propio GIMNASIO algún día, por eso aprendo a poner trampas."
+   ],
+   "vencido": [
+    "¡Debería haber aprendido tácticas de combate en vez de chorradas!"
+   ],
+   "despues": [
+    "Eres fuerte, sí… ¡Quizás tú también llegues a ser LÍDER algún día!"
+   ],
+   "equipo": [
+    {
+     "especie": 285,
+     "nivel": 16,
+     "movs": []
+    },
+    {
+     "especie": 266,
+     "nivel": 16,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 281,
+   "foto": 49,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-5-1",
+   "tipo": "ruta",
+   "mapa": "29.5",
+   "x": 7,
+   "y": 19,
+   "s": 34,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "CAMPISTA JUSTI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡No paro de dar vueltas en círculo!"
+   ],
+   "vencido": [
+    "Como si no tuviera bastantes problemas, vienes tú a derrotarme. ¡No es justo!"
+   ],
+   "despues": [
+    "¡Aquí hay demasiadas puertas! ¡Es pequeño y está oscuro! ¡Socorro!"
+   ],
+   "equipo": [
+    {
+     "especie": 108,
+     "nivel": 24,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 215,
+   "foto": 29,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-5-2",
+   "tipo": "ruta",
+   "mapa": "29.5",
+   "x": 4,
+   "y": 4,
+   "s": 56,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "DOMINGUERA MARTA",
+   "estilo": "entrenador",
+   "reto": [
+    "No sé de dónde vengo ni adónde voy y me está entrando un mal rollo…"
+   ],
+   "vencido": [
+    "Y tú, tú… ¡eres una mala persona!"
+   ],
+   "despues": [
+    "Ya sé que tengo que mejorar… ¡Y aprender a orientarme también!"
+   ],
+   "equipo": [
+    {
+     "especie": 519,
+     "nivel": 23,
+     "movs": []
+    },
+    {
+     "especie": 137,
+     "nivel": 23,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 473,
+   "foto": 30,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-5-3",
+   "tipo": "ruta",
+   "mapa": "29.5",
+   "x": 10,
+   "y": 10,
+   "s": 31,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "MONTAÑERO ALFONSO",
+   "estilo": "entrenador",
+   "reto": [
+    "No lo entiendo. ¿Quién en su sano juicio querría una casa tan rara?"
+   ],
+   "vencido": [
+    "No lo entiendo. ¿Cómo he podido perder?"
+   ],
+   "despues": [
+    "No lo entiendo. ¿Cuántas trampas hay en esta casa? A ver si tú sabes la respuesta…"
+   ],
+   "equipo": [
+    {
+     "especie": 299,
+     "nivel": 22,
+     "movs": []
+    },
+    {
+     "especie": 213,
+     "nivel": 22,
+     "movs": []
+    },
+    {
+     "especie": 874,
+     "nivel": 22,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 630,
+   "foto": 0,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-6-1",
+   "tipo": "ruta",
+   "mapa": "29.6",
+   "x": 2,
+   "y": 2,
+   "s": 5,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "LUCHADORA CORAL",
+   "estilo": "entrenador",
+   "reto": [
+    "Me duele la cabeza de pensar… ¡Luchar cuesta menos trabajo!"
+   ],
+   "vencido": [
+    "Me da igual haber perdido… ¡Luchar sigue siendo lo mejor!"
+   ],
+   "despues": [
+    "¡Por supuesto! Yo iría a cualquier sitio donde hubiera un ENTRENADOR."
+   ],
+   "equipo": [
+    {
+     "especie": 307,
+     "nivel": 27,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 428,
+   "foto": 64,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-6-2",
+   "tipo": "ruta",
+   "mapa": "29.6",
+   "x": 14,
+   "y": 7,
+   "s": 5,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "LUCHADORA PAULA",
+   "estilo": "entrenador",
+   "reto": [
+    "La CASA TRETA es cada vez más traicionera, ¿no te parece?"
+   ],
+   "vencido": [
+    "¡Ayyyy!"
+   ],
+   "despues": [
+    "Yo creo que nadie ha logrado llegar hasta el final…"
+   ],
+   "equipo": [
+    {
+     "especie": 285,
+     "nivel": 27,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 429,
+   "foto": 64,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-6-3",
+   "tipo": "ruta",
+   "mapa": "29.6",
+   "x": 2,
+   "y": 14,
+   "s": 18,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 2,
+   "nombre": "KARATEKA YUJI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Eh, tú! ¿Ves estas rocas tan gordas? ¡Pues yo las muevo con el dedo meñique!"
+   ],
+   "vencido": [
+    "Puedo mover rocas, pero no puedo resolver acertijos…"
+   ],
+   "despues": [
+    "No basta con ser musculoso, ¡también hay que ser ingenioso!"
+   ],
+   "equipo": [
+    {
+     "especie": 391,
+     "nivel": 26,
+     "movs": []
+    },
+    {
+     "especie": 619,
+     "nivel": 26,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 188,
+   "foto": 11,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-8-1",
+   "tipo": "ruta",
+   "mapa": "29.8",
+   "x": 7,
+   "y": 9,
+   "s": 56,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "POKéGUARDA SOFI",
+   "estilo": "entrenador",
+   "reto": [
+    "Cuando oí que había una casa rara por aquí, vine a ver cómo era."
+   ],
+   "vencido": [
+    "¡Y me encontré con alguien que me ha dado una paliza!"
+   ],
+   "despues": [
+    "Me lo paso de miedo cotilleando por la casa. ¡Es un reto que no dudo en repetir!"
+   ],
+   "equipo": [
+    {
+     "especie": 547,
+     "nivel": 38,
+     "movs": []
+    },
+    {
+     "especie": 549,
+     "nivel": 38,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 561,
+   "foto": 75,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-8-2",
+   "tipo": "ruta",
+   "mapa": "29.8",
+   "x": 11,
+   "y": 10,
+   "s": 19,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 3,
+   "nombre": "ORNITÓLOGO BENI",
+   "estilo": "entrenador",
+   "reto": [
+    "Quizás pueda conseguir que mi POKéMON PÁJARO sobrevuele el muro…"
+   ],
+   "vencido": [
+    "¡Aaaaah! ¡La pifié!"
+   ],
+   "despues": [
+    "Ejem, ejem… Creo que he perdido porque he intentado hacer trampa…"
+   ],
+   "equipo": [
+    {
+     "especie": 277,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 397,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 662,
+     "nivel": 36,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 407,
+   "foto": 4,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-8-3",
+   "tipo": "ruta",
+   "mapa": "29.8",
+   "x": 4,
+   "y": 5,
+   "s": 34,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "POKéGUARDA SEB",
+   "estilo": "entrenador",
+   "reto": [
+    "Estas puertas giratorias me están revolviendo el estómago…"
+   ],
+   "vencido": [
+    "Todo gira y gira y gira… Ay, ay, ay, no puedo más…"
+   ],
+   "despues": [
+    "No entiendo, a ti no te da ni fu ni fa… ¿O estás poniendo cara de póquer?"
+   ],
+   "equipo": [
+    {
+     "especie": 598,
+     "nivel": 39,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 554,
+   "foto": 74,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-9-1",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 9,
+   "y": 20,
+   "s": 43,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "MÉDIUM JOSU",
+   "estilo": "entrenador",
+   "reto": [
+    "El MAESTRO TRETA siempre desaparece como un fantasma. ¿Cómo lo hace?"
+   ],
+   "vencido": [
+    "¡Ayyyy! ¡Eres muy fuerte! ¿Cómo lo haces?"
+   ],
+   "despues": [
+    "Ojalá pudiera aparecer y desaparecer como un fantasma yo también…"
+   ],
+   "equipo": [
+    {
+     "especie": 65,
+     "nivel": 41,
+     "movs": []
+    },
+    {
+     "especie": 866,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 237,
+   "foto": 33,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-9-2",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 10,
+   "y": 2,
+   "s": 12,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "MÉDIUM ALEJANDRA",
+   "estilo": "entrenador",
+   "reto": [
+    "Si ganas, pasarás por aquí antes que yo, lo presiento…"
+   ],
+   "vencido": [
+    "¡Oh!… En fin, tú sigue adelante…"
+   ],
+   "despues": [
+    "Estás resolviendo los acertijos de la CASA TRETA. Vamos, eso creo…"
+   ],
+   "equipo": [
+    {
+     "especie": 282,
+     "nivel": 41,
+     "movs": []
+    },
+    {
+     "especie": 475,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 248,
+   "foto": 34,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-9-3",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 8,
+   "y": 17,
+   "s": 61,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 1,
+   "nombre": "BRUJITA PATRICIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Dar vueltas alrededor de un círculo mágico atrae a los malos espíritus…"
+   ],
+   "vencido": [
+    "¡Me has derrotado! Eso no puede ser bueno…"
+   ],
+   "despues": [
+    "He dado como diez vueltas en círculo… Habré atraído a algún mal espíritu…"
+   ],
+   "equipo": [
+    {
+     "especie": 426,
+     "nivel": 41,
+     "movs": []
+    },
+    {
+     "especie": 606,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 105,
+   "foto": 14,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-29-9-5",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 9,
+   "y": 2,
+   "s": 43,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "MÉDIUM ARANO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Presentía que no tardarías en llegar!"
+   ],
+   "vencido": [
+    "Lástima que no predijera el resultado…"
+   ],
+   "despues": [
+    "Lo cierto es que hemos elegido un sitio un poco raro para conocernos, ¿verdad? Claro que los dos somos un pelín raros… En fin, ¡suerte!"
+   ],
+   "equipo": [
+    {
+     "especie": 518,
+     "nivel": 41,
+     "movs": []
+    },
+    {
+     "especie": 579,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 849,
+   "foto": 33,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-29-9-6",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 8,
+   "y": 13,
+   "s": 12,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "MÉDIUM MARIELA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Jo, jo, jo! ¡Por fin! ¡Venga, acabemos de una vez!"
+   ],
+   "vencido": [
+    "Ganas de pura chiripa."
+   ],
+   "despues": [
+    "¡Bah! ¡A mí no me afecta perder! ¡Para nada!"
+   ],
+   "equipo": [
+    {
+     "especie": 358,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 848,
+   "foto": 34,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-29-9-7",
+   "tipo": "ruta",
+   "mapa": "29.9",
+   "x": 9,
+   "y": 12,
+   "s": 2,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 1,
+   "nombre": "CABALLERO ERISTO",
+   "estilo": "entrenador",
+   "reto": [
+    "Qué poco espacio hay aquí…"
+   ],
+   "vencido": [
+    "Ciertamente hay que reconocer tu valor."
+   ],
+   "despues": [
+    "Pensaba cambiarte el sitio si ganaba, pero…"
+   ],
+   "equipo": [
+    {
+     "especie": 959,
+     "nivel": 41,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 850,
+   "foto": 35,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-29-10-1",
+   "tipo": "ruta",
+   "mapa": "29.10",
+   "x": 1,
+   "y": 10,
+   "s": 13,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "ENTRE. GUAY VICENTE",
+   "estilo": "entrenador",
+   "reto": [
+    "No hay muchos ENTRENADORES que hayan llegado hasta aquí…"
+   ],
+   "vencido": [
+    "Así que debes de ser muy fuerte…"
+   ],
+   "despues": [
+    "¿Has vencido al CAMPEÓN de la LIGA POKéMON? ¡Menos lobos!"
+   ],
+   "equipo": [
+    {
+     "especie": 609,
+     "nivel": 44,
+     "movs": []
+    },
+    {
+     "especie": 534,
+     "nivel": 44,
+     "movs": []
+    },
+    {
+     "especie": 131,
+     "nivel": 44,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 76,
+   "foto": 3,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-29-10-2",
+   "tipo": "ruta",
+   "mapa": "29.10",
+   "x": 4,
+   "y": 2,
+   "s": 13,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "ENTRE. GUAY LORENO",
+   "estilo": "entrenador",
+   "reto": [
+    "Te las has apañado bien en el desafío de la CASA TRETA…"
+   ],
+   "vencido": [
+    "Ya entiendo… Posees un estilo único e inimitable…"
+   ],
+   "despues": [
+    "Alguien como tú le tiene que gustar por fuerza al MAESTRO TRETA."
+   ],
+   "equipo": [
+    {
+     "especie": 212,
+     "nivel": 46,
+     "movs": []
+    },
+    {
+     "especie": 121,
+     "nivel": 46,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 77,
+   "foto": 3,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-29-10-3",
+   "tipo": "ruta",
+   "mapa": "29.10",
+   "x": 8,
+   "y": 17,
+   "s": 26,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 1,
+   "nombre": "ENTRE. GUAY KEIRA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Puedes darte con un canto en los dientes por luchar contra mí!"
+   ],
+   "vencido": [
+    "¡Esto no puede ser! ¡Yo nunca había perdido antes!"
+   ],
+   "despues": [
+    "Me has vencido de pura chorra. Puede darte para fardar un rato…"
+   ],
+   "equipo": [
+    {
+     "especie": 306,
+     "nivel": 45,
+     "movs": []
+    },
+    {
+     "especie": 405,
+     "nivel": 45,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 93,
+   "foto": 20,
+   "eventoRom": 3
   }
  ],
  "ocultos": {
@@ -17322,6 +18195,44 @@
   ],
   "0.7": [
    0
+  ],
+  "29.3": [
+   0,
+   1,
+   2
+  ],
+  "29.4": [
+   0,
+   1,
+   2
+  ],
+  "29.5": [
+   0,
+   1,
+   2
+  ],
+  "29.6": [
+   0,
+   1,
+   2
+  ],
+  "29.8": [
+   0,
+   1,
+   2
+  ],
+  "29.9": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "29.10": [
+   0,
+   1,
+   2
   ]
  },
  "transportes": [

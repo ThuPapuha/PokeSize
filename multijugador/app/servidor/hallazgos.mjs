@@ -204,6 +204,7 @@ export class Hallazgos {
     if (r.desde && !this.juego.historiaDe(j)?.hecho(j, r.desde)) { this.dialogo(j, r.todavia); return true; }
     if (!r.siempre && (r.diario ? j.regalosHoy[clave] === hoy() : j.hallazgos.has(clave))) { this.dialogo(j, ya); return true; }
     if (r.varios) { this.cambiar(j, clave, r); return true; }
+    if (this.juego.partidas?.tiene(r)) { this.juego.partidas.hablar(j, clave, r); return true; }
     if (this.juego.oficios?.tiene(r)) { this.juego.oficios.hablar(j, clave, r); return true; }
     if (!this.trae(j, r)) { this.dialogo(j, r.sin); return true; }
     if (!r.pregunta) { this.dar(j, clave, r, r.antes); return true; }
@@ -309,6 +310,7 @@ export class Hallazgos {
   seguir(j, m, e) {
     if (!this.activa(j)) return undefined;
     if (e.oficio) return this.juego.oficios.seguir(j, m, e);
+    if (e.partida) return this.juego.partidas.seguir(j, m, e);
     if (e.tipo === 'regalo') {
       const { clave, r } = e.cambios ? e.cambios[m.opcion] ?? {} : e;
       if (!r) return undefined;
@@ -359,7 +361,7 @@ export class Hallazgos {
     const tabla = t && (mapa.canas[en] ??= { tasa: t.tasa, ranuras: t.ranuras.slice(desde, desde + pesos.length), pesos });
     if (!this.juego.peleas.siSirve(tabla) || this.azar() < 0.5) { this.dialogo(j, ['. . .   . . .', 'No ha picado nada…']); return ''; }
     this.dialogo(j, ['. . .   . . .', '¡Eh! ¡Algo ha picado!', '¡Has pescado un POKéMON!'], { seguir: true });
-    this.esperar(j, { tipo: 'salvaje', tabla });
+    this.esperar(j, { tipo: 'salvaje', tabla, pesca: true });
     return '';
   }
 

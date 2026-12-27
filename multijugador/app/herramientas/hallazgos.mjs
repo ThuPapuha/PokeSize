@@ -21,6 +21,7 @@ import { banderasIniciales, ARGS } from './guiones.mjs';
 import { Linea } from './linea.mjs';
 import { HojaNpcs } from './npcs.mjs';
 import { leerOficio } from './oficios.mjs';
+import { leerPartidas } from './partidas.mjs';
 import { trazar, conNombres, nombrar, avisaDe, RECIBES, GUARDAS, MOTE } from './cinematicas.mjs';
 
 export const REGIONES = ['hoenn', 'kanto', 'johto'];
@@ -241,8 +242,8 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
     const l = new Linea(rom, grupos, q);
     return [q, { banderas: l.banderas, vars: l.vars, suyos: deLaHistoria(q), regalos: gente[q]?.regalos ?? {} }];
   }));
-  const bayas = leerBayas(rom, primeraBaya), plantados = leerPlantados(rom);
-  const r = { version: 1, bayas, mapas: {} }, n = { bolas: 0, ocultos: 0, arboles: 0, regalos: 0, vende: 0, maquinas: 0 }, despues = [];
+  const bayas = leerBayas(rom, primeraBaya), plantados = leerPlantados(rom), { npcs: juegos, partidas } = leerPartidas(rom, nombre);
+  const r = { version: 1, bayas, partidas, mapas: {} }, n = { bolas: 0, ocultos: 0, arboles: 0, regalos: 0, vende: 0, maquinas: 0 }, despues = [];
   for (const f of fs.readdirSync(carpeta).sort()) {
     const id = /^(\d+\.\d+)\.json$/.exec(f)?.[1];
     if (!id) continue;
@@ -277,6 +278,9 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
       s.regalos[i] = regalo;
       if (quien) quien.da = 1;
     }
+    // los que te apuntan a una partida (el SAFARI, el concurso): también son un regalo
+    if (juegos[id]) s.regalos = { ...s.regalos, ...juegos[id] };
+    for (const i of Object.keys(juegos[id] ?? {})) { const q = (datos.npcs ?? []).find((v) => v?.i === Number(i)); if (q) q.da = 1; }
     const maquinas = [], carteles = rom.u8(m.eventos + 3), c = carteles ? rom.u32(m.eventos + 16) : 0;
     for (let k = 0; k < carteles && rom.esPtr(c); k++) {
       const e = rom.off(c) + k * 12, x = rom.u16(e), y = rom.u16(e + 2);

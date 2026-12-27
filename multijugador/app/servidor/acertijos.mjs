@@ -10,6 +10,7 @@
 // llegar y cada vez que cambia): { mapa, parches, npcs?: [[i, x, y, dir, quitado?]], oscuro?, giros?, suena? }.
 import { DIRECCIONES, conParches, casillaDeEnfrente, giroAlEntrar, celda, cruce, pasoPosible, bucearEn } from '../publico/reglas.js';
 import { hayRocas, rocasNuevas, verRocas, empujar, regresar } from './rocas.mjs';
+import { TIPOS_TRETA } from './treta.mjs';
 
 const ESPERA_MS = 90000; // lo que se espera a que conteste una pregunta
 const RADIOS = [0, 72, 64, 56, 48, 40, 32, 24]; // cuánto se ve a cada nivel de oscuridad (sFlashLevelToRadius); 0 = todo
@@ -30,8 +31,9 @@ function dosBotes() {
   return { a: a + 1, b: juntos[azar(juntos.length)] + 1 };
 }
 
-// Cada tipo: nuevo(c) lo que lleva hecho al llegar; ver(q) llena q.r ({ parches, npcs, oscuro, giros }); pisar(q, k) al
-// pisar la casilla k (true: ya no pasa nada más en este paso); frente(q, x, y) al apretar A mirando a (x, y) (true: ya contestó).
+// Cada tipo: nuevo(c) lo que lleva hecho al llegar; alLlegar(q) antes de verlo por primera vez; ver(q) llena q.r ({ parches, npcs, oscuro, giros }); pisar(q, k) al
+// pisar la casilla k (true: ya no pasa nada más en este paso); frente(q, x, y) al apretar A mirando a (x, y) (true: ya contestó);
+// hablar(q, i) al hablarle al NPC i (ídem).
 // q = { a (Acertijos), j, base, c (lo del mapa), e (lo que lleva), listo (ya le ganó al líder), r }
 const TIPOS = {
   // AZULIZA: cada entrenador vencido da más luz, y MARCIAL la prende toda
@@ -269,6 +271,8 @@ const TIPOS = {
       return a.juego.teletransportar(j, mapa, x, y, 2);
     },
   },
+
+  ...TIPOS_TRETA, // la CASA TRETA
 };
 // Estos cierran el paso: a quien aparece adentro sin haberlo resuelto (una partida de antes) se le abren
 const CIERRAN = new Set(['basura', 'preguntas', 'plataformas', 'estatuas', 'interruptores', 'barreras', 'braille']);
@@ -299,7 +303,7 @@ export class Acertijos {
 
   datos(j, r = null) {
     const base = this.juego.mapas.get(j.mapa), c = base?.acertijo ?? null;
-    return { a: this, j, base, c, e: j.vista?.est ?? {}, listo: j.vista?.est.libre === 1 || this.listo(j, base), r, tipo: TIPOS[c?.tipo] ?? null };
+    return { a: this, j, base, c, e: j.vista?.est ?? {}, listo: j.vista?.est.libre === 1 || this.listo(j, base), r, tipo: TIPOS[c?.tipo] ?? null, tipos: TIPOS };
   }
 
   // j acaba de llegar a j.mapa: sus acertijos, como nuevos (guardado: los que dejó a medias al desconectarse ahí; los
@@ -310,13 +314,14 @@ export class Acertijos {
     j.vista = null;
     j.giro = 0;
     if (!base || (!base.acertijo && !base.giros && !hayRocas(base))) return {};
-    const est = TIPOS[base.acertijo?.tipo]?.nuevo?.() ?? {};
+    const tipo = TIPOS[base.acertijo?.tipo], est = tipo?.nuevo?.(base.acertijo, TIPOS) ?? {};
     if (hayRocas(base)) Object.assign(est, rocasNuevas());
     if (CIERRAN.has(base.acertijo?.tipo)) est.libre = 0;
     if (base.giros) est.o = base.giros.puertas.map((p) => p[3]);
     const antes = guardado?.mapa === base.id && guardado.est && typeof guardado.est === 'object' ? guardado.est : null;
     if (antes) for (const [k, v] of Object.entries(est)) if (igualForma(v, antes[k])) est[k] = structuredClone(antes[k]);
     j.vista = { est, mapa: base };
+    tipo?.alLlegar?.(this.datos(j));
     let acertijo = this.montar(j);
     if (est.libre === 0 && this.encerrado(j)) { est.libre = 1; acertijo = this.montar(j); }
     return { acertijo };
@@ -386,6 +391,13 @@ export class Acertijos {
     return q.tipo?.frente?.(q, ...casillaDeEnfrente(j.vista.mapa, j.x, j.y, j.dir)) === true;
   }
 
+  // Le hablaste al NPC i (ya se revisó que está enfrente). true si le contestó un acertijo
+  hablar(j, i) {
+    if (!j.vista || j.pelea) return false;
+    const q = this.datos(j);
+    return q.tipo?.hablar?.(q, i) === true;
+  }
+
   // Le ganaste a alguien: quizá se abre algo
   alVencer(j) { this.refrescar(j); }
 
@@ -451,10 +463,23 @@ export class Acertijos {
     j.historiaEspera = { tipo: 'acertijo', si, no, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
   }
 
+  // Lo que dice alguien y, al cerrarlo, luego()
+  contar(j, textos, luego, extra = {}) {
+    this.decir(j, textos, { ...extra, seguir: true });
+    j.historiaEspera = { tipo: 'acertijo', si: luego, no: luego, mapa: j.mapa, hasta: Date.now() + 4 * ESPERA_MS };
+  }
+
+  // Una pregunta con varias respuestas: eligio(cuál), -1 si la dejó sin contestar
+  elegir(j, textos, opciones, eligio) {
+    this.decir(j, textos, { seguir: true, opciones });
+    j.historiaEspera = { tipo: 'acertijo', eligio: (k) => eligio(Number.isInteger(k) && k >= 0 && k < opciones.length ? k : -1), mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
+  }
+
   // Contestó (lo llaman Historia.seguir y Entrenadores.seguir)
   seguir(j, e, m = {}) {
     j.historiaEspera = null;
-    if (e.hasta >= Date.now() && e.mapa === j.mapa && !j.pelea) (m.opcion === 0 ? e.si : e.no)?.();
+    if (e.hasta < Date.now() || e.mapa !== j.mapa || j.pelea) return;
+    if (e.eligio) e.eligio(m.opcion); else (m.opcion === 0 ? e.si : e.no)?.();
   }
 }
 

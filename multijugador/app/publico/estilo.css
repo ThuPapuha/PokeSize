@@ -1576,6 +1576,12 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
 #cambios-cuenta { display: grid; gap: 6px; }
 #saldo { position:absolute; top:6px; left:50%; transform:translateX(-50%); padding:5px 9px; border:1px solid #a4873c; border-radius:7px; background:#12223eed; color:#ffe184; font:bold 14px system-ui; pointer-events:none; z-index:4; }
 #pantalla.en-dialogo #saldo, #pantalla:has(#entrar:not([hidden])) #saldo {display:none}
+/* cómo vas en una partida aparte (el SAFARI, un concurso): debajo del dinero */
+.marcador { position: absolute; top: 8px; left: 8px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 9px; border: 1px solid #a4873c; border-radius: 7px; background: #12223eed; color: #fff; font-size: 15px; line-height: 1.25; text-align: center; white-space: nowrap; pointer-events: none; }
+.marcador[hidden], #pantalla.en-dialogo .marcador, #pantalla:has(#entrar:not([hidden])) .marcador { display: none; }
+.marcador strong { color: #ffe184; }
+.marcador .tiempo { font-size: 17px; font-variant-numeric: tabular-nums; }
+.marcador .tiempo.poco { color: #ff9c8c; }
 #pendientes { position:absolute; top:52px; right:8px; z-index:41; display:grid; gap:6px; max-width:90%; }
 #pendientes button { padding:8px; min-height:40px; font: bold 14px system-ui; background:#8e3243; color:white; border:1px solid #ffa9a9; border-radius:8px; }
 

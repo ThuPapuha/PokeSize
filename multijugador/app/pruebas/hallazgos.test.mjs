@@ -179,9 +179,11 @@ test('quien vende lo suyo (gemas, mochis) lo vende, y la tienda de siempre, lo d
   assert.deepEqual([tengo(c, 'Normal Gem'), c.j.dinero], [2, 10000]);
   c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('Poké Ball'), n: 1 });
   assert.match((await c.hasta('mochila')).texto, /no se vende/);
-  assert.deepEqual((await abre('0.1', 22)).map(([id]) => datos.enObj(id)), ['Health Mochi', 'Muscle Mochi', 'Resist Mochi', 'Genius Mochi', 'Clever Mochi', 'Swift Mochi', 'Fresh Start Mochi'], 'los que pide PECHARUNT');
-  // quien vende cosas que aquí no hacen nada (vitaminas) es una tienda como las demás
-  assert.ok((await abre('13.18', 4)).some(([id]) => datos.enObj(id) === 'Poké Ball'));
+  const deMochis = (await abre('0.1', 22)).map(([id]) => datos.enObj(id));
+  for (const o of ['Health Mochi', 'Muscle Mochi', 'Resist Mochi', 'Genius Mochi', 'Clever Mochi', 'Swift Mochi', 'Fresh Start Mochi']) assert.ok(deMochis.includes(o), `${o}: los pide PECHARUNT`);
+  // las vitaminas ya hacen lo suyo: quien las vende tiene su lista
+  const deVitaminas = (await abre('13.18', 4)).map(([id]) => datos.enObj(id));
+  assert.ok(deVitaminas.includes('Protein') && !deVitaminas.includes('Poké Ball'), deVitaminas.join());
 });
 
 test('los árboles: recoger, plantar, regar y esperar a que crezca', { skip: sin }, async () => {

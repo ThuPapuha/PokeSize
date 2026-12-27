@@ -57,6 +57,7 @@ function copiaSet(s) {
   const mote = limpiarMote(s.mote), eo = limpiarTexto(s.eo, NOMBRE_MAX); // cómo lo llamas y de quién era: igual
   if (mote) c.mote = mote;
   if (eo) c.eo = eo;
+  if (['♀', '♂'].includes(s.genero)) c.genero = s.genero;
   if (entero(s.ps, 0, 999)) c.ps = s.ps;
   if (s.pp) c.pp = { ...s.pp };
   if (typeof s.estado === 'string' && ESTADOS_PK[s.estado]) c.estado = s.estado;

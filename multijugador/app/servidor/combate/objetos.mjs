@@ -5,14 +5,22 @@
 // También aquí: la experiencia, los EVs, los niveles, los movimientos nuevos y la evolución al ganar.
 import { expGanada, sumarEvs, nivelPorExp, expParaNivel, NIVEL_MAX } from '../../publico/crecimiento.js';
 import { ppMaximos } from '../../publico/movimientos.js';
-import { curvaDe, aplicarEspecie, calcularStats } from './pokemon.mjs';
+import { curvaDe, aplicarEspecie, calcularStats, generoDe } from './pokemon.mjs';
 
 // Poké Balls: multiplicador fijo o una regla
 const BALLS = {
   'Poké Ball': 1, 'Great Ball': 1.5, 'Ultra Ball': 2, 'Master Ball': 'master',
   'Quick Ball': 'veloz', 'Timer Ball': 'turno', 'Net Ball': 'malla', 'Dusk Ball': 'ocaso',
+  'Premier Ball': 1, 'Heal Ball': 1, 'Luxury Ball': 1, 'Friend Ball': 1, 'Cherish Ball': 1, 'Radiant Ball': 1, 'Safari Ball': 1.5, 'Sport Ball': 1.5,
+  'Nest Ball': 'nido', 'Dive Ball': 'buceo', 'Repeat Ball': 'acopio', 'Level Ball': 'nivel', 'Lure Ball': 'cebo', 'Moon Ball': 'luna',
+  'Love Ball': 'amor', 'Fast Ball': 'rapida', 'Heavy Ball': 'peso', 'Dream Ball': 'sueno', 'Beast Ball': 'ente',
 };
+// Las que solo se usan donde te las dan (servidor/safari.mjs)
+const DE_JUEGO = ['Safari Ball', 'Sport Ball'];
+const ULTRAENTES = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 // Medicinas (PS de la 7.ª generación en adelante). cura: true = cualquier problema de estado, o los que cura.
+// Los objetos recios: qué EV dan de más
+const RECIOS = { 'Power Weight': 0, 'Power Bracer': 1, 'Power Belt': 2, 'Power Lens': 3, 'Power Band': 4, 'Power Anklet': 5 };
 export const MEDICINAS = {
   Potion: { ps: 20 }, 'Super Potion': { ps: 60 }, 'Hyper Potion': { ps: 120 }, 'Max Potion': { ps: Infinity },
   'Full Restore': { ps: Infinity, cura: true }, 'Full Heal': { cura: true }, Revive: { revivir: 0.5 }, 'Max Revive': { revivir: 1 },
@@ -39,11 +47,12 @@ export function efectoMedicina(med, x) {
 
 // Lo que hay en la mochila para esta pelea: [{ id, n, en, clase: 'ball' | 'medicina', c? }]
 // mochila: Map id -> cantidad (con cuenta) o null (invitado: de todo, sin límite). balls: si se pueden lanzar.
-export function listaMochila(datos, mochila = null, balls = true) {
+// deJuego: también las de la ZONA SAFARI y el concurso
+export function listaMochila(datos, mochila = null, balls = true, deJuego = false) {
   const r = [];
   for (const en of mochila ? ORDEN_MOCHILA : INVITADO) {
     const id = datos.idObj(en);
-    if (id <= 0 || (!balls && en in BALLS)) continue;
+    if (id <= 0 || (!balls && en in BALLS) || (!deJuego && DE_JUEGO.includes(en))) continue;
     const c = mochila ? mochila.get(id) ?? 0 : null;
     if (c === 0) continue;
     r.push({ id, n: datos.nombreObj(id) || en, en, clase: en in BALLS ? 'ball' : 'medicina', ...(c ? { c } : {}) });
@@ -54,13 +63,25 @@ export function listaMochila(datos, mochila = null, balls = true) {
 const ESTADO_X = { dor: 2.5, con: 2.5, par: 1.5, que: 1.5, ven: 1.5, tox: 1.5 };
 
 // Multiplicador de la ball (Master Ball: siempre atrapa)
-function multiplicador(b, en, objetivo) {
+// b.lugar (Peleas.lugarDe): { agua, pesca, oscuro, atrapados: Set de especies }
+export function multiplicador(b, en, objetivo) {
+  const lugar = b.lugar ?? {}, mio = b.lados.find((l) => !l.salvaje), yo = mio?.equipo[mio.activo], e = b.datos.especie(objetivo.especie);
   const regla = BALLS[en];
   if (typeof regla === 'number') return regla;
   if (regla === 'veloz') return b.turno <= 1 ? 5 : 1;
   if (regla === 'turno') return Math.min(4, 1 + (b.turno * 1229) / 4096);
   if (regla === 'malla') return b.tiposDe(objetivo).some((t) => t === 6 || t === 11) ? 3.5 : 1; // Bicho o Agua
-  if (regla === 'ocaso') return 1; // sin noche ni cuevas todavía
+  if (regla === 'ocaso') return lugar.oscuro ? 3 : 1;
+  if (regla === 'nido') return Math.max(1, (41 - objetivo.nivel) / 10);
+  if (regla === 'buceo') return lugar.agua ? 3.5 : 1;
+  if (regla === 'cebo') return lugar.pesca ? 4 : 1;
+  if (regla === 'acopio') return lugar.atrapados?.has(objetivo.original) ? 3.5 : 1;
+  if (regla === 'nivel') { const v = (yo?.nivel ?? 1) / objetivo.nivel; return v >= 4 ? 8 : v >= 2 ? 4 : v > 1 ? 2 : 1; }
+  if (regla === 'luna') return (e?.ev ?? []).some((v) => v[0] === 7 && v[1] === b.datos.idObj('Moon Stone')) ? 4 : 1;
+  if (regla === 'amor') { const [a, o] = [yo, objetivo].map((p) => p && generoDe(b.datos.especie(p.original), p)); return yo && a && o && a !== o && b.datos.especie(yo.original).num === e?.num ? 8 : 1; }
+  if (regla === 'rapida') return e?.b[5] >= 100 ? 4 : 1;
+  if (regla === 'sueno') return objetivo.estado === 'dor' ? 4 : 1;
+  if (regla === 'ente') return ULTRAENTES.has(e?.num) ? 5 : 0.1;
   return 1;
 }
 
@@ -69,7 +90,8 @@ export function tiradaCaptura(b, en, objetivo) {
   if (BALLS[en] === 'master') return { sacudidas: 3, ok: true };
   const e = b.datos.especie(objetivo.especie);
   const M = objetivo.stats.ps, H = Math.max(1, objetivo.ps);
-  const tasa = Number.isInteger(e?.c) ? Math.max(1, e.c) : 45;
+  const kg = (e?.p ?? 0) / 10, pesa = en !== 'Heavy Ball' ? 0 : kg >= 300 ? 30 : kg >= 200 ? 20 : kg >= 100 ? 0 : -20;
+  const tasa = Math.max(1, (Number.isInteger(e?.c) ? e.c : 45) + pesa);
   const a = Math.floor((((3 * M - 2 * H) * tasa * multiplicador(b, en, objetivo)) / (3 * M)) * (ESTADO_X[objetivo.estado] ?? 1));
   if (a >= 255) return { sacudidas: 3, ok: true };
   const umbral = Math.floor(65536 / (255 / Math.max(1, a)) ** 0.1875);
@@ -86,6 +108,7 @@ export function validarObjeto(b, li, a) {
   const en = b.datos.enObj(a.obj);
   if (!(lado.mochila ? ORDEN_MOCHILA : INVITADO).includes(en)) return 'Ese objeto no se puede usar aquí.';
   if (lado.mochila && !(lado.mochila.get(a.obj) > 0)) return 'No te queda.';
+  if (DE_JUEGO.includes(en) && !lado.deJuego) return 'Esa BALL solo se usa en la ZONA SAFARI o en el concurso.';
   if (en in BALLS) {
     if (!rival.salvaje) return '¡No se puede atrapar el Pokémon de otro entrenador!';
     if (rival.jefe) return '¡No es momento de atraparlo!';
@@ -120,6 +143,7 @@ export function usarObjeto(b, li, a) {
       const n = b.datos.nombreEspecie(objetivo.original);
       b.t(`¡Ya está! ¡${n} atrapado!`);
       lado.capturado = setDe(b, objetivo, { capturado: true });
+      if (en === 'Heal Ball') for (const k of ['ps', 'estado', 'pp']) delete lado.capturado[k];
       b.terminar(li, 'captura');
     } else {
       b.t(['¡Oh, no! ¡El Pokémon se ha escapado!', '¡Vaya! ¡Parecía que lo habías atrapado!', '¡Arg! ¡Casi lo consigues!', '¡Rayos! ¡Te faltó muy poco!'][sacudidas]);
@@ -161,6 +185,7 @@ export function setDe(b, p, { capturado = false } = {}) {
   if (p.shiny) set.shiny = true;
   if (p.mote) set.mote = p.mote;
   if (p.eo) set.eo = p.eo;
+  if (p.genero) set.genero = p.genero;
   // lo que le queda de PS (en proporción: si subió de nivel, sus PS máximos cambian) y su estado
   const max = calcularStats(b.datos.especie(especie).b, set.nivel, set.ivs, set.evs, set.naturaleza).ps;
   const frac = p.stats.ps > 0 ? Math.max(0, p.ps) / p.stats.ps : 1;
@@ -179,9 +204,10 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     if (p.ps <= 0 || p.nivel >= NIVEL_MAX) return;
     const e = b.datos.especie(p.original), curva = curvaDe(e);
     const n = () => b.llama(p);
-    const ganada = expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador, ajeno: Boolean(p.eo) });
+    const lleva = b.datos.enObj(p.objetoOriginal), huevo = lleva === 'Lucky Egg' ? 1.5 : 1;
+    const ganada = Math.floor(huevo * expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador, ajeno: Boolean(p.eo) }));
     p.exp = Math.min(expParaNivel(curva, NIVEL_MAX), p.exp + ganada);
-    p.evs = sumarEvs(p.evs, er.y);
+    p.evs = sumarEvs(p.evs, [0, 1, 2, 3, 4, 5].map((i) => (er.y?.[i] ?? 0) * (lleva === 'Macho Brace' ? 2 : 1) + (RECIOS[lleva] === i ? 8 : 0)));
     b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);
     const nuevo = nivelPorExp(curva, p.exp);
     // Una barra por nivel para que la vista pueda llenarla antes de anunciar la subida.

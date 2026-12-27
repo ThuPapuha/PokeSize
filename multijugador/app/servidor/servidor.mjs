@@ -33,6 +33,7 @@ import { Hallazgos } from './hallazgos.mjs';
 import { Entrenadores } from './entrenadores.mjs';
 import { Mo } from './mo.mjs';
 import { Acertijos } from './acertijos.mjs';
+import { Partidas } from './partidas.mjs';
 import { Vuelo, TIPOS_VUELO } from './vuelo.mjs';
 import { Evoluciones } from './evoluciones.mjs';
 import { Casino } from './casino.mjs';
@@ -149,6 +150,7 @@ export class Juego {
     this.casino = new Casino(this, combate); // el MONEDERO, las fichas, las máquinas y los premios
     this.crianza = new Crianza(this, combate); // la GUARDERÍA y los HUEVOS
     this.oficios = new Oficios(this, combate); // los que cambian POKéMON, los FÓSILES, la LOTERÍA y los MOTES
+    this.partidas = new Partidas(this, combate, hallazgos); // el SAFARI, el concurso de bichos: juegos con sus reglas aparte
     this.vuelo = new Vuelo(this, combate); // VUELO: a los pueblos que ya conoces, desde el mapa (tecla G)
     this.admin = new Admin(this, admin ?? {}); // el panel de admin (tecla K) y la probabilidad de los shiny
     // la Isla Coliseo (tecla J): torneos entre los campeones de las ligas, con gradas, anuncios y salón de campeones
@@ -226,7 +228,7 @@ export class Juego {
   guardarLugar(j) {
     const pr = this.proyectoDe(j);
     if (!pr || !j.cuenta || !j.id || !this.mapas.has(j.mapa)) return;
-    let lugar = { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir };
+    let lugar = this.partidas.lugar(j) ?? { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir };
     const liga = pr.resumen?.liga;
     if (liga?.salas?.includes(j.mapa) && liga.salida) {
       lugar = { ...liga.salida };
@@ -411,7 +413,7 @@ export class Juego {
       if (this.historiaDe(j)?.eventos?.enEscena(j)) return;
       if (!esEntero(m.i, 0, 255)) return this.error(j, 'mensaje_malo', 'NPC inválido.');
       if (!j.acciones.tomar()) return undefined;
-      if (this.npcs.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.casino.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
+      if (this.npcs.hablar(j, m.i) && !this.acertijos.hablar(j, m.i) && !this.coliseo.hablar(j, m.i) && !this.mo.hablar(j, m.i) && !this.casino.hablar(j, m.i) && !this.mochila.hablar(j, m.i) && !this.hallazgos.hablar(j, m.i) && !this.entrenadores.hablar(j, m.i)) this.historiaDe(j)?.hablar(j, m.i);
       return undefined;
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
@@ -601,6 +603,8 @@ export class Juego {
     this.hallazgos.cargar(j);
     const ap = historia?.aparicion(j);
     if (ap) Object.assign(j, { surf: esAgua(ap.mapa, ap.x, ap.y), mapa: ap.mapa.id, x: ap.x, y: ap.y, dir: ap.dir, elev: celda(ap.mapa, ap.x, ap.y) & 15 });
+    const sigue = this.partidas.alVolver(j); // se le fue la conexión en una partida: sigue donde iba
+    if (sigue) Object.assign(j, sigue);
     j.bici = false;
     this.mo.alMover(j, this.mapaDe(j)); // (donde solo se está en BICI, montado)
     this.jugadores.set(j.id, j);
@@ -624,6 +628,7 @@ export class Juego {
     this.mo.enviar(j);
     this.mercado.alEntrar(j); // lo que le pagaron en el comercio mientras no estaba (después de la bienvenida)
     this.coliseo.alEntrar(j); // el torneo de la isla (si hay) y el salón de campeones
+    if (j.partida) this.partidas.enviar(j);
     this.log(`entra ${nombre}${cuenta ? '' : ' (invitado)'}${this.admin.esAdmin(j) ? ' [admin]' : ''} (#${j.id}, ${apariencia.base})${j.region && this.regiones.length ? ` en ${j.region}` : ''} desde ${j.ip}; ${this.jugadores.size} conectados`);
     historia?.alLlegar(j, this.mapaDe(j));
     historia?.revisarSolos(j); // lo que se cumplió mientras no estabas (una medalla ganada antes de que tocara)
@@ -684,6 +689,7 @@ export class Juego {
     this.crianza.alPisar(j); // los pasos de la GUARDERÍA y de los HUEVOS
     this.npcs.imitar(j, dir);
     if (this.acertijos.alPisar(j)) return; // un interruptor, el hielo que se rompe...
+    if (this.partidas.alPisar(j)) return; // se acabaron los pasos del SAFARI
     // escaleras y demás casillas que te llevan a otro lado con solo pisarlas
     const w = warpEn(mapa, j.x, j.y, j.elev, (v) => v.tipo === 'pisar');
     if (w >= 0) { this.viajar(j, mapa, w); return; }
@@ -712,7 +718,9 @@ export class Juego {
     this.enviar(j, { t: 'cruce', mapa: destino.id, x: c.x, y: c.y, dir, ...(r.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino), ...this.llegada(j) });
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false && !r.surf }, j);
     historia?.alLlegar(j, destino);
+    this.partidas.alLlegar(j, destino);
     this.crianza.alPisar(j);
+    if (this.partidas.alPisar(j)) return;
     if (!this.historiaDe(j)?.alPisar(j) && !this.entrenadores.alPisar(j)) this.peleas.alPisar(j);
   }
 
@@ -739,6 +747,7 @@ export class Juego {
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), warp: -1 }, j);
     this.log(`${j.nombre} viaja a ${destino.nombre} (${destino.id})`);
     this.historiaDe(j)?.alLlegar(j, destino);
+    this.partidas.alLlegar(j, destino);
     return true;
   }
 
@@ -753,6 +762,7 @@ export class Juego {
     const salida = salidaHacia(mapa, j.x, j.y, j.elev, m.dir);
     if (!salida) return this.error(j, 'viaje', 'Por aquí no se puede pasar.');
     j.dir = m.dir;
+    if (this.partidas.puerta(j, mapa, salida.i)) return this.enviar(j, { t: 'error', codigo: 'viaje', texto: '', x: j.x, y: j.y, dir: j.dir }); // primero te preguntan
     this.viajar(j, mapa, salida.i);
   }
 
@@ -791,6 +801,7 @@ export class Juego {
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), warp: llegada }, j);
     this.log(`${j.nombre} pasa a ${destino.nombre}${destino.interior ? ' (interior)' : ''} (${destino.id})`);
     historia?.alLlegar(j, destino);
+    this.partidas.alLlegar(j, destino);
   }
 
   charlar(j, m) {
@@ -816,6 +827,7 @@ export class Juego {
       this.social.alSalir(j);
       this.mercado.alSalir(j);
       this.coliseo.alSalir(j);
+      this.partidas.alSalir(j);
       this.jugadores.delete(j.id);
       this.difundir({ t: 'sale', id: j.id, nombre: j.nombre, total: this.jugadores.size });
       this.log(`sale ${j.nombre} (#${j.id}); ${this.jugadores.size} conectados`);
@@ -833,6 +845,7 @@ export class Juego {
     clearInterval(this.latido);
     this.npcs.cerrar();
     this.mo.cerrar();
+    this.partidas.cerrar();
     for (const j of this.jugadores.values()) { this.historiaDe(j)?.alSalir(j); this.guardarLugar(j); } // dónde se quedó cada uno, antes de escribir
     this.cuentas?.cerrar();
     this.peleas.cerrarTodo();

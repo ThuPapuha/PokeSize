@@ -23,6 +23,7 @@ import { EditorEquipo, equipoGuardado } from './equipo.js';
 import { MenusMMO } from './menus.js';
 import { AmbienteIsla, fuegos } from './isla.js';
 import { Espectaculo } from './coliseo.js';
+import { Marcador } from './marcador.js';
 import { HudEquipo } from './hud.js';
 import { PantallaIniciales } from './iniciales.js';
 import { PantallaEvolucion } from './evolucion.js';
@@ -192,6 +193,7 @@ const menus = new MenusMMO({
   },
 });
 // La Isla Coliseo encima del juego: anuncios del torneo, la entrada de los finalistas, el campeón y las gradas
+const marcador = new Marcador($('marcador')); // cómo vas en el SAFARI o en un concurso
 const espectaculo = new Espectaculo({
   raiz: $('pantalla'), combate: $('combate'), retrato: (p) => retratoDe(p), nombreEspecie: (sp) => menus.nombreEspecie(sp), sonido, enviar,
 });
@@ -1854,13 +1856,14 @@ async function recibir(m) {
       if (nombre && Number.isInteger(m.id)) abrirReto(m.id, nombre, m.doble);
       break;
     }
+    case 'marcador': marcador.recibir(m); break; // el SAFARI, un concurso: cómo vas
     case 'aviso': {
       const texto = limpiarTexto(m.texto, 160);
       if (texto) { avisar(texto); sistema(texto); }
       break;
     }
     case 'error': {
-      const texto = limpiarTexto(m.texto, 160) || 'Error del servidor.';
+      const texto = m.texto === '' ? '' : limpiarTexto(m.texto, 160) || 'Error del servidor.'; // (sin texto: solo no pasas por esa puerta)
       menus.recibir(m);
       if (m.fatal === true) {
         estado.rechazado = true;
@@ -2870,7 +2873,7 @@ function hablar() {
   const [tx, ty] = casillaDeEnfrente(mapa, yo.x, yo.y, yo.dir);
   // en la misma casilla puede haber dos (el agua del remolino y quien te cruza): contesta el de la historia
   const aqui = estado.mundo.npcs.filter((o) => o && o.x === tx && o.y === ty && !o.mov && !oculto(o)), n = aqui.find((o) => o.n.actor) ?? aqui[0];
-  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da || (n && esDelCasino(mapa.id, n.n.i))) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
+  if (n?.n.actor || n?.n.tienda || n?.n.enfermera || n?.n.ruta || n?.n.mo || n?.n.transporte || n?.n.coliseo || n?.n.da || mapa.acertijo?.hablan?.includes(n?.n.i) || (n && esDelCasino(mapa.id, n.n.i))) { // historia, tienda, Centro, entrenador, MO, transporte o el Coliseo: lo decide el servidor
     n.cola.length = 0;
     n.dir = OPUESTA[yo.dir];
     n.quietoHasta = performance.now() + 6000;

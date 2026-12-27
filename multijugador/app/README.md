@@ -706,6 +706,20 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   GALAR, de dos en dos), que salen en la TORRE ESPEJISMO y, a veces, al romper piedras con GOLPE ROCA (esto último es de aquí:
   el juego no los da); la LOTERÍA de CALAGUA y la de TRIGAL, una vez al día (el premio gordo es un AMULETO IRIS: la MASTER BALL
   solo la da la historia).
+- **Partidas con sus reglas aparte** (`servidor/partidas.mjs`; cada tipo en `servidor/partidas/`, sus textos y tablas los lee
+  `herramientas/partidas.mjs`): mientras dura una, `j.partida` cambia tu mochila, lo que sale y cómo termina, y el marcador de
+  la esquina (`publico/marcador.js`) dice cómo vas. Si se te va la conexión sigue ahí 10 minutos.
+  - **PARTIDA SAFARI** (RUTA 121, mostrador derecho): 500 $, 30 SAFARI BALLS y 500 pasos. En Quetzal las zonas SAFARI están
+    abiertas a cualquiera; la partida es aparte y te devuelve a la entrada.
+  - **CONCURSO DE CAPTURA DE BICHOS** (casetas del PARQUE NACIONAL, en JOHTO): solo tu primer POKéMON, 8 minutos y hasta cinco
+    capturas (van a la CAJA); se puntúa la mejor como en la ROM y hay premio para los tres primeros.
+- **CASA TRETA** (RUTA 110, `servidor/treta.mjs`, leída por `herramientas/treta.mjs`): el MAESTRO TRETA se esconde en la entrada;
+  al encontrarlo abre la cortina de su siguiente desafío. En cada una de las ocho habitaciones hay un pergamino con el código de
+  la puerta, y detrás te da un premio. Del segundo al séptimo piden de 3 a 8 medallas y el último, ser CAMPEÓN; con los ocho
+  hechos eliges cuál repetir. Lo que llevas va en la cuenta (`treta`).
+- **Objetos que mejoran a un POKéMON** (`servidor/mejoras.mjs`): vitaminas, plumas y mochis (EV), los de IV, CÁPSULA y PARCHE
+  HABILIDAD, MENTAS, CARAMELOS EXP. (hasta el tope de nivel de tus medallas), TERALITOS y el MOCHI de borrón. Y todas las POKé
+  BALLS especiales hacen lo suyo (`servidor/combate/objetos.mjs`): de noche o en cuevas, buceando, pescando, repetidas...
 - **Motes y EO**: el mote se cambia en la ventana del equipo (E → Datos) o con el INSPECTOR de PORTUAL; nadie te lo pregunta al
   darte un POKéMON. Los que llegan por un intercambio guardan su primer dueño (`eo`): ganan 1,5 veces la experiencia, cuentan
   con su Nº ID en la LOTERÍA y su mote ya no se cambia.
@@ -763,6 +777,8 @@ app/
 │   ├── ponerAlDia.mjs ← corre en orden todo lo que arma las historias de las tres regiones
 │   ├── buceo.mjs      ← dónde se bucea, a dónde se baja y por dónde se sale
 │   ├── oficios.mjs    ← los que cambian POKéMON, reviven fósiles, la lotería y el inspector de motes
+│   ├── partidas.mjs   ← los textos y tablas del SAFARI y del concurso de bichos
+│   ├── treta.mjs      ← la CASA TRETA: escondites, habitaciones, preguntas y premios
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -785,6 +801,9 @@ app/
 │   ├── casino.mjs     ← el MONEDERO, las fichas, las máquinas y los premios
 │   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
 │   ├── oficios.mjs    ← intercambios con la gente, fósiles, lotería, motes y entrenador original
+│   ├── mejoras.mjs    ← vitaminas, IV, habilidad, mentas, caramelos de experiencia, teralitos
+│   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos
+│   ├── treta.mjs      ← la CASA TRETA
 │   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
 │   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
 │   ├── acertijos.mjs  ← los acertijos de los gimnasios y las cuevas, uno por jugador
@@ -1048,6 +1067,9 @@ npm test
   Kanto, Johto y las cuevas (`acertijosCuevas.test.mjs`): lo mismo, las rocas, la corriente, los paneles y que ningún
   entrenador se quede fuera de su mapa.
 - 6 de los intercambios, los fósiles, la LOTERÍA, los motes y el EO (`oficios.test.mjs`).
+- 5 de las partidas (`partidas.test.mjs`): el SAFARI y el concurso de bichos enteros, y que se siga tras perder la conexión.
+- 4 de los objetos que mejoran y las POKé BALLS (`mejoras.test.mjs`).
+- 4 de la CASA TRETA (`treta.test.mjs`): que las ocho habitaciones se puedan resolver y la partida del escondite al premio.
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

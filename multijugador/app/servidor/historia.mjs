@@ -914,7 +914,7 @@ export class Historia {
     if (e.tipo === 'regalo' || e.tipo === 'arbol') return this.juego.hallazgos?.seguir(j, m, e);
     if (e.tipo === 'ruta') return this.juego.entrenadores?.pelear(j, e);
     if (e.tipo === 'acertijo') return this.juego.acertijos.seguir(j, e, m);
-    if (e.tipo === 'salvaje') return this.juego.peleas.empezarSalvaje(j, e.tabla);
+    if (e.tipo === 'salvaje') return this.juego.peleas.empezarSalvaje(j, e.tabla, { pesca: e.pesca === true });
     if (e.tipo === 'ascensor') return this.subir(j, e.pisos[m.opcion]);
     if (e.tipo === 'cine') return this.cine?.lanzar(j, e.refs, { acercar: true });
     if (e.tipo === 'viaje' || e.tipo === 'destino') { j.historiaEspera = e; return this.juego.entrenadores?.seguir(j, m); } // transportes y liga del proyecto
@@ -1101,7 +1101,7 @@ export class Historia {
     for (const s of j.equipo) { const k = clave(s); tenian.set(k, [...(tenian.get(k) ?? []), s]); }
     return sinSalud(nuevo).map((s) => {
       const antes = tenian.get(clave(s))?.shift();
-      for (const k of ['shiny', 'mote', 'eo']) { delete s[k]; if (antes?.[k]) s[k] = antes[k]; }
+      for (const k of ['shiny', 'mote', 'eo', 'genero']) { delete s[k]; if (antes?.[k]) s[k] = antes[k]; }
       if (antes?.ps !== undefined) s.ps = antes.ps;
       if (antes?.estado) s.estado = antes.estado;
       conservarPP(this.datos, s, antes?.pp);

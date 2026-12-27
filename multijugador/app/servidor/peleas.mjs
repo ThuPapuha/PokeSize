@@ -69,7 +69,8 @@ export class Peleas {
   // La tabla con la que salen Pokémon donde está j (la hierba, la cueva o el agua), si es válida
   tablaDe(j) {
     const mapa = this.juego.mapaDe(j);
-    return mapa ? this.siSirve(salvajesEn(mapa, j.x, j.y, Boolean(j.surf))?.tabla) : null;
+    const tabla = mapa ? salvajesEn(mapa, j.x, j.y, Boolean(j.surf))?.tabla : null;
+    return this.siSirve(this.juego.partidas?.tabla(j, tabla) ?? tabla);
   }
 
   siSirve(tabla) {
@@ -170,20 +171,27 @@ export class Peleas {
     this.empezarSalvaje(j, tabla);
   }
 
-  empezarSalvaje(j, tabla) {
+  // Dónde es la pelea, para las Poké Balls que miran eso (combate/objetos.mjs)
+  lugarDe(j, pesca = false) {
+    const mapa = this.juego.mapaDe(j);
+    return { agua: Boolean(j.surf || mapa?.sumergido), pesca, oscuro: Boolean(mapa && mapa.cielo !== true && mapa.encuentros), atrapados: j.dex?.atrapados };
+  }
+
+  empezarSalvaje(j, tabla, { pesca = false } = {}) {
     const azar = new Azar();
     // el salvaje sale a un nivel parecido al de tu primer Pokémon (en la historia, al nivel de la zona)
     const s = salvaje(this.datos, tabla, azar, this.juego.historiaDe(j)?.activa(j) ? 0 : j.equipo[0].nivel);
     if (!s) return;
     this.tirarShiny(j, s.set);
+    const suyo = this.juego.partidas?.lado(j); // en una partida (el SAFARI, un concurso) se pelea con lo de la partida
     const b = new Batalla({
-      datos: this.datos, azar, tipo: 'salvaje',
+      datos: this.datos, azar, tipo: 'salvaje', lugar: this.lugarDe(j, pesca),
       lados: [
-        this.ladoDe(j),
+        suyo ? { ...suyo, ...this.trucos(j) } : this.ladoDe(j),
         { nombre: 'Salvaje', equipo: [s.set], ivs: [s.ivs], ia: true, salvaje: true },
       ],
     });
-    this.crear(b, [j, null], 'salvaje');
+    this.crear(b, [j, null], 'salvaje', suyo ? { partida: j.partida.tipo, aparte: suyo.equipo !== j.equipo } : {});
   }
 
   // ¿Sale shiny? (servidor/shiny.mjs: 1 de 4096, o lo que ponga el admin; con el Amuleto Iris activo, 3 veces más).
@@ -235,7 +243,7 @@ export class Peleas {
     if (v.error) { this.juego.log(`Aviso: el encuentro de ${paso} no valió: ${v.error}`); return; }
     this.tirarShiny(j, v.equipo[0]); // los que se pueden atrapar también pueden salir shiny (como en los juegos)
     const b = new Batalla({
-      datos: this.datos, azar: new Azar(), tipo: 'salvaje',
+      datos: this.datos, azar: new Azar(), tipo: 'salvaje', lugar: this.lugarDe(j),
       lados: [this.ladoDe(j), { nombre: 'Salvaje', equipo: v.equipo, ivs: [set.ivs], ia: true, salvaje: true }],
     });
     this.crear(b, [j, null], 'salvaje', { historia: paso, estilo });
@@ -407,6 +415,7 @@ export class Peleas {
       if (!j || this.juego.jugadores.get(j.id) !== j) return;
       const historia = this.juego.historiaDe(j);
       this.juego.social?.verEspecies(j, b.vistas(lado));
+      if (this.juego.partidas?.alTerminar(j, pelea, lado)) return;
       const gano = b.ganador === lado && ['debilitados', 'captura'].includes(b.resultado);
       // en la historia los PS se quedan: el equipo se guarda también si huyes o pierdes contra un salvaje
       if ((pelea.tipo === 'salvaje' && (gano || historia?.activa(j))) || (pelea.tipo === 'entrenador' && b.fase === 'fin')) {
@@ -441,6 +450,7 @@ export class Peleas {
       const textos = pelea.historia && b.fase === 'fin' ? historia?.alTerminarPelea(j, pelea, lado, apagon) : null;
       if (pelea.ruta && b.fase === 'fin') this.juego.entrenadores?.alTerminar(j, pelea, lado);
       this.juego.mochila?.alTerminar(j, pelea, lado, textos ?? []);
+      this.juego.partidas?.trasPelea(j);
     });
   }
 

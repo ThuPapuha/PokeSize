@@ -7,17 +7,21 @@
 //
 // Va después de herramientas/gente.mjs (que saca de los mapas a los que pelean):
 //   node herramientas/entrenadoresRom.mjs <rom.gba> [--region kanto] [--datos <carpeta>] [--proyectos <carpeta>] [--ver]
+// Hoenn se quedó con los suyos; para agregarle los de unos mapas nuevos (los demás no se tocan):
+//   node herramientas/entrenadoresRom.mjs <rom.gba> --region hoenn --mapas 29.3,29.4
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Rom } from './rom.mjs';
 import { leerMensaje } from './guiones.mjs';
 import { detalleMovimiento } from './npcs.mjs';
-import { trazar, leerEntrenador, avisaDe } from './cinematicas.mjs';
+import { trazar, leerEntrenador, avisaDe, nombrar } from './cinematicas.mjs';
 import { textosLimpios } from './hallazgos.mjs';
+import { buscarGrupos, leerMapa } from './mapas.mjs';
+import { recorrer } from './acertijos.mjs';
 import { gentedeRegion, comoSeMueve, REGIONES_GENTE } from './gente.mjs';
 
-const VENCIDO = 0x500, ANTES_DE_PASAR = 285; // lo que cabe en una página del proyecto (servidor/proyectos.mjs)
+const PELEA = 0x5C, VENCIDO = 0x500, ANTES_DE_PASAR = 285; // lo que cabe en una página del proyecto (servidor/proyectos.mjs)
 const DOBLES = new Set([4, 6, 7, 8]);
 const MALOS = /ROCKET/;
 const MEDALLA = /¡?\{JUGADOR\}\s+(obtuvo|recibió|ha\s+ganado)\s+la\s+MEDALLA\s+[^!.]+[!.]\s*/; // (la medalla la anuncia el servidor)
@@ -100,11 +104,48 @@ export function leerEntrenadoresRom(rom, { personas, momentos, usados, historia,
   return { rutas, jefes: deJefes, dudas };
 }
 
+// Los de unos mapas sueltos, sin línea del tiempo: siempre están y siempre dicen lo mismo. { rutas, ocultos: { mapa: [quien hacía de él] } }
+export function deMapas(rom, ids, { mapa, datos, nombre, fila }) {
+  const grupos = buscarGrupos(rom), rutas = [], ocultos = {};
+  const dice = (ptr) => (rom.esPtr(ptr) ? paginas(textosLimpios([['t', leerMensaje(rom, ptr)]], nombre)) : []);
+  for (const id of ids) {
+    const m = leerMapa(rom, grupos, ...id.split('.').map(Number)), o = m.eventos, p = rom.off(rom.u32(o + 4));
+    for (let k = 0; k < rom.u8(o); k++) {
+      const q = p + k * 24, guion = rom.esPtr(rom.u32(q + 16)) ? rom.off(rom.u32(q + 16)) : 0, i = rom.u8(q);
+      if (!guion || rom.u8(guion) !== PELEA || rom.u8(guion + 1) !== 0) continue;
+      const t = rom.u16(guion + 2), e = leerEntrenador(rom, t), mov = rom.u8(q + 9), g = rom.u16(q + 2), despues = [];
+      recorrer(rom, rom.u32(q + 16), (op, l8, l16, l32) => { if (op === 0x0F && !l8(0)) despues.push(...dice(l32(1))); });
+      const equipo = (e?.equipo ?? []).filter((x) => datos.especie(x.especie)?.sel).map((x) => ({ especie: x.especie, nivel: x.nivel, movs: (x.movs ?? []).filter((v) => datos.mov(v) && datos.aprende[x.especie]?.has(v)) }));
+      if (!equipo.length || fila(g) < 0) { console.log(`  ? ${id}#${i} (#${t}): sin equipo o sin sprite (gráfico ${g})`); continue; }
+      rutas.push({
+        clave: `rom-${id.replace('.', '-')}-${i}`, tipo: 'ruta', mapa: id, x: rom.s16(q + 4), y: rom.s16(q + 6), s: fila(g), ...comoSeMueve(mov, rom.u8(q + 10)), vista: rom.u16(q + 12) ? Math.min(8, rom.u16(q + 14)) : 0,
+        nombre: `${e.clase} ${e.nombre}`.trim().slice(0, 24), estilo: 'entrenador', reto: dice(rom.u32(guion + 6)), vencido: dice(rom.u32(guion + 10)), ...(despues.length ? { despues } : {}),
+        equipo, entrenadorRom: t, foto: e.foto, eventoRom: i,
+      });
+      const n = mapa(id).npcs.findIndex((v) => v?.i === i);
+      if (n >= 0) (ocultos[id] ??= []).push(n);
+    }
+  }
+  return { rutas, ocultos };
+}
+
+async function sueltos(rom, region, ids, DATOS, PROYECTOS) {
+  const { cargarDatos } = await import('../servidor/combate/datos.mjs'), leer = (a) => JSON.parse(fs.readFileSync(a, 'utf8'));
+  const datos = cargarDatos(path.join(DATOS, 'combate')), { npcs } = leer(path.join(DATOS, 'indice.json')), archivo = path.join(PROYECTOS, `${region}.json`), proyecto = leer(archivo);
+  const { rutas, ocultos } = deMapas(rom, ids, { mapa: (id) => leer(path.join(DATOS, 'mapas', `${id}.json`)), datos, nombre: nombrar(datos), fila: (g) => npcs.findIndex((s) => s?.g === g) });
+  proyecto.entrenadores = [...proyecto.entrenadores.filter((t) => t.tipo !== 'ruta' || !ids.includes(t.mapa)), ...rutas];
+  Object.assign(proyecto.ocultos ??= {}, ocultos);
+  fs.writeFileSync(`${archivo}.tmp`, `${JSON.stringify(proyecto, null, 1)}\n`);
+  fs.renameSync(`${archivo}.tmp`, archivo);
+  console.log(`${region}: ${rutas.length} en ${ids.join(', ')}`);
+}
+
 async function main() {
   const [ruta] = process.argv.slice(2), opcion = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   if (!ruta || ruta.startsWith('--')) { console.error('uso: node herramientas/entrenadoresRom.mjs <rom.gba> [--region kanto] [--datos <carpeta>] [--proyectos <carpeta>] [--ver]'); process.exit(1); }
   const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), rom = new Rom(fs.readFileSync(ruta));
   const DATOS = path.resolve(opcion('--datos') ?? path.join(APP, 'datos')), PROYECTOS = path.resolve(opcion('--proyectos') ?? path.join(APP, 'proyectos'));
+  if (opcion('--mapas')) return sueltos(rom, opcion('--region') ?? 'hoenn', opcion('--mapas').split(','), DATOS, PROYECTOS);
   for (const region of opcion('--region') ? [opcion('--region')] : REGIONES_GENTE) {
     const r = await gentedeRegion(rom, region, DATOS), archivo = path.join(PROYECTOS, `${region}.json`), proyecto = JSON.parse(fs.readFileSync(archivo, 'utf8'));
     const mapas = new Map(), enPuerta = (id, x, y) => { if (!mapas.has(id)) mapas.set(id, JSON.parse(fs.readFileSync(path.join(DATOS, 'mapas', `${id}.json`), 'utf8')).warps ?? []); return mapas.get(id).some((w) => w && w.x === x && w.y === y); };
