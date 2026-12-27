@@ -9,7 +9,7 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
   DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
-  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, MOS,
+  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, MOS,
 } from './reglas.js';
 import { Fuente } from './texto.js';
 import { Marcos } from './marcos.js';
@@ -77,6 +77,7 @@ const estado = {
   hallazgos: null, // { bolas: Set de las que ya recogiste, arboles: Map(árbol -> [baya, fase]) }; null de invitado
   imgBayas: null, // datos/interfaz/bayas.png
   hojaNpcs: null, // datos/npcs.png y sus sprites [{ y, w, h, n }]
+  bici: null, // datos/interfaz/bici.png: la BICI (sin quien la lleva), 9 cuadros como los de caminar
   surf: null, // datos/interfaz/surf.png: el POKéMON que te lleva por el agua (abajo, arriba, izquierda)
   mo: {}, // las MO que puedes usar ahora (te lo dice el servidor): { corte, golpe, fuerza, surf, cascada, vuelo } y si llevas la bici
   region: null, // la que elegiste al entrar (al reconectar se vuelve a mandar sola)
@@ -165,6 +166,7 @@ const menus = new MenusMMO({
     completa,
     cambioAjustes: () => {},
     abrirEquipo: () => abrirEquipo(),
+    bici: () => alternarBici(),
     salirAlInicio: () => volverAlInicio(),
     ventanas,
   },
@@ -225,6 +227,7 @@ class Personaje {
     this.elev = 0;
     this.pelea = Number.isInteger(d.pelea) && d.pelea > 0 ? d.pelea : 0; // id de la pelea en la que está
     this.surf = d.surf === true; // va sobre el agua (SURF)
+    this.bici = d.bici === true; // va en BICI
     this.brinco = 0; // pixeles de alto mientras salta un bordillo
     this.seguidor = null; // el POKéMON de su equipo que lo sigue (seguidores.js)
     this.ponerSeguidor(d.seguidor);
@@ -241,7 +244,7 @@ class Personaje {
   // (x, y) pasa a ser la casilla de destino; (px, py) se desliza hacia ella. salto: un bordillo (dos casillas)
   empezar(dx, dy, correr, salto = false) {
     const n = salto ? 2 : 1;
-    this.mov = { dx: dx * n, dy: dy * n, t: 0, total: salto ? 32 : correr ? 8 : 16, correr: correr && !salto, salto };
+    this.mov = { dx: dx * n, dy: dy * n, t: 0, total: salto ? 32 : this.bici ? 5 : correr ? 8 : 16, correr: correr && !salto && !this.bici, salto };
     this.x += dx * n; this.y += dy * n;
     this.pie ^= 1;
     alEmpezarPaso(this, this.x - dx * n, this.y - dy * n, dx, dy, salto);
@@ -711,6 +714,10 @@ async function cargarHojaNpcs(indice) {
 async function cargarSurf(indice) {
   if (!indice.surf) return;
   try { estado.surf = await cargarImagen('/datos/interfaz/surf.png'); } catch { /* sin dibujo */ }
+}
+async function cargarBici(indice) {
+  if (!indice.bici) return;
+  try { estado.bici = await cargarImagen('/datos/interfaz/bici.png'); } catch { /* sin dibujo */ }
 }
 
 function nombrePersonaje(id) {
@@ -1521,7 +1528,7 @@ async function recibir(m) {
         const o = jugadorDe(d);
         if (o && o.id !== yo.id) estado.otros.set(o.id, o);
       }
-      estado.viaje.datos = { mapa: String(m.mapa), x: m.x, y: m.y, dir: m.dir, warp: Number.isInteger(m.warp) ? m.warp : -1, surf: m.surf === true, npcs: m.npcs, npcsVecinos: m.npcsVecinos };
+      estado.viaje.datos = { mapa: String(m.mapa), x: m.x, y: m.y, dir: m.dir, warp: Number.isInteger(m.warp) ? m.warp : -1, surf: m.surf === true, bici: m.bici === true, npcs: m.npcs, npcsVecinos: m.npcsVecinos };
       break;
     case 'cruce': // pasaste por el borde a la ruta de al lado (el navegador ya te puso ahí al dar el paso)
       if (!ID_MAPA.test(String(m.mapa)) || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || !yo) break;
@@ -1530,6 +1537,7 @@ async function recibir(m) {
         yo.colocar(m.x, m.y, m.dir);
         yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
         yo.surf = m.surf === true;
+        yo.bici = m.bici === true;
         ponerCartel();
         sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
       }
@@ -1596,7 +1604,15 @@ async function recibir(m) {
     }
     case 'paso': {
       const o = estado.otros.get(m.id);
-      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true });
+      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true, bici: m.bici === true });
+      break;
+    }
+    case 'bici': { // alguien (o tú) se montó en su BICI o se bajó
+      const o = m.id === yo?.id ? yo : estado.otros.get(m.id);
+      if (!o || typeof m.montado !== 'boolean') break;
+      if (o === yo && yo.bici !== m.montado) sonido.efecto('seleccion');
+      o.bici = m.montado;
+      if (o.bici) o.seguidor?.guardar(); // tu POKéMON espera en su POKé BALL
       break;
     }
     case 'gira': {
@@ -1616,10 +1632,13 @@ async function recibir(m) {
         yo.colocar(m.x, m.y, m.dir);
         yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
         yo.surf = m.surf === true;
+        yo.bici = m.bici === true;
         yo.espera = 0;
       }
       break;
     case 'mo': // las MO que ya puedes usar fuera de las peleas
+      if (m.puede?.bici === true && estado.mo.bici === false) avisar(document.body.classList.contains('con-mando')
+        ? '¡Ya puedes usar la BICI! Toca su botón para montarte o bajarte.' : '¡Ya puedes usar la BICI! Pulsa U para montarte o bajarte.');
       estado.mo = Object.fromEntries([...MOS, 'bici'].map((k) => [k, m.puede?.[k] === true]));
       break;
     case 'elige_region': { // la primera vez (o de invitado): ¿en qué región juegas?
@@ -1968,6 +1987,7 @@ function procesarTecla(e) {
     if (e.code === 'KeyV') { e.preventDefault(); mirarPelea(); return; }
     if (e.code === 'KeyR') { e.preventDefault(); retar(); return; }
     if (e.code === 'KeyF') { e.preventDefault(); pantallaCompleta(); return; }
+    if (e.code === 'KeyU') { e.preventDefault(); alternarBici(); return; }
     if (menus.teclaGlobal(e)) { e.preventDefault(); return; }
     // + acerca, - aleja (con e.key para que sirva en teclados españoles, ingleses y el numérico)
     if (e.key === '+' || e.key === '=') { e.preventDefault(); cambiarZoom(1); return; }
@@ -2021,6 +2041,14 @@ const mando = instalarMando({
   soltar(code) { teclas.delete(code); },
   limpiar() { teclas.clear(); toque = 0; },
 });
+
+// La BICI: te montas o te bajas (el servidor dice si aquí se puede, o dónde conseguir una)
+function alternarBici() {
+  const yo = estado.yo;
+  if (!yo || estado.fase !== 'jugando' || estado.viaje || estado.dialogo || estado.cine || yo.pelea > 0) return;
+  estado.aviso = null;
+  enviar({ t: 'bici', montar: !yo.bici });
+}
 
 function abrirChat() {
   teclas.clear();
@@ -2155,6 +2183,7 @@ async function llegar(v) {
   const wd = d.warp >= 0 ? mapa.warps[d.warp] : null;
   yo.elev = celda(mapa, d.x, d.y) & 15;
   yo.surf = d.surf === true;
+  yo.bici = d.bici === true;
   v.oculto = false;
   v.salida = null;
   if (wd?.sale && Math.abs(wd.x - d.x) + Math.abs(wd.y - d.y) === 1) {
@@ -2660,10 +2689,11 @@ function intentarPaso(yo, dir) {
     return;
   }
   if (r && !npcEn(estado.mundo, r.x, r.y)) {
-    const correr = corriendo() && mapa.correr !== false && !r.surf && !r.salto; // dentro de los edificios no se corre
+    const correr = corriendo() && mapa.correr !== false && !r.surf && !r.salto && !yo.bici; // dentro de los edificios no se corre
     yo.dir = dir;
     yo.elev = r.elev;
     yo.surf = r.surf;
+    yo.bici = biciTras(mapa, r.x, r.y, yo.bici, r.surf, estado.mo.bici);
     yo.empezar(dx, dy, correr, r.salto);
     yo.enMarcha = true;
     enviar({ t: 'paso', x: tx, y: ty, dir, correr, ...(enPelea ? { pelea: ventana.pelea } : {}) });
@@ -2703,6 +2733,7 @@ function cruzarBorde(yo, dir, tx, ty) {
   const e = celda(otro.mapa, c.x, c.y) & 15;
   if (r.surf) yo.elev = 1; else if (e !== 0 && e !== 15) yo.elev = e;
   yo.surf = r.surf;
+  yo.bici = biciTras(otro.mapa, c.x, c.y, yo.bici, r.surf, estado.mo.bici);
   yo.empezar(dx, dy, correr);
   yo.enMarcha = true;
   if (otro.mapa.nombre !== antes.nombre) ponerCartel();
@@ -2843,6 +2874,7 @@ function tick() {
         const dx = s.x - o.x, dy = s.y - o.y;
         o.dir = s.dir;
         o.surf = s.surf === true;
+        if (s.bici !== undefined) o.bici = s.bici;
         if (Math.abs(dx) + Math.abs(dy) === 1) o.empezar(dx, dy, s.correr);
         else if (s.salto && Math.abs(dx) + Math.abs(dy) === 2 && (!dx || !dy)) o.empezar(Math.sign(dx), Math.sign(dy), false, true);
         else o.colocar(s.x, s.y, s.dir);
@@ -3128,6 +3160,7 @@ function dibujarPersonaje(p, cx, cy) {
   }
   // en el agua: el POKéMON de SURF debajo (sube y baja) y de ti solo se ve de la cintura para arriba
   let alto = 32, dy = 0;
+  if (p.bici && estado.bici && !p.surf) { dibujarEnBici(p, img, sy, x, y); return; }
   if (p.surf && estado.surf) {
     const bob = Math.floor(performance.now() / 533) % 2;
     const fs = [0, 0, 1, 2, 2][p.dir] * 32, bx = x - 8, by = y + 10 + bob;
@@ -3146,6 +3179,17 @@ function dibujarPersonaje(p, cx, cy) {
     g.drawImage(img, f * 16, sy, 16, alto, -x - 16, y + dy, 16, alto);
     g.restore();
   } else g.drawImage(img, f * 16, sy, 16, alto, x, y + dy, 16, alto);
+}
+
+// En la BICI: tú de la cintura para arriba (como parado) y encima la bici, que pedalea
+function dibujarEnBici(p, img, sy, x, y) {
+  const quieto = [0, 0, 1, 2, 2][p.dir], f = p.mov && p.mov.t < p.mov.total / 2 ? [0, 3, 5, 7, 7][p.dir] + p.pie : quieto;
+  g.save();
+  g.translate(x + 8, y - 1);
+  if (p.dir === 4) g.scale(-1, 1);
+  g.drawImage(img, quieto * 16, sy, 16, 25, p.dir > 2 ? -7 : -8, 0, 16, 25);
+  g.drawImage(estado.bici, f * 32, 0, 32, 32, -16, 1, 32, 32);
+  g.restore();
 }
 
 // Cuadro actual de cada puerta que se está abriendo o cerrando (encima del suelo, debajo de los personajes)
@@ -3404,6 +3448,7 @@ function dibujar(ahora) {
   ajustar();
   const S = estado.S;
   const yo = estado.yo;
+  menus.ponerBici(Boolean(yo) && estado.mo.bici === true && !yo.surf && conBici(estado.mundo?.mapa), yo?.bici === true);
   ctx.imageSmoothingEnabled = false;
   if (!yo || !estado.mundo) {
     if (estado.mundo && !form.hidden) { dibujarFondoMenu(ahora); return; }
@@ -3451,7 +3496,7 @@ function dibujar(ahora) {
   }
   const fila = (p) => p.py + (lejos.get(p)?.oy ?? 0);
   // los POKéMON que siguen a alguien (el tuyo y los de los demás)
-  const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => p.seguidor).filter((s) => s?.visible);
+  const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => (p.bici ? null : p.seguidor)).filter((s) => s?.visible);
   const enOrden = lejos.size || seguidores.length
     ? [...todos, ...seguidores, ...lejos.keys()].sort((a, b) => fila(a) - fila(b) || (a === yo) - (b === yo)) : todos;
   for (const p of enOrden) {
@@ -3605,7 +3650,7 @@ async function iniciar() {
     if (indice.interfaz) cargarLetras();
     if (indice.interfaz?.marcos) marcos.cargar().then(aplicarMarco).catch(() => {}); // sin marcos, los de la página
     if (indice.iniciales) iniciales.cargar().catch(() => {}); // sin la pantalla de iniciales, el menú de texto
-    await Promise.all([cargarPersonajes(indice), cargarHojaNpcs(indice), cargarSurf(indice), cargarMundo(String(info.mapa))]);
+    await Promise.all([cargarPersonajes(indice), cargarHojaNpcs(indice), cargarSurf(indice), cargarBici(indice), cargarMundo(String(info.mapa))]);
   } catch (e) {
     $('info').textContent = 'No pude hablar con el servidor.';
     $('error').textContent = e.message;

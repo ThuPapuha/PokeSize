@@ -32,6 +32,8 @@ export const BOTONES = [
 const BOTON_EQUIPO = { id: 'equipo', nombre: 'Equipo', icono: 1, letra: 'E' }; // Poké Ball
 // Arriba a la derecha, solo: los Pokémon salvajes del lugar donde estás
 const BOTON_ZONA = { id: 'salvajes', nombre: 'Pokémon de la zona', icono: 23, tecla: 'KeyH', letra: 'H' }; // Safari Ball
+// Debajo, solo si llevas una y donde se puede usar: montarte en la BICI o bajarte (con el letrero siempre a la vista)
+const BOTON_BICI = { id: 'bici', nombre: 'Subir a la BICI', icono: 706, letra: 'U' };
 // Al final de la barra, solo para los admins (el servidor lo dice en la bienvenida; servidor/admin.mjs)
 const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
 // Paneles sin botón: los abre el servidor (hablar con alguien de una tienda o del casino; la guardería, desde la Caja)
@@ -131,15 +133,27 @@ export class MenusMMO {
 
   // ---------------------------------------------------------------- botones
 
+  // El botón de la BICI: visible solo si llevas una y aquí se puede usar; dice lo que hará
+  ponerBici(visible, montado) {
+    const b = this.botonBici, firma = `${visible}${montado}`;
+    if (!b || firma === this.firmaBici) return;
+    this.firmaBici = firma;
+    b.hidden = !visible;
+    b.setAttribute('aria-pressed', String(montado));
+    const texto = montado ? 'Bajar de la BICI' : 'Subir a la BICI';
+    b.querySelector('.etiqueta-mmo').textContent = texto;
+    b.setAttribute('aria-label', `${texto} (tecla U)`);
+  }
+
   construirBarra() {
     this.botones = new Map();
     const lienzos = [];
-    for (const b of [BOTON_EQUIPO, ...BOTONES, BOTON_ADMIN, ...(this.zona ? [BOTON_ZONA] : [])]) {
-      const esPanel = b !== BOTON_EQUIPO;
+    for (const b of [BOTON_EQUIPO, ...BOTONES, BOTON_ADMIN, ...(this.zona ? [BOTON_ZONA, BOTON_BICI] : [])]) {
+      const esPanel = b !== BOTON_EQUIPO && b !== BOTON_BICI;
       const x = boton('', () => {
         this.sonido.activar?.();
         x.blur(); // que el espacio y Enter sigan siendo del juego
-        if (esPanel) this.alternar(b.id); else this.acciones.abrirEquipo?.();
+        if (esPanel) this.alternar(b.id); else if (b === BOTON_BICI) this.acciones.bici?.(); else this.acciones.abrirEquipo?.();
       }, 'boton-mmo');
       x.setAttribute('aria-label', `${b.nombre} (tecla ${b.letra})`);
       if (esPanel) x.setAttribute('aria-pressed', 'false');
@@ -152,7 +166,8 @@ export class MenusMMO {
       x.append(c, tecla, el('span', 'etiqueta-mmo', b.nombre));
       if (esPanel) this.botones.set(b.id, x);
       if (b === BOTON_ADMIN) x.hidden = !this.esAdmin;
-      (b === BOTON_ZONA ? this.zona : this.barra).append(x);
+      if (b === BOTON_BICI) { x.hidden = true; x.classList.add('boton-bici'); this.botonBici = x; }
+      (b === BOTON_ZONA || b === BOTON_BICI ? this.zona : this.barra).append(x);
     }
     const img = new Image();
     img.onload = () => {
@@ -504,14 +519,14 @@ export class MenusMMO {
     if (document.body.classList.contains('con-mando')) {
       for (const [tecla, para] of [
         ['Cruceta', 'Mantén y desliza para caminar o elegir'], ['A', 'Hablar y aceptar'], ['B', 'Volver o cancelar'],
-        ['Correr', 'Activar o desactivar la carrera'], ['Menú', 'Abrir equipo, mochila y otras ventanas'],
+        ['Correr', 'Activar o desactivar la carrera'], ['Botón de la bici', 'Subir o bajar de la BICI (arriba a la derecha, si llevas una)'], ['Menú', 'Abrir equipo, mochila y otras ventanas'],
         ['Chat', 'Escribir un mensaje'], ['Retar', 'Desafiar al jugador más cercano'],
         ['Pelea', 'Ver una pelea cercana o volver a la tuya'], ['Especial', 'Cambiar la acción especial en combate'],
         ['Pantalla', 'Entrar en pantalla completa'], ['Salir', 'Volver a la vista del navegador'],
       ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));
     }
     for (const [tecla, para] of [
-      ['WASD', 'Caminar con ventanas abiertas'], ['Flechas', 'Moverse o elegir en la ventana activa'], ['Shift / X', 'Correr'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
+      ['WASD', 'Caminar con ventanas abiertas'], ['Flechas', 'Moverse o elegir en la ventana activa'], ['Shift / X', 'Correr'], ['U', 'Subir o bajar de la BICI'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
       ['E', 'Tu equipo'], ...CON_TECLA.filter((b) => b !== BOTON_ADMIN || this.esAdmin).map((b) => [b.letra, b.nombre]), ['R', 'Retar a quien tienes enfrente'], ['V', 'Mirar una pelea'],
       ['Q', 'Minimizar o restaurar la historia'], ['Arrastrar título', 'Mover ventana'], ['Esc', 'Cerrar ventana activa'], ['M', 'Sonido'], ['+ / -', 'Acercar o alejar'], ['F', 'Pantalla completa'],
     ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));

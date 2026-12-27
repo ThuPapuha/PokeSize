@@ -658,8 +658,14 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **VUELO** (`servidor/vuelo.mjs`): en el Mapa (G) sale la lista de pueblos con Centro Pokémon que ya visitaste; eliges uno y
   aterrizas en su puerta. Hace falta la medalla de la región (la 6.ª en Hoenn, la 3.ª en Kanto, la 5.ª en Johto; al ganarla te
   dan la MO02, también si ya la tenías), un Pokémon que sepa VUELO y estar al aire libre.
-- **Pasos de BICI:** por el Camino de Bicis, los rieles, las cuestas de barro y las casetas que la ROM guarda, solo se pasa con
-  una BICI en la mochila (`biciMap` en `reglas.js`; los saca `detalles.mjs`). Basta con llevarla: no hay que montarse.
+- **BICI:** con una en la mochila aparece su botón arriba a la derecha (tecla `U`) para montarte y bajarte: vas a 12 casillas
+  por segundo, los demás te ven en ella y tu POKéMON espera en su POKé BALL. Afuera y en las cuevas, no dentro de los
+  edificios (`servidor/mo.mjs`; el dibujo, `herramientas/bici.mjs`). Por el Camino de Bicis, los rieles, las cuestas de barro
+  y las casetas que la ROM guarda solo se pasa en ella (`biciMap` en `reglas.js`; los saca `detalles.mjs`): si la llevas, te
+  subes solo. Sin ella, el aviso dice dónde te la dan en tu región; a quien quedó del otro lado se le presta una hasta que
+  salga de ese mapa.
+- **SURF desde la orilla:** al agua solo se entra a la altura del suelo (elevación 3), como en la ROM. Desde un borde alto
+  se caía a charcos sin salida; quien se guardó en uno aparece en su último Centro POKéMON al volver a entrar.
 - **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
   la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos. Todo lo sortea el servidor.
 - **GUARDERÍA** (`servidor/crianza.mjs`): se maneja desde la Caja de tu equipo (E), como dice la ROM («desde cualquier PC»).

@@ -42,6 +42,7 @@ import { extraerMarcos, marcoAmpliado, NUM_MARCOS } from './marcos.mjs';
 import { extraerRegion } from './region.mjs';
 import { extraerIniciales } from './iniciales.mjs';
 import { extraerSurf } from './surf.mjs';
+import { escribirBici } from './bici.mjs';
 import { escribirEfectosCampo } from './efectosCampo.mjs';
 import { graficosHistorias } from './spritesHistoria.mjs';
 import { extraerInfoObjetos } from './objetosInfo.mjs';
@@ -638,6 +639,7 @@ function escribirIniciales(rom, indice) {
 
 // El POKéMON de SURF (herramientas/surf.mjs): datos/interfaz/surf.png
 function escribirSurf(rom, indice) {
+  console.log(escribirBici(rom, indice, DATOS) ? '  bici: sprite listo' : '  bici: el sprite no está donde se esperaba');
   const img = extraerSurf(rom);
   indice.surf = Boolean(img);
   if (!img) { console.log('  surf: el sprite no está donde se esperaba (se surfea sin él)'); return; }

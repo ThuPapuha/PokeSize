@@ -3,7 +3,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { regionViva, datos, fuerte } from './regionViva.mjs';
-import { pasoPosible, pideBici, puedePisar, DIRECCIONES } from '../publico/reglas.js';
+import { pasoPosible, pideBici, puedePisar, esAgua, celda, warpEn, DIRECCIONES } from '../publico/reglas.js';
 
 const id = (en) => datos.idObj(en);
 const mov = (en) => datos.idMov(en);
@@ -96,6 +96,77 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
       assert.equal(juego.mo.puede(c.j).bici, false, mapa.id);
       c.j.mochila.set(id('Acro Bike'), 1);
       assert.equal(juego.mo.puede(c.j).bici, true);
+    });
+
+    // dos casillas seguidas donde caminar: [x, y, dir]
+    const pasillo = (m, vale = () => true) => {
+      for (let y = 0; y < m.alto; y++) for (let x = 0; x < m.ancho - 1; x++) {
+        const v = (k) => { const q = celda(m, k, y); return q !== null && !(q >> 4) && (q & 15) === 3 && warpEn(m, k, y, 3) < 0 && !juego.npcs.en(m, k, y, c.j) && !m.puertasSet.has(y * m.ancho + k); };
+        if (v(x) && v(x + 1) && !m.saltosMap.has(y * m.ancho + x + 1) && vale(x + 1, y)) return [x, y, 4];
+      }
+      return null;
+    };
+    const poner = async (m, x, y, dir) => { c.j.viajes.fichas = 3; libre(); juego.teletransportar(c.j, m.id, x, y, dir); await c.hasta('viaje'); };
+
+    await t.test('la BICI: te montas y te bajas, no dentro de los edificios, y te subes solo donde solo se pasa en ella', async () => {
+      c.j.acciones.tomar = () => true;
+      const afuera = juego.mapas.get(aqui.mapa), p = pasillo(afuera);
+      await poner(afuera, p[0], p[1], p[2]);
+      assert.equal(c.j.bici, false);
+      c.enviar({ t: 'bici', montar: true });
+      let r = await c.hasta('bici');
+      assert.deepEqual([r.id, r.montado, c.j.bici], [c.j.id, true, true]);
+      assert.equal(juego.publico(c.j).bici, true, 'los demás te ven en ella');
+      const dentro = [...juego.mapas.values()].find((m) => m.region === region && m.correr === false && pasillo(m)), q = pasillo(dentro);
+      await poner(dentro, q[0], q[1], q[2]);
+      assert.equal(c.j.bici, false, 'adentro te bajas');
+      c.enviar({ t: 'bici', montar: true });
+      r = await c.hasta('bici');
+      assert.equal(r.montado, false);
+      assert.match((await c.hasta('aviso')).texto, /adentro/);
+      const rieles = [...juego.mapas.values()].find((m) => m.region === region && m.correr !== false && m.biciMap?.size);
+      if (!rieles) return;
+      const [k] = rieles.biciMap.keys();
+      await poner(rieles, k % rieles.ancho, Math.floor(k / rieles.ancho), 1);
+      assert.equal(c.j.bici, true, 'en los raíles te subes solo');
+      c.enviar({ t: 'bici', montar: false });
+      r = await c.hasta('bici');
+      assert.equal(r.montado, true);
+      assert.match((await c.hasta('aviso')).texto, /no te puedes bajar/);
+    });
+
+    await t.test('sin BICI: dice dónde conseguirla, y a quien quedó encerrado le presta una hasta que salga', async () => {
+      c.j.mochila.delete(id('Acro Bike'));
+      const afuera = juego.mapas.get(aqui.mapa), p = pasillo(afuera);
+      await poner(afuera, p[0], p[1], p[2]);
+      c.enviar({ t: 'bici', montar: true });
+      assert.equal((await c.hasta('bici')).montado, false);
+      assert.match((await c.hasta('aviso')).texto, /Todavía no tienes una BICI\. .*CIUDAD/);
+      if (region !== 'hoenn') return;
+      const m = juego.mapas.get('24.13'); // el DESFILADERO: del otro lado de los raíles
+      assert.equal(juego.mo.atrapado(c.j, m, { x: 21, y: 13, elev: 3, surf: false }), true);
+      assert.equal(juego.mo.atrapado(c.j, m, { x: 14, y: 38, elev: 3, surf: false }), false);
+      await poner(m, 21, 13, 1);
+      const lado = [1, 2, 3, 4].flatMap((dir) => [...m.biciMap.keys()].map((k) => [k, dir])).find(([k, dir]) => { const [dx, dy] = DIRECCIONES[dir], x = k % m.ancho - dx, y = Math.floor(k / m.ancho) - dy; return pideBici(m, x + dx, y + dy, dir) && !pideBici(m, x, y, dir) && puedePisar(m, x, y, 3) && juego.mo.atrapado(c.j, m, { x, y, elev: 3, surf: false }); });
+      assert.ok(lado);
+      const [dx, dy] = DIRECCIONES[lado[1]];
+      Object.assign(c.j, { x: lado[0] % m.ancho - dx, y: Math.floor(lado[0] / m.ancho) - dy, dir: lado[1], elev: 3, ultimoAviso: 0 });
+      c.enviar({ t: 'agua' });
+      assert.match((await c.hasta('aviso')).texto, /te prestamos una/);
+      assert.equal(juego.mo.puede(c.j).bici, true);
+      await poner(afuera, p[0], p[1], p[2]);
+      assert.equal(juego.mo.puede(c.j).bici, false, 'al salir se devuelve');
+    });
+
+    await t.test('al agua solo se entra desde la orilla: nadie cae donde ya no podría subir', () => {
+      for (const m of juego.mapas.values()) for (let y = 0; y < m.alto; y++) for (let x = 0; x < m.ancho; x++) {
+        const q = celda(m, x, y);
+        if (q === null || q >> 4 || (q & 15) < 4 || (q & 15) === 15) continue;
+        for (const [dir, [dx, dy]] of Object.entries(DIRECCIONES)) {
+          if (celda(m, x + dx, y + dy) === null || !esAgua(m, x + dx, y + dy)) continue;
+          assert.equal(pasoPosible(m, x, y, x + dx, y + dy, Number(dir), { elev: q & 15, surf: false }, { surf: true, cascada: true }), null, `${m.id} ${x},${y}`);
+        }
+      }
     });
   });
 }

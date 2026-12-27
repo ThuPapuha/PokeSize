@@ -15,6 +15,7 @@ export const esIdPersonaje = (s) => typeof s === 'string' && /^[a-z0-9]{1,12}$/.
 export const TIPOS = ['Normal', 'Lucha', 'Volador', 'Veneno', 'Tierra', 'Roca', 'Bicho', 'Fantasma', 'Acero', '???',
   'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Psíquico', 'Hielo', 'Dragón', 'Siniestro', 'Hada'];
 
+const SIN_SALIDA = new Set(['35.117', '39.34', '39.35']);
 export function prepararMapa(m) {
   m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
   m.hierbaSet = new Set(Array.isArray(m.hierba) ? m.hierba.filter(Number.isInteger) : []);
@@ -38,6 +39,8 @@ export function prepararMapa(m) {
   if (!Array.isArray(m.npcs)) m.npcs = [];
   if (!Array.isArray(m.carteles)) m.carteles = [];
   if (!Array.isArray(m.conexiones)) m.conexiones = [];
+  // la única salida la abría un guion de la ROM (los que atienden en la COLINA DESAFÍO): sin esto no se podía salir
+  if (SIN_SALIDA.has(m.id) && m.warps?.[0] && !m.warps[0].tipo) Object.assign(m.warps[0], { tipo: 'flecha', dir: 1 });
   return m;
 }
 
@@ -176,6 +179,12 @@ export const esCascada = (m, x, y) => celda(m, x, y) !== null && Boolean(m.casca
 // ¿En (x, y) hay un bordillo que se salta hacia `dir`?
 export const esSalto = (m, x, y, dir) => celda(m, x, y) !== null && m.saltosMap?.get(y * m.ancho + x) === dir;
 
+// ¿Se puede andar en BICI en ese mapa? Donde se puede correr: afuera y en las cuevas, no dentro de los edificios
+export const conBici = (m) => Boolean(m) && m.correr !== false;
+// ¿Quedas montado al llegar a (x, y)? Donde solo se pasa en BICI te subes solo (si la llevas: `tiene`); en el agua y dentro
+// de los edificios, a pie.
+export const biciTras = (m, x, y, montado, surf, tiene) => conBici(m) && !surf && tiene === true && (montado || m.biciMap?.has(y * m.ancho + x) === true);
+
 // ¿Para entrar a (x, y) yendo hacia `dir` hace falta la BICI? Los raíles y los escalones de tierra, por cualquier lado; las
 // cuestas de barro, solo al subirlas; las casetas de los CARRILES DE BICIS, solo al entrar (`bici` del mapa, lo pone
 // herramientas/detalles.mjs). Como en el juego, basta con llevarla.
@@ -207,7 +216,8 @@ export function pasoPosible(m, x0, y0, x, y, dir, { elev, surf }, puede = {}) {
     return e === 3 ? { x, y, elev: 3, surf: false } : null;
   }
   if (esCascada(m, x, y)) return null;
-  if (esAgua(m, x, y)) return puede.surf ? { x, y, elev: 1, surf: true } : null;
+  // al agua solo se entra desde la orilla (elevación 3), como en el juego: desde un borde alto ya no habría cómo volver
+  if (esAgua(m, x, y)) return puede.surf && (elev === 3 || elev === 0 || elev === 15) ? { x, y, elev: 1, surf: true } : null;
   if (!puedePisar(m, x, y, elev)) return null;
   return { x, y, elev: elevacionTras(m, x0, y0, x, y, elev), surf: false };
 }

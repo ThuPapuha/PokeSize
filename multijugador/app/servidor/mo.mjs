@@ -5,8 +5,9 @@
 //
 // Una MO se puede usar si alguien de tu equipo sabe el movimiento y, en un proyecto de región, si ya tienes las
 // medallas que pide (el `mo` del proyecto: { corte: 2, surf: 5, ... }). En la historia de Mayab no hay MO.
-// La BICI va con ellas: con cualquiera en la mochila se pasa por donde solo se puede en bici (`bici` del mapa).
-import { MOS, casillaDeEnfrente, pideBici } from '../publico/reglas.js';
+// La BICI va con ellas: con cualquiera en la mochila te montas (tecla U) y vas más rápido, y te subes solo donde solo se
+// pasa en bici (`bici` del mapa), así que con llevarla nunca te quedas sin paso.
+import { MOS, DIRECCIONES, casillaDeEnfrente, pideBici, conBici, biciTras, celda, cruce, warpEn, pasoPosible } from '../publico/reglas.js';
 
 export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall', vuelo: 'Fly' };
 export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA', vuelo: 'VUELO' };
@@ -14,6 +15,11 @@ export const BICIS = ['Bicycle', 'Mach Bike', 'Acro Bike'];
 const OBSTACULOS = new Set(['corte', 'golpe', 'fuerza']);
 export const QUITADO_MS = 150000; // lo que dura quitado un obstáculo
 const REINTENTO_MS = 5000; // si alguien está parado donde iba a volver, se espera
+const DONDE_BICI = {
+  hoenn: 'ANACLETO regala una en su tienda de CIUDAD MALVALONA.',
+  kanto: 'El presidente del CLUB DE FANS de CIUDAD CARMÍN te da un BONO: cámbialo en la TIENDA de BICIS de CIUDAD CELESTE.',
+  johto: 'En la TIENDA de BICIS de CIUDAD TRIGAL te prestan una.',
+};
 const HECHO = {
   corte: (p) => `¡${p} usó CORTE y cortó el árbol!`,
   golpe: (p) => `¡${p} usó GOLPE ROCA y rompió la roca!`,
@@ -41,7 +47,49 @@ export class Mo {
   }
 
   // ¿Lleva una BICI? (de invitado no hay mochila: se tiene de todo)
-  tieneBici(j) { return !(j.mochila instanceof Map) || this.bicis.some((id) => j.mochila.has(id)); }
+  tieneBici(j) { return !(j.mochila instanceof Map) || this.bicis.some((id) => j.mochila.has(id)) || Boolean(j.biciPrestada && j.biciPrestada === j.mapa); }
+
+  // Cambiaste de casilla o de mapa: ¿sigues en la BICI?
+  alMover(j, mapa) {
+    if (j.biciPrestada && j.biciPrestada !== j.mapa) { j.biciPrestada = null; this.enviar(j); }
+    j.bici = this.activas() && biciTras(mapa, j.x, j.y, Boolean(j.bici), Boolean(j.surf), this.tieneBici(j));
+  }
+
+  // Te montas o te bajas (tecla U o su botón)
+  montar(j, si) {
+    const mapa = this.juego.mapaDe(j), no = (texto) => { this.juego.enviar(j, { t: 'bici', id: j.id, montado: Boolean(j.bici) }); this.juego.enviar(j, { t: 'aviso', texto }); };
+    if (!this.activas()) return no('Aquí no se usa la BICI.');
+    if (si && !this.tieneBici(j)) return no(this.dondeBici(j));
+    if (si && j.surf) return no('En el agua no se puede usar la BICI.');
+    if (si && !conBici(mapa)) return no('Aquí adentro no se puede usar la BICI.');
+    if (!si && conBici(mapa) && mapa.biciMap?.has(j.y * mapa.ancho + j.x)) return no('Aquí no te puedes bajar de la BICI.');
+    j.bici = si;
+    this.juego.difundirEn(j.mapa, { t: 'bici', id: j.id, montado: si });
+    return undefined;
+  }
+
+  dondeBici(j) { return `Todavía no tienes una BICI. ${DONDE_BICI[this.juego.mapaDe(j)?.region ?? j.region] ?? ''}`.trim(); }
+
+  // ¿No hay por dónde salir de aquí a pie? (quien pasó sin BICI antes de que hiciera falta, o se echó al agua desde un borde
+  // alto). Solo mira el suelo: la gente, los árboles y las rocas no cuentan, y basta con llegar a cualquier salida del mapa.
+  atrapado(j, mapa, desde = j) {
+    if (!mapa || (!desde.surf && !mapa.biciMap?.size) || !((mapa.warps ?? []).some(Boolean) || mapa.conexiones?.length)) return false;
+    const puede = { surf: true, cascada: true, bici: false }, visto = new Set(), cola = [];
+    const pon = (x, y, elev, surf) => { const k = `${x},${y},${elev},${surf}`; if (!visto.has(k)) { visto.add(k); cola.push([x, y, elev, surf]); } };
+    pon(desde.x, desde.y, desde.elev, Boolean(desde.surf));
+    for (let i = 0; i < cola.length && i < 60000; i++) {
+      const [x, y, elev, surf] = cola[i];
+      if (warpEn(mapa, x, y, elev) >= 0) return false;
+      for (const [dir, [dx, dy]] of Object.entries(DIRECCIONES)) {
+        const nx = x + dx, ny = y + dy;
+        if (celda(mapa, nx, ny) === null) { if (cruce(mapa, nx, ny)) return false; continue; }
+        if (mapa.puertasSet.has(ny * mapa.ancho + nx)) return false;
+        const r = pasoPosible(mapa, x, y, nx, ny, Number(dir), { elev, surf }, puede);
+        if (r) pon(r.x, r.y, r.elev, r.surf);
+      }
+    }
+    return true;
+  }
 
   // Lo que j puede usar ahora: { corte, golpe, fuerza, surf, cascada, vuelo, bici } (true/false)
   puede(j) {
@@ -117,7 +165,13 @@ export class Mo {
   // Quien está mirando el agua y le habla: lo mismo que empujar contra ella (o contra un paso de BICI)
   mirarAgua(j, mapa, esAgua, esCascada) {
     const [x, y] = casillaDeEnfrente(mapa, j.x, j.y, j.dir);
-    if (pideBici(mapa, x, y, j.dir)) { if (this.activas() && !this.tieneBici(j)) this.juego.aviso(j, 'Por aquí solo se pasa en BICI. Consigue una y llévala en la mochila.'); }
+    if (pideBici(mapa, x, y, j.dir)) {
+      if (!this.activas() || this.tieneBici(j)) return;
+      if (!this.atrapado(j, mapa)) { this.juego.aviso(j, `Por aquí solo se pasa en BICI. ${this.dondeBici(j)}`); return; }
+      j.biciPrestada = j.mapa; // hasta que salga de este mapa
+      this.enviar(j);
+      this.juego.aviso(j, 'Sin BICI no podrías salir de aquí: te prestamos una hasta que salgas de este lugar.');
+    }
     else if (esCascada(mapa, x, y)) this.avisarAgua(j, 'cascada');
     else if (esAgua(mapa, x, y)) this.avisarAgua(j, 'surf');
   }

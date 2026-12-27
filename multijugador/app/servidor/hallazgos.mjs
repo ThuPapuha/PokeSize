@@ -25,6 +25,12 @@ export function cosecha({ max, min }, regadas, azar = Math.random) {
   return min + Math.round(r / 4 + 1e-9);
 }
 
+// Lo que dice quien te da la BICI: aquí se maneja con otra tecla que en el juego
+const CAMBIA_BICI = /^Esta BICI tiene dos modos/;
+const SOBRE_BICI = 'Pulsa U, o el botón de la BICI,\npara montarte o bajarte.\fEn ella vas más rápido.\fDonde solo se pasa en BICI,\nte subes en automático.';
+const conTecla = (textos) => textos?.flatMap?.((t) => (CAMBIA_BICI.test(t) ? [SOBRE_BICI] : [t.replace(/\fEsta BICI tiene dos modos[^]*$/, `\f${SOBRE_BICI}`)]));
+const alDia = (regalos) => Object.fromEntries(Object.entries(regalos ?? {}).map(([k, r]) => [k, r?.da ? { ...r, ...(r.luego ? { luego: conTecla(r.luego) } : {}), ...(r.ya ? { ya: conTecla(r.ya) } : {}) } : r]));
+
 export class Hallazgos {
   constructor(juego, datos, crudo) {
     this.juego = juego;
@@ -36,7 +42,7 @@ export class Hallazgos {
     for (const [id, s] of Object.entries(crudo.mapas ?? {})) {
       const m = juego.mapas.get(id);
       if (!m) continue;
-      const lugar = (x, y) => y * m.ancho + x, r = { bolas: new Map(), ocultos: new Map(), arboles: new Map(), regalos: s.regalos ?? {}, vende: s.vende ?? {} };
+      const lugar = (x, y) => y * m.ancho + x, r = { bolas: new Map(), ocultos: new Map(), arboles: new Map(), regalos: alDia(s.regalos), vende: s.vende ?? {} };
       for (const [i, x, y, obj, n] of s.bolas ?? []) if (this.sirve(obj)) r.bolas.set(lugar(x, y), { clave: `${id}#${i}`, obj, n });
       for (const [k, x, y, obj, n] of s.ocultos ?? []) if (this.sirve(obj)) r.ocultos.set(lugar(x, y), { clave: `${id}@${k}`, obj, n });
       for (const [a, x, y, baya] of s.arboles ?? []) { r.arboles.set(lugar(x, y), a); this.arboles.set(a, this.bayas[baya] ? baya : 0); }

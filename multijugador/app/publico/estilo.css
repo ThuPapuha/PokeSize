@@ -619,9 +619,12 @@ legend + * { clear: both; }
 .mini .linea-ps { display: flex; align-items: center; gap: calc(2 * var(--p)); }
 .hud-equipo.con-dialogo, .menu-mmo.con-dialogo { visibility: hidden; }
 
-/* arriba a la derecha: el botón de los Pokémon de la zona (su nombre sale abajo, no arriba) */
-.menu-mmo.zona-mmo { top: calc(4 * var(--p)); bottom: auto; }
-.menu-mmo.zona-mmo .boton-mmo .etiqueta-mmo { top: calc(100% + 4 * var(--p)); bottom: auto; left: auto; right: 0; transform: none; }
+/* arriba a la derecha: el botón de los Pokémon de la zona y, debajo, el de la BICI (su letrero siempre se ve). Los
+   letreros salen a la izquierda */
+.menu-mmo.zona-mmo { top: calc(4 * var(--p)); bottom: auto; flex-direction: column; }
+.menu-mmo.zona-mmo .boton-mmo .etiqueta-mmo { top: 50%; bottom: auto; left: auto; right: calc(100% + 6 * var(--p)); transform: translateY(-50%); }
+.menu-mmo.zona-mmo .boton-bici .etiqueta-mmo { opacity: 1; }
+body:not(.con-mando) #pantalla:has(.boton-bici:not([hidden])) .panel-mmo.v-salvajes { top: calc(72 * var(--p)); max-height: calc(100% - 114 * var(--p)); }
 
 /* la barra de botones de abajo a la derecha */
 .menu-mmo {

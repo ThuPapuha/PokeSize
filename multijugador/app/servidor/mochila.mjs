@@ -410,7 +410,11 @@ export class Mochila {
       return this.enviar(j, `¡Usaste ${nombre}! Los POKéMON salvajes no saldrán en ${j.repelente} pasos.`);
     }
     if (en === AMULETO) return this.usarAmuleto(j, id);
-    if (BICIS.includes(en)) return this.enviar(j, 'Con llevarla basta: ya puedes pasar por los CARRILES DE BICIS, los raíles y las cuestas de barro.');
+    if (BICIS.includes(en)) { // (montarte en ella: lo mismo que la tecla U)
+      const antes = Boolean(j.bici);
+      this.juego.mo.montar(j, !antes);
+      return this.enviar(j, Boolean(j.bici) === antes ? '' : `Te ${antes ? 'bajaste de' : 'montaste en'} la BICI. También puedes con la tecla U.`);
+    }
     if (CANAS[en]) { const no = this.juego.hallazgos?.pescar(j, en); if (no) this.juego.enviar(j, { t: 'aviso', texto: no }); return undefined; }
     if (!esEntero(i, 0, j.equipo.length - 1)) return this.enviar(j, 'Elige a qué POKéMON.');
     const s = j.equipo[i], quien = this.datos.nombreEspecie(s.especie);
