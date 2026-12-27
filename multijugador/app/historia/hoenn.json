@@ -242,6 +242,18 @@
   "24.107": {
    "paso": "liga",
    "aviso": "La entrada está tapada por unas rocas enormes. Quizá siendo CAMPEÓN se pueda pasar…"
+  },
+  "24.6": {
+   "paso": "buceo",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
+  },
+  "24.67": {
+   "paso": "buceo",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
+  },
+  "24.68": {
+   "paso": "buceo",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
   }
  },
  "ocultar": {
@@ -9451,6 +9463,7 @@
    "eventoRom": 1,
    "pk": 377,
    "animacion": "marcha",
+   "desde": "buceo",
    "fin": "e:regirock",
    "charla": [
     "…"
@@ -9469,6 +9482,7 @@
    "eventoRom": 1,
    "pk": 378,
    "animacion": "marcha",
+   "desde": "buceo",
    "fin": "e:regice",
    "charla": [
     "…"
@@ -9487,6 +9501,7 @@
    "eventoRom": 1,
    "pk": 379,
    "animacion": "marcha",
+   "desde": "buceo",
    "fin": "e:registeel",
    "charla": [
     "…"

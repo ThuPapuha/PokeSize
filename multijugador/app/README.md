@@ -669,6 +669,7 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **Lo que Quetzal añade a Hoenn**: los entrenadores del anime (salen cuando ABEDUL te da la POKéDEX NACIONAL, siendo
   campeón), el TEAM ROCKET en 16 pueblos (se le gana una vez) y los legendarios parados en los mapas. Cada legendario
   mira tu equipo **al entrar** a su mapa (`pide`, explicado en `servidor/legendarios.mjs`); si huyes, vuelve a salir al entrar otra vez.
+  REGIROCK, REGICE y REGISTEEL no piden equipo: sus ruinas están selladas (`cerrados`) hasta tener BUCEO, como en la ROM.
   Kanto y Johto tienen los suyos, el trío del TEAM ROCKET después de la Liga y a MAGNO y AQUILES con sus Prismas.
 - `herramientas/spritesHistoria.mjs <rom>` agrega al final de `datos/npcs.png` los sprites que piden las
   historias (sin cambiar el orden de los que ya están). `herramientas/npcsKanto.mjs <rom>` pone la gente de los

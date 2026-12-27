@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { MAX_DINERO } from '../servidor/mochila.mjs';
 import { casa, cumple, LISTAS } from '../servidor/legendarios.mjs';
+import { Historia } from '../servidor/historia.mjs';
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (...p) => { try { return JSON.parse(fs.readFileSync(path.join(APP, ...p), 'utf8')); } catch { return null; } };
@@ -139,3 +140,28 @@ for (const [region, { h, pre, son }] of Object.entries(REGIONES)) {
     }
   });
 }
+
+// En la ROM empiezan ocultos y salen con tu equipo (`pide`); los que no, están tras una puerta o un paso de la historia
+test('ninguno está suelto antes de tiempo: o pide un equipo, o espera a su paso', () => {
+  const libres = ['kanto:legendario-articuno', 'kanto:legendario-zapdos']; // en la ROM también: basta con llegar con SURF
+  for (const [region, { h }] of Object.entries(REGIONES)) {
+    for (const [id, a] of Object.entries(h.actores)) {
+      if (id.startsWith('legendario-') && !a.pide && !a.desde) assert.ok(libres.includes(`${region}:${id}`), `${region}: ${id} sale desde el principio`);
+    }
+  }
+});
+
+test('REGIROCK, REGICE y REGISTEEL: sus ruinas están selladas hasta tener BUCEO, como en la ROM', () => {
+  const { h } = REGIONES.hoenn, pasos = h.capitulos.flatMap((c) => c.pasos.map((p) => p.id)), porId = new Map([['24.6', 'regirock'], ['24.67', 'regice'], ['24.68', 'registeel']]);
+  const paso = pasos.indexOf('buceo'), hechos = new Set();
+  const historia = Object.assign(Object.create(Historia.prototype), { actores: h.actores, cerrados: new Map(Object.entries(h.cerrados)), activa: () => true, hecho: (j, p) => hechos.has(p),
+    legendarios: { esta: () => false } }); // (REGIELEKI y REGIDRAGO salen en el mismo sitio)
+  const j = { historia: { cap: 0 } }, mira = () => [...porId].map(([mapa, id]) => [historia.puedeEntrar(j, { id: mapa }), historia.visible(j, `legendario-${id}`)]);
+  assert.ok(paso > pasos.indexOf('medalla-7'));
+  for (const p of pasos.slice(0, paso)) { hechos.add(p); assert.deepEqual(mira(), Array(3).fill([false, false]), p); }
+  assert.match(historia.avisoCerrado({ id: '24.6' }), /sellada/);
+  hechos.add('buceo');
+  assert.deepEqual(mira(), Array(3).fill([true, true]));
+  hechos.add('e:regirock'); // el que ya atrapaste no vuelve
+  assert.deepEqual(mira()[0], [true, false]);
+});
