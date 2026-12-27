@@ -432,6 +432,7 @@ export class Juego {
     }
     if (m.t === 'agua') { // empujaste contra el agua o una cascada sin poder usarla: por qué
       if (!j.acciones.tomar()) return undefined;
+      j.moEnviado = null; // si aquí sí puede, su página no se enteró: se le dice otra vez
       this.mo.enviar(j);
       return this.mo.mirarAgua(j, this.mapaDe(j), esAgua, esCascada);
     }

@@ -32,6 +32,7 @@ import { EfectosCampo } from './efectos.js';
 import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, distanciaPara } from './seguidores.js';
 import { Clima, climaDe, CLIMAS } from './clima.js';
 import { Cinematica } from './cinematica.js';
+import { enOrden } from './enOrden.js';
 
 const PROTOCOLO = 6;
 const ANCHO = 240, ALTO = 160; // pantalla del GBA: la vista nunca es más chica
@@ -1286,10 +1287,11 @@ function conectar() {
     if (d.modo === 'entrar' || d.modo === 'crear') hola.contrasena = d.contrasena;
     enviar(hola);
   };
+  const llega = enOrden(recibir, () => estado.ws === ws); // (los de la bienvenida, cuando ya cargó tu mapa)
   ws.onmessage = (e) => {
     let m;
     try { m = JSON.parse(e.data); } catch { return; }
-    if (m && typeof m === 'object' && typeof m.t === 'string') recibir(m);
+    if (m && typeof m === 'object' && typeof m.t === 'string') llega(m);
   };
   ws.onclose = () => {
     if (estado.ws !== ws) return;

@@ -118,6 +118,9 @@ body.tactil {
   position: static; transform: none; opacity: 1; background: none; border: 0; padding: 0;
   box-shadow: none; font: bold 13px/1.2 system-ui,sans-serif; white-space: normal;
 }
+/* los de la zona y la BICI, uno al lado del otro: debajo los tapaba la ventana de la historia */
+.con-mando #zona-mmo { flex-direction: row-reverse; }
+.con-mando #zona-mmo .etiqueta-mmo { display: none; }
 .con-mando #zona-mmo .boton-mmo { width: 42px; height: 42px; }
 .con-mando #zona-mmo .icono-mmo { width: 38px; height: 38px; margin: 0; }
 .con-mando .reto { width: min(94%,380px); }
