@@ -11662,9 +11662,10 @@
      "gana": [
       "SOLDADO: ¡El EQUIPO MAGMA va camino del MONTE PÍRICO!",
       "SILVINA: ¿Qué? ¡Retirada!",
-      "CIENTÍFICO: ¡Gracias! CASTFORM cambia de aspecto con el tiempo. Cuídalo bien."
+      "CIENTÍFICO: ¡Gracias! Este GOOMY es para ti. Cuídalo bien."
      ],
-     "pokemon": "Castform",
+     "pokemon": "Goomy",
+     "regalo": "r:32.1#5",
      "cine": [
       "silvina"
      ]

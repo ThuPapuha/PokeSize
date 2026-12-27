@@ -5,7 +5,8 @@
 // En la cuenta: `hallazgos` (["0.19#21", "0.19@44" escondido, "r:0.19#16" regalo]), `regalosHoy` { clave: día } y
 // `arboles` { árbol: [baya, cuándo se plantó, fases regadas (bits)] }, con baya 0 si no hay nada plantado.
 import { DIRECCIONES, casillaDeEnfrente, esAgua } from '../publico/reglas.js';
-import { puedePelear } from './combate/pokemon.mjs';
+import { puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
+import { MAX_CAJA } from './historia.mjs';
 
 const ESPERA_MS = 120000;
 export const FASE_MADURA = 5; // plantada, brotó, crece, en flor y con bayas (BERRY_STAGE_*)
@@ -186,6 +187,7 @@ export class Hallazgos {
     if (!r || (n.actor && this.juego.historiaDe(j)?.visible(j, n.actor) === false)) return false;
     const clave = `r:${mapa.id}#${id}`, ya = r.ya.length ? r.ya : r.antes.slice(0, 1);
     if (!this.activa(j) || j.pelea) { this.dialogo(j, r.sin ?? ya); return true; }
+    if (r.desde && !this.juego.historiaDe(j)?.hecho(j, r.desde)) { this.dialogo(j, r.todavia); return true; }
     if (!r.siempre && (r.diario ? j.regalosHoy[clave] === hoy() : j.hallazgos.has(clave))) { this.dialogo(j, ya); return true; }
     if (r.varios) { this.cambiar(j, clave, r); return true; }
     if (!this.trae(j, r)) { this.dialogo(j, r.sin); return true; }
@@ -210,7 +212,21 @@ export class Hallazgos {
   // Cuántas especies de KANTO tiene registradas (las cuentan los AYUDANTES del PROF. OAK)
   registradas(j) { return new Set([...(j.dex?.atrapados ?? [])].map((sp) => this.datos.especie(sp)?.num).filter((n) => esEntero(n, 1, 151))).size; }
 
+  // Te da un POKéMON (o un HUEVO, que se abre caminando como los de la GUARDERÍA)
+  darPoke(j, clave, r, antes) {
+    const h = this.juego.historiaDe(j), lleno = j.equipo.length >= MAX_EQUIPO && (j.caja ?? []).length >= MAX_CAJA;
+    if (r.poke ? lleno : !this.juego.crianza.regalar(j, r.huevo)) {
+      return this.dialogo(j, r.poke ? ['¡No queda sitio para más POKéMON!\f¡Las CAJAS POKéMON están llenas!'] : ['Oooh… Tienes demasiados HUEVOS.\nNo te queda sitio para éste…']);
+    }
+    if (r.poke && !h?.darPokemon(j, ...r.poke)) return undefined;
+    j.hallazgos.add(clave);
+    this.guardar(j);
+    this.dialogo(j, [...antes, ...(r.poke ? r.dice : [`¡${j.nombre} recibió un HUEVO!\fCamina con él para que se abra.`]), ...r.luego], { fan: [antes.length, 370] });
+    return this.juego.log?.(`a ${j.nombre} le dieron ${r.poke ? this.datos.nombreEspecie(r.poke[0]) : 'un HUEVO'} (${clave})`);
+  }
+
   dar(j, clave, r, antes) {
+    if (r.poke || r.huevo) return this.darPoke(j, clave, r, antes);
     if (r.paga && j.dinero < r.paga) return this.dialogo(j, ['No te alcanza el dinero…']);
     if (!this.trae(j, r)) return undefined;
     const falta = r.da.find(([obj, n]) => !this.juego.mochila.cabe(j, obj, n));

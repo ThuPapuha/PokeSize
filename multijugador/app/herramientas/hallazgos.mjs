@@ -20,7 +20,7 @@ import { buscarGrupos, leerMapa } from './mapas.mjs';
 import { banderasIniciales, ARGS } from './guiones.mjs';
 import { Linea } from './linea.mjs';
 import { HojaNpcs } from './npcs.mjs';
-import { trazar, conNombres, nombrar, avisaDe, RECIBES, GUARDAS } from './cinematicas.mjs';
+import { trazar, conNombres, nombrar, avisaDe, RECIBES, GUARDAS, MOTE } from './cinematicas.mjs';
 
 export const REGIONES = ['hoenn', 'kanto', 'johto'];
 export const G_BOLAS = new Set([59, 15006, 16142]), G_ARBOL = 60; // OBJ_EVENT_GFX_ITEM_BALL (y las de Johto y Kanto), OBJ_EVENT_GFX_BERRY_TREE
@@ -43,8 +43,15 @@ const PIDEN = {
   '35.45#4': dia(0), '35.50#11': dia(1), '35.33#4': dia(2), '34.97#6': dia(3), '35.44#2': dia(4), '35.38#17': dia(5), '34.7#3': dia(6), // la FAMILIA DE LOS DÍAS
   '35.49#1': { respuestas: [1, 0] }, // la LECHE MU-MU («¿Quieres otra?»: no)
 };
+// Los de HOENN que dan un POKéMON o un HUEVO sin escena de por medio. desde: el paso que tiene que haber pasado, y lo que dicen
+// mientras; huevo: de quién es (en la ROM lo pone el special 551) y lo que dice al dártelo (su guion no llega: cuenta tu equipo)
+const DAN_POKE = {
+  '32.1#5': { desde: 'admin-silvina', todavia: ['¡El EQUIPO AQUA se ha apoderado\ndel INSTITUTO! ¡Ayúdanos!'] }, // el GOOMY del INSTITUTO METEOROLÓGICO
+  '0.12#9': { huevo: 610, si: ['¡Bien! ¡Espero que corras muchas\naventuras junto a mi HUEVO!'] }, // la abuela de los baños de LAVACALDA (AXEW)
+};
 // Las MASTER BALL solo las da la historia (el PRESIDENTE de SILPH, el PROF. ELM): ni en el suelo ni en las tiendas
 const MASTER_BALL = 4;
+const HUEVO_DADO = 266; // la bandera de que ya te dio el suyo
 const VISTOS = 0x8006, MUCHOS = 9999; // dónde dice el guion cuántas llevas
 export const pideAlgo = (clave) => Object.hasOwn(PIDEN, clave);
 
@@ -132,7 +139,7 @@ export function loQueVende(rom, guion) {
 // Lo que se dice en un guion, sin lo que aquí no viene a cuento: a qué bolsillo va cada cosa y las cuentas de la POKéDEX y las
 // fichas, que el guion lee del juego
 const SOBRAN = /\s0\s+especies\s|^Fichas:\s+0/;
-export const textosLimpios = (ops, nombre) => ops.filter((o) => o[0] === 't' && !GUARDAS.test(o[1])).map((o) => conNombres(o[1], nombre)).filter((t) => t.trim() && !SOBRAN.test(t));
+export const textosLimpios = (ops, nombre) => ops.filter((o) => o[0] === 't' && !GUARDAS.test(o[1]) && !MOTE.test(o[1])).map((o) => conNombres(o[1], nombre)).filter((t) => t.trim() && !SOBRAN.test(t));
 
 // Lo que da alguien, si da algo: { antes, pregunta?, menu?, da: [[obj, n]], dice?: [cómo lo dice, si lo dice a su manera], luego, ya,
 // si?, no?, diario?, paga?, toma?: [[obj, n]], sin? (si no lo traes), vistos?, faltan? }; o, si cambia varias cosas, { antes, varios:
@@ -148,6 +155,19 @@ export function leerRegalo(rom, guion, clave, nombre, estado = {}) {
     antes: textosLimpios(ops.slice(0, p), nombre), varios, sin: textosLimpios(decir(new Set()), nombre),
     ya: textosLimpios(decir(todas, pide.flatMap((q) => trazar(rom, q.guion, { tiene: todas }).ops.filter((o) => o[0] === 'ban' && o[2] === 1).map((o) => o[1]))), nombre).slice(-1),
   };
+}
+
+// Lo que da uno de DAN_POKE: { antes, poke: [especie, nivel], dice, luego, ya, desde, todavia } o { antes, pregunta, si, no, huevo, ya }
+export function leerPoke(rom, guion, clave, nombre, estado = {}) {
+  const pide = DAN_POKE[clave];
+  if (!pide) return null;
+  const seguir = (r, mas = []) => trazar(rom, guion, { vars: new Map(estado.vars), banderas: new Set([...(estado.banderas ?? []), ...mas]), respuestas: [r] }).ops;
+  const ops = seguir(1), i = ops.findIndex((o) => o[0] === (pide.huevo ? 'r' : 'poke')), textos = (l) => textosLimpios(l, nombre);
+  if (i < 0) return null;
+  const antes = textos(ops.slice(0, i));
+  if (pide.huevo) return { antes, pregunta: true, si: pide.si, no: textos(seguir(0)).slice(antes.length), da: [], huevo: pide.huevo, luego: [], ya: textos(seguir(1, [HUEVO_DADO])) };
+  const luego = textos(ops.slice(i)), dice = luego.findIndex((t) => RECIBES.test(t)), pone = ops.filter((o) => o[0] === 'ban' && o[2] === 1).map((o) => o[1]);
+  return { antes, da: [], poke: ops[i].slice(1, 3), dice: luego.splice(Math.max(0, dice), 1), luego, ya: textos(seguir(1, pone)), desde: pide.desde, todavia: pide.todavia };
 }
 
 function leerUno(rom, guion, nombre, estado, pide = {}) {
@@ -248,7 +268,7 @@ export function hallarMapas(rom, DATOS, { region = null, nombre = () => '???', p
       const vende = loQueVende(rom, guion).filter((v) => v !== MASTER_BALL), quien = (datos.npcs ?? []).find((q) => q?.i === i);
       if (vende.length && quien) { s.vende[i] = vende; quien.tienda = true; n.vende++; continue; }
       if (e0.regalos) continue; // ya los sacó gente.mjs
-      const regalo = leerRegalo(rom, guion, `${id}#${i}`, nombre);
+      const regalo = leerPoke(rom, guion, `${id}#${i}`, nombre, estado) ?? leerRegalo(rom, guion, `${id}#${i}`, nombre);
       if (!regalo) continue;
       s.regalos[i] = regalo;
       if (quien) quien.da = 1;

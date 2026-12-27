@@ -118,6 +118,21 @@ export class Crianza {
     this.enviar(j);
   }
 
+  // Alguien te da un HUEVO de esa especie (con lo suyo al azar). false: ya llevas todos los que caben
+  regalar(j, sp) {
+    const { datos, azar } = this, g = this.hayDatos() ? this.de(j) : null, e = datos.especie(sp);
+    if (!g || !e || g.huevos.length >= MAX_HUEVOS) return false;
+    const set = {
+      especie: sp, nivel: 1, exp: expParaNivel(curvaDe(e), 1), movimientos: movsPorNivel(datos, sp, 1), habilidad: e.h[1] && azar.prob(50) ? 1 : 0, objeto: 0, tera: e.t[0],
+      naturaleza: azar.entero(NUM_NATURALEZAS), ivs: Array.from({ length: 6 }, () => azar.entero(32)), evs: [0, 0, 0, 0, 0, 0], ...(azar.entero(1e9) < this.juego.probShiny(j) * 1e9 ? { shiny: true } : {}),
+    }, r = validarEquipo(datos, [set]), total = Math.max(1, this.huevoDe(sp)[0]) * PASOS_CICLO;
+    if (r.error) return false;
+    g.huevos.push({ set: r.equipo[0], faltan: total, total });
+    this.juego.cuentas?.guardar();
+    this.enviar(j);
+    return true;
+  }
+
   nacer(j, g, h) {
     const aCaja = j.equipo.length >= MAX_EQUIPO;
     if (aCaja && (j.caja ?? []).length >= MAX_CAJA) {

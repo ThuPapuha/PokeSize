@@ -1029,10 +1029,12 @@ export class Historia {
       return null;
     }
     const tras = this.cine?.trasPelea(j, paso); // lo que pasa después, como en la ROM (mejor que solo texto)
-    if (paso.pokemon && j.equipo.length >= MAX_EQUIPO && j.caja.length >= MAX_CAJA) {
-      this.dialogo(j, ['El equipo y la caja están llenos. No hay sitio para el regalo del INSTITUTO.']);
+    // (con `regalo`, quien no tenga sitio, o lo pasó cuando se daba otro, se lo pide después a la misma persona)
+    const ya = paso.regalo && j.hallazgos?.has(paso.regalo);
+    if (paso.pokemon && !ya && j.equipo.length >= MAX_EQUIPO && j.caja.length >= MAX_CAJA) {
+      this.dialogo(j, ['El equipo y la caja están llenos. Haz sitio y habla otra vez con quien te lo da.']);
     } else {
-      if (paso.pokemon) this.darPokemon(j, paso.pokemon, 25);
+      if (paso.pokemon && !ya && this.darPokemon(j, paso.pokemon, 25) && paso.regalo && j.hallazgos) { j.hallazgos.add(paso.regalo); this.juego.hallazgos.guardar(j); }
       if (!tras) this.dialogo(j, paso.gana);
     }
     this.completar(j, paso);

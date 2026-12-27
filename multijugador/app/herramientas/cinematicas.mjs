@@ -264,6 +264,8 @@ const CALLADAS = new Set(['wse', 'wfan', 'var', 'ban', 'wsp', 'nativo', 'cierra'
 
 // Los avisos de un objeto que te dan (en Kanto y Johto los dice cada guion) y a qué bolsillo de la mochila va
 export const RECIBES = /^¡?\{JUGADOR\}\s+(obtuvo|recibió|recuperó|ha\s+recibido|consiguió)\s|^¡?(Obtuviste|Obtuvo|Recibiste)\s/;
+// «¿Quieres darle un mote a tu EEVEE?»: aquí no se puede, así que ni se pregunta (y decir que no cortaba la escena sin dártelo)
+export const MOTE = /¿Quieres\s+darle\s+un\s+mote/i;
 export const GUARDAS = /^\{JUGADOR\}\s+(guardó|puso|metió)\s.*bolsillo/is;
 const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const avisaDe = (t, objeto) => RECIBES.test(t) && llano(objeto).split(' ').every((w) => llano(t).includes(w));
@@ -301,7 +303,7 @@ export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara 
   const yo = { x: inicio[0], y: inicio[1], dir: inicio[2] ?? 2 };
   const foto = () => Object.fromEntries([...gente].map(([id, a]) => [id, [a.g, a.x, a.y, a.dir, a.seVe ? 1 : 0]]));
   const partes = [];
-  let p = null, args = [];
+  let p = null, args = [], callada = false; // callada: su respuesta tampoco va
   const abrir = () => { p = { ops: [], actores: foto(), inicio: [yo.x, yo.y, yo.dir] }; };
   const cerrar = () => {
     p.fin = [yo.x, yo.y, yo.dir];
@@ -318,12 +320,15 @@ export function armarPartes(ops, { eventos, inicio, quien = 0, pon = {}, camara 
     switch (op) {
       case 't': {
         if (GUARDAS.test(a)) break; // a qué bolsillo va: el aviso del objeto ya lo dice
+        callada = MOTE.test(a);
+        if (callada) break;
         const t = conNombres(a, nombre), u = p.ops.findLast((x) => x[0] !== 'fan');
         if (u?.[0] === 'obj' && RECIBES.test(t) && (t.includes('…') || avisaDe(t, u[1]))) { if (!t.includes('…')) u[3] ??= t; break; }
         p.ops.push(['t', t, ...(b === 'sino' ? [1] : [])]);
         break;
       }
       case 'r': { // la respuesta ya va incluida: solo se pregunta cuando la que sigue es que sí
+        if (callada) { callada = false; break; }
         const t = p.ops.at(-1);
         if (t?.[0] === 't') { if (a === 1) t[2] = 1; else t.length = 2; }
         break;
