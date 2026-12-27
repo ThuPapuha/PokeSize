@@ -34,7 +34,9 @@ const BOTON_EQUIPO = { id: 'equipo', nombre: 'Equipo', icono: 1, letra: 'E' }; /
 // Arriba a la derecha, solo: los Pokémon salvajes del lugar donde estás
 const BOTON_ZONA = { id: 'salvajes', nombre: 'Pokémon de la zona', icono: 23, tecla: 'KeyH', letra: 'H' }; // Safari Ball
 // Debajo, solo si llevas una y donde se puede usar: montarte en la BICI o bajarte (con el letrero siempre a la vista)
-const BOTON_BICI = { id: 'bici', nombre: 'Subir a la BICI', icono: 706, letra: 'U' };
+const BOTON_BICI = { id: 'bici', nombre: 'Subir a la BICI', icono: 706, letra: 'U' }; // en el agua honda, BUCEAR
+const DICE_U = { bici: 'Subir a la BICI', baja: 'Bajar de la BICI', buceo: 'BUCEAR', sube: 'Salir a la superficie' };
+const ICONO_BUCEO = 9; // Buceo Ball
 // Al final de la barra, solo para los admins (el servidor lo dice en la bienvenida; servidor/admin.mjs)
 const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
 // Paneles sin botón: los abre el servidor (hablar con alguien de una tienda o del casino; la guardería, desde la Caja)
@@ -147,14 +149,16 @@ export class MenusMMO {
 
   // ---------------------------------------------------------------- botones
 
-  // El botón de la BICI: visible solo si llevas una y aquí se puede usar; dice lo que hará
-  ponerBici(visible, montado) {
-    const b = this.botonBici, firma = `${visible}${montado}`;
-    if (!b || firma === this.firmaBici) return;
-    this.firmaBici = firma;
-    b.hidden = !visible;
-    b.setAttribute('aria-pressed', String(montado));
-    const texto = montado ? 'Bajar de la BICI' : 'Subir a la BICI';
+  // El botón de la tecla U: lo que hará aquí (DICE_U: la BICI, si llevas una, o BUCEAR), o null si nada
+  ponerBotonU(que) {
+    const b = this.botonBici;
+    if (!b || que === this.botonU) return;
+    this.botonU = que;
+    b.hidden = !que;
+    if (!que) return;
+    b.setAttribute('aria-pressed', String(que === 'baja'));
+    const texto = DICE_U[que];
+    this.iconoU?.(que === 'buceo' || que === 'sube' ? ICONO_BUCEO : BOTON_BICI.icono);
     b.querySelector('.etiqueta-mmo').textContent = texto;
     b.setAttribute('aria-label', `${texto} (tecla U)`);
   }
@@ -185,11 +189,15 @@ export class MenusMMO {
     }
     const img = new Image();
     img.onload = () => {
-      for (const [c, id] of lienzos) {
+      const poner = (c, id) => {
         const t = ICONOS.tam, g = c.getContext('2d');
         g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, t, t);
         g.drawImage(img, (id % ICONOS.porFila) * t, Math.floor(id / ICONOS.porFila) * t, t, t, 0, 0, t, t);
-      }
+      };
+      for (const [c, id] of lienzos) poner(c, id);
+      const c = this.botonBici?.querySelector('.icono-mmo');
+      if (c) this.iconoU = (id) => poner(c, id);
     };
     img.src = ICONOS.ruta;
   }

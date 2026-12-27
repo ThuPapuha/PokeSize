@@ -1,17 +1,18 @@
 // Las MO fuera de las peleas. Con FUERZA se empujan las rocas (servidor/rocas.mjs). CORTE y GOLPE ROCA quitan obstáculos
 // (árboles y rocas: NPCs con `mo`, los marca el extractor): al hablarles, si puedes, el obstáculo se quita unos minutos para todos los de ese mapa (como en el
 // juego, que vuelve al salir del mapa) y luego regresa. SURF y CASCADA dejan andar por el agua: las reglas del paso
-// están en publico/reglas.js (pasoPosible), las mismas en el navegador, el servidor y herramientas/alcance.mjs.
+// están en publico/reglas.js (pasoPosible), las mismas en el navegador, el servidor y herramientas/alcance.mjs. Con BUCEO se
+// baja al fondo desde el agua honda y se vuelve a subir (A sin nada enfrente, o la tecla U).
 //
 // Una MO se puede usar si alguien de tu equipo sabe el movimiento y, en un proyecto de región, si ya tienes las
 // medallas que pide (el `mo` del proyecto: { corte: 2, surf: 5, ... }). En la historia de Mayab no hay MO.
 // La BICI va con ellas: con cualquiera en la mochila te montas (tecla U) y vas más rápido, y te subes solo donde solo se
 // pasa en bici (`bici` del mapa), así que con llevarla nunca te quedas sin paso.
-import { MOS, DIRECCIONES, casillaDeEnfrente, pideBici, conBici, biciTras, celda, cruce, warpEn, pasoPosible } from '../publico/reglas.js';
+import { MOS, DIRECCIONES, casillaDeEnfrente, pideBici, conBici, biciTras, celda, cruce, warpEn, pasoPosible, bucearEn, cabeBuceando } from '../publico/reglas.js';
 import { esRoca } from './rocas.mjs';
 
-export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall', vuelo: 'Fly' };
-export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA', vuelo: 'VUELO' };
+export const MOVIMIENTO_MO = { corte: 'Cut', golpe: 'Rock Smash', fuerza: 'Strength', surf: 'Surf', cascada: 'Waterfall', vuelo: 'Fly', buceo: 'Dive' };
+export const NOMBRE_MO = { corte: 'CORTE', golpe: 'GOLPE ROCA', fuerza: 'FUERZA', surf: 'SURF', cascada: 'CASCADA', vuelo: 'VUELO', buceo: 'BUCEO' };
 export const BICIS = ['Bicycle', 'Mach Bike', 'Acro Bike'];
 const OBSTACULOS = new Set(['corte', 'golpe', 'fuerza']);
 export const QUITADO_MS = 150000; // lo que dura quitado un obstáculo
@@ -91,6 +92,33 @@ export class Mo {
       }
     }
     return true;
+  }
+
+  // BUCEO: baja al fondo desde el agua honda, o sale. Primero pregunta, como en el juego. false si aquí no se bucea
+  bucear(j) {
+    const mapa = this.juego.mapaDe(j), a = bucearEn(mapa, j.x, j.y), t = this.juego.entrenadores;
+    if (!this.activas() || j.pelea || j.visto) return false;
+    if (!a) {
+      if (!mapa.sumergido) return false;
+      t.dialogo(j, ['Aquí arriba hay un techo de roca: no se puede salir. Busca una parte más clara.']);
+      return true;
+    }
+    if (!mapa.sumergido && !this.puede(j).buceo) { t.dialogo(j, ['El mar es muy profundo aquí…', this.falta(j, 'buceo')]); return true; }
+    const p = this.quien(j, 'buceo'), nombre = p ? this.datos.nombreEspecie(p.especie).toUpperCase() : null;
+    const pregunta = mapa.sumergido ? ['La luz se cuela desde arriba. ¿Quieres salir a la superficie?'] : ['El mar es muy profundo aquí. ¿Quieres usar BUCEO?'];
+    this.juego.acertijos.preguntar(j, pregunta, () => this.alFondo(j, mapa, a, nombre));
+    return true;
+  }
+
+  alFondo(j, mapa, a, nombre) {
+    const destino = this.juego.mapas.get(a.a), sigue = bucearEn(this.juego.mapaDe(j), j.x, j.y), historia = this.juego.historiaDe(j);
+    if (j.mapa !== mapa.id || sigue?.a !== a.a || sigue.x !== a.x || sigue.y !== a.y || j.visto) return; // se movió mientras contestaba
+    if (!destino || !cabeBuceando(destino, a.x, a.y)) return this.juego.aviso(j, mapa.sumergido ? 'Justo arriba hay tierra: por aquí no se sale.' : 'Justo abajo hay rocas: por aquí no se baja.');
+    if (historia && !historia.puedeEntrar(j, destino)) return this.juego.aviso(j, historia.avisoCerrado(destino));
+    if (this.juego.npcs.en(destino, a.x, a.y, j)) return this.juego.aviso(j, 'Hay alguien justo ahí. Muévete un poco.');
+    if (!this.juego.teletransportar(j, a.a, a.x, a.y, j.dir)) return undefined;
+    if (nombre && !mapa.sumergido) this.juego.log(`${j.nombre} usó BUCEO con ${nombre} en ${mapa.nombre} (${mapa.id})`);
+    return undefined;
   }
 
   // Lo que j puede usar ahora: { corte, golpe, fuerza, surf, cascada, vuelo, bici } (true/false)

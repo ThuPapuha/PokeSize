@@ -1,9 +1,9 @@
 // A qué partes de una región se llega desde su inicio: camina como el juego (colisión, elevación, puertas, salidas,
 // bordes con otros mapas y bordillos) con las mismas reglas que el servidor (pasoPosible de publico/reglas.js: SURF y
-// CASCADA si se pueden usar), sin pasar por donde hay alguien parado. Lo usan herramientas/liga.mjs (que se llegue a
+// CASCADA si se pueden usar, y BUCEO), sin pasar por donde hay alguien parado. Lo usan herramientas/liga.mjs (que se llegue a
 // cada gimnasio en orden) y las pruebas. En el hielo, las flechas y las corrientes se resbala hasta donde uno para. Los
 // acertijos (servidor/acertijos.mjs) cuentan como resueltos: que de verdad se puedan resolver lo revisa acertijos.test.mjs.
-import { DIRECCIONES, celda, cruce, warpEn, pasoPosible, esAgua, puedePisar, empujon, conParches } from '../publico/reglas.js';
+import { DIRECCIONES, celda, cruce, warpEn, pasoPosible, esAgua, puedePisar, empujon, conParches, bucearEn, cabeBuceando } from '../publico/reglas.js';
 
 const PASOS = Object.entries(DIRECCIONES).map(([d, [dx, dy]]) => [Number(d), dx, dy]);
 const USABLES = new Set(['pisar', 'flecha', 'puerta']); // las de tipo null son de llegada o las abre un script
@@ -63,6 +63,8 @@ function vecinos(mapas, id, x, y, e, surf, puede, tapada, f) {
   const m = mapas.get(id);
   const i = warpEn(m, x, y, e, (w) => USABLES.has(w.tipo));
   if (i >= 0) llegadas(mapas, m.warps[i], f);
+  const b = m.sumergido || (puede.buceo && surf) ? bucearEn(m, x, y) : null, v = b && mapas.get(b.a);
+  if (v && cabeBuceando(v, b.x, b.y)) f(b.a, b.x, b.y, celda(v, b.x, b.y) & 15, esAgua(v, b.x, b.y));
   for (const [dir, dx, dy] of PASOS) {
     const nx = x + dx, ny = y + dy;
     if (nx < 0 || ny < 0 || nx >= m.ancho || ny >= m.alto) { // al borde: el mapa de al lado

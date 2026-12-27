@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const PASOS = [
+  ['extraer.mjs', '--solo-nuevos'], // los mapas que se agregaron a las regiones
   ['spritesHistoria.mjs'], // los sprites que piden las historias, al final de datos/npcs.png
   ['extraer.mjs', '--solo-combate'], // especies, movimientos, objetos, la ventana de pelea y los entrenadores de frente
   ['extraer.mjs', '--solo-seguidores'], // los POKéMON chiquitos

@@ -19,11 +19,14 @@ export const TIPOS = ['Normal', 'Lucha', 'Volador', 'Veneno', 'Tierra', 'Roca', 
 // h hielo (sigues hacia donde ibas), v<dir> flechas y corrientes, g<dir> los que te dejan girando y a donde paran
 const EMPUJES = { h: ['hielo', 0], a: ['alto', 0], ...Object.fromEntries([1, 2, 3, 4].flatMap((d) => [[`v${d}`, ['va', d]], [`g${d}`, ['gira', d]]])) };
 const SIN_SALIDA = new Set(['35.117', '39.34', '39.35']);
+const deTramos = (l) => new Set((Array.isArray(l) ? l : []).flatMap(([i, n]) => Array.from({ length: n }, (_, k) => i + k)));
 export function prepararMapa(m) {
   m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
   m.hierbaSet = new Set(Array.isArray(m.hierba) ? m.hierba.filter(Number.isInteger) : []);
   m.salvajesSet = new Set(m.hierbaSet); // donde salen al caminar: la hierba alta y, en `salvajes`, el suelo de las cuevas...
   for (const [i, n] of Array.isArray(m.salvajes) ? m.salvajes : []) for (let k = 0; k < n; k++) m.salvajesSet.add(i + k);
+  m.hondasSet = deTramos(m.hondas); // el agua honda, donde se BUCEA, y en el fondo, donde hay techo y no se sube
+  m.tapadasSet = deTramos(m.tapadas);
   m.cascadasSet = new Set(Array.isArray(m.cascadas) ? m.cascadas.filter(Number.isInteger) : []);
   m.secosSet = new Set(Array.isArray(m.secos) ? m.secos.filter(Number.isInteger) : []); // elevación 1 que no es agua
   m.saltosMap = new Map(); // casilla -> hacia dónde se salta ese bordillo
@@ -184,14 +187,27 @@ export function warpEn(m, x, y, elevacion, filtro = () => true) {
 // El agua donde se surfea es la de elevación 1 sin colisión. Las cascadas (MB_WATERFALL) se bajan solas y se
 // suben con CASCADA. Los bordillos (MB_JUMP_*) se saltan solo hacia un lado: caes dos casillas más allá. Lo que
 // hacen las MO de los obstáculos (CORTE, GOLPE ROCA, FUERZA) está en servidor/mo.mjs, y VUELO en servidor/vuelo.mjs.
-export const MOS = ['corte', 'golpe', 'fuerza', 'surf', 'cascada', 'vuelo'];
+export const MOS = ['corte', 'golpe', 'fuerza', 'surf', 'cascada', 'vuelo', 'buceo'];
 export const esAgua = (m, x, y) => celda(m, x, y) === 1 && !esPuerta(m, x, y) && !m.secosSet?.has(y * m.ancho + x);
 export const esCascada = (m, x, y) => celda(m, x, y) !== null && Boolean(m.cascadasSet?.has(y * m.ancho + x));
 // ¿En (x, y) hay un bordillo que se salta hacia `dir`?
 export const esSalto = (m, x, y, dir) => celda(m, x, y) !== null && m.saltosMap?.get(y * m.ancho + x) === dir;
 
+// BUCEO: a dónde se baja desde el agua honda de (x, y), o a dónde se sale desde el fondo: { a, x, y }. null si ahí no se
+// puede (los datos los pone herramientas/buceo.mjs)
+export function bucearEn(m, x, y) {
+  const k = y * m.ancho + x;
+  if (celda(m, x, y) === null) return null;
+  if (!m.sumergido) return m.bucea && m.hondasSet?.has(k) ? { a: m.bucea.a, x: m.bucea.x ?? x, y: m.bucea.y ?? y } : null;
+  if (!m.sube || m.tapadasSet?.has(k)) return null;
+  const e = m.sube.en?.find((o) => o.x === x && o.y === y);
+  return e ? { a: e.a, x: e.ax, y: e.ay } : { a: m.sube.a, x: m.sube.x ?? x, y: m.sube.y ?? y };
+}
+// ¿Cabes ahí al bajar (en el fondo se camina) o al subir (se sale nadando)?
+export const cabeBuceando = (m, x, y) => (m?.sumergido ? puedePisar(m, x, y, 0) : esAgua(m, x, y) && !esCascada(m, x, y));
+
 // ¿Se puede andar en BICI en ese mapa? Donde se puede correr: afuera y en las cuevas, no dentro de los edificios
-export const conBici = (m) => Boolean(m) && m.correr !== false;
+export const conBici = (m) => Boolean(m) && m.correr !== false && !m.sumergido;
 // ¿Quedas montado al llegar a (x, y)? Donde solo se pasa en BICI te subes solo (si la llevas: `tiene`); en el agua y dentro
 // de los edificios, a pie.
 export const biciTras = (m, x, y, montado, surf, tiene) => conBici(m) && !surf && tiene === true && (montado || m.biciMap?.has(y * m.ancho + x) === true);

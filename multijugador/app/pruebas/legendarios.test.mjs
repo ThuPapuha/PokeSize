@@ -151,7 +151,7 @@ test('ninguno está suelto antes de tiempo: o pide un equipo, o espera a su paso
   }
 });
 
-test('REGIROCK, REGICE y REGISTEEL: sus ruinas están selladas hasta tener BUCEO, como en la ROM', () => {
+test('REGIROCK, REGICE y REGISTEEL: sus ruinas están selladas hasta abrirlas desde la CÁMARA SELLADA, como en la ROM', () => {
   const { h } = REGIONES.hoenn, pasos = h.capitulos.flatMap((c) => c.pasos.map((p) => p.id)), porId = new Map([['24.6', 'regirock'], ['24.67', 'regice'], ['24.68', 'registeel']]);
   const paso = pasos.indexOf('buceo'), hechos = new Set();
   const historia = Object.assign(Object.create(Historia.prototype), { actores: h.actores, cerrados: new Map(Object.entries(h.cerrados)), activa: () => true, hecho: (j, p) => hechos.has(p),
@@ -161,6 +161,8 @@ test('REGIROCK, REGICE y REGISTEEL: sus ruinas están selladas hasta tener BUCEO
   for (const p of pasos.slice(0, paso)) { hechos.add(p); assert.deepEqual(mira(), Array(3).fill([false, false]), p); }
   assert.match(historia.avisoCerrado({ id: '24.6' }), /sellada/);
   hechos.add('buceo');
+  assert.deepEqual(mira(), Array(3).fill([false, true]), 'con BUCEO se puede ir a la cámara');
+  hechos.add('a:228'); // la del fondo de la cámara (acertijos.mjs, braille)
   assert.deepEqual(mira(), Array(3).fill([true, true]));
   hechos.add('e:regirock'); // el que ya atrapaste no vuelve
   assert.deepEqual(mira()[0], [true, false]);

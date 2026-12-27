@@ -445,7 +445,7 @@ test('MO: CORTE quita el árbol para todos un rato y SURF deja entrar al agua, c
   ponerMedallas(j, 5);
   s.juego.mo.enviar(j);
   const mo = await c.hasta('mo');
-  assert.deepEqual(mo.puede, { corte: true, golpe: false, fuerza: false, surf: true, cascada: false, vuelo: false, bici: true });
+  assert.deepEqual(mo.puede, { corte: true, golpe: false, fuerza: false, surf: true, cascada: false, vuelo: false, buceo: false, bici: true });
   c.enviar({ t: 'agua' }); // si su página no se enteró y todavía empuja contra el agua, se le dice otra vez
   assert.deepEqual((await c.hasta('mo')).puede, mo.puede);
   c.enviar({ t: 'paso', x: orilla.wx, y: orilla.wy, dir: orilla.d });

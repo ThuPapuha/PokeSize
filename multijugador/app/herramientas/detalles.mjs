@@ -4,6 +4,7 @@
 //   encuentros, encuentrosAgua, encuentrosRoca, encuentrosPesca  sus tablas: caminando, con SURF, al romper una roca
 //             con GOLPE ROCA y pescando (10 ranuras: 2 de la CAÑA VIEJA, 3 de la BUENA y 5 de la SUPERCAÑA)
 //   celdas    los agujeros del suelo (el MONTE PÍRICO) se pueden pisar: caes al piso de abajo
+//   hondas, bucea, sumergido, sube, tapadas  por dónde se BUCEA (herramientas/buceo.mjs)
 //   cielo     true al aire libre (pueblos, rutas y el mar, por su tipo en la ROM): desde ahí se puede usar VUELO
 //   bici      por dónde solo se pasa en BICI: { lado: [casillas] } (ver pideBici en publico/reglas.js)
 //   npcs[]: recorrido, vueltas, trote  los que caminan siempre por el mismo lado (detalleMovimiento en npcs.mjs) y, en
@@ -20,6 +21,7 @@ import { detalleMovimiento, leerPokemon } from './npcs.mjs';
 import { especiesPorGrafico } from './seguidores.mjs';
 import { banderasIniciales } from './guiones.mjs';
 import { escribirHabitat } from './habitat.mjs';
+import { buceoDe, tramosDe, ALGAS } from './buceo.mjs';
 
 // MB_LONG_GRASS, MB_DEEP_SAND, MB_CAVE, MB_INDOOR_ENCOUNTER, MB_ASHGRASS, MB_FOOTPRINTS (la hierba alta va en `hierba`)
 const MB_SALVAJES = new Set([0x03, 0x06, 0x08, 0x0B, 0x24, 0x25]);
@@ -35,15 +37,7 @@ const GUARDA = ['Éste es el CAMINO de BICIS.\fSin BICI no se puede pasar: sigue
 const GUARDAS_BICI = new Set(['29.11', '29.12']);
 export const REGIONES_DETALLES = ['hoenn', 'kanto', 'johto'];
 
-function tramos(rom, m) {
-  const r = [];
-  for (let i = 0; i < m.ancho * m.alto; i++) {
-    if (!MB_SALVAJES.has(comportamiento(rom, m, i % m.ancho, Math.floor(i / m.ancho)))) continue;
-    const u = r.at(-1);
-    if (u && u[0] + u[1] === i) u[1]++; else r.push([i, 1]);
-  }
-  return r;
-}
+const CLAVES_BUCEO = ['hondas', 'bucea', 'sumergido', 'sube', 'tapadas'];
 
 function pasosBici(rom, m, id) {
   const r = {}, pon = (dir, x, y) => (r[dir] ??= []).push(y * m.ancho + x);
@@ -54,13 +48,16 @@ function pasosBici(rom, m, id) {
 }
 
 // datos: el JSON del mapa (se cambia ahí mismo); tablas: leerTablasSalvajes(rom)[id]
-export function detallarMapa(rom, m, datos, tablas = {}, { banderas = null, pokemon = null } = {}) {
-  for (const k of ['salvajes', 'encuentrosAgua', 'encuentrosRoca', 'encuentrosPesca', 'bici', 'cielo']) delete datos[k];
+export function detallarMapa(rom, m, datos, tablas = {}, { banderas = null, pokemon = null, grupos = null, hay = undefined } = {}) {
+  for (const k of ['salvajes', 'encuentrosAgua', 'encuentrosRoca', 'encuentrosPesca', 'bici', 'cielo', ...CLAVES_BUCEO]) delete datos[k];
+  if (grupos) Object.assign(datos, buceoDe(rom, grupos, m, hay));
   if (AL_AIRE.has(m.tipo)) datos.cielo = true;
   const bici = pasosBici(rom, m, datos.id);
   if (Object.keys(bici).length) datos.bici = bici;
   if (GUARDAS_BICI.has(datos.id) && datos.npcs?.[0]) datos.npcs[0].textos = GUARDA;
-  const mas = tablas.tierra ? tramos(rom, m) : [];
+  // en el fondo del mar se camina, y los salvajes (la tabla del agua) salen en las algas
+  if (datos.sumergido) tablas = { tierra: tablas.agua };
+  const mas = tablas.tierra ? tramosDe(rom, m, datos.sumergido ? ALGAS : MB_SALVAJES) : [];
   if (mas.length) datos.salvajes = mas;
   // los agujeros llevan colisión en la ROM, pero son para caerse (MB_MT_PYRE_HOLE)
   for (const w of datos.warps ?? []) if (w.tipo === 'pisar' && comportamiento(rom, m, w.x, w.y) === MB_AGUJERO) datos.celdas[w.y * m.ancho + w.x] &= 15;
@@ -87,7 +84,7 @@ export function detallarMapas(rom, carpeta, regiones = REGIONES_DETALLES) {
   const banderas = banderasIniciales(rom);
   let pokemon = null;
   try { pokemon = especiesPorGrafico(JSON.parse(fs.readFileSync(path.join(carpeta, '..', 'combate', 'especies.json'), 'utf8'))); } catch { /* sin combate no hay cómo dibujarlos */ }
-  const grupos = buscarGrupos(rom), tablas = leerTablasSalvajes(rom), r = { mapas: 0, tierra: 0, agua: 0, roca: 0, fijos: 0 };
+  const grupos = buscarGrupos(rom), tablas = leerTablasSalvajes(rom), hay = (id) => fs.existsSync(path.join(carpeta, `${id}.json`)), r = { mapas: 0, tierra: 0, agua: 0, roca: 0, fijos: 0, buceo: 0 };
   for (const f of fs.readdirSync(carpeta)) {
     const id = /^(\d+\.\d+)\.json$/.exec(f)?.[1];
     if (!id) continue;
@@ -96,8 +93,8 @@ export function detallarMapas(rom, carpeta, regiones = REGIONES_DETALLES) {
     let m;
     try { m = leerMapa(rom, grupos, ...id.split('.').map(Number)); } catch { continue; }
     if (m.ancho !== datos.ancho || m.alto !== datos.alto) continue;
-    detallarMapa(rom, m, datos, tablas[id], { banderas, pokemon });
-    r.mapas++; r.tierra += Boolean(datos.salvajes); r.agua += Boolean(datos.encuentrosAgua); r.roca += Boolean(datos.encuentrosRoca);
+    detallarMapa(rom, m, datos, tablas[id], { banderas, pokemon, grupos, hay });
+    r.mapas++; r.tierra += Boolean(datos.salvajes); r.agua += Boolean(datos.encuentrosAgua); r.roca += Boolean(datos.encuentrosRoca); r.buceo += Boolean(datos.bucea || datos.sube);
     r.fijos += (datos.npcs ?? []).filter((q) => q?.recorrido || q?.vueltas || q?.trote).length;
     const texto = JSON.stringify(datos);
     if (texto === antes) continue;
@@ -113,5 +110,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const datos = opcion('--datos') ?? fileURLToPath(new URL('../datos/', import.meta.url));
   const r = detallarMapas(new Rom(fs.readFileSync(ruta)), path.join(datos, 'mapas'), opcion('--region') ? [opcion('--region')] : REGIONES_DETALLES);
   const h = escribirHabitat(datos);
-  console.log(`Detalles: ${r.mapas} mapas; salvajes fuera de la hierba en ${r.tierra}, con SURF en ${r.agua}, bajo las rocas en ${r.roca}; ${r.fijos} personajes con recorrido fijo. Pokédex: ${h.especies} especies en ${h.lugares} lugares.`);
+  console.log(`Detalles: ${r.mapas} mapas; salvajes fuera de la hierba en ${r.tierra}, con SURF en ${r.agua}, bajo las rocas en ${r.roca}; ${r.fijos} personajes con recorrido fijo; se bucea en ${r.buceo}. Pokédex: ${h.especies} especies en ${h.lugares} lugares.`);
 }

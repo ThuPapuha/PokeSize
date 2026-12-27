@@ -682,6 +682,13 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **FUERZA empuja las rocas** (`servidor/rocas.mjs`, `rocas` del mapa): le hablas a una, usas FUERZA y desde ahí la empujas
   caminando, de una en una. Caen por los huecos al piso de abajo y abren botones. Vuelven a su lugar al salir del mapa, o
   si le hablas a una otra vez y dices que sí. Cada quien ve las suyas.
+- **BUCEO** (con 7 medallas; la MO la da MÁXIMO): en el agua honda (más oscura) pulsa `U`, su botón o ESPACIO para bajar, y
+  otra vez abajo para salir donde entre la luz. Bajo el agua hay POKéMON entre las algas. Los datos los saca
+  `herramientas/buceo.mjs` (`hondas`, `bucea`, `sube`, `tapadas` de cada mapa).
+- **El evento de los REGI:** en lo hondo de la RUTA 134 se baja a la CÁMARA SELLADA. Las placas están en braille
+  (`publico/braille.js`: primero los puntos y luego las letras). Con EXCAVAR se abre la pared, y con WAILORD primero y
+  RELICANTH al final del equipo se abren las tres ruinas de los REGI, cada una con su propio acertijo. Con los cinco REGI en
+  el equipo aparece REGIGIGAS.
 - **Paneles de las RUINAS ALFA** (`publico/paneles.js`): 16 piezas que se cambian de dos en dos; el servidor repite tus
   cambios para saber si de verdad quedó armado.
 - **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. La de
@@ -746,6 +753,7 @@ app/
 │   ├── seguidores.mjs ← los POKéMON chiquitos que te siguen (formato FFP2 de Quetzal) y cuál le toca a cada especie
 │   ├── spritesHistoria.mjs ← agrega a datos/npcs.png los sprites que piden las historias de las regiones
 │   ├── ponerAlDia.mjs ← corre en orden todo lo que arma las historias de las tres regiones
+│   ├── buceo.mjs      ← dónde se bucea, a dónde se baja y por dónde se sale
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -1029,6 +1037,9 @@ npm test
   vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta. Otras 16 de
   Kanto, Johto y las cuevas (`acertijosCuevas.test.mjs`): lo mismo, las rocas, la corriente, los paneles y que ningún
   entrenador se quede fuera de su mapa.
+- 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
+  braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
+  (`enOrden.test.mjs`).
 - 14 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
   casillas por tu camino, el saltito de cada paso, que cambie de lugar contigo al darte la vuelta, brinque los bordillos, vaya guardado en el agua y al cruzar puertas, sus cuadros de la ROM, el
   formato FFP2, qué sprite le toca a cada especie (y, con la ROM, que todas las que se pueden tener tengan uno) y

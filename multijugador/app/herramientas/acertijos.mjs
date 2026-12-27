@@ -10,7 +10,7 @@
 //   rocas     { r: [[npc, bandera, la que muestra al caer, 1 si empieza escondida]...], huecos: [casillas] }  las que se
 //             empujan con FUERZA; por los huecos caen al piso de abajo. Las banderas son números de la ROM (lo que se queda
 //             hecho para siempre: servidor/acertijos.mjs, `fijo`)
-// En `acertijo`, `mira` son las casillas que se examinan con A. El mapa de todos está abierto: lo que un acertijo cierra va
+// En `acertijo`, `mira` son las casillas que se examinan con A (y `aqui`, donde sirve apretarla sin nada enfrente). El mapa de todos está abierto: lo que un acertijo cierra va
 // en sus parches.
 //
 //   node herramientas/acertijos.mjs <rom.gba> [--datos <carpeta>]
@@ -21,6 +21,7 @@ import { Rom, Imagen, dibujarTile, leerPaleta } from './rom.mjs';
 import { buscarGrupos, leerMapa, comportamiento, metatile, bloqueEn, dibujarMapa, usoWarp } from './mapas.mjs';
 import { ARGS, LARGO_ENTRENADOR, leerMensaje } from './guiones.mjs';
 import { Thumb } from './thumb.mjs';
+import { LETRAS_BRAILLE } from '../publico/braille.js';
 import { animarMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { buscarTablaGraficos } from './npcs.mjs';
 
@@ -293,6 +294,14 @@ export const ACERTIJOS = {
     return { tipo: 'historia', partes: [['ho-oh', 5, 1], ['kabuto', 21, 1], ['omanyte', 5, 18], ['aerodactyl', 21, 18]].map(([cual, x, y]) => ({ hasta: `e:j-sensor-${cual}`, parches: p.como(deFabrica, [[x, y]]) })) };
   },
 
+  // CÁMARA SELLADA y las ruinas de REGIROCK, REGICE y REGISTEEL: qué hay que hacer lo mira el código del juego
+  // (ShouldDoBrailleDigEffect y las que siguen); la del fondo de la cámara, CheckRelicanthWailord
+  '24.71': braille({ hecho: 0xAC7, mov: 'Dig', en: [[9, 3], [10, 3], [11, 3]] }),
+  '24.72': braille(null, { en: [10, 4], hecho: 0xE4, primero: 321, ultimo: 369 }),
+  '24.6': braille({ hecho: 0xAC8, mov: 'Rock Smash', en: [[5, 23], [6, 23], [7, 23]] }),
+  '24.67': braille({ hecho: 0xAC9, vuelta: [0x12916D0, 36] }),
+  '24.68': braille({ hecho: 0xACA, mov: 'Flash', en: [[8, 25]] }),
+
   // CALLE VICTORIA: cada barrera se abre con una roca encima de su botón
   '36.39': barreras(), '36.40': barreras(), '36.41': barreras(),
 
@@ -301,6 +310,40 @@ export const ACERTIJOS = {
   '36.87': corrientes(900),
 };
 const original = (rom, grupos, id, cambio = {}) => leerMapa(rom, grupos, ...id.split('.').map(Number), cambio);
+
+// Las placas en BRAILLE (braillemessage): lo que dice cada una y desde dónde se lee
+const BRAILLE = 0x78;
+function leerBraille(rom, ptr) {
+  let s = '';
+  for (let o = rom.off(ptr) + 6, n = 0; n < 200; n++) { // (6 bytes de cómo es su cuadro)
+    const c = rom.u8(o + n);
+    if (c === 0xFF) return s.replace(/ +(?=\n)/g, '');
+    s += c === 0xFE ? '\n' : LETRAS_BRAILLE.get(c) ?? '';
+  }
+  return s;
+}
+function braille(puerta, sella = null) {
+  return ({ rom, m, p, g }) => {
+    const placas = new Map();
+    for (const [k, ptr] of g.carteles) {
+      const q = seguir(rom, ptr).find(([op]) => op === BRAILLE)?.[4](0);
+      if (!q) continue;
+      if (!placas.has(q)) placas.set(q, { en: [], texto: leerBraille(rom, q) });
+      placas.get(q).en.push(xy(k));
+    }
+    const lista = [...placas.values()];
+    if (sella) {
+      const { en, ...s } = sella, texto = textosDe(rom, g.carteles.get(en.join(','))).at(-1);
+      lista.find((o) => o.en.some(([x, y]) => x === en[0] && y === en[1])).sella = { ...s, texto };
+    }
+    const r = { tipo: 'braille', mira: lista.flatMap((o) => o.en), placas: lista };
+    if (!puerta) return r;
+    r.puerta = { ...puerta, cerrada: p.cambios(tilesTodos(rom, g.mapa.get(1))) }; // la cierra el guion de al cargar
+    if (puerta.vuelta) r.puerta.vuelta = Array.from({ length: puerta.vuelta[1] }, (_, i) => rom.u8(puerta.vuelta[0] + 2 * i + 1) * m.ancho + rom.u8(puerta.vuelta[0] + 2 * i));
+    else r.aqui = puerta.en;
+    return r;
+  };
+}
 
 // La MANSIÓN POKéMON: un botón en cada estatua que cambia las rejas de los cuatro pisos a la vez
 function estatuas(piso) {

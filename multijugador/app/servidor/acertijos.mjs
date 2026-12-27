@@ -1,14 +1,14 @@
 // Los acertijos de los gimnasios y las cuevas: interruptores, puertas que se abren al ganar, hielo que se rompe, estatuas
 // que se mueven, puertas giratorias, la oscuridad de AZULIZA... Cada jugador tiene los suyos: lo que uno mueve no se lo mueve
 // a nadie más. Como en el juego, al salir del mapa todo vuelve a su lugar, y quien ya le ganó al líder lo encuentra resuelto.
-// Lo que el juego guarda para siempre (la puerta de CARMÍN, las de CANELA, las rejas de la MANSIÓN...) va en `fijo`: números de
+// Lo que el juego guarda para siempre (la puerta de CARMÍN, las de CANELA, las rejas de la MANSIÓN, las ruinas de los REGI...) va en `fijo`: números de
 // banderas de la ROM, en la cuenta (`acertijosHechos`).
 // Dónde están y qué casillas cambian viene en `acertijo` y `giros` del mapa (herramientas/acertijos.mjs).
 //
 // j.vista = { mapa, est, npcs } mientras el mapa tiene uno: `mapa` es el mapa como lo ve j (conParches de reglas.js, con
 // `propios`: número de NPC -> dónde está para él) y est, lo que lleva hecho. Al navegador le llega entero en `acertijo` (al
 // llegar y cada vez que cambia): { mapa, parches, npcs?: [[i, x, y, dir, quitado?]], oscuro?, giros?, suena? }.
-import { DIRECCIONES, conParches, casillaDeEnfrente, giroAlEntrar, celda, cruce, pasoPosible } from '../publico/reglas.js';
+import { DIRECCIONES, conParches, casillaDeEnfrente, giroAlEntrar, celda, cruce, pasoPosible, bucearEn } from '../publico/reglas.js';
 import { hayRocas, rocasNuevas, verRocas, empujar, regresar } from './rocas.mjs';
 
 const ESPERA_MS = 90000; // lo que se espera a que conteste una pregunta
@@ -209,6 +209,52 @@ const TIPOS = {
   // Puertas que abre la historia (la LLAVE SÓTANO de MALVALANOVA, los sensores de las RUINAS ALFA)
   historia: { ver({ a, j, c, r }) { r.parches = c.partes.flatMap((p) => (a.hecho(j, p.hasta) ? [] : p.parches)); } },
 
+  // CÁMARA SELLADA y las ruinas de los REGI: placas en BRAILLE. Cada puerta se abre haciendo ahí lo que dice la suya: usar un
+  // movimiento en su sitio o dar la vuelta pegado al muro. La del fondo de la cámara abre las tres ruinas
+  braille: {
+    nuevo: () => ({ leyo: 0, v: [] }),
+    abierta: ({ a, j, c, listo }) => listo || !c.puerta || a.fijo(j).has(c.puerta.hecho),
+    ver(q) { if (!TIPOS.braille.abierta(q)) q.r.parches = q.c.puerta.cerrada; },
+    aqui: ({ j, c }) => c.puerta?.mov && esta(c.puerta.en, j.x, j.y),
+    abre(q, dice) {
+      q.a.fijar(q.j, q.c.puerta.hecho);
+      q.a.refrescar(q.j, 'derrumbe');
+      q.a.decir(q.j, [dice, '¡Se abrió un gran agujero en la pared!'].filter(Boolean));
+    },
+    usar(q) {
+      const { a, j, c } = q, d = a.juego.mo.datos, id = d?.idMov(c.puerta.mov), mov = d?.nombreMov(id)?.toUpperCase();
+      const p = id > 0 ? j.equipo.find((s) => s?.movimientos?.includes(id)) : null, quien = p && d.nombreEspecie(p.especie).toUpperCase();
+      if (!p) a.decir(j, [`Quizá un POKéMON que sepa ${mov} podría hacer algo aquí…`]);
+      else a.preguntar(j, [`${quien} sabe ${mov}. ¿Quieres que lo use aquí?`], () => { if (!TIPOS.braille.abierta(q) && TIPOS.braille.aqui(q)) TIPOS.braille.abre(q, `¡${quien} usó ${mov}!`); });
+    },
+    frente(q, x, y) {
+      const { a, j, c, e } = q, placa = c.placas.find((o) => esta(o.en, x, y)), cerrada = !TIPOS.braille.abierta(q), usa = cerrada && TIPOS.braille.aqui(q);
+      if (!placa) { if (usa) TIPOS.braille.usar(q); return Boolean(usa); }
+      if (!cerrada && c.puerta && celda(j.vista.mapa, x, y) >> 4 === 0) { a.decir(j, ['Hay un gran agujero en la pared.']); return true; }
+      a.leer(j, placa.texto, () => {
+        if (usa) TIPOS.braille.usar(q);
+        else if (cerrada && c.puerta.vuelta) Object.assign(e, { leyo: 1, v: [kDe(q.base, j.x, j.y)] });
+        else if (placa.sella && !a.fijo(j).has(placa.sella.hecho)) {
+          const { primero, ultimo, hecho, texto } = placa.sella;
+          if (j.equipo[0]?.especie !== primero || j.equipo.at(-1)?.especie !== ultimo) return;
+          a.fijar(j, hecho);
+          a.refrescar(j, 'terremoto');
+          a.decir(j, [texto]);
+          a.juego.log?.(`${j.nombre} abrió las ruinas de los REGI`);
+        }
+      });
+      return true;
+    },
+    pisar(q, k) { // la de REGICE: después de leerla, una vuelta completa sin separarse del muro
+      const { c, e } = q, vuelta = c.puerta?.vuelta;
+      if (!vuelta || !e.leyo || TIPOS.braille.abierta(q)) return false;
+      if (!vuelta.includes(k)) { Object.assign(e, { leyo: 0, v: [] }); return false; }
+      if (!e.v.includes(k)) e.v.push(k);
+      if (vuelta.every((n) => e.v.includes(n))) TIPOS.braille.abre(q);
+      return false;
+    },
+  },
+
   // CALLE VICTORIA: cada barrera, con una roca encima de su botón (rocas.mjs)
   barreras: { ver({ a, j, c, listo, r }) { r.parches = listo ? [] : c.botones.flatMap((b) => (a.fijo(j).has(b.hecho) ? [] : b.cerrada)); } },
 
@@ -225,7 +271,7 @@ const TIPOS = {
   },
 };
 // Estos cierran el paso: a quien aparece adentro sin haberlo resuelto (una partida de antes) se le abren
-const CIERRAN = new Set(['basura', 'preguntas', 'plataformas', 'estatuas', 'interruptores', 'barreras']);
+const CIERRAN = new Set(['basura', 'preguntas', 'plataformas', 'estatuas', 'interruptores', 'barreras', 'braille']);
 
 export class Acertijos {
   constructor(juego) { this.juego = juego; }
@@ -283,6 +329,7 @@ export class Acertijos {
     pon(j.x, j.y, j.elev ?? celda(m, j.x, j.y) & 15, Boolean(j.surf));
     for (let i = 0; i < cola.length; i++) {
       const [x, y, elev, surf] = cola[i];
+      if (bucearEn(m, x, y)) return false;
       if (m.warps?.some((w) => w?.tipo && Math.abs(w.x - x) + Math.abs(w.y - y) <= (w.tipo === 'puerta' ? 1 : 0))) return false;
       for (const [d, [dx, dy]] of Object.entries(DIRECCIONES)) {
         if (cruce(m, x + dx, y + dy)) return false;
@@ -391,6 +438,12 @@ export class Acertijos {
   }
 
   decir(j, textos, extra) { this.juego.entrenadores.dialogo(j, textos, extra); }
+
+  // Una placa en BRAILLE; al cerrarla, luego()
+  leer(j, texto, luego) {
+    this.decir(j, [texto], { braille: true, seguir: true });
+    j.historiaEspera = { tipo: 'acertijo', si: luego, no: luego, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
+  }
 
   // Una pregunta de SÍ o NO (textos: uno o varios; la pregunta es el último)
   preguntar(j, textos, si, no = null) {

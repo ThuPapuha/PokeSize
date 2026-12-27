@@ -98,6 +98,8 @@ const EFECTOS = {
   giratoria: 46, // SE_ROTATING_GATE: una puerta giratoria
   empujon: 214, // SE_M_STRENGTH: una roca empujada con FUERZA
   plataforma: 32, // el de las plataformas de ENDRINO
+  derrumbe: 20, // SE_BANG: se abre la pared de las ruinas de los REGI
+  terremoto: 49, // SE_TRUCK_MOVE: tiembla la CÁMARA SELLADA
 };
 // Efectos que pide el código del juego durante las animaciones (no vienen en los guiones, así que no salen
 // de extraerAnimaciones): los botes de la Poké Ball al atrapar (SE_BALL_BOUNCE_1-4, SE_BALL_TRADE) y el de bajar
@@ -440,7 +442,7 @@ function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
     npcs: leerNpcs(rom, m, npcs.banderas, npcs.hoja),
     carteles: leerCarteles(rom, m, npcs.banderas),
   });
-  if (REGIONES_DETALLES.includes(datos.region)) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id], { banderas: npcs.banderas, pokemon: (npcs.pokemon ??= graficosPokemon()) });
+  if (REGIONES_DETALLES.includes(datos.region)) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id], { banderas: npcs.banderas, pokemon: (npcs.pokemon ??= graficosPokemon()), grupos, hay: abiertos.has });
   if (REGIONES_ACERTIJOS.includes(datos.region)) acertijar(rom, grupos, m, datos, path.join(DATOS, 'mapas'), (g) => npcs.hoja.sprite(g)); // interruptores, hielo, puertas giratorias...
   datos.inicio = buscarInicio(datos);
   delete datos.puertasSet;
@@ -716,6 +718,36 @@ function soloCambiados(rom) {
   console.log(`Listo (solo cambiados): ${lista.join(', ')}`);
 }
 
+// --solo-nuevos: los mapas de las regiones que todavía no están en datos/ (al agrandar REGIONES, en regiones.mjs). Los de
+// antes quedan igual, salvo las puertas que llevaban a los nuevos, que se abren. Después: herramientas/ponerAlDia.mjs.
+function soloNuevos(rom) {
+  const grupos = buscarGrupos(rom), { lugares, regiones } = armarRegiones(rom, grupos);
+  const rutaIndice = path.join(DATOS, 'indice.json'), indice = JSON.parse(fs.readFileSync(rutaIndice, 'utf8'));
+  const nuevos = deRegiones(Object.keys(indice.mapas).filter((id) => indice.mapas[id].region || !lugares.region.has(id)), regiones); // (o que estaban sin región)
+  const disponibles = new Set([...Object.keys(indice.mapas), ...nuevos]), encuentros = leerEncuentros(rom);
+  const npcs = { hoja: new HojaNpcs(rom), banderas: banderasIniciales(rom) }, musicas = new Set();
+  for (const q of indice.npcs ?? []) if (Number.isInteger(q?.g)) npcs.hoja.sprite(q.g); // los de antes, en su fila
+  for (const id of nuevos) { const r = extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs); indice.mapas[id] = r.indice; musicas.add(r.musica); }
+  const son = new Set(nuevos);
+  let puertas = 0;
+  for (const id of Object.keys(indice.mapas)) {
+    if (son.has(id) || !ID_ROM.test(id)) continue;
+    const archivo = path.join(DATOS, 'mapas', `${id}.json`), datos = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    const abre = (datos.warps ?? []).filter((w) => w?.cerrado && son.has(w.a) && datos.region === lugares.region.get(w.a));
+    if (!abre.length) continue;
+    for (const w of abre) { Object.assign(w, w.cerrado); delete w.cerrado; puertas++; }
+    escribirArchivo(`${id}.json`, JSON.stringify(datos));
+  }
+  indice.npcs = escribirNpcs(npcs.hoja);
+  const antes = indice.audio?.canciones ?? [], mas = [...new Set([...musicas, ...Object.values(EFECTOS)])].filter((c) => !antes.includes(c) && c < SIN_MUSICA).sort((x, y) => x - y);
+  if (mas.length) indice.audio.canciones = escribirAudio(rom, [...antes, ...mas]);
+  if (indice.audio) indice.audio.efectos = EFECTOS;
+  indice.regiones = resumenRegiones(regiones);
+  fs.writeFileSync(`${rutaIndice}.tmp`, JSON.stringify(indice, null, 1));
+  fs.renameSync(`${rutaIndice}.tmp`, rutaIndice);
+  console.log(`Listo (solo nuevos): ${nuevos.length} mapas (${nuevos.join(', ') || 'no falta ninguno'}), ${puertas} puertas abiertas, ${mas.length} canciones`);
+}
+
 // --solo-mapas: vuelve a sacar los mapas (los pedidos, o los de la vez pasada, con sus interiores), los personajes y
 // la música que les falte, sin tocar el combate: así se puede correr con el servidor andando.
 function soloMapas(rom, pedidos) {
@@ -777,7 +809,7 @@ function escribirSeguidores(rom) {
 
 function main() {
   const argumentos = process.argv.slice(2);
-  const [rutaRom, ...pedidos] = argumentos.filter((a) => !['--solo-mapas', '--solo-combate', '--solo-gritos', '--solo-mo', '--solo-audio', '--solo-seguidores', '--solo-shiny', '--solo-coliseo', '--solo-cambiados'].includes(a));
+  const [rutaRom, ...pedidos] = argumentos.filter((a) => !['--solo-mapas', '--solo-combate', '--solo-gritos', '--solo-mo', '--solo-audio', '--solo-seguidores', '--solo-shiny', '--solo-coliseo', '--solo-cambiados', '--solo-nuevos'].includes(a));
   if (!rutaRom) {
     console.error('Uso: node herramientas/extraer.mjs "C:\\ruta\\a\\PokemonQuetzal.gba" [0.0 0.9 ...]');
     process.exit(1);
@@ -789,6 +821,7 @@ function main() {
   if (argumentos.includes('--solo-mapas')) { soloMapas(rom, pedidos); return; }
   if (argumentos.includes('--solo-mo')) { soloMo(rom); return; }
   if (argumentos.includes('--solo-cambiados')) { soloCambiados(rom); return; }
+  if (argumentos.includes('--solo-nuevos')) { soloNuevos(rom); return; }
   if (argumentos.includes('--solo-coliseo')) { soloIslas(rom); return; }
   if (argumentos.includes('--solo-seguidores')) { escribirSeguidores(rom); console.log('Listo (solo seguidores).'); return; }
   if (argumentos.includes('--solo-shiny')) { // los shiny: sprites de combate y de los que te siguen

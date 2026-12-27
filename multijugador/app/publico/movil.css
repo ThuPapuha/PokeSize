@@ -127,6 +127,7 @@ body.tactil {
 .con-mando :is(.reto,.solicitud) button { min-height: 40px; }
 .con-mando #pantalla [data-ventana] { max-width: calc(100% - 8px); }
 .con-mando #pantalla [data-ventana] :is(.plegar-ventana,.x) { min-width: 32px; min-height: 32px; }
+.con-mando .v-historia { top: calc(42 * var(--p)); }
 .con-mando .v-historia:not([data-mini]) { max-height: min(32%,145px); }
 .con-mando .panel-mmo:not(.centro):not([data-mini]) { top: auto; bottom: 5px; max-height: calc(100% - 10px); }
 .con-mando .panel-mmo.centro:not([data-mini]) { height: calc(100% - 12px); }

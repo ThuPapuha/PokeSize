@@ -92,7 +92,8 @@ test('el guion de Hoenn cuadra: personajes, combates, lugares, medallas y regalo
   assert.equal(gimnasio, 8);
   // cada MO del proyecto llega como regalo con la medalla que la pide (para no quedarse atorado en la historia)
   const mo = r.proyecto.mo ?? {};
-  for (const [k, n] of Object.entries(mo)) assert.ok(h.region.regalos[n]?.includes(HM[k]), `la medalla ${n} regala la ${HM[k]} (${k})`);
+  // (la de BUCEO la da MÁXIMO en su casa: el paso `buceo`)
+  for (const [k, n] of Object.entries(mo)) if (k !== 'buceo') assert.ok(h.region.regalos[n]?.includes(HM[k]), `la medalla ${n} regala la ${HM[k]} (${k})`);
   for (const l of Object.values(h.region.regalos)) for (const o of l) assert.ok(datos.idObj(o) > 0, `${o} existe`);
   // el clima: lugares de Hoenn, climas que el navegador sabe pintar y pasos que existen
   const climas = ['lluvia', 'diluvio', 'tormenta', 'nieve', 'ceniza', 'arena', 'niebla', 'sombra', 'sequia', 'submarino', 'despejado'];
@@ -116,7 +117,7 @@ test('a cada personaje se le habla con las medallas de su capítulo y ninguno ta
   const alcance = (k, conActores) => recorrerRegion(porId, [m0.id, ...m0.inicio],
     (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear' && !(n.mo && (mo[n.mo] ?? 0) <= k) && (!n.actor || (conActores && !h.guion.actores[n.actor]?.pide && esta(n.actor, k) && !h.guion.actores[n.actor]?.barrera && !h.guion.actores[n.actor]?.entrenador) || (h.guion.actores[n.actor]?.entrenador && esta(n.actor, k)))),
     // (la BICI la regala ANACLETO en Malvalona, con dos medallas)
-    { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici: k >= 2 }, (r.proyecto.transportes || []).filter((t) => (t.requiere ?? 0) <= k));
+    { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici: k >= 2, buceo: (mo.buceo ?? 0) <= k }, (r.proyecto.transportes || []).filter((t) => (t.requiere ?? 0) <= k));
   // las medallas que tienes al llegar a cada personaje: las del gimnasio anterior a su paso (o, si no tiene paso, las
   // que tienes al empezar el primer capítulo en el que se ve)
   const medallas = new Map(), alEmpezar = [], alHacer = new Map();

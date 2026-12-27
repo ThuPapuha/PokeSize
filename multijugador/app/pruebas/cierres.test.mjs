@@ -29,9 +29,9 @@ function armar(region) {
   const h = cargarHistoriaRegion(leerJson('historia', `${region}.json`), { proyecto: region, dirDatos: DATOS, datos });
   ponerActores(crudos, h);
   const porId = new Map(crudos.map((m) => [m.id, prepararMapa(m)]));
-  const vencidos = new Set(); // los entrenadores a los que ya se les ganó
-  const juego = { mapas: porId, proyectoDe: () => ({ id: region, inicio: indice.regiones[region].inicio }), entrenadores: { vencidos: () => vencidos } };
-  return { r, h, porId, historia: new Historia(juego, h, datos), vencidos };
+  const vencidos = new Set(), placas = new Set(); // los entrenadores a los que ya se les ganó y lo que abrió la CÁMARA SELLADA
+  const juego = { mapas: porId, proyectoDe: () => ({ id: region, inicio: indice.regiones[region].inicio }), entrenadores: { vencidos: () => vencidos }, acertijos: { fijo: () => placas } };
+  return { r, h, porId, historia: new Historia(juego, h, datos), vencidos, placas };
 }
 
 // Donde te dan la BICI: desde que se llega ahí, se lleva
@@ -42,8 +42,9 @@ const BICI = { hoenn: '10.1', kanto: '38.17', johto: '34.60' };
 // los entrenadores que quedan de paso y viendo las escenas sueltas que tocan. Con `partida` ({ hechos, cap, medallas }) no
 // empieza de cero: sigue una guardada así, sin haber visto ninguna escena suelta
 function porPaso(region, fn, partida = null, armada = armar(region)) {
-  const { r, h, porId, historia, vencidos } = armada;
+  const { r, h, porId, historia, vencidos, placas } = armada;
   vencidos.clear();
+  placas.clear();
   const mo = r.proyecto.mo ?? {};
   const m0 = porId.get(indice.regiones[region].inicio);
   const transportes = r.proyecto.transportes ?? [], pisos = [...viajesDeAscensores(porId, h.guion.actores), ...viajesDeCarros(h.region.escenas, historia.cine?.datos)];
@@ -60,12 +61,12 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
     const viajes = transportes.filter((t) => (t.requiere ?? 0) <= k && abiertos.has(t.mapa) && abiertos.has(t.destino.mapa)
       && !historia.viajeCerrado(j, t.mapa, t.destino.mapa)).concat(pisos.filter((v) => (!v.abre || historia.hecho(j, v.abre)) && abiertos.has(v.destino.mapa)));
     const ocultos = historia.ocultos(j);
-    const clave = [k, bici, abiertos.size, ...[...porId.keys()].filter((id) => !abiertos.has(id)), '|', ...viajes.map((t) => t.clave ?? `${t.mapa}>${t.destino.mapa}`), '|', ...ocultos].join(',');
+    const buceo = (mo.buceo ?? 99) <= k && historia.hecho(j, 'buceo'), clave = [k, bici, buceo, abiertos.size, ...[...porId.keys()].filter((id) => !abiertos.has(id)), '|', ...viajes.map((t) => t.clave ?? `${t.mapa}>${t.destino.mapa}`), '|', ...ocultos].join(',');
     if (!cache.has(clave)) {
       const tapada = (id, x, y) => porId.get(id).npcs.some((n) => n && n.x === x && n.y === y && n.mov !== 'pasear'
         && !(n.mo && (mo[n.mo] ?? 0) <= k) && !(n.actor && (!historia.visible(j, n.actor) || h.guion.actores[n.actor].si)));
       cache.set(clave, recorrerRegion(abiertos, [m0.id, ...m0.inicio], tapada,
-        { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici }, viajes));
+        { surf: (mo.surf ?? 0) <= k, cascada: (mo.cascada ?? 0) <= k, bici, buceo }, viajes));
     }
     return cache.get(clave);
   };
@@ -83,7 +84,8 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
   }
   // Las escenas sueltas que ya te tocan y a las que llegas con los suyos todavía ahí: se dan por vistas
   const verEscenas = (llega) => {
-    const antes = j.historia.escenas.size + vencidos.size, nuevas = [];
+    const antes = j.historia.escenas.size + vencidos.size + placas.size, nuevas = [];
+    for (const [id] of llega) for (const o of porId.get(id).acertijo?.placas ?? []) if (o.sella && junto(porId, llega, id, ...o.en[0])) placas.add(o.sella.hecho);
     for (const [id] of llega) for (const n of porId.get(id).npcs) if (n?.ruta && !n.lider && !n.liga && !vencidos.has(n.ruta) && (!n.actor || historia.visible(j, n.actor)) && junto(porId, llega, id, n.x, n.y)) vencidos.add(n.ruta);
     for (const e of historia.cine?.escenas ?? []) {
       if (!historia.cine.toca(j, { ...e, dir: undefined }) || vistas.has(e.id)) continue;
@@ -95,7 +97,7 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
       if (ya) { vistas.add(e.id); if (!e.siempre) nuevas.push(e.id); }
     }
     for (const id of nuevas) { j.historia.escenas.add(id); const g = historia.cine.escenas.find((e) => e.id === id).grupo; if (g) j.historia.escenas.add(g); } // todas a la vez: de las tres POKé BALL de Johto se elige una
-    return j.historia.escenas.size + vencidos.size > antes;
+    return j.historia.escenas.size + vencidos.size + placas.size > antes;
   };
   let k = partida?.medallas ?? 0;
   const vistas = new Set(), tratados = new Set();
@@ -175,6 +177,7 @@ function llegaA({ paso, llega, lugares, porId, h, r, historia, j }) {
 for (const region of ['kanto', 'johto', 'hoenn']) {
   const sin = hay(region) && datos ? false : `faltan datos/ (con ${region}) o proyectos/${region}.json`;
 
+  const porMapa = (r) => Object.fromEntries(Object.keys(indice.mapas).filter((id) => indice.mapas[id].region === r).map((id) => [id, leerJson('datos', 'mapas', `${id}.json`).acertijo ?? {}]));
   test(`${region}: los cierres de la historia apuntan a mapas y pasos que existen`, { skip: sin }, () => {
     const crudo = leerJson('historia', `${region}.json`);
     const pasos = new Set(crudo.capitulos.flatMap((c) => c.pasos.map((p) => p.id)));
@@ -183,7 +186,9 @@ for (const region of ['kanto', 'johto', 'hoenn']) {
       if (typeof c === 'object') {
         assert.ok(c.cap !== undefined || c.paso || c.cierra, `cerrados ${id}: tiene capítulo o paso`);
         const escenas = new Set((crudo.escenas ?? []).map((e) => `e:${e.id}`));
-        for (const p of [c.paso, c.cierra].filter(Boolean)) assert.ok(pasos.has(p) || escenas.has(p), `cerrados ${id}: el paso ${p} existe`);
+        // ("a:228": lo que se deja hecho en un acertijo)
+        const hechos = new Set(Object.values(porMapa(region)).flatMap((a) => a.placas?.flatMap((o) => (o.sella ? [`a:${o.sella.hecho}`] : [])) ?? []));
+        for (const p of [c.paso, c.cierra].filter(Boolean)) assert.ok(pasos.has(p) || escenas.has(p) || hechos.has(p), `cerrados ${id}: el paso ${p} existe`);
         assert.ok(typeof c.aviso === 'string' && c.aviso.length > 10, `cerrados ${id}: dice por qué está cerrado`);
       }
     }

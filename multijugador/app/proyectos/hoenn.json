@@ -17591,7 +17591,8 @@
   "fuerza": 4,
   "surf": 5,
   "cascada": 8,
-  "vuelo": 6
+  "vuelo": 6,
+  "buceo": 7
  },
  "liga": {
   "salas": [

@@ -129,7 +129,7 @@ export class Historia {
     this.cerrados = new Map();
     for (const [id, c] of Object.entries(region?.cerrados ?? {})) {
       const r = esEntero(c, 0, 99) ? { cap: c } : c && typeof c === 'object' ? {
-        ...(esEntero(c.cap, 0, 99) ? { cap: c.cap } : {}), ...(this.pasos.has(c.paso) ? { paso: c.paso } : {}),
+        ...(esEntero(c.cap, 0, 99) ? { cap: c.cap } : {}), ...(this.pasos.has(c.paso) || /^a:\d+$/.test(c.paso) ? { paso: c.paso } : {}),
         ...(typeof c.cierra === 'string' ? { cierra: c.cierra } : {}), ...(typeof c.aviso === 'string' ? { aviso: c.aviso } : {}),
       } : null;
       if (r && (r.cap !== undefined || r.paso || r.cierra)) this.cerrados.set(id, r);
@@ -422,8 +422,8 @@ export class Historia {
   regalos(j) {
     if (!this.activa(j)) return [];
     const clave = [...this.pasos.values()].filter((p) => j.historia.hechos.has(p.id))
-      .flatMap((p) => this.objetosDe(p).map(([en]) => this.datos?.idObj(en) ?? -1))
-      .filter((id) => id > 0 && this.datos?.bolsillo(id) === BOLSILLO_CLAVE);
+      .flatMap((p) => this.objetosDe(p).map(([en]) => [this.datos?.idObj(en) ?? -1, en]))
+      .filter(([id, en]) => id > 0 && (this.datos?.bolsillo(id) === BOLSILLO_CLAVE || /^HM\d/.test(en))).map(([id]) => id); // (y las MO)
     return [...j.historia.medallas.flatMap((n) => this.regalosDe(n)), ...clave];
   }
 
@@ -536,6 +536,7 @@ export class Historia {
       const e = this.cine ? null : (this.region?.escenas ?? []).find((x) => x?.id === id.slice(2));
       return this.cine ? j.historia.escenas?.has(id.slice(2)) === true || this.cine.caduca(j, id.slice(2)) : Boolean(e && (!e.desde || this.hecho(j, e.desde)));
     }
+    if (id.startsWith('a:')) return this.juego.acertijos?.fijo(j).has(Number(id.slice(2))) === true; // lo que dejó hecho en un acertijo (servidor/acertijos.mjs)
     if (id.startsWith('t:')) return this.juego.entrenadores?.vencidos(j).has(id.slice(2)) === true; // le ganaste a ese entrenador
     const p = this.pasos.get(id);
     return Boolean(p && this.activa(j)) && (j.historia.hechos.has(id) || p.cap < j.historia.cap);
@@ -747,7 +748,8 @@ export class Historia {
       const m = cola.pop();
       if (m.id === inicio) return true;
       const salidas = [...(this.conLlave.has(m.id) ? m.warps.filter((w, i) => !this.puertaCerrada(j, m, i)) : m.warps ?? []).map((w) => w?.a), ...(m.conexiones ?? []).map((c) => c?.a),
-        ...(m.npcs ?? []).map((n) => n?.transporte?.mapa).filter((a) => a && !this.viajeCerrado(j, m.id, a))];
+        ...(m.npcs ?? []).map((n) => n?.transporte?.mapa).filter((a) => a && !this.viajeCerrado(j, m.id, a)),
+        ...[m.bucea, m.sube, ...(m.sube?.en ?? [])].map((b) => b?.a)]; // y por debajo del agua
       for (const a of salidas) {
         if (a === '*') return true; // un ascensor: sale al piso por donde entraste
         const v = mapas.get(a);

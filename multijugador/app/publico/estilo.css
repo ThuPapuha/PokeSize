@@ -1553,9 +1553,9 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
 #pantalla .escena-coliseo { z-index: 45; }
 #pantalla :is(.reto,.solicitud,#chat) { z-index: 40; }
 .v-historia {
-  top: calc(42 * var(--p)); right: calc(4 * var(--p));
+  top: calc(72 * var(--p)); right: calc(4 * var(--p)); /* (debajo de los dos botones: el de la zona y el de la BICI) */
   width: min(calc(160 * var(--p)), 88vw);
-  max-height: calc(100% - 52 * var(--p));
+  max-height: calc(100% - 82 * var(--p));
   --acento: #417bc4; --acento-2: #30599d; --acento-sombra: #152b59;
 }
 .v-historia .dato { color: #ffeb9a; }

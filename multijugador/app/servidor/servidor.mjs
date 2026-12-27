@@ -414,7 +414,12 @@ export class Juego {
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
       if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
-      if (!this.acertijos.buscar(j)) this.hallazgos.buscar(j);
+      if (!this.acertijos.buscar(j) && !this.hallazgos.buscar(j)) this.mo.bucear(j);
+      return undefined;
+    }
+    if (m.t === 'bucear') { // bajas al fondo del mar, o sales (tecla U)
+      if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
+      if (!this.mo.bucear(j)) this.aviso(j, 'Aquí no se puede bucear: busca el agua más oscura.');
       return undefined;
     }
     if (m.t === 'empujar') { // empujas una roca con FUERZA

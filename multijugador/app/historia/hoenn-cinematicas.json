@@ -364,6 +364,8 @@
   "pecharunt": {"mapa":"24.21","guion":"npc:3"},
   "celebi": {"mapa":"24.11","guion":"npc:17"},
   "regirock": {"mapa":"24.6","guion":"npc:1"},
+  "regigigas": {"mapa":"24.72","guion":"npc:1"},
+  "nihilego": {"mapa":"24.70","guion":"npc:1"},
   "regice": {"mapa":"24.67","guion":"npc:1"},
   "registeel": {"mapa":"24.68","guion":"npc:1"},
   "trampa-24-53-6": {"mapa":"24.53","guion":"npc:6"},

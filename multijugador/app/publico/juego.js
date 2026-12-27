@@ -9,7 +9,7 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
   DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
-  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, MOS,
+  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, bucearEn, MOS,
 } from './reglas.js';
 import { VistaAcertijo } from './acertijos.js';
 import { Fuente } from './texto.js';
@@ -29,6 +29,7 @@ import { PantallaEvolucion } from './evolucion.js';
 import { esDelCasino, maquinaDe } from './casinoReglas.js';
 import { TilesAnimados } from './tilesAnimados.js';
 import { EfectosCampo } from './efectos.js';
+import { dibujarBraille } from './braille.js';
 import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, distanciaPara } from './seguidores.js';
 import { Clima, climaDe, CLIMAS } from './clima.js';
 import { Cinematica } from './cinematica.js';
@@ -516,8 +517,13 @@ function ponerAcertijo(m, recienLlegado = false) {
   const van = new Set(lista.map(([i]) => i));
   for (const i of a.movidos ?? []) if (!van.has(i)) { const n = mundo.npcs[i]; n.cola.length = 0; n.colocar(n.n.x, n.n.y, n.n.dir); n.quitado = false; }
   a.movidos = van;
-  if (mio && !recienLlegado && typeof mio.suena === 'string') sonido.efecto(mio.suena);
+  if (mio && !recienLlegado && typeof mio.suena === 'string') {
+    sonido.efecto(mio.suena);
+    if (TIEMBLA[mio.suena]) estado.tiembla = performance.now() + TIEMBLA[mio.suena];
+  }
 }
+const TIEMBLA = { derrumbe: 500, terremoto: 2200 }; // ms que se mueve la pantalla
+const sacudidaSuelta = (ahora) => (ahora < (estado.tiembla ?? 0) ? [Math.floor(ahora / 66) % 2 ? 2 : -2, 0] : [0, 0]);
 
 // Dónde anda la gente de los mapas pegados al tuyo (llega con 'bienvenida', 'viaje' y 'cruce'):
 // { mapa: [[número, x, y, dir]] }. Si ese mapa todavía se está cargando, se guarda para cuando esté.
@@ -1396,13 +1402,14 @@ function partirLetras(t, n) {
 function abrirDialogoServidor(d) {
   const jugador = estado.yo?.nombre ?? '';
   const ancho = Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 18;
-  const textos = d.textos.map((t) => {
+  const textos = d.braille ? d.textos : d.textos.map((t) => {
     const limpio = t.replaceAll('{JUGADOR}', jugador).replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
     return (fuente.listo ? fuente.partir(limpio, ancho) : partirLetras(limpio, 34)).join('\n');
   });
   abrirDialogo(textos, null);
   if (estado.dialogo) {
     estado.dialogo.servidor = d;
+    if (d.braille) estado.dialogo.puntos = 0; // la pantalla que se ve en BRAILLE: al apretar A sale en letras
     if (d.fan) estado.dialogo.fan = [pantallasMias(textos.slice(0, d.fan[0])).length, d.fan[1]];
     tocarFanfarria();
   }
@@ -1543,7 +1550,7 @@ async function recibir(m) {
       const paginas = Array.isArray(m.iniciales) ? m.iniciales.slice(0, 60) : null; // se revisan al abrir la pantalla
       const panel = m.panel === 'coliseo' ? 'coliseo' : null; // al cerrarlo se abre esa ventana (la RECEPCIONISTA del Coliseo)
       const fan = Array.isArray(m.fan) && m.fan.length === 2 && m.fan.every(Number.isInteger) ? m.fan : null; // [en qué texto, qué fanfarria]
-      if (textos.length) estado.colaDialogos.push({ textos, opciones, seguir: m.seguir === true, iniciales: paginas, panel, fan, orden: ++estado.orden });
+      if (textos.length) estado.colaDialogos.push({ textos, opciones, seguir: m.seguir === true, iniciales: paginas, panel, fan, braille: m.braille === true, orden: ++estado.orden });
       if (estado.colaDialogos.length > 12) estado.colaDialogos.shift();
       break;
     }
@@ -2113,11 +2120,15 @@ const mando = instalarMando({
   limpiar() { teclas.clear(); toque = 0; },
 });
 
+// ¿Donde estás se puede BUCEAR, o salir a la superficie?
+const seBucea = () => Boolean(estado.mundo && (estado.mundo.mapa.sumergido || bucearEn(estado.mundo.mapa, estado.yo.x, estado.yo.y)));
+
 // La BICI: te montas o te bajas (el servidor dice si aquí se puede, o dónde conseguir una)
 function alternarBici() {
   const yo = estado.yo;
   if (!yo || estado.fase !== 'jugando' || estado.viaje || estado.dialogo || estado.cine || yo.pelea > 0) return;
   estado.aviso = null;
+  if (seBucea()) { if (!yo.mov) enviar({ t: 'bucear' }); return; } // en el agua la misma tecla es para BUCEAR
   enviar({ t: 'bici', montar: !yo.bici });
 }
 
@@ -2890,7 +2901,7 @@ function hablar() {
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
   if (c && maquinaDe(mapa, yo.x, yo.y, yo.dir)) { enviar({ t: 'casino', accion: 'maquina' }); return; } // una máquina del CASINO
   if (c && c.textos.length) abrirDialogo(c.textos, null);
-  else if (!n && estado.hallazgos) enviar({ t: 'buscar' }); // ¿habrá algo escondido?
+  else if (!n && (estado.hallazgos || seBucea() || mapa.acertijo?.aqui?.some(([x, y]) => x === yo.x && y === yo.y))) enviar({ t: 'buscar' }); // ¿habrá algo escondido?
 }
 
 const pantallasMias = (textos) => pantallasDe(textos, { jugador: estado.yo?.nombre ?? '', rival: rivalEsBruno(estado.yo?.personaje) ? 'BRUNO' : 'AURA' });
@@ -2910,6 +2921,7 @@ function seguirDialogo() {
   const p = d.pantallas[d.i];
   const total = p.lineas.reduce((a, l) => a + [...l].length, 0);
   if (d.letras < total) { d.letras = total; return; } // A mientras escribe: se ve todo de golpe
+  if (d.puntos === d.i) { d.puntos++; sonido.efecto('seleccion'); return; }
   sonido.efecto('seleccion'); // pasar de texto suena (SE_SELECT, como TextPrinterWait del juego)
   // al final del texto del profesor: la pantalla de iniciales de Quetzal (sin ella, el menú con los tres de Mayab)
   if (d.i + 1 >= d.pantallas.length && d.servidor?.iniciales?.length && iniciales.disponible) {
@@ -3219,7 +3231,8 @@ function dibujarDialogo() {
   p.lineas.forEach((l, k) => {
     const n = [...l].length;
     if (quedan > 0) {
-      if (fuente.listo) fuente.escribir(g, l, x + 8, y + 5 + k * 16, { colores: DIALOGO.colores, limite: quedan });
+      if (d.puntos === d.i) dibujarBraille(g, l, x + 10, y + 7 + k * 16, ['#404850', '#dde4ea']);
+      else if (fuente.listo) fuente.escribir(g, l, x + 8, y + 5 + k * 16, { colores: DIALOGO.colores, limite: quedan });
       else { g.fillStyle = '#606060'; g.font = '10px sans-serif'; g.textBaseline = 'top'; g.fillText([...l].slice(0, quedan).join(''), x + 8, y + 6 + k * 16); }
     }
     quedan -= n;
@@ -3274,8 +3287,9 @@ function dibujarPersonaje(p, cx, cy) {
   }
   // en el agua: el POKéMON de SURF debajo (sube y baja) y de ti solo se ve de la cintura para arriba
   let alto = 32, dy = 0;
-  if (p.bici && estado.bici && !p.surf) { dibujarEnBici(p, img, sy, x, y); return; }
-  if (p.surf && estado.surf) {
+  const nada = p.surf || estado.mundo.mapa.sumergido === true; // en el fondo del mar también te lleva tu POKéMON
+  if (p.bici && estado.bici && !nada) { dibujarEnBici(p, img, sy, x, y); return; }
+  if (nada && estado.surf) {
     const bob = Math.floor(performance.now() / 533) % 2;
     const fs = [0, 0, 1, 2, 2][p.dir] * 32, bx = x - 8, by = y + 10 + bob;
     if (p.dir === 4) {
@@ -3286,7 +3300,7 @@ function dibujarPersonaje(p, cx, cy) {
     } else g.drawImage(estado.surf, fs, 0, 32, 32, bx, by, 32, 32);
     alto = 22;
     dy = 2 + bob;
-  } else if (p.surf) { alto = 24; dy = 6; }
+  } else if (nada) { alto = 24; dy = 6; }
   if (p.mira === 4) {
     g.save();
     g.scale(-1, 1);
@@ -3557,13 +3571,21 @@ function pintarAnimados(capa, M, cx, cy, ahora) {
   anim.dibujar(g, capa, -M - cx, -M - cy, estado.cam.VW, estado.cam.VH, estado.mundo.acertijo?.parches, estado.mundo.mapa);
 }
 
+// El botón de la tecla U: la BICI o, en el agua honda, BUCEAR (la primera vez también se avisa)
+function ponerBotonU(yo) {
+  const mapa = estado.mundo?.mapa, bucea = Boolean(yo && mapa) && !yo.mov && (mapa.sumergido ? bucearEn(mapa, yo.x, yo.y) : estado.mo.buceo && bucearEn(mapa, yo.x, yo.y));
+  if (bucea && !mapa.sumergido && !estado.sabeBucear && !estado.dialogo && !estado.viaje) { estado.sabeBucear = true; avisar('El agua es muy honda aquí: con U puedes BUCEAR.'); }
+  if (yo?.mov && menus.botonU === 'buceo' && (mapa?.sumergido || yo.surf)) return; // que no parpadee al nadar
+  menus.ponerBotonU(bucea ? (mapa.sumergido ? 'sube' : 'buceo') : yo && estado.mo.bici === true && !yo.surf && conBici(mapa) ? (yo.bici ? 'baja' : 'bici') : null);
+}
+
 function dibujar(ahora) {
   mando.actualizar(estado.fase === 'jugando', ventana.abierta && ventana.rol === 'jugador'
     && !ventana.terminada && ventanas.foco === $('combate') && ventanas.activa === ventanas.foco);
   ajustar();
   const S = estado.S;
   const yo = estado.yo;
-  menus.ponerBici(Boolean(yo) && estado.mo.bici === true && !yo.surf && conBici(estado.mundo?.mapa), yo?.bici === true);
+  ponerBotonU(yo);
   ctx.imageSmoothingEnabled = false;
   if (!yo || !estado.mundo) {
     if (estado.mundo && !form.hidden) { dibujarFondoMenu(ahora); return; }
@@ -3585,7 +3607,7 @@ function dibujar(ahora) {
   const { VW, VH, ox, oy } = estado.cam;
   const paso = estado.panorama && !menus.abierto ? Math.max(0, Math.min(1, (ahora-isla.inicio-1950)/1350)) : 0;
   const avance = paso*paso*(3-2*paso);
-  const cine = estado.cine?.c, foco = cine?.camara ?? yo, [temblor, brinca] = cine?.sacudida ?? [0, 0]; // la cámara puede irse a otro lado
+  const cine = estado.cine?.c, foco = cine?.camara ?? yo, [temblor, brinca] = cine?.sacudida ?? sacudidaSuelta(ahora); // la cámara puede irse a otro lado
   const cx = estado.panorama ? Math.round(472+(yo.px+8-472)*avance) - (VW>>1) : Math.round(foco.px) - estado.cam.x + temblor;
   const cy = estado.panorama ? Math.round(532+(yo.py+8-532)*avance) - (VH>>1) : Math.round(foco.py) - estado.cam.y + brinca;
   const col = menus.coliseo.estado, t = col?.torneo;
@@ -3614,7 +3636,7 @@ function dibujar(ahora) {
   }
   const fila = (p) => p.py + (lejos.get(p)?.oy ?? 0);
   // los POKéMON que siguen a alguien (el tuyo y los de los demás)
-  const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => (p.bici ? null : p.seguidor)).filter((s) => s?.visible);
+  const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => (p.bici || mapa.sumergido ? null : p.seguidor)).filter((s) => s?.visible);
   const enOrden = lejos.size || seguidores.length
     ? [...todos, ...seguidores, ...lejos.keys()].sort((a, b) => fila(a) - fila(b) || (a === yo) - (b === yo)) : todos;
   for (const p of enOrden) {

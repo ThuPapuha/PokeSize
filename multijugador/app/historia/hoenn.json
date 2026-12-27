@@ -8,6 +8,9 @@
   "1": [
    "HM01"
   ],
+  "2": [
+   "HM05"
+  ],
   "3": [
    "HM06"
   ],
@@ -244,16 +247,16 @@
    "aviso": "La entrada está tapada por unas rocas enormes. Quizá siendo CAMPEÓN se pueda pasar…"
   },
   "24.6": {
-   "paso": "buceo",
-   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
+   "paso": "a:228",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Dicen que la llave de las tres ruinas está en una cámara del fondo del mar, bajo las corrientes de la RUTA 134…"
   },
   "24.67": {
-   "paso": "buceo",
-   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
+   "paso": "a:228",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Dicen que la llave de las tres ruinas está en una cámara del fondo del mar, bajo las corrientes de la RUTA 134…"
   },
   "24.68": {
-   "paso": "buceo",
-   "aviso": "La roca está sellada: tiene unos puntos grabados. Quizá se abra cuando MÁXIMO te dé BUCEO…"
+   "paso": "a:228",
+   "aviso": "La roca está sellada: tiene unos puntos grabados. Dicen que la llave de las tres ruinas está en una cámara del fondo del mar, bajo las corrientes de la RUTA 134…"
   }
  },
  "ocultar": {
@@ -9455,6 +9458,60 @@
     "…"
    ]
   },
+  "legendario-regigigas": {
+   "nombre": "REGIGIGAS",
+   "mapa": "24.72",
+   "x": 10,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:regigigas",
+   "pide": {
+    "cuantos": 5,
+    "tras": [
+     "regieleki",
+     "regidrago"
+    ],
+    "delante": [
+     377,
+     378,
+     379,
+     894,
+     895
+    ],
+    "aparte": 0,
+    "nivel": 100
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-nihilego": {
+   "nombre": "NIHILEGO",
+   "mapa": "24.70",
+   "x": 12,
+   "y": 45,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 793,
+   "animacion": "marcha",
+   "fin": "e:nihilego",
+   "pide": {
+    "tipos": [
+     5,
+     3
+    ],
+    "gen": [
+     722,
+     809
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
   "legendario-regirock": {
    "nombre": "REGIROCK",
    "mapa": "24.6",
@@ -11861,6 +11918,9 @@
      "id": "buceo",
      "objetivo": "Visita a MÁXIMO en su casa del noroeste de ALGARIA.",
      "actor": "buceo",
+     "da": [
+      "HM08"
+     ],
      "texto": [
       "MÁXIMO: Parece que hay una gruta submarina entre ALGARIA y ARRECÍPOLIS. Sí, ya sabes, la que descubrió el CAP. BABOR con su submarino.",
       "MÁXIMO: Toma la MO BUCEO. Busca al buceador en el islote de la RUTA 128, al sur de ALGARIA. El submarino no puede estar muy lejos."
@@ -13584,6 +13644,14 @@
   {
    "id": "regirock",
    "actor": "legendario-regirock"
+  },
+  {
+   "id": "regigigas",
+   "actor": "legendario-regigigas"
+  },
+  {
+   "id": "nihilego",
+   "actor": "legendario-nihilego"
   },
   {
    "id": "regice",
