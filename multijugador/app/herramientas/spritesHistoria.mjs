@@ -13,9 +13,12 @@ import { HojaNpcs } from './npcs.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(AQUI, '..');
 
+// Los que ponen los acertijos (herramientas/acertijos.mjs): las estatuas de ALGARIA
+export const GRAFICOS_ACERTIJOS = [224];
+
 // Los graphicsId que usan los actores de historia/*.json (menos guion.json, que es Mayab)
 export function graficosHistorias(carpeta = path.join(APP, 'historia')) {
-  const g = new Set();
+  const g = new Set(GRAFICOS_ACERTIJOS);
   let archivos = [];
   try { archivos = fs.readdirSync(carpeta).filter((f) => f.endsWith('.json') && !['guion.json', 'mundo.json'].includes(f)); } catch { return []; }
   for (const f of archivos.sort()) {

@@ -8,9 +8,10 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // y el chat se dibujan encima a resolución completa para que se lean nítidos. Todo el texto se pinta
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
-  DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
+  DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
   warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, MOS,
 } from './reglas.js';
+import { VistaAcertijo } from './acertijos.js';
 import { Fuente } from './texto.js';
 import { Marcos } from './marcos.js';
 import { pantallasDe } from './dialogo.js';
@@ -242,9 +243,10 @@ class Personaje {
   }
 
   // (x, y) pasa a ser la casilla de destino; (px, py) se desliza hacia ella. salto: un bordillo (dos casillas)
-  empezar(dx, dy, correr, salto = false) {
+  // desliza: el suelo lo lleva (1: hielo, flechas, corrientes; 2: girando), sin mover los pies
+  empezar(dx, dy, correr, salto = false, desliza = 0) {
     const n = salto ? 2 : 1;
-    this.mov = { dx: dx * n, dy: dy * n, t: 0, total: salto ? 32 : this.bici ? 5 : correr ? 8 : 16, correr: correr && !salto && !this.bici, salto };
+    this.mov = { dx: dx * n, dy: dy * n, t: 0, total: salto ? 32 : desliza ? 8 : this.bici ? 5 : correr ? 8 : 16, correr: correr && !salto && !desliza && !this.bici, salto, quieto: desliza > 0, gira: desliza === 2 };
     this.x += dx * n; this.y += dy * n;
     this.pie ^= 1;
     alEmpezarPaso(this, this.x - dx * n, this.y - dy * n, dx, dy, salto);
@@ -280,9 +282,12 @@ class Personaje {
   }
 
   // 0-8 caminar, 9-17 correr (solo los protagonistas): 0 abajo, 1 arriba, 2 lado; 3-4, 5-6, 7-8 pasos
+  // hacia dónde se le ve: girando sobre las flechas de un gimnasio, a todos lados
+  get mira() { return this.mov?.gira ? RELOJ[(RELOJ.indexOf(this.dir) + (this.mov.t >> 1)) % 4] : this.dir; }
+
   cuadro() {
     const base = this.mov?.correr && cuadrosDe(this.personaje) >= 18 ? 9 : 0;
-    const quieto = [0, 0, 1, 2, 2][this.dir];
+    const quieto = [0, 0, 1, 2, 2][this.mira];
     if (!this.mov || this.mov.quieto || this.mov.t >= this.mov.total / 2) return base + quieto;
     return base + [0, 3, 5, 7, 7][this.dir] + this.pie;
   }
@@ -417,6 +422,13 @@ function obtenerMundo(id) {
       ]);
       const arriba = anim?.conArriba ? anim.arribaSinAnimadas(arribaQuieto) : arribaQuieto;
       const mundo = { mapa, abajo, arriba, puertas, anim, npcs: mapa.npcs.map((n, i) => (n ? new Npc(n, i) : null)), cosas: cosasDe(mapa) };
+      if (mapa.acertijo || mapa.giros) { // interruptores, puertas que giran, oscuridad... (acertijos.js)
+        const [img, piezas, giros] = await Promise.all([
+          mapa.acertijo?.piezas ? cargarImagen(`/datos/mapas/${id}-acertijo.png`) : null, cargarAnimados(`${id}-acertijo`),
+          mapa.giros ? cargarImagen('/datos/interfaz/giros.png').catch(() => null) : null,
+        ]);
+        mundo.acertijo = new VistaAcertijo(mundo, img ? { img, anim: piezas } : null, giros);
+      }
       estado.mundos.set(id, mundo);
       const sabido = estado.vecinos.get(id); // lo que el servidor ya dijo de su gente mientras se cargaba
       if (sabido) { estado.vecinos.delete(id); ponerNpcs(sabido, mundo); }
@@ -467,6 +479,42 @@ function ponerNpcs(lista, mundo = estado.mundo) {
     n.cola.length = 0;
     n.colocar(x, y, dir);
   }
+}
+
+// Por dónde todavía no puedes pasar en este mapa (la historia, otra región): se dice en la puerta, sin entrar
+function ponerCierres(c) {
+  const textos = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 256).map(([k, v]) => [k, limpiarTexto(v, 160)]).filter(([, v]) => v));
+  estado.cierres = c && ID_MAPA.test(String(c.mapa)) ? { mapa: c.mapa, warps: textos(c.warps), bordes: textos(c.bordes) } : null;
+}
+// ¿Está cerrada esa salida (el número de un warp) o ese borde (el mapa de al lado)? Si sí, lo dice y no pasa nada más
+function estaCerrado(yo, dir, clase, k) {
+  const c = estado.cierres, texto = c?.mapa === estado.mundo.mapa.id ? c[clase].get(String(k)) : null;
+  if (!texto) return false;
+  yo.enMarcha = false;
+  if (dir !== yo.dir) { yo.dir = dir; enviar({ t: 'paso', x: yo.x, y: yo.y, dir }); }
+  sonido.efecto('choque');
+  abrirDialogo([texto], null);
+  return true;
+}
+
+// Los acertijos del mapa como están para ti (acertijos.js): al llegar, y cada vez que cambian
+function ponerAcertijo(m, recienLlegado = false) {
+  const mundo = estado.mundo, a = mundo?.acertijo;
+  if (!a) return;
+  const mio = m?.mapa === mundo.mapa.id ? m : null;
+  a.poner(mio, recienLlegado);
+  // las estatuas y la gente que moviste: están en otro lado solo para ti
+  const lista = (Array.isArray(mio?.npcs) ? mio.npcs : []).filter((e) => Array.isArray(e) && mundo.npcs[e[0]] && entero(e[1]) && entero(e[2]) && dirValida(e[3]));
+  for (const [i, x, y, dir, quitado] of lista) {
+    const n = mundo.npcs[i], fin = n.cola.filter((s) => !s.giro).pop() ?? n;
+    n.quitado = quitado === 1;
+    if (recienLlegado || Math.abs(fin.x - x) + Math.abs(fin.y - y) > 1) { n.cola.length = 0; n.colocar(x, y, dir); }
+    else if (fin.x !== x || fin.y !== y) n.cola.push({ x, y, dir, correr: false }, { giro: true, dir });
+  }
+  const van = new Set(lista.map(([i]) => i));
+  for (const i of a.movidos ?? []) if (!van.has(i)) { const n = mundo.npcs[i]; n.cola.length = 0; n.colocar(n.n.x, n.n.y, n.n.dir); n.quitado = false; }
+  a.movidos = van;
+  if (mio && !recienLlegado && typeof mio.suena === 'string') sonido.efecto(mio.suena);
 }
 
 // Dónde anda la gente de los mapas pegados al tuyo (llega con 'bienvenida', 'viaje' y 'cruce'):
@@ -1441,6 +1489,8 @@ async function recibir(m) {
       ponerHistoria(m.historia);
       ponerNpcs(m.npcs);
       ponerVecinos(m.npcsVecinos);
+      ponerAcertijo(m.acertijo, true);
+      ponerCierres(m.cierres);
       if (Number.isInteger(m.total)) estado.total = m.total;
       // peleas: equipo guardado en este navegador (el servidor lo revisa)
       estado.combate = m.combate?.activo === true;
@@ -1528,7 +1578,13 @@ async function recibir(m) {
         const o = jugadorDe(d);
         if (o && o.id !== yo.id) estado.otros.set(o.id, o);
       }
-      estado.viaje.datos = { mapa: String(m.mapa), x: m.x, y: m.y, dir: m.dir, warp: Number.isInteger(m.warp) ? m.warp : -1, surf: m.surf === true, bici: m.bici === true, npcs: m.npcs, npcsVecinos: m.npcsVecinos };
+      estado.viaje.datos = { mapa: String(m.mapa), x: m.x, y: m.y, dir: m.dir, warp: Number.isInteger(m.warp) ? m.warp : -1, surf: m.surf === true, bici: m.bici === true, npcs: m.npcs, npcsVecinos: m.npcsVecinos, acertijo: m.acertijo, cierres: m.cierres };
+      break;
+    case 'cierres': // se abrió (o se cerró) algo mientras estabas aquí
+      if (estado.viaje?.datos?.mapa === m.mapa) estado.viaje.datos.cierres = m; else ponerCierres(m);
+      break;
+    case 'acertijo': // cambió algo del acertijo de este mapa (o del que se está cargando)
+      if (estado.viaje?.datos) { if (estado.viaje.datos.mapa === m.mapa) estado.viaje.datos.acertijo = m; } else ponerAcertijo(m);
       break;
     case 'cruce': // pasaste por el borde a la ruta de al lado (el navegador ya te puso ahí al dar el paso)
       if (!ID_MAPA.test(String(m.mapa)) || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || !yo) break;
@@ -1548,6 +1604,8 @@ async function recibir(m) {
       }
       ponerNpcs(m.npcs);
       ponerVecinos(m.npcsVecinos);
+      ponerAcertijo(m.acertijo, true);
+      ponerCierres(m.cierres);
       break;
     case 'npc': { // un NPC dio un paso o se giró (en tu mapa, o en uno pegado al tuyo: se ve desde el borde)
       if (!Number.isInteger(m.i) || m.i < 0 || !entero(m.x) || !entero(m.y) || !dirValida(m.dir) || typeof m.mapa !== 'string' || !estado.mundo) break;
@@ -1604,7 +1662,7 @@ async function recibir(m) {
     }
     case 'paso': {
       const o = estado.otros.get(m.id);
-      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true, bici: m.bici === true });
+      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true, bici: m.bici === true, desliza: [1, 2].includes(m.desliza) ? m.desliza : 0 });
       break;
     }
     case 'bici': { // alguien (o tú) se montó en su BICI o se bajó
@@ -1633,6 +1691,7 @@ async function recibir(m) {
         yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
         yo.surf = m.surf === true;
         yo.bici = m.bici === true;
+        yo.giro = dirValida(m.giro) ? m.giro : 0;
         yo.espera = 0;
       }
       break;
@@ -2194,6 +2253,9 @@ async function llegar(v) {
   } else yo.colocar(d.x, d.y, d.dir);
   ponerNpcs(d.npcs);
   ponerVecinos(d.npcsVecinos);
+  ponerAcertijo(d.acertijo, true);
+  ponerCierres(d.cierres);
+  yo.giro = 0;
   ponerCartel();
   sonido.musica(temaDe(mapa, estado.historia));
   v.fase = 'llegando';
@@ -2666,20 +2728,40 @@ function caminarEnPelea() {
     && (ventanas.foco !== $('combate') || $('combate').hasAttribute('data-mini'));
 }
 
-function intentarPaso(yo, dir) {
+// El suelo que te lleva (hielo, flechas, corrientes): { dir, giro } del paso que toca, o null si te mueves tú
+function empujeMio(yo) {
+  const { mapa } = estado.mundo;
+  if (!mapa.empujeMap?.size) return null;
+  const e = empujon(mapa, yo, estado.mo, (x, y) => npcEn(estado.mundo, x, y), (x, y, dir) => {
+    const c = cruce(mapa, x, y), otro = c && estado.mundos.get(c.a);
+    return Boolean(otro && pasoPosible(otro.mapa, c.x, c.y, c.x, c.y, dir, { elev: yo.elev, surf: yo.surf }, estado.mo) && !npcEn(otro, c.x, c.y));
+  });
+  if (!e) return null;
+  // si el servidor no te deja (algo estorba y aquí no se ve), no se insiste sin parar desde la misma casilla
+  const k = `${mapa.id}:${yo.x},${yo.y}:${e.dir}`, t = estado.terco;
+  if (t?.k !== k) { estado.terco = { k, n: 1, hasta: 0 }; return e; }
+  if (performance.now() < t.hasta) return null;
+  if (++t.n > 4) { t.n = 0; t.hasta = performance.now() + 3000; }
+  return e;
+}
+
+// empuje: el paso te lo hace dar el suelo (lo que devolvió empujeMio)
+function intentarPaso(yo, dir, empuje = null) {
   const enPelea = caminarEnPelea();
   const mapa = estado.mundo.mapa;
   const [dx, dy] = DIRECCIONES[dir];
   const tx = yo.x + dx, ty = yo.y + dy;
-  if (!enPelea && viajesActivos() && !yo.surf) {
+  if (!enPelea && viajesActivos() && !yo.surf && !empuje) {
     // como en el juego: primero una salida donde estás parado (alfombra, escalera de lado) que apunte hacia allá,
     // luego una puerta delante si empujas hacia arriba
     const flecha = warpEn(mapa, yo.x, yo.y, yo.elev, (w) => w.tipo === 'flecha' && w.dir === dir);
+    if (flecha >= 0 && estaCerrado(yo, dir, 'warps', flecha)) return;
     if (flecha >= 0) { empezarViaje({ tipo: 'flecha', dir, warp: mapa.warps[flecha] }); return; }
     const puerta = dir === 2 ? warpEn(mapa, tx, ty, yo.elev, (w) => w.tipo === 'puerta') : -1;
+    if (puerta >= 0 && estaCerrado(yo, dir, 'warps', puerta)) return;
     if (puerta >= 0) { empezarViaje({ tipo: 'puerta', dir, warp: mapa.warps[puerta] }); return; }
   }
-  if (!enPelea && celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty)) return;
+  if (!enPelea && celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty, empuje)) return;
   // las mismas reglas que el servidor: SURF y CASCADA (si puedes usarlas) y los bordillos que se saltan
   const r = pasoPosible(mapa, yo.x, yo.y, tx, ty, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
   if (enPelea && (celda(mapa,tx,ty) === null || esPuerta(mapa,tx,ty) ||
@@ -2688,13 +2770,20 @@ function intentarPaso(yo, dir) {
     if (!estado.aviso) avisar('Termina la pelea para cambiar de mapa.');
     return;
   }
-  if (r && !npcEn(estado.mundo, r.x, r.y)) {
+  if (r && !enPelea && !empuje) { // una escalera o una cueva a la que todavía no toca entrar
+    const w = warpEn(mapa, r.x, r.y, r.elev, (q) => q.tipo === 'pisar');
+    if (w >= 0 && estaCerrado(yo, dir, 'warps', w)) return;
+  }
+  const giratoria = r && giroAlEntrar(mapa, r.x, r.y, dir); // una puerta giratoria: gira o no te deja pasar
+  if (r && !giratoria?.choca && !npcEn(estado.mundo, r.x, r.y)) {
     const correr = corriendo() && mapa.correr !== false && !r.surf && !r.salto && !yo.bici; // dentro de los edificios no se corre
+    if (giratoria) { estado.mundo.acertijo?.girar(giratoria.i, giratoria.orientacion); sonido.efecto('giratoria'); }
     yo.dir = dir;
     yo.elev = r.elev;
     yo.surf = r.surf;
     yo.bici = biciTras(mapa, r.x, r.y, yo.bici, r.surf, estado.mo.bici);
-    yo.empezar(dx, dy, correr, r.salto);
+    yo.giro = empuje?.giro ?? 0;
+    yo.empezar(dx, dy, correr, r.salto, empuje ? (empuje.giro ? 2 : 1) : 0);
     yo.enMarcha = true;
     enviar({ t: 'paso', x: tx, y: ty, dir, correr, ...(enPelea ? { pelea: ventana.pelea } : {}) });
     return;
@@ -2715,10 +2804,11 @@ function intentarPaso(yo, dir) {
 
 // Un paso fuera del borde: si ahí sigue la ruta de al lado (ya cargada), pasas a ella sin fundido, como en el juego.
 // El cambio de mapa se hace al empezar el paso: la imagen del otro mapa también tiene dibujado este alrededor.
-function cruzarBorde(yo, dir, tx, ty) {
+function cruzarBorde(yo, dir, tx, ty, empuje = null) {
   const mapa = estado.mundo.mapa;
   const c = cruce(mapa, tx, ty);
   if (!c) return false;
+  if (estaCerrado(yo, dir, 'bordes', c.a)) return true;
   const otro = estado.mundos.get(c.a);
   if (!otro) { obtenerMundo(c.a).catch(() => {}); return false; } // todavía cargando: por ahora es una pared
   const r = pasoPosible(otro.mapa, c.x, c.y, c.x, c.y, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
@@ -2734,7 +2824,8 @@ function cruzarBorde(yo, dir, tx, ty) {
   if (r.surf) yo.elev = 1; else if (e !== 0 && e !== 15) yo.elev = e;
   yo.surf = r.surf;
   yo.bici = biciTras(otro.mapa, c.x, c.y, yo.bici, r.surf, estado.mo.bici);
-  yo.empezar(dx, dy, correr);
+  yo.giro = 0;
+  yo.empezar(dx, dy, correr, false, empuje ? 1 : 0);
   yo.enMarcha = true;
   if (otro.mapa.nombre !== antes.nombre) ponerCartel();
   if (temaDe(otro.mapa, estado.historia) !== temaDe(antes, estado.historia)) sonido.musica(temaDe(otro.mapa, estado.historia));
@@ -2774,6 +2865,8 @@ function hablar() {
     enviar({ t: 'historia_reloj' });
     return;
   }
+  // la puerta de una sala de PETALIA: pregunta el servidor
+  if (!n && mapa.acertijo?.tipo === 'salas' && mapa.acertijo.salas.some((s) => s.en[0] === tx && s.en[1] === ty)) { enviar({ t: 'buscar' }); return; }
   const c = mapa.carteles.find((k) => k.x === yo.x + dx && k.y === yo.y + dy && (k.dir === 0 || k.dir === yo.dir)
     && (k.e === 0 || k.e === yo.elev || yo.elev === 0));
   if (c && maquinaDe(mapa, yo.x, yo.y, yo.dir)) { enviar({ t: 'casino', accion: 'maquina' }); return; } // una máquina del CASINO
@@ -2828,6 +2921,7 @@ function tick() {
   if (!yo || !estado.mundo) return;
 
   efectos.avanzar(1);
+  estado.mundo.acertijo?.avanzar();
   if (estado.viaje) avanzarViaje();
   if (estado.escena) avanzarEscena();
   if (estado.visto) avanzarVisto();
@@ -2847,8 +2941,9 @@ function tick() {
     const quieto = estado.viaje || estado.dialogo || estado.chatAbierto || estado.fase !== 'jugando'
       || ((ventana.abierta && ventana.rol === 'jugador' || yo.pelea > 0) && !caminarEnPelea())
       || iniciales.abierta || evolucion.abierta || (estado.escena && estado.escena.fase !== 'baja') || estado.visto || estado.sorpresa;
-    const dir = quieto ? 0 : direccionPulsada();
-    if (!dir) { yo.espera = 0; yo.enMarcha = false; }
+    const empuje = quieto ? null : empujeMio(yo), dir = quieto || empuje ? 0 : direccionPulsada();
+    if (empuje) { yo.espera = 0; intentarPaso(yo, empuje.dir, empuje); }
+    else if (!dir) { yo.espera = 0; yo.enMarcha = false; }
     else if (dir !== yo.dir && !yo.enMarcha) {
       // tocar una dirección solo gira; si la mantienes, empieza a caminar
       yo.dir = dir;
@@ -2875,7 +2970,7 @@ function tick() {
         o.dir = s.dir;
         o.surf = s.surf === true;
         if (s.bici !== undefined) o.bici = s.bici;
-        if (Math.abs(dx) + Math.abs(dy) === 1) o.empezar(dx, dy, s.correr);
+        if (Math.abs(dx) + Math.abs(dy) === 1) o.empezar(dx, dy, s.correr, false, s.desliza);
         else if (s.salto && Math.abs(dx) + Math.abs(dy) === 2 && (!dx || !dy)) o.empezar(Math.sign(dx), Math.sign(dy), false, true);
         else o.colocar(s.x, s.y, s.dir);
       }
@@ -3173,7 +3268,7 @@ function dibujarPersonaje(p, cx, cy) {
     alto = 22;
     dy = 2 + bob;
   } else if (p.surf) { alto = 24; dy = 6; }
-  if (p.dir === 4) {
+  if (p.mira === 4) {
     g.save();
     g.scale(-1, 1);
     g.drawImage(img, f * 16, sy, 16, alto, -x - 16, y + dy, 16, alto);
@@ -3240,6 +3335,7 @@ function dibujarNombres(lista, cx, cy, ahora) {
     // quien se salió de la pantalla no deja su nombre pegado en el borde
     const sx = Math.round(p.px) - cx, sy = Math.round(p.py) - cy - 16;
     if (sx < -16 || sy < -32 || sx > estado.cam.VW || sy > estado.cam.VH) continue;
+    if (estado.mundo.acertijo?.seVe(p.px, p.py, estado.yo.px, estado.yo.py) === false) continue; // a oscuras
     ctx.font = `600 ${Math.round(5.5 * U)}px system-ui, "Segoe UI", sans-serif`;
     const k = Math.max(1, Math.round(U * 0.55)); // pixeles por pixel de la letra
     const conFuente = fuente.listo, ancho = conFuente ? fuente.ancho(p.nombre, 'pequena') : 0;
@@ -3439,7 +3535,7 @@ function pintarAnimados(capa, M, cx, cy, ahora) {
   const anim = estado.mundo?.anim;
   if (!anim) return;
   if (capa === 0) anim.actualizar(ahora);
-  anim.dibujar(g, capa, -M - cx, -M - cy, estado.cam.VW, estado.cam.VH);
+  anim.dibujar(g, capa, -M - cx, -M - cy, estado.cam.VW, estado.cam.VH, estado.mundo.acertijo?.parches, estado.mundo.mapa);
 }
 
 function dibujar(ahora) {
@@ -3480,6 +3576,9 @@ function dibujar(ahora) {
   g.fillRect(0, 0, VW, VH);
   g.drawImage(abajo, -M - cx, -M - cy);
   pintarAnimados(0, M, cx, cy, ahora);
+  const { acertijo } = estado.mundo;
+  acertijo?.dibujarPiezas(g, 0, cx, cy, ahora);
+  acertijo?.dibujarGiros(g, cx, cy);
   if (mapa.id === '91.0' && mapa.adornos) isla.dibujar(g,estado,cx,cy,ahora,final,campeon,retratoDe); // gradas y luces de la isla de antes
   dibujarPuertas(cx, cy);
   efectos.dibujarSuelo(g, cx, cy);
@@ -3508,6 +3607,7 @@ function dibujar(ahora) {
   efectos.dibujarHasta(g, cx, cy, ahora);
   g.drawImage(arriba, -M - cx, -M - cy);
   pintarAnimados(1, M, cx, cy, ahora);
+  acertijo?.dibujarPiezas(g, 1, cx, cy, ahora);
   if (mapa.id === '91.0' && mapa.adornos) isla.banderas(g,cx,cy);
   if (mapa.id === '91.0' && campeon) {
     g.save();
@@ -3520,6 +3620,7 @@ function dibujar(ahora) {
   clima.poner(estado.cine?.clima ?? climaDe(mapa, estado.historia?.climas), ahora);
   clima.dibujar(g, ahora, cx, cy, VW, VH);
   dibujarMarcas(enOrden, lejos, cx, cy, ahora);
+  acertijo?.dibujarOscuro(g, Math.round(yo.px) + 8 - cx, Math.round(yo.py) + 8 - cy, VW, VH);
   if (cine) dibujarCine(cine, cx, cy, ahora);
   estado.hudJuego = marcos.listo && fuente.listo;
   if (estado.hudJuego && !estado.panorama) { dibujarCartel(ahora); dibujarAviso(ahora); }

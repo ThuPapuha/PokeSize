@@ -163,10 +163,10 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
       const tipos = nombres.map((n) => TIPOS.findIndex((x) => sinAcentos(x) === sinAcentos(n)));
       for (const s of t.equipo) {
         const quien = `${t.nombre} (${nombres.join('/')}): ${datos.nombreEspecie(s.especie)}`;
-        // Quetzal incluye Illumise y Volbeat en Malvalona, Rolycoly y Cubone en Lavacalda.
-        const excepcion = region === 'hoenn' && [802, 201, 648].includes(t.entrenadorRom);
+        // Quetzal incluye Illumise y Volbeat en Malvalona, Rolycoly, Cubone y Clobbopus en Lavacalda.
+        const excepcion = region === 'hoenn' && [802, 201, 648, 650].includes(t.entrenadorRom);
         if (excepcion) {
-          assert.deepEqual(t.equipo.map(s => s.especie), { 802: [314,313], 201: [837], 648: [104] }[t.entrenadorRom]);
+          assert.deepEqual(t.equipo.map(s => s.especie), { 802: [314,313], 201: [837], 648: [104], 650: [852] }[t.entrenadorRom]);
         } else assert.ok(datos.especie(s.especie).t.some((x) => tipos.includes(x)), `${quien} es de su tipo`);
         if (t.tipo === 'lider' || t.tipo === 'liga') {
           if (region === 'hoenn' && t.entrenadorRom === 265 && s.especie === 142) {

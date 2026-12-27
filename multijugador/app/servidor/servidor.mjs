@@ -32,6 +32,7 @@ import { Mochila, TIPOS_MOCHILA } from './mochila.mjs';
 import { Hallazgos } from './hallazgos.mjs';
 import { Entrenadores } from './entrenadores.mjs';
 import { Mo } from './mo.mjs';
+import { Acertijos } from './acertijos.mjs';
 import { Vuelo, TIPOS_VUELO } from './vuelo.mjs';
 import { Evoluciones } from './evoluciones.mjs';
 import { Casino } from './casino.mjs';
@@ -43,7 +44,7 @@ import { cargarProyecto, NOMBRE_PROYECTO } from './proyectos.mjs';
 import { cargarDatos } from './combate/datos.mjs';
 import {
   DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, prepararMapa, puedePisar, celda, esHierba, warpEn, cruce,
-  limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada,
+  limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, empujon,
 } from '../publico/reglas.js';
 
 export const VERSION = '0.6.0';
@@ -141,6 +142,7 @@ export class Juego {
       for (const m of this.mapas.values()) if (m.region && !m.lugar) m.lugar = lugarDe(m.nombre);
     }
     this.entrenadores = new Entrenadores(this, combate); // los de los caminos: te ven y te retan
+    this.acertijos = new Acertijos(this); // los de los gimnasios y las cuevas: cada jugador los suyos
     this.mo = new Mo(this, combate); // CORTE, GOLPE ROCA, FUERZA, SURF y CASCADA fuera de las peleas
     this.evoluciones = new Evoluciones(this, combate); // las de por nivel se preguntan (se pueden cancelar)
     this.casino = new Casino(this, combate); // el MONEDERO, las fichas, las máquinas y los premios
@@ -209,7 +211,7 @@ export class Juego {
     if (m.id === '91.0' && (c === null || c >> 4 || (c & 15) !== 3 || this.npcs.en(m, l.x, l.y))) {
       return { mapa: m, x: 29, y: 50, dir: 2 };
     }
-    if (c === null || c >> 4) return null;
+    if (c === null || (c >> 4 && !(m.acertijo && j.cuenta.acertijo?.mapa === m.id))) return null; // (una pared que su acertijo había abierto)
     // en un charco sin orilla donde salir (se podía caer ahí desde un borde alto): al último Centro
     if (esAgua(m, l.x, l.y) && this.mo.atrapado(j, m, { x: l.x, y: l.y, elev: 1, surf: true })) {
       const r = j.cuenta.centro, mc = r && this.mapas.get(r.mapa), k = mc ? celda(mc, r.x, r.y) : null;
@@ -229,6 +231,8 @@ export class Juego {
       this.entrenadores.reiniciarLiga(j);
     }
     j.cuenta.proyectos = { ...(j.cuenta.proyectos || {}), [pr.id]: { ...(j.cuenta.proyectos?.[pr.id] ?? {}), lugar } };
+    const acertijo = lugar.mapa === j.mapa ? this.acertijos.paraGuardar(j) : null; // a medias, como lo dejó
+    if (acertijo) j.cuenta.acertijo = acertijo; else delete j.cuenta.acertijo;
     this.cuentas?.guardar();
   }
 
@@ -287,7 +291,8 @@ export class Juego {
     else if (j.sigue > i) this.ponerSigue(j, j.sigue - 1);
   }
 
-  mapaDe(j) { return this.mapas.get(j.mapa) ?? this.mapa; }
+  // el mapa donde está j, como lo ve él (con sus acertijos: servidor/acertijos.mjs)
+  mapaDe(j) { return (j.vista?.mapa.id === j.mapa ? j.vista.mapa : this.mapas.get(j.mapa)) ?? this.mapa; }
 
   // los demás jugadores del mapa de j
   vecinos(j) { return [...this.jugadores.values()].filter((o) => o !== j && o.mapa === j.mapa); }
@@ -298,7 +303,55 @@ export class Juego {
   }
 
   // te devuelve a donde el servidor cree que estás (un paso que no valió)
-  corregir(j) { this.enviar(j, { t: 'corrige', mapa: j.mapa, x: j.x, y: j.y, dir: j.dir, surf: Boolean(j.surf), ...(j.bici ? { bici: true } : {}) }); }
+  corregir(j) {
+    this.enviar(j, { t: 'corrige', mapa: j.mapa, x: j.x, y: j.y, dir: j.dir, surf: Boolean(j.surf), ...(j.bici ? { bici: true } : {}), ...(j.giro ? { giro: j.giro } : {}) });
+    if (j.vista) this.acertijos.refrescar(j); // quizá no veía el acertijo como está
+  }
+
+  // Lo que el navegador tiene que saber del mapa al que acaba de llegar j: sus acertijos y por dónde todavía no pasa
+  llegada(j, guardado = null) {
+    const cierres = this.cierres(j);
+    j.cierres = JSON.stringify(cierres);
+    const hay = Object.keys(cierres.warps).length + Object.keys(cierres.bordes).length;
+    return { ...this.acertijos.llegar(j, guardado), ...(hay ? { cierres } : {}) };
+  }
+
+  // Las salidas del mapa de j por las que todavía no puede pasar, con lo que se le dice: { mapa, warps: { número: texto },
+  // bordes: { mapa de al lado: texto } }. Así el navegador lo dice en la puerta, sin entrar y salir.
+  cierres(j) {
+    const m = this.mapas.get(j.mapa), h = this.historiaDe(j), r = { mapa: j.mapa, warps: {}, bordes: {} };
+    const porque = (id) => {
+      const d = this.mapas.get(id);
+      if (!d) return 'Por ahí todavía no se puede pasar.';
+      return h && !h.puedeEntrar(j, d) ? h.avisoCerrado(d) : this.otraRegion(j, d) ? this.avisoRegion(j) : null;
+    };
+    for (const [i, w] of (m?.warps ?? []).entries()) {
+      if (!w || w.a === '*') continue;
+      const texto = h?.puertaCerrada(j, m, i) ?? porque(w.a);
+      if (texto) r.warps[i] = texto;
+    }
+    for (const c of m?.conexiones ?? []) { const texto = this.mapas.has(c.a) ? porque(c.a) : null; if (texto) r.bordes[c.a] = texto; }
+    return r;
+  }
+
+  // Avanzaste en la historia o ganaste una medalla: quizá se abrió algo aquí
+  revisarCierres(j) {
+    if (!j.id || !j.cierres) return;
+    const c = this.cierres(j), texto = JSON.stringify(c);
+    if (texto === j.cierres) return;
+    j.cierres = texto;
+    this.enviar(j, { t: 'cierres', ...c });
+  }
+
+  // Hacia dónde lo lleva el suelo a j (hielo, flechas, corrientes): { dir, giro } o null si puede ir a donde quiera
+  empujeDe(j, mapa) {
+    const eventos = this.historiaDe(j)?.eventos, puede = this.mo.puede(j);
+    return empujon(mapa, j, puede, (x, y) => this.npcs.en(mapa, x, y, j) || Boolean(eventos?.bloquea(j, x, y)), (x, y, dir) => {
+      const c = cruce(mapa, x, y), destino = c && this.mapas.get(c.a), h = this.historiaDe(j);
+      return Boolean(destino && pasoPosible(destino, c.x, c.y, c.x, c.y, dir, { elev: j.elev, surf: Boolean(j.surf) }, puede)
+        && !this.npcs.en(destino, c.x, c.y, j) && !(h && !h.puedeEntrar(j, destino)) && !this.otraRegion(j, destino));
+    });
+  }
 
   difundir(msg, excepto) {
     const s = JSON.stringify(msg);
@@ -360,7 +413,7 @@ export class Juego {
     }
     if (m.t === 'buscar') { // A sin nadie enfrente: una Poké Ball, un árbol de bayas o algo escondido
       if (!j.acciones.tomar() || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
-      this.hallazgos.buscar(j);
+      if (!this.acertijos.buscar(j)) this.hallazgos.buscar(j);
       return undefined;
     }
     if (m.t === 'bici') { // te montas en la BICI o te bajas
@@ -540,7 +593,7 @@ export class Juego {
       apariencia, cuenta: cuenta ? { nombre, pase: modo === 'pase' ? undefined : pase } : null, seguidor: this.seguidorDe(j), sigue: j.sigue,
       historia: historia ? historia.estado(j) : null, caja: historia?.activa(j) ? j.caja : undefined,
       escena: historia?.escenaDe(j) ?? undefined, mochila: this.mochila.estado(j) ?? undefined, hallazgos: this.hallazgos.estado(j) ?? undefined,
-      ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), ...(this.admin.esAdmin(j) ? { admin: true } : {}),
+      ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), ...(this.admin.esAdmin(j) ? { admin: true } : {}), ...this.llegada(j, cuenta?.acertijo),
     });
     j.seguidorVisto = JSON.stringify(this.seguidorDe(j)); // (ya lo sabe; desde aquí se avisa si cambia)
     j.sigueVisto = j.sigue;
@@ -578,6 +631,8 @@ export class Juego {
     }
     const eventos = this.historiaDe(j)?.eventos;
     if (eventos?.enEscena(j)) return this.corregir(j);
+    const mapa = this.mapaDe(j), empuje = mapa.empujeMap?.size ? this.empujeDe(j, mapa) : null;
+    if (empuje && dir !== empuje.dir) return this.corregir(j); // resbala, o lo lleva la corriente
     if (x === j.x && y === j.y) { // solo gira
       if (dir !== j.dir) { j.dir = dir; this.difundirEn(j.mapa, { t: 'gira', id: j.id, dir }, j); }
       return;
@@ -589,26 +644,27 @@ export class Juego {
       if (j.visto.hasta > Date.now() && j.visto.mapa === j.mapa) return this.corregir(j);
       j.visto = null;
     }
-    const mapa = this.mapaDe(j);
     const [dx, dy] = DIRECCIONES[dir];
     if (x !== j.x + dx || y !== j.y + dy || !j.pasos.tomar(j.bici ? 0.6 : 1)) return this.corregir(j);
     if (celda(mapa, x, y) === null && eventos?.rescate(j) && eventos.bloquea(j, x, y)) return this.corregir(j);
-    if (celda(mapa, x, y) === null) return j.pelea ? this.corregir(j) : this.cruzar(j, mapa, x, y, dir, m.correr === true);
+    if (celda(mapa, x, y) === null) return j.pelea ? this.corregir(j) : this.cruzar(j, mapa, x, y, dir, m.correr === true, empuje);
     // las mismas reglas que el navegador: SURF, CASCADA y bordillos (en un bordillo se salta a la casilla de después)
     const r = pasoPosible(mapa, j.x, j.y, x, y, dir, { elev: j.elev, surf: Boolean(j.surf) }, this.mo.puede(j));
     if (!r || this.npcs.en(mapa, r.x, r.y, j)) return this.corregir(j);
     if (eventos?.bloquea(j, r.x, r.y)) return this.corregir(j);
     if (j.pelea && warpEn(mapa, r.x, r.y, r.elev, w => w.tipo === 'pisar') >= 0) return this.corregir(j);
-    Object.assign(j, { x: r.x, y: r.y, dir, elev: r.elev, surf: r.surf });
+    if (!this.acertijos.girar(j, r.x, r.y, dir)) return this.corregir(j); // una puerta giratoria que no puede girar
+    Object.assign(j, { x: r.x, y: r.y, dir, elev: r.elev, surf: r.surf, giro: empuje?.giro ?? 0 });
     this.mo.alMover(j, mapa);
     // dentro de los edificios no se corre (como en el juego)
     this.difundirEn(j.mapa, {
       t: 'paso', id: j.id, x: r.x, y: r.y, dir, correr: m.correr === true && mapa.correr !== false && !r.surf,
-      ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}), ...(j.bici ? { bici: true } : {}),
+      ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}), ...(j.bici ? { bici: true } : {}), ...(empuje ? { desliza: empuje.giro ? 2 : 1 } : {}),
     }, j);
     if (j.pelea) return; // sin viajes, eventos ni encuentros simultáneos
     this.crianza.alPisar(j); // los pasos de la GUARDERÍA y de los HUEVOS
     this.npcs.imitar(j, dir);
+    if (this.acertijos.alPisar(j)) return; // un interruptor, el hielo que se rompe...
     // escaleras y demás casillas que te llevan a otro lado con solo pisarlas
     const w = warpEn(mapa, j.x, j.y, j.elev, (v) => v.tipo === 'pisar');
     if (w >= 0) { this.viajar(j, mapa, w); return; }
@@ -617,7 +673,7 @@ export class Juego {
 
   // Un paso fuera del borde del mapa: si ahí empieza un mapa conectado (la ruta de al lado), se pasa a él sin
   // fundido, como en el juego. (x, y) son del mapa de origen; en el otro mapa se cae en la casilla que toca.
-  cruzar(j, origen, x, y, dir, correr) {
+  cruzar(j, origen, x, y, dir, correr, empuje = null) {
     const c = cruce(origen, x, y);
     const destino = c ? this.mapas.get(c.a) : null;
     const r = destino && pasoPosible(destino, c.x, c.y, c.x, c.y, dir, { elev: j.elev, surf: Boolean(j.surf) }, this.mo.puede(j));
@@ -634,7 +690,7 @@ export class Juego {
     const e = celda(destino, c.x, c.y) & 15;
     Object.assign(j, { mapa: destino.id, x: c.x, y: c.y, dir, elev: r.surf ? 1 : e === 0 || e === 15 ? j.elev : e, surf: r.surf });
     this.mo.alMover(j, destino);
-    this.enviar(j, { t: 'cruce', mapa: destino.id, x: c.x, y: c.y, dir, ...(r.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino) });
+    this.enviar(j, { t: 'cruce', mapa: destino.id, x: c.x, y: c.y, dir, ...(r.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino), ...this.llegada(j) });
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false && !r.surf }, j);
     historia?.alLlegar(j, destino);
     this.crianza.alPisar(j);
@@ -660,7 +716,7 @@ export class Juego {
     j.vuelta = null;
     Object.assign(j, { mapa: destino.id, x, y, dir: esEntero(dir, 1, 4) ? dir : 1, elev: celda(destino, x, y) & 15, surf: esAgua(destino, x, y) });
     this.mo.alMover(j, destino);
-    this.enviar(j, { t: 'viaje', mapa: destino.id, x, y, dir: j.dir, warp: -1, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino) });
+    this.enviar(j, { t: 'viaje', mapa: destino.id, x, y, dir: j.dir, warp: -1, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino), ...this.llegada(j) });
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), warp: -1 }, j);
     this.log(`${j.nombre} viaja a ${destino.nombre} (${destino.id})`);
     this.historiaDe(j)?.alLlegar(j, destino);
@@ -713,7 +769,7 @@ export class Juego {
     j.vuelta = { mapa: origen.id, warp: i };
     Object.assign(j, { mapa: destino.id, x, y, dir, elev: celda(destino, x, y) & 15, surf: esAgua(destino, x, y) });
     this.mo.alMover(j, destino);
-    this.enviar(j, { t: 'viaje', mapa: destino.id, x, y, dir, warp: llegada, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino) });
+    this.enviar(j, { t: 'viaje', mapa: destino.id, x, y, dir, warp: llegada, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino), ...this.llegada(j) });
     this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), warp: llegada }, j);
     this.log(`${j.nombre} pasa a ${destino.nombre}${destino.interior ? ' (interior)' : ''} (${destino.id})`);
     historia?.alLlegar(j, destino);

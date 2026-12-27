@@ -127,7 +127,7 @@ test('datos de los mapas: cada <id>-anim.json cabe en su mapa y en su atlas', { 
   assert.ok(ids.length > 100, `pocos mapas con animaciones: ${ids.length}`);
   for (const id of ids) {
     const d = JSON.parse(fs.readFileSync(path.join(MAPAS, `${id}-anim.json`), 'utf8'));
-    const m = JSON.parse(fs.readFileSync(path.join(MAPAS, `${id}.json`), 'utf8'));
+    const m = JSON.parse(fs.readFileSync(path.join(MAPAS, `${id.replace('-acertijo', '')}.json`), 'utf8')); // (las piezas de un acertijo)
     const [w, h] = tamPng(path.join(MAPAS, `${id}-anim.png`));
     const tiles = (w / 8) * (h / 8);
     const cuadros = d.pistas.map((p) => Math.max(...p.ev.map((e) => e[1])) + 1);

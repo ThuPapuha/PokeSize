@@ -36,7 +36,8 @@ export class Npcs {
         : null));
       this.estados.set(mapa.id, lista);
     }
-    return lista;
+    // el mapa como lo ve alguien (servidor/acertijos.mjs): los que para él están en otro lado
+    return mapa.propios?.size ? lista.map((s, i) => mapa.propios.get(i) ?? s) : lista;
   }
 
   // ¿Hay un NPC parado en (x, y)? Con j: los personajes de la historia que j no ve (todavía no salen o ya se
@@ -79,7 +80,9 @@ export class Npcs {
   // Un NPC se movió o se giró: lo saben los de su mapa y los de los mapas pegados (lo ven desde el borde)
   avisar(mapa, i, s) {
     const m = { t: 'npc', mapa: mapa.id, i, x: s.x, y: s.y, dir: s.dir, ...(s.n.mo ? { quitado: Boolean(s.quitado) } : {}) };
-    this.juego.difundirEn(mapa.id, m);
+    if (mapa.dueno && mapa.propios?.get(i) === s) { this.juego.enviar(mapa.dueno, m); return; } // solo él lo ve ahí
+    // (quien lo tiene en otro lado por su acertijo no se entera)
+    if (mapa.acertijo) { for (const j of this.juego.jugadores.values()) if (j.mapa === mapa.id && !j.vista?.mapa.propios?.has(i)) this.juego.enviar(j, m); } else this.juego.difundirEn(mapa.id, m);
     for (const j of this.juego.jugadores.values()) if (j.mapa && j.mapa !== mapa.id && this.seVe(j.mapa, mapa.id)) this.juego.enviar(j, m);
   }
 

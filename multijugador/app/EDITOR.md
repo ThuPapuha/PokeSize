@@ -245,7 +245,7 @@ Lo que no se cambia aquí: dónde están los rings, la llegada y los NPCs (`herr
 ```
 
 `s` es la fila de `datos/npcs.png` (el editor te deja elegirlo viendo los sprites), `dir` 1 abajo,
-2 arriba, 3 izquierda, 4 derecha. Los líderes llevan `"tipo": "lider"`, `"medalla"` y `"requiere"`.
+2 arriba, 3 izquierda, 4 derecha. `"enPared": true` deja ponerlo sobre una tarima a la que no se sube (VITO y LETI). Los líderes llevan `"tipo": "lider"`, `"medalla"` y `"requiere"`.
 Los del Alto Mando, `"tipo": "liga"`, `"requiere"`, `"antes"` (claves a las que hay que ganarle primero),
 `"luego"` y `"salida"` (`{ mapa, x, y, dir }`: a dónde te lleva ganar y perder) y `"campeon": true` el último.
 Cada Pokémon del equipo puede traer, además, `"objeto"` (su nombre en inglés: `"Sitrus Berry"`, una megapiedra o un

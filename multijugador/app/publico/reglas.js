@@ -15,6 +15,9 @@ export const esIdPersonaje = (s) => typeof s === 'string' && /^[a-z0-9]{1,12}$/.
 export const TIPOS = ['Normal', 'Lucha', 'Volador', 'Veneno', 'Tierra', 'Roca', 'Bicho', 'Fantasma', 'Acero', '???',
   'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Psíquico', 'Hielo', 'Dragón', 'Siniestro', 'Hada'];
 
+// El suelo que te mueve solo (`empujes` del mapa: { tipo: [[casilla, cuántas seguidas]...] }, lo pone herramientas/acertijos.mjs):
+// h hielo (sigues hacia donde ibas), v<dir> flechas y corrientes, g<dir> los que te dejan girando y a donde paran
+const EMPUJES = { h: ['hielo', 0], a: ['alto', 0], ...Object.fromEntries([1, 2, 3, 4].flatMap((d) => [[`v${d}`, ['va', d]], [`g${d}`, ['gira', d]]])) };
 const SIN_SALIDA = new Set(['35.117', '39.34', '39.35']);
 export function prepararMapa(m) {
   m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
@@ -33,6 +36,13 @@ export function prepararMapa(m) {
   if (m.bici && typeof m.bici === 'object') {
     for (const [dir, lista] of Object.entries(m.bici)) {
       if ((dir === '0' || DIRECCIONES[dir]) && Array.isArray(lista)) for (const k of lista) if (Number.isInteger(k)) m.biciMap.set(k, [...(m.biciMap.get(k) ?? []), Number(dir)]);
+    }
+  }
+  m.empujeMap = new Map(); // casilla -> [tipo, dirección]: el suelo que te mueve solo (ver empujeEn)
+  if (m.empujes && typeof m.empujes === 'object') {
+    for (const [tipo, lista] of Object.entries(m.empujes)) {
+      const e = EMPUJES[tipo];
+      if (e && Array.isArray(lista)) for (const [i, n] of lista) for (let k = 0; k < n; k++) m.empujeMap.set(i + k, e);
     }
   }
   m.mostradoresSet = new Set(Array.isArray(m.mostradores) ? m.mostradores.filter(Number.isInteger) : []);
@@ -159,12 +169,13 @@ export function puedePisar(m, x, y, elevacion) {
 }
 
 // Puertas y salidas (warps). Número del warp en (x, y) para quien está a esa elevación y que cumpla `filtro`,
-// o -1. Como GetWarpEventAtPosition del juego: un warp de elevación 0 sirve a cualquier altura.
+// o -1. Como GetWarpEventAtPosition del juego: un warp de elevación 0 sirve a cualquier altura. Y quien está en una casilla de
+// elevación 0 usa el que haya: el juego compara con la altura que traías antes de llegar a ella (previousElevation).
 export function warpEn(m, x, y, elevacion, filtro = () => true) {
   const lista = Array.isArray(m.warps) ? m.warps : [];
   for (let i = 0; i < lista.length; i++) {
     const w = lista[i];
-    if (w && w.x === x && w.y === y && (w.e === 0 || w.e === elevacion) && filtro(w)) return i;
+    if (w && w.x === x && w.y === y && (w.e === 0 || elevacion === 0 || w.e === elevacion) && filtro(w)) return i;
   }
   return -1;
 }
@@ -203,7 +214,8 @@ export function pasoPosible(m, x0, y0, x, y, dir, { elev, surf }, puede = {}) {
   if (!surf && esSalto(m, x, y, dir)) {
     const [dx, dy] = DIRECCIONES[dir];
     const lx = x + dx, ly = y + dy;
-    if (celda(m, lx, ly) === null || esAgua(m, lx, ly) || esCascada(m, lx, ly) || !puedePisar(m, lx, ly, elev)) return null;
+    // como en el juego, no importa a qué altura caes: de un borde alto se baja a la playa (CIUDAD CALAGUA)
+    if (celda(m, lx, ly) === null || esAgua(m, lx, ly) || esCascada(m, lx, ly) || !puedePisar(m, lx, ly, 0)) return null;
     return { x: lx, y: ly, elev: elevacionTras(m, x0, y0, lx, ly, elev), surf: false, salto: true };
   }
   const c = celda(m, x, y);
@@ -222,10 +234,98 @@ export function pasoPosible(m, x0, y0, x, y, dir, { elev, surf }, puede = {}) {
   return { x, y, elev: elevacionTras(m, x0, y0, x, y, elev), surf: false };
 }
 
+// Hacia dónde te lleva el suelo de (x, y) si llegaste yendo hacia `dir` (giro: hacia dónde vas girando, 0 si no):
+// { dir, giro } o null. Como los "forced movement" del juego: el que gira no para hasta chocar o llegar a un alto.
+export function empujeEn(m, x, y, dir, giro = 0) {
+  const [tipo, d] = m.empujeMap?.get(y * m.ancho + x) ?? [];
+  if (tipo === 'alto') return null;
+  if (tipo === 'hielo') return { dir, giro: 0 };
+  if (tipo === 'va') return { dir: d, giro: 0 };
+  if (tipo === 'gira') return { dir: d, giro: d };
+  return giro ? { dir: giro, giro } : null;
+}
+
+// El paso que el suelo le hace dar a quien está en q ({ x, y, dir, elev, surf, giro }), o null si puede ir a donde quiera
+// (también si algo le estorba: entonces se para ahí). ocupada(x, y): si hay alguien. fuera(x, y, dir): si por ese borde
+// se pasa al mapa de al lado.
+export function empujon(m, q, puede = {}, ocupada = () => false, fuera = () => false) {
+  const e = empujeEn(m, q.x, q.y, q.dir, q.giro);
+  if (!e) return null;
+  const x = q.x + DIRECCIONES[e.dir][0], y = q.y + DIRECCIONES[e.dir][1];
+  if (celda(m, x, y) === null) return fuera(x, y, e.dir) ? e : null;
+  const r = pasoPosible(m, q.x, q.y, x, y, e.dir, { elev: q.elev, surf: q.surf }, puede);
+  return r && !ocupada(r.x, r.y) && !chocaGiro(m, x, y, e.dir) ? e : null;
+}
+
 export function elevacionTras(m, x0, y0, x, y, elevacion) {
   const e = celda(m, x, y) & 15, antes = celda(m, x0, y0) & 15;
   if (e === 15 || antes === 15) return elevacion;
   return e;
+}
+
+// ---------------------------------------------------------------- las puertas giratorias (gimnasio de ARBORADA, CASA TRETA)
+// `giros` del mapa: { puertas: [[x, y, forma, orientación]...], formas: [[8 banderas]...] }. Cada puerta es un poste en la
+// esquina de cuatro casillas con hasta cuatro brazos (norte, este, sur, oeste) de una o dos casillas; al empujar un
+// brazo gira un cuarto de vuelta si nada le estorba (rotating_gate.c). `girosDe(m)` es cómo están ahora: una orientación
+// (0 a 3) por puerta; cada jugador tiene las suyas.
+const CW = [[0, -1], [1, -2], [0, 0], [1, 0], [-1, 0], [-1, 1], [-1, -1], [-2, -1]];
+const CCW = [[-1, -1], [-1, -2], [0, -1], [1, -1], [0, 0], [0, 1], [-1, 0], [-2, 0]];
+// qué brazo se empuja al entrar a cada casilla de las 4x4 alrededor del poste, y hacia dónde gira: [brazo, largo, 1 | -1]
+function brazoEmpujado(dir, cx, cy) {
+  if (dir === 2 && cy === 1) return [[3, 1, 1], [3, 0, 1], [1, 0, -1], [1, 1, -1]][cx];
+  if (dir === 1 && cy === 2) return [[3, 1, -1], [3, 0, -1], [1, 0, 1], [1, 1, 1]][cx];
+  if (dir === 3 && cx === 1) return [[0, 1, -1], [0, 0, -1], [2, 0, 1], [2, 1, 1]][cy];
+  if (dir === 4 && cx === 2) return [[0, 1, 1], [0, 0, 1], [2, 0, -1], [2, 1, -1]][cy];
+  return null;
+}
+export const girosDe = (m) => (m.giros ? m.giros.ahora ?? m.giros.puertas.map((p) => p[3]) : []);
+// Entrar a (x, y) hacia `dir`: null si no toca ninguna puerta, { choca: true } si la toca y no puede girar, o
+// { i, orientacion } con la que gira
+export function giroAlEntrar(m, x, y, dir) {
+  if (!m.giros) return null;
+  const ahora = girosDe(m);
+  for (const [i, [gx, gy, forma]] of m.giros.puertas.entries()) {
+    const cx = x - gx + 2, cy = y - gy + 2;
+    if (cx < 0 || cy < 0 || cx > 3 || cy > 3) continue;
+    const b = brazoEmpujado(dir, cx, cy);
+    if (!b) continue;
+    const brazos = m.giros.formas[forma];
+    if (!brazos[((b[0] - ahora[i] + 4) % 4) * 2 + b[1]]) continue;
+    const barre = b[2] > 0 ? CW : CCW;
+    for (let k = 0; k < 8; k++) {
+      if (!brazos[k]) continue;
+      const [dx, dy] = barre[2 * ((ahora[i] + (k >> 1)) % 4) + (k & 1)], c = celda(m, gx + dx, gy + dy);
+      if (c === null || c >> 4) return { choca: true };
+    }
+    return { i, orientacion: (ahora[i] + b[2] + 4) % 4 };
+  }
+  return null;
+}
+export const chocaGiro = (m, x, y, dir) => Boolean(giroAlEntrar(m, x, y, dir)?.choca);
+
+// ---------------------------------------------------------------- los acertijos (servidor/acertijos.mjs)
+// El mapa como lo ve un jugador: el de todos (base, ya preparado) con sus casillas cambiadas y sus puertas giratorias. Un
+// parche es [casilla, pieza (el dibujo), celda, uso?, empuje?] (herramientas/acertijos.mjs). El de todos no se toca.
+export function conParches(base, parches = [], giros = null) {
+  const m = Object.create(base);
+  if (base.giros) m.giros = { ...base.giros, ahora: base.giros.puertas.map((p, i) => (Number.isInteger(giros?.[i]) ? giros[i] & 3 : p[3])) };
+  if (!parches.length) return m;
+  m.celdas = base.celdas.slice();
+  m.empujeMap = new Map(base.empujeMap);
+  m.puertasSet = new Set(base.puertasSet);
+  m.warps = base.warps?.slice() ?? [];
+  for (const [k, , c, uso, empuje] of parches) {
+    if (!Number.isInteger(k) || k < 0 || k >= m.celdas.length || !Number.isInteger(c)) continue;
+    m.celdas[k] = c;
+    if (Object.hasOwn(EMPUJES, empuje ?? '')) m.empujeMap.set(k, EMPUJES[empuje]); else m.empujeMap.delete(k);
+    if (uso === 'puerta') m.puertasSet.add(k); else m.puertasSet.delete(k);
+    m.warps.forEach((w, i) => {
+      if (!w || w.y * m.ancho + w.x !== k) return;
+      const { tipo, dir, ...r } = w;
+      m.warps[i] = uso === 'puerta' || uso === 'pisar' ? { ...r, tipo: uso } : DIRECCIONES[uso] ? { ...r, tipo: 'flecha', dir: uso } : r;
+    });
+  }
+  return m;
 }
 
 // Rangos de puntos de código que se quitan: controles, dirección de texto (bidi) e invisibles.

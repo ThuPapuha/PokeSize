@@ -47,6 +47,13 @@ export class TilesAnimados {
     for (let i = 0; i < this.pistas.length; i++) this.cuadros[i] = this.pistas[i][f % this.pistas[i].length];
   }
 
+  // El bloque de la casilla (x, y) del dibujo, o null si ahí no se mueve nada
+  bloqueEn(x, y) {
+    const f = this.filas.get(y);
+    for (let i = 0; f && i < f.length; i += 2) if (f[i] === x) return f[i + 1];
+    return null;
+  }
+
   casilla(b, capa) {
     const bl = this.bloques[b];
     let k = `${b},${capa}`;
@@ -68,7 +75,8 @@ export class TilesAnimados {
 
   // Pinta en g las casillas que se mueven de la capa (0 abajo, 1 arriba) que caen en la pantalla. (ox, oy): dónde
   // queda en g la esquina del dibujo del mapa; (w, h): el tamaño de lo que se ve.
-  dibujar(g, capa, ox, oy, w, h) {
+  // tapadas: Map o Set de casillas (y * ancho + x de `mapa`, sin el margen) que ya no son esas (publico/acertijos.js)
+  dibujar(g, capa, ox, oy, w, h, tapadas = null, mapa = null) {
     if (capa === 1 && !this.conArriba) return;
     const x0 = Math.floor(-ox / 16), x1 = Math.floor((w - 1 - ox) / 16);
     const y0 = Math.floor(-oy / 16), y1 = Math.floor((h - 1 - oy) / 16);
@@ -81,6 +89,7 @@ export class TilesAnimados {
         if (x > x1) break;
         const b = f[i + 1];
         if (capa === 1 && !this.bloques[b].r) continue;
+        if (tapadas?.size && x >= mapa.margen && x < mapa.margen + mapa.ancho && tapadas.has((y - mapa.margen) * mapa.ancho + x - mapa.margen)) continue;
         g.drawImage(this.casilla(b, capa), ox + x * 16, oy + y * 16);
       }
     }

@@ -1,12 +1,49 @@
 // A qué partes de una región se llega desde su inicio: camina como el juego (colisión, elevación, puertas, salidas,
 // bordes con otros mapas y bordillos) con las mismas reglas que el servidor (pasoPosible de publico/reglas.js: SURF y
 // CASCADA si se pueden usar), sin pasar por donde hay alguien parado. Lo usan herramientas/liga.mjs (que se llegue a
-// cada gimnasio en orden) y las pruebas.
-import { DIRECCIONES, celda, cruce, warpEn, pasoPosible, esAgua, puedePisar } from '../publico/reglas.js';
+// cada gimnasio en orden) y las pruebas. En el hielo, las flechas y las corrientes se resbala hasta donde uno para. Los
+// acertijos (servidor/acertijos.mjs) cuentan como resueltos: que de verdad se puedan resolver lo revisa acertijos.test.mjs.
+import { DIRECCIONES, celda, cruce, warpEn, pasoPosible, esAgua, puedePisar, empujon, conParches } from '../publico/reglas.js';
 
 const PASOS = Object.entries(DIRECCIONES).map(([d, [dx, dy]]) => [Number(d), dx, dy]);
 const USABLES = new Set(['pisar', 'flecha', 'puerta']); // las de tipo null son de llegada o las abre un script
 const ESTADOS = 32; // elevación (0-15) + 16 si surfea
+
+// El mapa con su acertijo resuelto: los rayos apagados, las salas abiertas, las escaleras puestas
+const memoResueltos = new WeakMap();
+export function mapaResuelto(m) {
+  const c = m?.acertijo;
+  if (!c) return m;
+  if (!memoResueltos.has(m)) {
+    const parches = c.tipo === 'rayos' ? Object.values(c.estados).flat().filter((p) => p[2] >> 4 === 0)
+      : c.tipo === 'salas' ? c.abre.flatMap((a) => a.parches) : c.tipo === 'hielo' ? c.partes.flatMap((p) => p.escalera) : c.resuelto ?? [];
+    memoResueltos.set(m, parches.length ? conParches(m, parches) : m);
+  }
+  return memoResueltos.get(m);
+}
+const resueltos = (mapas) => new Map([...mapas].map(([id, m]) => [id, mapaResuelto(m)]));
+// Quien está sobre una flecha de ALGARIA se quita de ahí con su botón
+function sobreFlecha(mapas) {
+  const memo = new Map([...mapas].filter(([, m]) => m?.acertijo?.flechas).map(([id, m]) => [id, new Set(m.acertijo.flechas.map(([k]) => k))]));
+  return (id, x, y) => Boolean(memo.get(id)?.has(y * mapas.get(id).ancho + x));
+}
+
+// Diste un paso a (x, y) hacia `dir`: hasta dónde te lleva el suelo (quien está parado también te detiene). [id, x, y, elev, surf]
+function resbalar(mapas, id, x, y, dir, elev, surf, puede, tapada) {
+  const q = { x, y, dir, elev, surf, giro: 0 };
+  for (let n = 0; n < 400; n++) {
+    const m = mapas.get(id);
+    if (!m.empujeMap?.size) break;
+    const pasa = (a, b, d) => { const c = cruce(m, a, b), v = c && mapas.get(c.a); return Boolean(v && pasoPosible(v, c.x, c.y, c.x, c.y, d, q, puede) && !tapada(v.id, c.x, c.y)); };
+    const e = empujon(m, q, puede, (a, b) => tapada(m.id, a, b), pasa);
+    if (!e) break;
+    const [dx, dy] = DIRECCIONES[e.dir], c = celda(m, q.x + dx, q.y + dy) === null ? cruce(m, q.x + dx, q.y + dy) : null, v = c ? mapas.get(c.a) : m;
+    const r = c ? pasoPosible(v, c.x, c.y, c.x, c.y, e.dir, q, puede) : pasoPosible(m, q.x, q.y, q.x + dx, q.y + dy, e.dir, q, puede);
+    id = v.id;
+    Object.assign(q, { x: r.x, y: r.y, dir: e.dir, elev: r.elev, surf: r.surf, giro: e.giro });
+  }
+  return [id, q.x, q.y, q.elev, q.surf];
+}
 
 // Llegar por el warp w (de otro mapa): a la casilla de su warp de llegada o, si es una puerta, a las de al lado
 function llegadas(mapas, w, f) {
@@ -21,7 +58,8 @@ function llegadas(mapas, w, f) {
 
 // Cada casilla a la que se llega de un paso desde (id, x, y) a elevación e (surfeando o no): f(id, x, y, e, surf).
 // Escaleras, alfombras y entradas de cueva (el warp donde estás), puertas delante, el mapa de al lado en los bordes.
-function vecinos(mapas, id, x, y, e, surf, puede, f) {
+// tapada(id, x, y): si ahí hay alguien (solo cuenta para no resbalar encima)
+function vecinos(mapas, id, x, y, e, surf, puede, tapada, f) {
   const m = mapas.get(id);
   const i = warpEn(m, x, y, e, (w) => USABLES.has(w.tipo));
   if (i >= 0) llegadas(mapas, m.warps[i], f);
@@ -31,8 +69,12 @@ function vecinos(mapas, id, x, y, e, surf, puede, f) {
       const c = cruce(m, nx, ny);
       const v = c && mapas.get(c.a);
       const r = v && pasoPosible(v, c.x, c.y, c.x, c.y, dir, { elev: e, surf }, puede);
-      if (r && !r.salto) f(c.a, c.x, c.y, r.elev, r.surf);
+      if (r && !r.salto) f(...resbalar(mapas, c.a, c.x, c.y, dir, r.elev, r.surf, puede, tapada));
       continue;
+    }
+    if (m.acertijo?.tipo === 'salas') { // la puerta de una sala: te pasa al otro lado
+      const s = m.acertijo.salas.find((q) => q.en[0] === nx && q.en[1] === ny);
+      if (s) { f(id, s.a[0], s.a[1], celda(m, s.a[0], s.a[1]) & 15, false); continue; }
     }
     if (m.puertasSet.has(ny * m.ancho + nx)) {
       const j = surf ? -1 : warpEn(m, nx, ny, e, (w) => USABLES.has(w.tipo));
@@ -40,7 +82,8 @@ function vecinos(mapas, id, x, y, e, surf, puede, f) {
       continue;
     }
     const r = pasoPosible(m, x, y, nx, ny, dir, { elev: e, surf }, puede);
-    if (r) f(id, r.x, r.y, r.elev, r.surf);
+    if (r && tapada(id, r.x, r.y)) f(id, r.x, r.y, r.elev, r.surf);
+    else if (r) f(...resbalar(mapas, id, r.x, r.y, dir, r.elev, r.surf, puede, tapada));
   }
 }
 
@@ -54,13 +97,15 @@ const junto = (m, ya, x, y) => Boolean(m && ya) && PASOS.some(([, dx, dy]) => ce
 // -1 si no se llega; una salida o un viaje cuenta como un paso).
 // Devuelve Map id -> Set de casillas (y*ancho+x) a las que se llega.
 export function recorrerRegion(mapas, inicio, tapada = () => false, puede = {}, viajes = [], distancias = null) {
+  mapas = resueltos(mapas);
+  const seQuita = sobreFlecha(mapas), hayGente = (id, x, y) => tapada(id, x, y) && !seQuita(id, x, y);
   const llega = new Map();
   const visto = new Map();
   const cola = [];
   let d = 0; // pasos de lo que se está sacando de la cola
   const poner = (id, x, y, e, surf) => {
     const m = mapas.get(id);
-    if (!m || x < 0 || y < 0 || x >= m.ancho || y >= m.alto || tapada(id, x, y)) return;
+    if (!m || x < 0 || y < 0 || x >= m.ancho || y >= m.alto || hayGente(id, x, y)) return;
     const k = y * m.ancho + x, s = e + (surf ? 16 : 0);
     if (!visto.has(id)) {
       visto.set(id, new Uint8Array(m.ancho * m.alto * ESTADOS));
@@ -91,7 +136,7 @@ export function recorrerRegion(mapas, inicio, tapada = () => false, puede = {}, 
       if (i >= cola.length) break;
     }
     d = cola[i + 4] + 1;
-    vecinos(mapas, cola[i], cola[i + 1], cola[i + 2], cola[i + 3] & 15, cola[i + 3] >= 16, puede, poner);
+    vecinos(mapas, cola[i], cola[i + 1], cola[i + 2], cola[i + 3] & 15, cola[i + 3] >= 16, puede, hayGente, poner);
   }
   return llega;
 }
@@ -120,6 +165,8 @@ export function viajesDeCarros(escenas = [], cine = {}) {
 // (no se pasa); meta(id, x, y): si ahí ya se llegó. Devuelve las casillas de costo 1 del camino ([[id, x, y], ...];
 // vacío si no hace falta quitar a nadie) o null si no se llega ni quitando a todos.
 export function caminoMasBarato(mapas, inicio, costo, meta, puede = {}, viajes = []) {
+  mapas = resueltos(mapas);
+  const seQuita = sobreFlecha(mapas), hayGente = (id, x, y) => !seQuita(id, x, y) && costo(id, x, y) > 0;
   const base = new Map(); // id -> dónde empiezan sus estados en la numeración de todos
   let total = 0;
   for (const m of mapas.values()) { base.set(m.id, total); total += m.ancho * m.alto * ESTADOS; }
@@ -130,7 +177,7 @@ export function caminoMasBarato(mapas, inicio, costo, meta, puede = {}, viajes =
   const relajar = (de, id, x, y, e, surf) => {
     const m = mapas.get(id);
     if (!m || x < 0 || y < 0 || x >= m.ancho || y >= m.alto) return;
-    const c = costo(id, x, y);
+    const c = seQuita(id, x, y) ? 0 : costo(id, x, y);
     if (!Number.isFinite(c)) return;
     const st = base.get(id) + (y * m.ancho + x) * ESTADOS + e + (surf ? 16 : 0);
     const nd = actual + c;
@@ -172,7 +219,7 @@ export function caminoMasBarato(mapas, inicio, costo, meta, puede = {}, viajes =
       }
       return quitar.reverse();
     }
-    vecinos(mapas, id, x, y, e, surf, puede, (i2, x2, y2, e2, s2) => relajar(st, i2, x2, y2, e2, s2));
+    vecinos(mapas, id, x, y, e, surf, puede, hayGente, (i2, x2, y2, e2, s2) => relajar(st, i2, x2, y2, e2, s2));
   }
   return null;
 }

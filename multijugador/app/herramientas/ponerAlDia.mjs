@@ -16,6 +16,7 @@ export const PASOS = [
   ['extraer.mjs', '--solo-seguidores'], // los POKéMON chiquitos
   ['extraer.mjs', '--solo-cambiados'], // los mapas que la ROM cambia con la historia
   ['detalles.mjs'], // salvajes de cuevas y agua, recorridos, agujeros
+  ['acertijos.mjs'], // interruptores, hielo, flechas, puertas giratorias... de los gimnasios y las cuevas
   ['cinematicas.mjs'], // las escenas
   ['gente.mjs'], // la gente de Kanto y Johto en cada momento
   ['entrenadoresRom.mjs'], // sus entrenadores (los escribe en proyectos/)

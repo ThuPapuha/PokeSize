@@ -247,7 +247,7 @@ export class Entrenadores {
     const lista = this.juego.npcs.de(mapa);
     for (const j of this.juego.jugadores.values()) {
       // quien está leyendo algo de la historia, comprando o en un intercambio no se interrumpe
-      if (j.mapa !== mapa.id || j.visto || j.trato || j.escena?.mapa === j.mapa || j.cine?.hasta > Date.now() || j.historiaEspera?.hasta > Date.now()) continue;
+      if (j.mapa !== mapa.id || j.vista?.mapa.propios?.has(i) || j.visto || j.trato || j.escena?.mapa === j.mapa || j.cine?.hasta > Date.now() || j.historiaEspera?.hasta > Date.now()) continue;
       if (!this.libre(j) || !this.pendiente(j, s.n)) continue;
       const [pasos, dir] = this.teVe(mapa, lista, s, j);
       if (pasos >= 0) this.teVio(j, i, s, pasos, dir);
@@ -368,6 +368,7 @@ export class Entrenadores {
   seguir(j, m = {}) {
     const e = j.historiaEspera;
     j.historiaEspera = null;
+    if (e?.tipo === 'acertijo') return this.juego.acertijos.seguir(j, e, m);
     if (e?.tipo === 'destino') { // eligió a dónde ir (o que no)
       const d = Number.isInteger(m.opcion) ? e.lista[m.opcion] : null;
       if (d && e.hasta >= Date.now() && e.mapa === j.mapa && !j.pelea) this.transporte(j, d, true);
@@ -401,6 +402,7 @@ export class Entrenadores {
       return;
     }
     this.vencidos(j).add(pelea.ruta);
+    this.juego.acertijos?.alVencer(j); // se abre una sala, hay más luz...
     const textos = n?.vencido?.length ? n.vencido.map((t) => dice(n.nombre ?? 'ENTRENADOR', t)) : [];
     if (pr) {
       const p = this.progreso(j), historia = this.juego.historiaDe(j);
@@ -441,6 +443,7 @@ export class Entrenadores {
   }
 
   trasMedalla(j) {
+    this.juego.revisarCierres?.(j);
     this.juego.historiaDe(j)?.alGanarMedalla(j); // en una región con historia: lo que esperaba esa medalla
     this.juego.mercado?.alGanarMedalla(j); // con la 3.ª se abre el comercio
   }

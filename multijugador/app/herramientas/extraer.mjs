@@ -56,6 +56,7 @@ import { hallarMapas } from './hallazgos.mjs';
 import { nombrar } from './cinematicas.mjs';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { escribirAnimMapa, escribirIndiceAnimados } from './animMapas.mjs';
+import { acertijar, REGIONES_ACERTIJOS } from './acertijos.mjs';
 import { escribirAtlas } from './atlas.mjs';
 import { leerSecciones, catalogoRegiones, nombreLugar } from './regiones.mjs';
 import { armarDisenos, ISLAS, GRUPO_ISLAS } from './disenos/index.mjs';
@@ -90,6 +91,11 @@ const EFECTOS = {
   curar: 368, // MUS_HEAL: la musiquita del Centro Pokémon
   objeto: 370, // MUS_OBTAIN_ITEM: recibir algo
   evolucion: 371, // MUS_EVOLVED: evolucionó
+  interruptor: 44, // SE_UNLOCK: los de los gimnasios (servidor/acertijos.mjs)
+  escalera: 40, // SE_ICE_STAIRS: sale la escalera de ARRECÍPOLIS
+  grieta: 42, // SE_ICE_CRACK: el hielo se agrieta...
+  roto: 43, // SE_FALL_WARP: ...y se rompe: caes
+  giratoria: 46, // SE_ROTATING_GATE: una puerta giratoria
 };
 // Efectos que pide el código del juego durante las animaciones (no vienen en los guiones, así que no salen
 // de extraerAnimaciones): los botes de la Poké Ball al atrapar (SE_BALL_BOUNCE_1-4, SE_BALL_TRADE) y el de bajar
@@ -433,9 +439,10 @@ function extraerMapa(rom, grupos, lugares, id, encuentros, disponibles, npcs) {
     carteles: leerCarteles(rom, m, npcs.banderas),
   });
   if (REGIONES_DETALLES.includes(datos.region)) detallarMapa(rom, m, datos, (tablasSalvajes ??= leerTablasSalvajes(rom))[id], { banderas: npcs.banderas, pokemon: (npcs.pokemon ??= graficosPokemon()) });
+  if (REGIONES_ACERTIJOS.includes(datos.region)) acertijar(rom, grupos, m, datos, path.join(DATOS, 'mapas'), (g) => npcs.hoja.sprite(g)); // interruptores, hielo, puertas giratorias...
   datos.inicio = buscarInicio(datos);
   delete datos.puertasSet;
-  for (const k of ['hierbaSet', 'salvajesSet', 'cascadasSet', 'secosSet', 'saltosMap']) delete datos[k];
+  for (const k of ['hierbaSet', 'salvajesSet', 'cascadasSet', 'secosSet', 'saltosMap', 'biciMap', 'empujeMap']) delete datos[k];
   escribirMapa(rom, m, id, datos, vecinos, anims);
   const lados = ['', 'sur', 'norte', 'oeste', 'este'];
   const usables = warps.filter((w) => w.tipo).length;
@@ -796,9 +803,10 @@ function main() {
     if (!antes.length) { console.error('No hay canciones en datos/indice.json: corre el extractor completo.'); process.exit(1); }
     let escenas = []; // lo que suena en las cinemáticas (herramientas/cinematicas.mjs)
     try { escenas = JSON.parse(fs.readFileSync(path.join(DATOS, 'cinematicas.json'), 'utf8')).sonidos ?? []; } catch { /* sin cinemáticas */ }
-    const ids = [...new Set([...antes, ...SE_DEL_CODIGO, ...escenas])]; // las nuevas al final
+    const ids = [...new Set([...antes, ...SE_DEL_CODIGO, ...Object.values(EFECTOS), ...escenas])]; // las nuevas al final
     const hechas = escribirAudio(rom, ids);
     if (hechas.length !== ids.length) console.warn(`Aviso: salieron ${hechas.length} de ${ids.length} canciones.`);
+    indice.audio.efectos = EFECTOS;
     indice.audio.canciones = hechas;
     fs.writeFileSync(`${rutaIndice}.tmp`, JSON.stringify(indice, null, 1));
     fs.renameSync(`${rutaIndice}.tmp`, rutaIndice);

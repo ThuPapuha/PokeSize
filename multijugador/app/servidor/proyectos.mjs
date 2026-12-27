@@ -48,8 +48,10 @@ function textos(lista, porDefecto) {
 }
 
 // ¿Se puede parar alguien en (x, y)? (suelo, no una puerta ni una salida, y sin nadie más)
-// (enPuerta: también vale la casilla de una escalera o una puerta, para el que tapa el paso hasta que le ganas)
-export function casillaLibre(m, x, y, ocupada = () => false, enPuerta = false) {
+// (enPuerta: también vale la casilla de una escalera o una puerta, para el que tapa el paso hasta que le ganas; enPared:
+// sobre una tarima a la que tú no subes, como VITO y LETI)
+export function casillaLibre(m, x, y, ocupada = () => false, enPuerta = false, enPared = false) {
+  if (enPared) return celda(m, x, y) !== null && !ocupada(x, y);
   if (!esEntero(x, 0, m.ancho - 1) || !esEntero(y, 0, m.alto - 1)) return false;
   if (!puedePisar(m, x, y, 0)) return false;
   if (!enPuerta && (m.warps || []).some((w) => w && w.x === x && w.y === y)) return false;
@@ -94,7 +96,7 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
     const suyos = r.entrenadores.filter((o) => o.mapa === m.id && releva.includes(o.clave));
     const ocupada = (x, y) => (ya.has(`${x},${y}`) && !suyos.some((o) => [o, o.pareja].some((q) => q?.x === x && q.y === y)))
       || m.npcs.some((n, i) => n && !ocultosAqui.has(i) && n.x === x && n.y === y && !releva.includes(`#${n.i}`));
-    if (!casillaLibre(m, t.x, t.y, ocupada, t.enPuerta === true)) { avisos.push(`${enMapa}: ahí no se puede parar nadie (pared, agua, puerta u otro NPC); se quitó.`); continue; }
+    if (!casillaLibre(m, t.x, t.y, ocupada, t.enPuerta === true, t.enPared === true)) { avisos.push(`${enMapa}: ahí no se puede parar nadie (pared, agua, puerta u otro NPC); se quitó.`); continue; }
     // g: el sprite por su graphicsId de la ROM, que no depende del orden de la hoja (s: su fila)
     const g = esEntero(t.g, 0, 0xFFFF) ? t.g : null, fila = filaDe(sprites, g, t.s);
     const s = fila >= 0 ? fila : esEntero(t.s, 0, sprites.length - 1) ? t.s : null;
@@ -141,7 +143,7 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
       ...(releva.length ? { releva } : {}),
       // en qué parte de la historia de la región está (pasos, "e:<escena>" o "t:<clave>"; ver servidor/historias.mjs)
       ...Object.fromEntries(['desde', 'fin'].filter((k) => typeof t[k] === 'string' && MOMENTO.test(t[k])).map((k) => [k, t[k]])),
-      ...(esEntero(t.eventoRom, 0, 255) ? { eventoRom: t.eventoRom } : {}), ...(t.enPuerta === true ? { enPuerta: true } : {}),
+      ...(esEntero(t.eventoRom, 0, 255) ? { eventoRom: t.eventoRom } : {}), ...(t.enPuerta === true ? { enPuerta: true } : {}), ...(t.enPared === true ? { enPared: true } : {}),
       ...(t.alerta === true && !lider && !liga ? { alerta: true } : {}), // te ve por cualquier lado y se voltea
       vista: esEntero(t.vista, 0, VISTA_MAX) ? t.vista : lider || liga ? 0 : 4,
       nombre: limpiarTexto(typeof t.nombre === 'string' ? t.nombre : '', LARGO_NOMBRE) || (lider ? 'LÍDER' : liga ? 'ALTO MANDO' : 'ENTRENADOR'),
@@ -281,7 +283,7 @@ export function npcDe(m, e) {
     ...(e.alerta ? { alerta: true } : {}),
     ...Object.fromEntries(FIJOS.filter((k) => e[k] !== undefined).map((k) => [k, e[k]])),
     ...(Number.isInteger(e.foto) ? { foto: e.foto } : {}),
-    textos: e.reto, ruta: e.clave, entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido, ...(e.despues ? { despues: e.despues } : {}),
+    textos: e.reto, ruta: e.clave, ...(e.entrenadorRom ? { tr: e.entrenadorRom } : {}), entrenador: true, nombre: e.nombre, vista: e.vista, estilo: e.estilo, vencido: e.vencido, ...(e.despues ? { despues: e.despues } : {}),
     ...(e.desde ? { desde: e.desde } : {}), ...(e.fin ? { fin: e.fin } : {}), ...(e.eventoRom !== undefined ? { rom: e.eventoRom } : {}),
     equipo: { sets: e.equipo.map((s) => ({ ...s })) },
     cuantos: e.equipo.length, proyecto: true, ...(e.doble ? { doble: true, ...(e.faltan ? { faltan: e.faltan } : {}) } : {}),

@@ -664,6 +664,16 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   y las casetas que la ROM guarda solo se pasa en ella (`biciMap` en `reglas.js`; los saca `detalles.mjs`): si la llevas, te
   subes solo. Sin ella, el aviso dice dónde te la dan en tu región; a quien quedó del otro lado se le presta una hasta que
   salga de ese mapa.
+- **ACERTIJOS de los gimnasios** (`servidor/acertijos.mjs`; sus datos los saca `herramientas/acertijos.mjs` y los dibuja
+  `publico/acertijos.js`): Azuliza a oscuras (cada entrenador vencido da luz), los interruptores y rayos de Malvalona, los
+  chorros de vapor de Lavacalda, las salas de Petalia (con el tapete de abajo se regresa), las puertas giratorias de Arborada,
+  los botones de Algaria y el hielo que se rompe de Arrecípolis (caes al sótano). Cada jugador tiene los suyos: lo que mueve uno
+  no se lo mueve a otro. Al salir del mapa vuelven a su lugar, y quien ya tiene esa medalla los encuentra resueltos.
+- **El suelo que te lleva** (`empujes` del mapa, `empujon` en `reglas.js`): hielo, flechas que hacen girar y corrientes. En la
+  Ruta Helada y las Islas Espuma todavía no, porque se cruzan empujando rocas.
+- **Zonas a las que aún no te toca entrar:** el servidor manda con cada mapa sus salidas cerradas y lo que se dice (`cierres`), y el
+  navegador lo dice en la puerta o en el borde, sin entrar y salir. Si algo se abre mientras estás ahí, se avisa.
+- **Bordillos:** se brincan aunque abajo el suelo esté a otra altura (como en la ROM): así se baja a la playa de Calagua.
 - **SURF desde la orilla:** al agua solo se entra a la altura del suelo (elevación 3), como en la ROM. Desde un borde alto
   se caía a charcos sin salida; quien se guardó en uno aparece en su último Centro POKéMON al volver a entrar.
 - **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
@@ -743,6 +753,7 @@ app/
 │   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
 │   ├── evoluciones.mjs ← preguntar antes de evolucionar por nivel
 │   ├── vuelo.mjs      ← VUELO: a dónde y qué hace falta
+│   ├── acertijos.mjs  ← los acertijos de los gimnasios, uno por jugador
 │   ├── coliseo.mjs    ← la Isla Coliseo: torneos (llave, rings, W.O., anuncios, gradas, salón de campeones)
 │   ├── trucos.mjs     ← qué Mega/Z/Dinamax/Tera puedes usar (objeto clave de la historia o medallas)
 │   ├── mochila.mjs    ← mochila y dinero de cada cuenta, tiendas, Centros Pokémon, premios y quedarse sin Pokémon
@@ -833,7 +844,6 @@ app/
   llegar miras hacia donde dice el juego y, por una puerta, sales caminando un paso. El navegador
   solo pide «pasar»: el servidor revisa dónde estás, hacia dónde empujas y la elevación, y te
   cambia de mapa. Cada uno ve solo a los de su mapa; el chat y los avisos de entrada llegan a todos.
-  Las puertas interiores del gimnasio de Petalia todavía no se abren (en el juego las abre un guion).
 - **Rutas:** cada mapa guarda con qué mapas se conecta por cada borde y con qué desfase (como
   `fieldmap.c`). Al dar un paso fuera del borde el navegador ya dibuja el otro mapa (el margen de
   la imagen es ese mismo mapa, así que no se nota el cambio) y el servidor revisa que en el otro
@@ -998,6 +1008,8 @@ npm test
 - 5 del casino (`casino.test.mjs`): cuánto devuelven las máquinas y los tres casinos jugados de verdad; 4 de la guardería
   (`crianza.test.mjs`); 3 de evolucionar o cancelar (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
   (`vuelo.test.mjs`) y 3 de las ventanas nuevas (`paneles.test.mjs`).
+- 14 de los acertijos (`acertijos.test.mjs`): que los de los gimnasios se puedan resolver (se camina por todos sus estados), que cada quien
+  vea los suyos, que con la medalla estén resueltos, el suelo que te lleva y que lo cerrado se diga en la puerta.
 - 14 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
   casillas por tu camino, el saltito de cada paso, que cambie de lugar contigo al darte la vuelta, brinque los bordillos, vaya guardado en el agua y al cruzar puertas, sus cuadros de la ROM, el
   formato FFP2, qué sprite le toca a cada especie (y, con la ROM, que todas las que se pueden tener tengan uno) y

@@ -3856,8 +3856,8 @@
    "clave": "auto-gim-3",
    "tipo": "lider",
    "mapa": "10.0",
-   "x": 7,
-   "y": 8,
+   "x": 5,
+   "y": 2,
    "s": 87,
    "dir": 1,
    "mov": "quieto",
@@ -4099,11 +4099,47 @@
    "foto": 31
   },
   {
+   "clave": "auto-gim-3-5",
+   "tipo": "ruta",
+   "mapa": "10.0",
+   "x": 7,
+   "y": 8,
+   "s": 19,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "GUITARRISTA ISMA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Yo rocanroleo mejor que nadie! ¡No puedo perder!"
+   ],
+   "vencido": [
+    "Me has desenchufado…"
+   ],
+   "despues": [
+    "Nuestro LÍDER de GIMNASIO, ERICO, está aquí desde hace siglos. Cuando empezó a combatir, tu padre aún no había nacido, imagínate."
+   ],
+   "equipo": [
+    {
+     "especie": 417,
+     "nivel": 17,
+     "movs": []
+    },
+    {
+     "especie": 777,
+     "nivel": 17,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 194,
+   "foto": 27
+  },
+  {
    "clave": "auto-gim-4",
    "tipo": "lider",
    "mapa": "4.1",
-   "x": 8,
-   "y": 11,
+   "x": 13,
+   "y": 9,
    "s": 91,
    "dir": 1,
    "mov": "quieto",
@@ -4179,12 +4215,12 @@
    "clave": "auto-gim-4-1",
    "tipo": "ruta",
    "mapa": "4.1",
-   "x": 13,
-   "y": 15,
+   "x": 3,
+   "y": 14,
    "s": 19,
    "dir": 1,
    "mov": "quieto",
-   "vista": 3,
+   "vista": 1,
    "nombre": "FOGONERO CAMILO",
    "estilo": "entrenador",
    "reto": [
@@ -4207,12 +4243,12 @@
    "clave": "auto-gim-4-2",
    "tipo": "ruta",
    "mapa": "4.1",
-   "x": 8,
-   "y": 17,
+   "x": 2,
+   "y": 15,
    "s": 13,
-   "dir": 2,
+   "dir": 1,
    "mov": "quieto",
-   "vista": 3,
+   "vista": 1,
    "nombre": "ENTRE. GUAY GERARDO",
    "estilo": "entrenador",
    "reto": [
@@ -4240,12 +4276,12 @@
    "clave": "auto-gim-4-3",
    "tipo": "ruta",
    "mapa": "4.1",
-   "x": 8,
-   "y": 14,
+   "x": 3,
+   "y": 10,
    "s": 19,
    "dir": 1,
    "mov": "quieto",
-   "vista": 3,
+   "vista": 1,
    "nombre": "FOGONERO ALEJO",
    "estilo": "entrenador",
    "reto": [
@@ -4265,11 +4301,176 @@
    "foto": 28
   },
   {
+   "clave": "auto-gim-4-4",
+   "tipo": "ruta",
+   "mapa": "4.1",
+   "x": 5,
+   "y": 2,
+   "s": 5,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "LUCHADORA DANIELA",
+   "estilo": "entrenador",
+   "reto": [
+    "Mmmm… Bueno, vale, lucharé contigo."
+   ],
+   "vencido": [
+    "No esperaba que fueras tan fuerte…"
+   ],
+   "despues": [
+    "Yo de mayor quiero ser tan fuerte y magnífica como CANDELA."
+   ],
+   "equipo": [
+    {
+     "especie": 852,
+     "nivel": 23,
+     "movs": [
+      280,
+      8,
+      34,
+      664
+     ]
+    }
+   ],
+   "entrenadorRom": 650,
+   "foto": 64
+  },
+  {
+   "clave": "auto-gim-4-5",
+   "tipo": "ruta",
+   "mapa": "4.2",
+   "x": 4,
+   "y": 18,
+   "s": 19,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "FOGONERO JACE",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Venga, no perdamos tiempo! ¡Estas cosas saben mejor en caliente!"
+   ],
+   "vencido": [
+    "Me has aguado la fiesta…"
+   ],
+   "despues": [
+    "Dentro de ti arde la llama del valor. Quizás puedas vencer a nuestra LÍDER."
+   ],
+   "equipo": [
+    {
+     "especie": 155,
+     "nivel": 23,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 204,
+   "foto": 28
+  },
+  {
+   "clave": "auto-gim-4-6",
+   "tipo": "ruta",
+   "mapa": "4.2",
+   "x": 3,
+   "y": 6,
+   "s": 19,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "FOGONERO FUGUI",
+   "estilo": "entrenador",
+   "reto": [
+    "Todo esto ha debido de cansarte. ¿Quieres descansar un poco en la arena caliente? Aunque debes saber que tener voluntad y resistencia es vital para todo ENTRENADOR."
+   ],
+   "vencido": [
+    "Si juegas con fuego, te quemas…"
+   ],
+   "despues": [
+    "Tienes talento… Pero nuestra LÍDER, CANDELA, es muy fuerte. Si no tienes cuidado, acabarás tostándote de lo lindo…"
+   ],
+   "equipo": [
+    {
+     "especie": 813,
+     "nivel": 23,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 205,
+   "foto": 28
+  },
+  {
+   "clave": "auto-gim-4-7",
+   "tipo": "ruta",
+   "mapa": "4.2",
+   "x": 13,
+   "y": 17,
+   "s": 19,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "FOGONERO GENARO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Quien juega con fuego acaba quemándose!"
+   ],
+   "vencido": [
+    "No sé qué, pero me ha fallado algo."
+   ],
+   "despues": [
+    "Bueno, ¿y qué? ¡Da igual lo que dijera! ¡Si quiero, puedo caminar sobre brasas! ¡Pero ni se te ocurra intentarlo a ti!…"
+   ],
+   "equipo": [
+    {
+     "especie": 4,
+     "nivel": 22,
+     "movs": []
+    },
+    {
+     "especie": 390,
+     "nivel": 22,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 202,
+   "foto": 28
+  },
+  {
+   "clave": "auto-gim-4-8",
+   "tipo": "ruta",
+   "mapa": "4.2",
+   "x": 4,
+   "y": 16,
+   "s": 31,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "MONTAÑERO ELORE",
+   "estilo": "entrenador",
+   "reto": [
+    "Me gustan todas las montañas, pero mi gran amor son los volcanes."
+   ],
+   "vencido": [
+    "Vaya, parece que me he despeñado."
+   ],
+   "despues": [
+    "Me voy a quedar aquí porque soy un fan perdido de CANDELA. ¡Je, je, je, je!"
+   ],
+   "equipo": [
+    {
+     "especie": 218,
+     "nivel": 23,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 501,
+   "foto": 0
+  },
+  {
    "clave": "auto-gim-5",
    "tipo": "lider",
    "mapa": "8.1",
-   "x": 3,
-   "y": 106,
+   "x": 4,
+   "y": 2,
    "s": 82,
    "dir": 1,
    "mov": "quieto",
@@ -4343,6 +4544,257 @@
    ],
    "entrenadorRom": 269,
    "foto": 44
+  },
+  {
+   "clave": "auto-gim-5-1",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 94,
+   "s": 26,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY MARI",
+   "estilo": "entrenador",
+   "reto": [
+    "Ji, ji, ji… Ésta es la SALA de PRECISIÓN. A nuestros rivales no les sienta muy bien que todos los ataques den en el blanco."
+   ],
+   "vencido": [
+    "Eres muy superior a mí…"
+   ],
+   "despues": [
+    "Hay ENTRENADORES aún más fuertes esperándote. A la izquierda, está la SALA de DEFENSA y, a la derecha, la SALA de RECUPERACIÓN. Cualquiera de las dos pondrá a prueba el poder de ATAQUE de tus POKéMON."
+   ],
+   "equipo": [
+    {
+     "especie": 52,
+     "nivel": 26,
+     "movs": [
+      185,
+      351,
+      332,
+      129
+     ]
+    }
+   ],
+   "entrenadorRom": 89,
+   "foto": 20
+  },
+  {
+   "clave": "auto-gim-5-2",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 81,
+   "s": 13,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY ANTONIO",
+   "estilo": "entrenador",
+   "reto": [
+    "La capacidad de atacar antes que tu oponente… Sólo eso constituye una gran ventaja, ¿no crees?"
+   ],
+   "vencido": [
+    "¡Ha sido un gran combate!"
+   ],
+   "despues": [
+    "Ve a la siguiente sala, donde te aguarda un nuevo desafío. A la izquierda está la SALA de CONFUSIÓN. A la derecha se encuentra la SALA de DEFENSA."
+   ],
+   "equipo": [
+    {
+     "especie": 190,
+     "nivel": 26,
+     "movs": [
+      458,
+      612,
+      7,
+      8
+     ]
+    }
+   ],
+   "entrenadorRom": 71,
+   "foto": 3
+  },
+  {
+   "clave": "auto-gim-5-3",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 42,
+   "s": 13,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY PASCUAL",
+   "estilo": "entrenador",
+   "reto": [
+    "Ésta es la SALA de CONFUSIÓN. ¡Vamos a comprobar lo bien que te llevas con tus POKéMON!"
+   ],
+   "vencido": [
+    "No hay quien confunda a tu equipo… Se nota que estáis unidos a tope."
+   ],
+   "despues": [
+    "La siguiente sala es la SALA de FUERZA. ¿Resistirás un combate a la máxima potencia?"
+   ],
+   "equipo": [
+    {
+     "especie": 441,
+     "nivel": 26,
+     "movs": [
+      448,
+      586,
+      257,
+      417
+     ]
+    }
+   ],
+   "entrenadorRom": 72,
+   "foto": 3
+  },
+  {
+   "clave": "auto-gim-5-4",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 55,
+   "s": 26,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY ALEXIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Cuanto más alta es la DEFENSA, más implacable es mi ataque."
+   ],
+   "vencido": [
+    "Nuestras defensas no han sido suficientes…"
+   ],
+   "despues": [
+    "Creo que me has enseñado una valiosa lección. ¡Sigue adelante! La puerta de la izquierda lleva a la SALA de FUERZA. La puerta de la derecha lleva a la SALA de K.O. INSTANTÁNEO. Los ENTRENADORES de ambas salas poseen habilidades ofensivas."
+   ],
+   "equipo": [
+    {
+     "especie": 241,
+     "nivel": 26,
+     "movs": [
+      174,
+      208,
+      263,
+      89
+     ]
+    }
+   ],
+   "entrenadorRom": 90,
+   "foto": 20
+  },
+  {
+   "clave": "auto-gim-5-5",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 68,
+   "s": 13,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY JORGE",
+   "estilo": "entrenador",
+   "reto": [
+    "Justo cuando piensas que vas a ganar, tu rival restaura PS… ¿Tienes idea de lo mal que sienta una cosa así? ¡Pues ahora mismo lo vas a comprobar!"
+   ],
+   "vencido": [
+    "No conseguí restaurar suficientes PS… Vaya potencia de ATAQUE…"
+   ],
+   "despues": [
+    "No debería haber esperado menos de alguien como tú. Un momento… Tener un padre ENTRENADOR no basta. ¡También hay que esforzarse! Y yo he perdido porque no me he esforzado lo suficiente… ¡Adelante! Ahora viene la SALA de K.O. INSTANTÁNEO."
+   ],
+   "equipo": [
+    {
+     "especie": 113,
+     "nivel": 26,
+     "movs": [
+      135,
+      68,
+      92,
+      215
+     ]
+    }
+   ],
+   "entrenadorRom": 73,
+   "foto": 3
+  },
+  {
+   "clave": "auto-gim-5-6",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 16,
+   "s": 26,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY JIMENA",
+   "estilo": "entrenador",
+   "reto": [
+    "El LÍDER de nuestro GIMNASIO nos ha dicho que debemos vencerte. ¡Da igual que sea tu padre!"
+   ],
+   "vencido": [
+    "Pero si… ¡me has vencido!"
+   ],
+   "despues": [
+    "Usas los POKéMON igualito que tu padre. ¡Venga! Tu padre, el LÍDER del GIMNASIO, te espera."
+   ],
+   "equipo": [
+    {
+     "especie": 759,
+     "nivel": 26,
+     "movs": [
+      14,
+      264,
+      89
+     ]
+    }
+   ],
+   "entrenadorRom": 91,
+   "foto": 20
+  },
+  {
+   "clave": "auto-gim-5-7",
+   "tipo": "ruta",
+   "mapa": "8.1",
+   "x": 4,
+   "y": 29,
+   "s": 13,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 0,
+   "nombre": "ENTRE. GUAY BLAS",
+   "estilo": "entrenador",
+   "reto": [
+    "No voy a ponértelo fácil porque tu padre sea nuestro LÍDER. Te voy a enseñar lo mal que sienta recibir un golpe crítico."
+   ],
+   "vencido": [
+    "Qué fuerza… Eres el no va más."
+   ],
+   "despues": [
+    "Tu padre es muy fuerte. Es un ENTRENADOR muy respetado. Y tengo la impresión de que llegarás tan lejos como él. ¡Espero que ambos entabléis un gran combate!"
+   ],
+   "equipo": [
+    {
+     "especie": 83,
+     "nivel": 26,
+     "movs": [
+      14,
+      163,
+      348,
+      638
+     ]
+    }
+   ],
+   "entrenadorRom": 74,
+   "foto": 3
   },
   {
    "clave": "auto-gim-6",
@@ -4638,8 +5090,9 @@
    "clave": "auto-gim-7",
    "tipo": "lider",
    "mapa": "14.0",
-   "x": 6,
-   "y": 3,
+   "x": 23,
+   "y": 7,
+   "enPared": true,
    "s": 74,
    "dir": 1,
    "mov": "quieto",
@@ -5023,6 +5476,37 @@
    "foto": 33
   },
   {
+   "clave": "auto-gim-7-12",
+   "tipo": "ruta",
+   "mapa": "14.0",
+   "x": 6,
+   "y": 3,
+   "s": 12,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "MÉDIUM ANA",
+   "estilo": "entrenador",
+   "reto": [
+    "Cuando pierdas contra mí, no te deprimas demasiado… No es que seas débil, ¡es que YO soy superfuerte!"
+   ],
+   "vencido": [
+    "Ejem… TÚ eres superfuerte…"
+   ],
+   "despues": [
+    "Pero no pienso deprimirme por esta derrota, voy a entrenarme más. ¡Hay que pensar de forma positiva! ¡Y a mí eso se me da requetebién!"
+   ],
+   "equipo": [
+    {
+     "especie": 857,
+     "nivel": 36,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 244,
+   "foto": 34
+  },
+  {
    "clave": "auto-gim-8",
    "tipo": "lider",
    "mapa": "15.0",
@@ -5113,6 +5597,389 @@
    ],
    "entrenadorRom": 272,
    "foto": 47
+  },
+  {
+   "clave": "auto-gim-8-1",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 7,
+   "y": 17,
+   "s": 12,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "CHICA ANDREA",
+   "estilo": "entrenador",
+   "reto": [
+    "Te voy a enseñar una muestra de todo lo que he aprendido con GALANO."
+   ],
+   "vencido": [
+    "GALANO no va a estar contento…"
+   ],
+   "despues": [
+    "Te sugiero que intentes caminar sobre todas las baldosas. Pero sobre toditas, todas. Podría pasar algo interesante…"
+   ],
+   "equipo": [
+    {
+     "especie": 594,
+     "nivel": 40,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 613,
+   "foto": 77
+  },
+  {
+   "clave": "auto-gim-8-2",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 9,
+   "y": 19,
+   "s": 58,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "BELLA CORO",
+   "estilo": "entrenador",
+   "reto": [
+    "Vas a aprender lo duro que puede ser un combate…"
+   ],
+   "vencido": [
+    "Ejem… Más bien lo he aprendido yo…"
+   ],
+   "despues": [
+    "Te voy a decir algo… Si quieres llegar hasta GALANO, debes caminar sobre cada baldosa de la sala, pero sólo una vez sobre cada una."
+   ],
+   "equipo": [
+    {
+     "especie": 779,
+     "nivel": 40,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 128,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-8-3",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 12,
+   "y": 7,
+   "s": 14,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 1,
+   "nombre": "DAMISELA EVA",
+   "estilo": "entrenador",
+   "reto": [
+    "Ji, ji, ji… Tienes un encanto especial."
+   ],
+   "vencido": [
+    "Qué mal… Te lo he puesto muy fácil."
+   ],
+   "despues": [
+    "Estoy segura de que GALANO no dejará que le pongas un dedo encima. Ji, ji…"
+   ],
+   "equipo": [
+    {
+     "especie": 457,
+     "nivel": 40,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 118,
+   "foto": 21
+  },
+  {
+   "clave": "auto-gim-8-4",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 11,
+   "y": 9,
+   "s": 58,
+   "dir": 2,
+   "mov": "quieto",
+   "vista": 5,
+   "nombre": "BELLA BRIGI",
+   "estilo": "entrenador",
+   "reto": [
+    "El GIMNASIO POKéMON de mayor nivel en toda la región de HOENN es… ¡el GIMNASIO de ARRECÍPOLIS!"
+   ],
+   "vencido": [
+    "¡Tu nivel de combate es superior!"
+   ],
+   "despues": [
+    "Yo creo que no hay que anclarse en ningún GIMNASIO, aunque sea bueno. Se mejora mucho más entrenando en varios sitios. ¡Y es más divertido!"
+   ],
+   "equipo": [
+    {
+     "especie": 184,
+     "nivel": 40,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 129,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-8-5",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 5,
+   "y": 6,
+   "s": 58,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 4,
+   "nombre": "BELLA TIZIANA",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Imaginas deslizarte grácilmente por el hielo sin caer ni una vez? ¡Un ENTRENADOR capaz de hacer eso es el colmo de la elegancia!"
+   ],
+   "vencido": [
+    "Eh… ¿Qué ha pasado aquí?"
+   ],
+   "despues": [
+    "Voy a decir una perogrullada, pero está claro que ganar o perder no depende de la edad… Y ése es tu caso."
+   ],
+   "equipo": [
+    {
+     "especie": 847,
+     "nivel": 39,
+     "movs": []
+    },
+    {
+     "especie": 319,
+     "nivel": 39,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 131,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-8-6",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 7,
+   "y": 8,
+   "s": 45,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 2,
+   "nombre": "POKéFAN MARISA",
+   "estilo": "entrenador",
+   "reto": [
+    "Cuando estoy con mis POKéMON, el tiempo pasa en un “plisplás”."
+   ],
+   "vencido": [
+    "Me has dejado “plisplada”."
+   ],
+   "despues": [
+    "Espero que este incidente no me haga olvidar que la vida es “plisplante”."
+   ],
+   "equipo": [
+    {
+     "especie": 516,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 423,
+     "nivel": 37,
+     "movs": []
+    },
+    {
+     "especie": 131,
+     "nivel": 39,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 301,
+   "foto": 52
+  },
+  {
+   "clave": "auto-gim-8-7",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 4,
+   "y": 8,
+   "s": 12,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 2,
+   "nombre": "CHICA CRISTI",
+   "estilo": "entrenador",
+   "reto": [
+    "Has venido desde muy lejos, pero no creas que llegarás hasta GALANO. ¡No si depende de mí!"
+   ],
+   "vencido": [
+    "¡Qué fuerte eres! Me he dejado engañar por tu aspecto…"
+   ],
+   "despues": [
+    "Puede que tú sí seas capaz de poner a GALANO en un brete."
+   ],
+   "equipo": [
+    {
+     "especie": 211,
+     "nivel": 39,
+     "movs": []
+    },
+    {
+     "especie": 748,
+     "nivel": 39,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 614,
+   "foto": 77
+  },
+  {
+   "clave": "auto-gim-8-8",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 9,
+   "y": 7,
+   "s": 58,
+   "dir": 1,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "BELLA OLIVIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Entreno mis POKéMON con GALANO. ¡No será tan fácil vencerme!"
+   ],
+   "vencido": [
+    "Me han derrotado…"
+   ],
+   "despues": [
+    "Creo que tienes potencial. ¿Por qué no te quedas a entrenar en este GIMNASIO?"
+   ],
+   "equipo": [
+    {
+     "especie": 368,
+     "nivel": 35,
+     "movs": [
+      504,
+      56,
+      58,
+      577
+     ]
+    },
+    {
+     "especie": 342,
+     "nivel": 37,
+     "movs": [
+      14,
+      152,
+      242,
+      453
+     ]
+    },
+    {
+     "especie": 271,
+     "nivel": 39,
+     "movs": [
+      56,
+      202,
+      58,
+      240
+     ]
+    }
+   ],
+   "entrenadorRom": 130,
+   "foto": 22
+  },
+  {
+   "clave": "auto-gim-8-9",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 6,
+   "y": 13,
+   "s": 14,
+   "dir": 4,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "DAMISELA DAFNE",
+   "estilo": "entrenador",
+   "reto": [
+    "Ver a GALANO en acción es todo un espectáculo. De hecho, es lo que me dio ganas de llegar a ser una ENTRENADORA."
+   ],
+   "vencido": [
+    "Has luchado con mucha más gracia y elegancia que yo…"
+   ],
+   "despues": [
+    "Tu estilo combatiendo es inigualable. Y yo soy tan feliz de poder disfrutar de la belleza de los POKéMON…"
+   ],
+   "equipo": [
+    {
+     "especie": 130,
+     "nivel": 39,
+     "movs": [
+      349,
+      127,
+      89,
+      423
+     ]
+    },
+    {
+     "especie": 350,
+     "nivel": 39,
+     "movs": [
+      503,
+      58,
+      105,
+      92
+     ]
+    }
+   ],
+   "entrenadorRom": 115,
+   "foto": 21
+  },
+  {
+   "clave": "auto-gim-8-10",
+   "tipo": "ruta",
+   "mapa": "15.1",
+   "x": 10,
+   "y": 13,
+   "s": 45,
+   "dir": 3,
+   "mov": "quieto",
+   "vista": 3,
+   "nombre": "POKéFAN CONCHI",
+   "estilo": "entrenador",
+   "reto": [
+    "Si lo prefieres, puedo usar POKéMON muy, pero que muy raros en combate."
+   ],
+   "vencido": [
+    "¡Pues vaya! ¿Pero has podido echar un buen vistazo a mis POKéMON?"
+   ],
+   "despues": [
+    "Vine a este GIMNASIO porque GALANO alabó encarecidamente a mis POKéMON. Oh, ojalá hubiera conocido a GALANO hace años, cuando era joven…"
+   ],
+   "equipo": [
+    {
+     "especie": 184,
+     "nivel": 39,
+     "movs": [
+      664,
+      583,
+      282,
+      453
+     ]
+    },
+    {
+     "especie": 729,
+     "nivel": 39,
+     "movs": [
+      585,
+      58
+     ]
+    }
+   ],
+   "entrenadorRom": 502,
+   "foto": 52
   },
   {
    "clave": "auto-liga-1",

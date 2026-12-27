@@ -1751,9 +1751,10 @@
   "gemelo": {
    "nombre": "LETI",
    "mapa": "14.0",
-   "x": 7,
-   "y": 4,
+   "x": 24,
+   "y": 7,
    "dir": 1,
+   "mesa": true,
    "g": 131,
    "desde": "admin-tolo",
    "ver": [
