@@ -2842,9 +2842,6 @@ function tick() {
     else if (!estado.dialogo || estado.dialogo.npc !== n) n.tick(ahora);
   }
   if (estado.dialogo) estado.dialogo.letras += 1; // una letra por cuadro (velocidad rápida del juego)
-  // los botones de abajo a la derecha se esconden mientras hay texto (si no, tapan el cuadro)
-  const tapa = Boolean(estado.dialogo || estado.opciones || iniciales.abierta);
-  if (tapa !== estado.barraTapada) { estado.barraTapada = tapa; $('menu-mmo').classList.toggle('con-dialogo', tapa); }
 }
 
 // ---------------------------------------------------------------- dibujo
@@ -3373,8 +3370,10 @@ function dibujar(ahora) {
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     return;
   }
-  // con el cuadro de texto abierto (alguien habla, eliges algo) se quitan la barra de botones y tu equipo
-  const tapado = Boolean(estado.dialogo || estado.opciones || estado.escena || estado.cine || iniciales.abierta);
+  // con el cuadro de texto abierto (alguien habla, eliges algo) o una cinemática se quitan las ventanas, la barra de
+  // botones y tu equipo; pero en la pelea de una escena no: la escena espera quieta detrás y la pelea tiene que verse
+  const enPelea = ventana.abierta && (ventana.rol === 'jugador' || ventana.demo);
+  const tapado = Boolean(estado.dialogo || estado.opciones || estado.escena || (estado.cine && !enPelea) || iniciales.abierta);
   if (tapado !== estado.tapado) {
     estado.tapado = tapado;
     $('pantalla').classList.toggle('en-dialogo',tapado);

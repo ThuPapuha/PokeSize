@@ -1,0 +1,133 @@
+// Las peleas que salen de una cinemática, con el juego del navegador de verdad (y una pantalla de mentiras): la escena se
+// queda quieta detrás y la ventana de la pelea se tiene que ver, ganes o pierdas, y al final vuelves a poder caminar.
+// (Se llegó a esconder con las demás ventanas: el servidor esperaba tu movimiento y en la pantalla no había nada.)
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
+import { DIRECCIONES, puedePisar, esAgua } from '../publico/reglas.js';
+import { expParaNivel } from '../publico/crecimiento.js';
+import { APP, sin, s, hoenn, prender, apagar, entrar, disparar, tecla, dormir } from './navegadorFalso.mjs';
+
+// las clases de la pantalla que esconden las ventanas, según la hoja de estilos
+const css = fs.readFileSync(path.join(APP, 'publico', 'estilo.css'), 'utf8');
+const esconden = [...css.matchAll(/#pantalla\.([\w-]+)\s+\[data-ventana\][^{}]*\{[^{}]*(?:visibility:\s*hidden|display:\s*none)/g)].map((m) => m[1]);
+const $ = (id) => document.getElementById(id), abierta = () => !$('combate').hidden, tapada = () => esconden.some((c) => $('pantalla').classList.contains(c));
+
+let n;
+before(async () => {
+  if (sin) return;
+  await prender();
+  n = await entrar();
+  await n.jugar(n.libre, 'terminar la mudanza', 6000);
+});
+after(apagar);
+
+function equipo(nombre, nivel, movs) {
+  const { datos } = hoenn, especie = datos.especies.findIndex((e) => e?.sel && e.n === nombre);
+  const r = validarEquipo(datos, [{ especie, nivel, exp: expParaNivel(curvaDe(datos.especie(especie)), nivel), movimientos: movs.map((m) => datos.idMov(m)), habilidad: 0, objeto: 0,
+    tera: 0, naturaleza: 0, ivs: Array(6).fill(31), evs: Array(6).fill(0) }]);
+  assert.equal(r.equipo?.length, 1, `${nombre}: ${r.error}`);
+  n.j.equipo = r.equipo;
+}
+// siempre usa el primero: uno al que ningún tipo es inmune
+const fuerte = () => equipo('Rayquaza', 100, ['Flamethrower', 'Earthquake', 'Dragon Claw', 'Crunch']);
+
+// Te para donde empieza la escena, con todo lo de antes de ese paso hecho (sin paso: la historia terminada)
+async function pararse(id, paso = null) {
+  const { j, jugar, libre } = n, h = j.historia, pasos = [...hoenn.pasos.values()], k = paso ? pasos.findIndex((p) => p.id === paso) : pasos.length;
+  h.hechos = new Set(pasos.slice(0, k).map((p) => p.id));
+  h.cap = pasos[k]?.cap ?? hoenn.ultimo;
+  hoenn.enviarEstado(j);
+  const d = hoenn.cine.datos[id], [x, y, dir] = d.guiones[0][0].inicio;
+  j.cineViaje = true; // que al llegar no salga otra
+  assert.ok(s.juego.teletransportar(j, d.mapa, x, y, dir), id);
+  await jugar(() => libre() && n.estado.mundo.mapa.id === d.mapa, `llegar a ${d.mapa}`, 1500);
+  j.cineViaje = false;
+}
+
+// Deja pasar el juego hasta que quedes libre, peleando lo que salga. Devuelve cuántas peleas se vieron.
+async function pelear(que) {
+  const { estado, cuadros, jugar, libre } = n;
+  let peleas = 0, antes = false, escena = 0;
+  const mirar = () => {
+    const ya = abierta();
+    if (ya && !antes) peleas++;
+    if (ya && antes) { // ya pasó al menos un cuadro con ella abierta
+      assert.equal(tapada(), false, `${que}: la pelea está abierta pero no se ve`);
+      tecla('KeyZ');
+    } else if (!ya && !antes && estado.cine && !estado.cine.fija) {
+      escena++;
+      assert.equal(tapada(), true, `${que}: con la escena andando no debe haber ventanas encima`);
+    }
+    antes = ya;
+    return libre() && !abierta();
+  };
+  do { // libre de verdad: sin nada en camino desde el servidor
+    await jugar(mirar, que, 9000);
+    await dormir(25);
+    cuadros(1);
+  } while (!libre() || abierta());
+  assert.ok(escena > 0, `${que}: se vio la escena`);
+  assert.equal(tapada(), false, `${que}: al terminar vuelven las ventanas`);
+  assert.deepEqual(n.errores, []);
+  return peleas;
+}
+
+async function camina(que) {
+  const { j, jugar } = n, m = s.juego.mapaDe(j), { x, y } = j;
+  const d = [1, 2, 3, 4].find((k) => {
+    const a = x + DIRECCIONES[k][0], b = y + DIRECCIONES[k][1];
+    return puedePisar(m, a, b, 0) && !esAgua(m, a, b) && !s.juego.npcs.en(m, a, b, j) && !hoenn.cine.en(j, a, b);
+  });
+  const code = [null, 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'][d];
+  assert.ok(code, `${que}: hay a dónde caminar`);
+  disparar('window', 'keydown', { code, key: code });
+  try { await jugar(() => j.x !== x || j.y !== y, `${que}: caminar`, 600); } finally { disparar('window', 'keyup', { code, key: code }); }
+}
+
+test('la hoja de estilos esconde las ventanas mientras hay una escena o un texto', { skip: sin }, () => {
+  assert.ok(esconden.includes('en-dialogo'), esconden.join(' '));
+});
+
+test('la pelea del recluta del BOSQUE PETALIA se ve: si pierdes vas al CENTRO POKéMON', { skip: sin, timeout: 60000 }, async () => {
+  const { j } = n;
+  await pararse('bosque-petalia', 'recluta-bosque');
+  equipo('Magikarp', 5, ['Splash']);
+  hoenn.empezarPaso(j, hoenn.pasos.get('recluta-bosque'));
+  assert.equal(await pelear('perder con el recluta'), 1);
+  assert.equal(j.historia.hechos.has('recluta-bosque'), false);
+  assert.notEqual(j.mapa, '24.11');
+  await camina('después de perder');
+});
+
+test('y si ganas sigue la escena y se cumple el paso', { skip: sin, timeout: 60000 }, async () => {
+  const { j } = n;
+  await pararse('bosque-petalia', 'recluta-bosque');
+  fuerte();
+  hoenn.empezarPaso(j, hoenn.pasos.get('recluta-bosque'));
+  assert.equal(await pelear('ganarle al recluta'), 1);
+  assert.ok(j.historia.hechos.has('recluta-bosque'));
+  await camina('después de ganar');
+});
+
+test('la demostración de BLASCO con su RALTS se ve', { skip: sin, timeout: 60000 }, async () => {
+  const { j } = n;
+  await pararse('ralts', 'ralts');
+  hoenn.empezarPaso(j, hoenn.pasos.get('ralts'));
+  assert.equal(await pelear('BLASCO y RALTS'), 1);
+  assert.ok(j.historia.hechos.has('ralts'));
+});
+
+// una de cada clase: entrenador de la ROM en medio de la escena, POKéMON fijo, y las que mandan una pelea tras otra
+for (const [id, clase] of [['rocket-0-0-10', 'el Team Rocket'], ['kecleon-0-34-35', 'un KECLEON invisible'], ['celebi', 'un legendario'], ['estratos', 'varias seguidas']]) {
+  test(`${clase}: la pelea de en medio de la escena se ve`, { skip: sin, timeout: 60000 }, async () => {
+    const { j } = n, escena = hoenn.cine.porId.get(id);
+    await pararse(escena.cine[0].split('#')[0]);
+    fuerte();
+    assert.ok(hoenn.cine.empezarEscena(j, escena), id);
+    assert.ok(await pelear(id) >= (id === 'estratos' ? 2 : 1), `${id}: hubo pelea`);
+    assert.ok(j.historia.escenas.has(id) || j.historia.escenas.has(escena.grupo), `${id}: queda vista`);
+  });
+}

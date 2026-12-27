@@ -826,7 +826,7 @@ app/
 npm test
 ```
 
-(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 380:
+(Es lo mismo que `node --test pruebas/*.test.mjs`.) Son 388:
 
 - 22 del servidor con un mapa inventado (no necesitan la ROM, salvo la de los gritos): contraseña, versión, nombres raros,
   personajes que no existen, pasos tramposos (dos casillas, paredes, agua, puertas, tipos
@@ -903,8 +903,9 @@ npm test
   (nombres de archivo, .wav, juntarlos), los modos del juego y, con tus datos, que nadie use el grito de otro.
 - Hoenn como en la ROM: `cinematicas` y `cinematicasServidor` (la historia entera con sus escenas, el TEAM ROCKET, un
   entrenador del anime y un legendario que huye y vuelve), `legendarios` (lo que pide cada uno), `hallazgos` (objetos,
-  regalos, bayas y pesca), `movimientos` (los recorridos fijos) `navegador` (las escenas en un navegador de mentiras; tarda un minuto)
-  y `navegadorMapas` (cada mapa se dibuja completo, con las Poké Balls y las bayas a la vista).
+  regalos, bayas y pesca), `movimientos` (los recorridos fijos), `navegador` (las escenas en un navegador de mentiras; tarda un minuto),
+  `navegadorMapas` (cada mapa se dibuja completo, con las Poké Balls y las bayas a la vista) y `navegadorPeleas`
+  (la pelea que sale de una cinemática se ve, ganes o pierdas, y luego puedes caminar).
 - La campaña de Hoenn (hoenn.test.mjs y cierres.test.mjs) comprueba el acceso a los eventos, los viajes, el inicial, las medallas, la Liga completa por WebSocket y el progreso de partidas anteriores. Véase [la verificación de Hoenn](historia/hoenn.md#comprobación-local).
 - 7 de la historia de Kanto (`kanto.test.mjs`): el guion contra los mapas (con los pájaros como jefes que curan
   el clima de su zona), los Centros y tiendas de Kanto con su gente, y jugarla: el prólogo en Paleta, el Centro y
