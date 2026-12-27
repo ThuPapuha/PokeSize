@@ -9,7 +9,7 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
   DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
-  warpEn, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, bucearEn, MOS,
+  warpEn, salidaHacia, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, bucearEn, MOS,
 } from './reglas.js';
 import { VistaAcertijo } from './acertijos.js';
 import { Fuente } from './texto.js';
@@ -2774,15 +2774,10 @@ function intentarPaso(yo, dir, empuje = null) {
   const mapa = estado.mundo.mapa;
   const [dx, dy] = DIRECCIONES[dir];
   const tx = yo.x + dx, ty = yo.y + dy;
-  if (!enPelea && viajesActivos() && !yo.surf && !empuje) {
-    // como en el juego: primero una salida donde estás parado (alfombra, escalera de lado) que apunte hacia allá,
-    // luego una puerta delante si empujas hacia arriba
-    const flecha = warpEn(mapa, yo.x, yo.y, yo.elev, (w) => w.tipo === 'flecha' && w.dir === dir);
-    if (flecha >= 0 && estaCerrado(yo, dir, 'warps', flecha)) return;
-    if (flecha >= 0) { empezarViaje({ tipo: 'flecha', dir, warp: mapa.warps[flecha] }); return; }
-    const puerta = dir === 2 ? warpEn(mapa, tx, ty, yo.elev, (w) => w.tipo === 'puerta') : -1;
-    if (puerta >= 0 && estaCerrado(yo, dir, 'warps', puerta)) return;
-    if (puerta >= 0) { empezarViaje({ tipo: 'puerta', dir, warp: mapa.warps[puerta] }); return; }
+  const salida = !enPelea && viajesActivos() && !empuje ? salidaHacia(mapa, yo.x, yo.y, yo.elev, dir) : null;
+  if (salida) {
+    if (!estaCerrado(yo, dir, 'warps', salida.i)) empezarViaje({ tipo: salida.tipo, dir, warp: mapa.warps[salida.i] });
+    return;
   }
   if (!enPelea && celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty, empuje)) return;
   // las mismas reglas que el servidor: SURF y CASCADA (si puedes usarlas) y los bordillos que se saltan

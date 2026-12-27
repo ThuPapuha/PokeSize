@@ -43,7 +43,7 @@ import { probShiny, amuletoActivo, unoDe } from './shiny.mjs';
 import { cargarProyecto, NOMBRE_PROYECTO } from './proyectos.mjs';
 import { cargarDatos } from './combate/datos.mjs';
 import {
-  DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, prepararMapa, puedePisar, celda, esHierba, warpEn, cruce,
+  DIRECCIONES, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, prepararMapa, puedePisar, celda, esHierba, warpEn, salidaHacia, cruce,
   limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, empujon,
 } from '../publico/reglas.js';
 
@@ -747,11 +747,10 @@ export class Juego {
     if (j.pelea) return this.error(j, 'viaje', 'No puedes irte en plena pelea.');
     if (!j.viajes.tomar()) return this.error(j, 'viaje', 'Espera un momento.');
     const mapa = this.mapaDe(j);
-    let w = warpEn(mapa, j.x, j.y, j.elev, (v) => v.tipo === 'flecha' && v.dir === m.dir);
-    if (w < 0 && m.dir === 2) w = warpEn(mapa, j.x, j.y - 1, j.elev, (v) => v.tipo === 'puerta');
-    if (w < 0) return this.error(j, 'viaje', 'Por aquí no se puede pasar.');
+    const salida = salidaHacia(mapa, j.x, j.y, j.elev, m.dir);
+    if (!salida) return this.error(j, 'viaje', 'Por aquí no se puede pasar.');
     j.dir = m.dir;
-    this.viajar(j, mapa, w);
+    this.viajar(j, mapa, salida.i);
   }
 
   // Lleva a j por el warp número `i` de `origen` al warp de llegada de su mapa destino. Ahí mira hacia donde dice

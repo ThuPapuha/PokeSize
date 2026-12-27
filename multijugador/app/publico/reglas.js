@@ -183,6 +183,16 @@ export function warpEn(m, x, y, elevacion, filtro = () => true) {
   return -1;
 }
 
+// La salida que se usa empujando hacia `dir` desde (x, y), como TryArrowWarp y TryDoorWarp del juego: una flecha (alfombra de
+// salida, escalera de lado) donde estás, o una puerta delante si empujas hacia arriba. { tipo, i } o null. Da igual si surfeas:
+// la GRUTA SOLAR y la GUARIDA AQUA tienen la salida sobre el agua.
+export function salidaHacia(m, x, y, elev, dir) {
+  const flecha = warpEn(m, x, y, elev, (w) => w.tipo === 'flecha' && w.dir === dir);
+  if (flecha >= 0) return { tipo: 'flecha', i: flecha };
+  const puerta = dir === 2 ? warpEn(m, x, y - 1, elev, (w) => w.tipo === 'puerta') : -1;
+  return puerta >= 0 ? { tipo: 'puerta', i: puerta } : null;
+}
+
 // ---------------------------------------------------------------- SURF, CASCADA y bordillos (como en el juego)
 // El agua donde se surfea es la de elevación 1 sin colisión. Las cascadas (MB_WATERFALL) se bajan solas y se
 // suben con CASCADA. Los bordillos (MB_JUMP_*) se saltan solo hacia un lado: caes dos casillas más allá. Lo que
