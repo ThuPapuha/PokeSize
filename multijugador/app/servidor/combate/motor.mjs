@@ -247,6 +247,7 @@ export class Batalla {
     return {
       tipo: 'turno', turno: this.turno, movs, equipo, forzado: forzado !== null,
       puedeCambiar: this.puedeCambiar(p), noCambia: this.noCambia(p), huir: this.lados[1 - li].salvaje && !this.lados[1 - li].jefe,
+      ...(lado.multa > 0 ? { multa: lado.multa } : {}), // lo que cuesta rendirse (Mochila.multa)
       mochila: this.lados[1 - li].salvaje || this.lados[1 - li].entrenador
         ? listaMochila(this.datos, lado.mochila, this.lados[1 - li].salvaje && !this.lados[1 - li].jefe, lado.deJuego).map(({ id, n, clase, c }) => ({ id, n, clase, c })) : null,
       mega: this.puedeMega(p), z: this.permite(lado, 'z') && movs.some((m) => m.z && m.ok) && !lado.usados.z && !p.dmax,
@@ -572,7 +573,7 @@ export class Batalla {
       } else if (p.salvaje) {
         this.t(`¡Derrotaste al ${this.datos.nombreEspecie(this.activo(p.i).especie)} salvaje!`);
         if (motivo === 'debilitados') repartirExp(this, g.i);
-      } else if (g.salvaje) this.t(`¡A ${p.nombre} no le quedan Pokémon!`);
+      } else if (g.salvaje) { if (motivo === 'debilitados') this.t(`¡A ${p.nombre} no le quedan Pokémon!`); }
       else this.t(`¡${g.nombre} ganó el combate!`);
     } else if (motivo === 'empate') this.t('¡El combate terminó en empate!');
     // al terminar se deshacen el Dinamax y las formas de combate

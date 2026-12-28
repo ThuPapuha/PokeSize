@@ -1,5 +1,5 @@
 // La mochila y el dinero de cada cuenta en la historia, las tiendas, los Centros Pokémon, el premio por ganarle a un
-// entrenador y lo que pasa cuando no te quedan Pokémon (pierdes la mitad del dinero y vuelves al último Centro
+// entrenador y lo que pasa cuando no te quedan Pokémon (pierdes parte del dinero y vuelves al último Centro
 // Pokémon donde estuviste, o al del último pueblo con Centro por el que pasaste; si no hay ninguno, a tu casa).
 // Los invitados no tienen mochila propia: en las peleas tienen de todo sin límite, como antes.
 // Nada de lo que llega se ejecuta: cada mensaje se revisa (número de objeto, cantidad, a quién) antes de tocar nada.
@@ -54,6 +54,7 @@ const BILLETES = { 'Mystic Ticket': 'e:k-celio-rubi', 'Aurora Ticket': 'e:k-celi
 const PIDEN = new Set(['Prison Bottle', ...Object.keys(BILLETES)]); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
 const HERBOLARIO = ['Energy Powder', 'Energy Root', 'Heal Powder', 'Revival Herb'];
 // Premio por ganar: el nivel más alto del rival por esto (según la música del combate)
+const PIERDE = 0.1; // la parte de tu dinero que pierdes si te quedas sin Pokémon o te rindes
 const PREMIO = { gimnasio: 100, altoMando: 100, campeon: 200, jefe: 80, rival: 60, malo: 40, entrenador: 40 };
 const BOLSILLO_CLAVE = 11, BOLSILLO_MT = 100;
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -553,12 +554,16 @@ export class Mochila {
 
   // ------------------------------------------------------------ al terminar una pelea
 
+  // ¿Se gana o se pierde dinero en esa pelea? (aparte: no es tu equipo, sino el de un concurso; ni en los retos entre jugadores)
+  apuesta(j, pelea) { return !pelea.aparte && this.activa(j) && ['salvaje', 'entrenador'].includes(pelea.tipo); }
+  multa(j) { return Math.floor(j.dinero * PIERDE); }
+
   // Los textos del final (los pone Peleas antes de mandar los últimos eventos): el premio por ganarle a un
-  // entrenador o lo que pierdes si no te queda nadie. Se calcula aquí y se aplica en alTerminar.
+  // entrenador o lo que pierdes si no te queda nadie o te rindes. Se calcula aquí y se aplica en alTerminar.
   textosFin(pelea) {
     const b = pelea.b, r = [];
     pelea.jugadores.forEach((j, lado) => {
-      if (!j || pelea.aparte || !this.activa(j) || !['salvaje', 'entrenador'].includes(pelea.tipo)) return; // (aparte: no es tu equipo, sino el de un concurso)
+      if (!j || !this.apuesta(j, pelea)) return;
       if (pelea.tipo === 'entrenador' && b.ganador === lado && b.resultado === 'debilitados') {
         const nivel = Math.max(...b.lados[1 - lado].equipo.map((p) => p.nivel));
         const premio = (PREMIO[pelea.estilo] ?? PREMIO.entrenador) * nivel;
@@ -566,11 +571,15 @@ export class Mochila {
         r.push({ e: 'txt', t: `¡${j.nombre} recibió ${premio}$ por ganar!` });
       }
       if (b.lados[lado].equipo.every((p) => p.ps <= 0)) {
-        const pierde = Math.floor(j.dinero / 2);
+        const pierde = this.multa(j);
         pelea.apagones = { ...pelea.apagones, [lado]: pierde };
         r.push({ e: 'txt', t: `¡A ${j.nombre} no le quedan POKéMON que puedan luchar!` });
         if (pierde) r.push({ e: 'txt', t: `${j.nombre} perdió ${pierde}$ en el apuro...` });
         r.push({ e: 'txt', t: '...y corrió a ponerlos a salvo.' });
+      } else if (b.resultado === 'rendicion' && b.ganador !== lado) { // te quedas donde estás, pero también cuesta
+        const pierde = this.multa(j);
+        pelea.rendidos = { ...pelea.rendidos, [lado]: pierde };
+        if (pierde) r.push({ e: 'txt', t: `${j.nombre} perdió ${pierde}$ por rendirse.` });
       }
     });
     return r;
@@ -580,10 +589,11 @@ export class Mochila {
   // Pokémon. textos: lo que dice la historia al perder (se dice ya en el Centro).
   alTerminar(j, pelea, lado, textos = []) {
     if (!this.activa(j)) return false;
-    const premio = pelea.premios?.[lado] ?? 0, pierde = pelea.apagones?.[lado];
+    const premio = pelea.premios?.[lado] ?? 0, pierde = pelea.apagones?.[lado], rendido = pelea.rendidos?.[lado] ?? 0;
+    if (rendido) j.dinero = Math.max(0, j.dinero - rendido);
     if (premio) j.dinero = Math.min(MAX_DINERO, j.dinero + premio);
     if (pierde === undefined) {
-      if (premio || pelea.b.lados[lado].gasto) { this.guardar(j); this.enviar(j); }
+      if (premio || rendido || pelea.b.lados[lado].gasto) { this.guardar(j); this.enviar(j); }
       return false;
     }
     j.dinero = Math.max(0, j.dinero - pierde);

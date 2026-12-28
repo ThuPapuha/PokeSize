@@ -267,7 +267,7 @@ reconecta sola (con cuenta, usando el pase).
   medalla, las tiendas venden más según tus medallas y se usan desde la mochila o desde esa pestaña.
   Los equipos guardados de antes con movimientos imposibles se arreglan solos una vez.
 - **Crecer:** al vencer a un salvaje, tu equipo gana experiencia (fórmula escalada de la 5.ª
-  generación; los que no pelearon, la mitad) y los EV que da esa especie en la ROM. Sube de nivel,
+  generación; los que no pelearon, la mitad, y se dice en un solo mensaje para todos ellos) y los EV que da esa especie en la ROM. Sube de nivel,
   aprende los movimientos de ese nivel (si ya sabe 4, te avisa para cambiarlos en el editor) y
   puede evolucionar por nivel: al terminar la pelea (o con un Caramelo Raro) se te pregunta, **Z** lo deja y **X** lo
   cancela, y si cancelas se vuelve a preguntar al subir otro nivel; con una Piedra Eterna no se pregunta
@@ -549,8 +549,8 @@ intercambiar con quien la juega. Así va:
   (bolsillos como en el juego, con la descripción de cada objeto de la ROM): usar medicinas fuera de
   pelea, dar un objeto a un Pokémon o tirarlo. Ganarle a un entrenador da su premio en dinero.
 - **Tiendas y Centros Pokémon:** el dependiente de la tienda compra y vende (lo que vende crece con
-  tus medallas); la enfermera del Centro cura a tu equipo. Si te quedas sin Pokémon pierdes la mitad
-  del dinero y vuelves al último Centro Pokémon donde estuviste, o al del último pueblo con Centro al
+  tus medallas); la enfermera del Centro cura a tu equipo. Si te quedas sin Pokémon pierdes el 10 %
+  del dinero (`PIERDE` en `mochila.mjs`; rendirte cuesta lo mismo, pero te quedas donde estás; si se corta la conexión, nada) y vuelves al último Centro Pokémon donde estuviste, o al del último pueblo con Centro al
   que llegaste (no hace falta haber curado ahí); solo si todavía no conoces ninguno, a tu casa.
   El viaje (con su fundido) se hace al cerrar la ventana de la pelea, no detrás de ella: el navegador
   guarda lo que manda el servidor desde ese viaje hasta que la cierras (`estado.trasPelea` en

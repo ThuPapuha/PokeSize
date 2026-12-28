@@ -1353,7 +1353,7 @@ export class VentanaCombate {
         else if (menu.cursor === 2) { this.menu = { modo: 'equipo', pide, cursor: this.primerLibre(pide), obligado: false }; this.sonido.efecto('seleccion'); }
         else if (menu.cursor === 3) {
           if (pide.huir) this.elegir({ tipo: 'huir' });
-          else this.menu = { modo: 'confirmar', pide, cursor: 1, pregunta: '¿Seguro que quieres rendirte?', si: () => this.elegir({ tipo: 'rendirse' }) };
+          else this.menu = { modo: 'confirmar', pide, cursor: 1, pregunta: pide.multa > 0 ? `¿Rendirte?\nPierdes ${pide.multa}$` : '¿Seguro que quieres rendirte?', si: () => this.elegir({ tipo: 'rendirse' }) };
         }
         return;
       case 'objetivo': return this.elegir({...menu.accion, objetivo:menu.cursor});

@@ -557,7 +557,19 @@ test('la mochila: dinero, tienda, Centro Pokémon, medicinas, premio y quedarse 
   assert.match(s.juego.mochila.textosFin(pelea).map((e) => e.t).join(' '), /recibió 1500\$/);
   s.juego.mochila.alTerminar(j, pelea, 0);
   assert.equal(j.dinero, 2600);
-  // sin Pokémon: pierdes la mitad del dinero y apareces en el Centro, curado
+  // rendirse contra un entrenador: cuesta el 10 % del dinero (la pregunta lo avisa) y te quedas donde estás
+  const aqui = [j.mapa, j.x, j.y];
+  s.juego.peleas.empezarEntrenador(j, { nombre: 'PRUEBA', sets: j.equipo.map((q) => ({ ...q })), estilo: 'entrenador' }, null);
+  const con = await a.hasta('combate');
+  assert.equal(con.pide.multa, 260);
+  a.enviar({ t: 'accion', a: { tipo: 'rendirse' } });
+  const ev = await a.hasta('combate_ev');
+  assert.ok(ev.eventos.some((e) => /perdió 260\$ por rendirse/.test(e.t ?? '')));
+  assert.equal((await a.hasta('combate_fin')).motivo, 'rendicion');
+  assert.equal(j.dinero, 2340);
+  assert.equal(cuentas.cuenta('Eli').dinero, 2340, 'guardado');
+  assert.deepEqual([j.mapa, j.x, j.y], aqui);
+  // sin Pokémon: pierdes el 10 % del dinero y apareces en el Centro, curado
   s.juego.teletransportar(j, indice.mayab.puntos.casa.mapa, indice.mayab.puntos.casa.x, indice.mayab.puntos.casa.y, 1);
   await a.hasta('viaje');
   j.equipo = [{ ...j.equipo[0], ps: 1 }];
@@ -568,9 +580,9 @@ test('la mochila: dinero, tienda, Centro Pokémon, medicinas, premio y quedarse 
   const v = await a.hasta('viaje');
   assert.equal(v.mapa, centro.id, 'al último Centro donde curaste');
   assert.match((await a.hasta('dialogo')).textos.join(' '), /cuidado/);
-  assert.equal(j.dinero, 1300);
+  assert.equal(j.dinero, 2106);
   assert.equal(j.equipo[0].ps, undefined, 'curado');
-  assert.equal(cuentas.cuenta('Eli').dinero, 1300);
+  assert.equal(cuentas.cuenta('Eli').dinero, 2106);
 
   // sin hablar con la enfermera: con solo llegar a otro pueblo que tiene Centro, ahí vuelves si pierdes
   j.historia.cap = s.juego.historia.ultimo; // con todo abierto

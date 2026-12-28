@@ -198,20 +198,26 @@ export function setDe(b, p, { capturado = false } = {}) {
 
 // Al vencer a un salvaje: experiencia (la mitad a los que no pelearon), EVs, niveles, movimientos y evolución
 // rival: el que cayó (por defecto el activo del otro lado); entrenador: vale 1.5 veces más
+// Los que pelearon van primero, cada uno con su mensaje; los demás, juntos en uno solo (y otro si alguno subió de nivel),
+// para no tener que pasar un texto por POKéMON
 export function repartirExp(b, li, caido = null, entrenador = false) {
   if (b.sinExp) return; // (en el FRENTE BATALLA se pelea con copias)
   const lado = b.lados[li], rival = caido || b.activo(1 - li) || b.lados[1 - li].equipo[0];
   const er = b.datos.especie(rival.original);
   if (!er) return;
-  lado.equipo.forEach((p, k) => {
-    if (p.ps <= 0 || p.nivel >= NIVEL_MAX) return;
+  const crecen = lado.equipo.map((p, k) => k).filter((k) => lado.equipo[k].ps > 0 && lado.equipo[k].nivel < NIVEL_MAX);
+  const resto = crecen.filter((k) => !lado.participantes.has(k)), juntos = resto.length > 1;
+  const suma = { ganadas: [], subieron: [], textos: [] }; // lo de los que van juntos
+  const crece = (k) => {
+    const p = lado.equipo[k], junto = juntos && !lado.participantes.has(k), desde = p.nivel;
+    const di = (t) => { if (junto) suma.textos.push(t); else b.t(t); };
     const e = b.datos.especie(p.original), curva = curvaDe(e);
     const n = () => b.llama(p);
     const lleva = b.datos.enObj(p.objetoOriginal), huevo = lleva === 'Lucky Egg' ? 1.5 : 1;
     const ganada = Math.floor(huevo * expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador, ajeno: Boolean(p.eo) }));
     p.exp = Math.min(expParaNivel(curva, NIVEL_MAX), p.exp + ganada);
     p.evs = sumarEvs(p.evs, [0, 1, 2, 3, 4, 5].map((i) => (er.y?.[i] ?? 0) * (lleva === 'Macho Brace' ? 2 : 1) + (RECIOS[lleva] === i ? 8 : 0)));
-    b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);
+    if (junto) suma.ganadas.push(ganada); else b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);
     const nuevo = nivelPorExp(curva, p.exp);
     // Una barra por nivel para que la vista pueda llenarla antes de anunciar la subida.
     const barra = () => {
@@ -225,7 +231,7 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
     while (p.nivel < nuevo) {
       barra();
       p.nivel++;
-      b.t(`¡${n()} subió al nivel ${p.nivel}!`);
+      if (!junto) b.t(`¡${n()} subió al nivel ${p.nivel}!`);
       for (const [m, nv] of e.nv || []) {
         if (nv !== p.nivel || !(m > 0) || p.movs.some((x) => x.id === m) || !b.datos.mov(m)) continue;
         const nombre = b.datos.nombreMov(m);
@@ -233,16 +239,26 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
           const max = ppMaximos(b.datos.mov(m));
           p.movs.push({ id: m, pp: max, max });
           p.aprendidos.push(m);
-          b.t(`¡${n()} aprendió ${nombre}!`);
-        } else b.t(`${n()} quiere aprender ${nombre}, pero ya conoce cuatro movimientos. Puedes cambiarlos en el editor (E).`);
+          di(`¡${n()} aprendió ${nombre}!`);
+        } else di(`${n()} quiere aprender ${nombre}, pero ya conoce cuatro movimientos. Puedes cambiarlos en el editor (E).`);
       }
     }
     barra();
+    if (junto && p.nivel > desde) suma.subieron.push(p);
     const ps = p.ps, max = p.stats.ps;
     aplicarEspecie(b.datos, p, p.especie, false);
     if (p.dmax) p.stats = { ...p.stats, ps: p.stats.ps * 2 }; // sigue dinamaximizado
     p.ps = Math.max(1, Math.min(p.stats.ps, ps + (p.stats.ps - max)));
     if (k === lado.activo || lado.puestos?.includes(k)) b.evPs(p);
     p.subio = true; // al terminar la pelea se mira si ya puede evolucionar (Evoluciones.ofrecer)
-  });
+  };
+  for (const k of crecen) if (!resto.includes(k)) crece(k);
+  for (const k of resto) crece(k);
+  if (!juntos) return;
+  const menos = Math.min(...suma.ganadas), mas = Math.max(...suma.ganadas); // (no todos ganan lo mismo: depende de su nivel)
+  b.t(`¡El resto del equipo ganó ${menos === mas ? mas : `de ${menos} a ${mas}`} puntos de experiencia!`);
+  const s = suma.subieron, conNivel = s.map((p) => `${b.llama(p)} (${p.nivel})`);
+  if (s.length === 1) b.t(`¡${b.llama(s[0])} subió al nivel ${s[0].nivel}!`);
+  else if (s.length) b.t(`¡Subieron de nivel ${conNivel.slice(0, -1).join(', ')} y ${conNivel.at(-1)}!`);
+  for (const t of suma.textos) b.t(t);
 }

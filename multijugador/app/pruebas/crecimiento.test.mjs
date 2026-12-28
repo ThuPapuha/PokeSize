@@ -155,6 +155,30 @@ test('Poción: cura al elegido; sin efecto o sin elegir no se gasta el turno', {
   assert.ok(textos(r.eventos).some((t) => /recuperó 20 PS/.test(t)));
 });
 
+test('la experiencia de los que no pelearon llega en un solo mensaje', { skip: sin }, () => {
+  const gana = (niveles) => {
+    const bt = salvaje([set('Charmander', ['Scratch'], { nivel: 50 }), ...niveles.map((nivel, i) => set(['Pikachu', 'Bulbasaur', 'Squirtle'][i], ['Tackle'], { nivel }))], [set('Magikarp', ['Splash'], { nivel: 40 })]);
+    bt.activo(1).ps = 1;
+    const antes = bt.lados[0].equipo.map((p) => p.exp), r = bt.elegir(0, { tipo: 'mov', i: 0 });
+    assert.ok(!r.error, r.error);
+    return { bt, tx: textos(r.eventos), ganadas: bt.lados[0].equipo.map((p, i) => p.exp - antes[i]) };
+  };
+  // del mismo nivel: la misma cantidad para todos
+  const a = gana([60, 60, 60]);
+  assert.deepEqual(a.tx.filter((t) => /experiencia/.test(t)), [`¡Charmander ganó ${a.ganadas[0]} puntos de experiencia!`, `¡El resto del equipo ganó ${a.ganadas[1]} puntos de experiencia!`]);
+  assert.ok(a.ganadas.slice(1).every((n) => n === a.ganadas[1] && n > 0));
+  // de niveles distintos: de cuánto a cuánto; y los que subieron, también juntos
+  const b = gana([8, 9, 90]), resto = b.ganadas.slice(1);
+  assert.equal(b.tx.filter((t) => /experiencia/.test(t)).length, 2);
+  assert.ok(b.tx.includes(`¡El resto del equipo ganó de ${Math.min(...resto)} a ${Math.max(...resto)} puntos de experiencia!`), b.tx.join('\n'));
+  const [, pk, bu, sq] = b.bt.lados[0].equipo;
+  assert.ok(pk.nivel > 8 && bu.nivel > 9 && sq.nivel === 90 && pk.subio && bu.subio);
+  assert.deepEqual(b.tx.filter((t) => /subi/i.test(t)), [`¡Subieron de nivel Pikachu (${pk.nivel}) y Bulbasaur (${bu.nivel})!`]);
+  // si solo queda uno, con su nombre
+  const c = gana([60]);
+  assert.ok(c.tx.includes(`¡Pikachu ganó ${c.ganadas[1]} puntos de experiencia!`));
+});
+
 test('ganar a un salvaje: experiencia, EV, niveles, movimiento nuevo y evolución', { skip: sin }, () => {
   // Charmander nivel 15 (curva media lenta) contra un Magikarp de nivel 40 con 1 PS
   const bt = salvaje([set('Charmander', ['Scratch'], { nivel: 15 }), set('Pikachu', ['Thunderbolt'], { nivel: 15 })], [set('Magikarp', ['Splash'], { nivel: 40 })]);

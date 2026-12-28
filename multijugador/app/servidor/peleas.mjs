@@ -317,6 +317,7 @@ export class Peleas {
       this.dejarDeMirar(j, false);
       if (j.trato) this.juego.social?.cancelarTrato(j.trato, `${j.nombre} entró a una pelea.`);
       j.pelea = pelea;
+      if (this.juego.mochila?.apuesta(j, pelea)) b.lados[lado].multa = this.juego.mochila.multa(j); // (se lo dice la pregunta de rendirse)
       for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retirar(r);
       this.juego.enviar(j, { t: 'combate', pelea: pelea.id, rol: 'jugador', lado, tipo, estilo: pelea.estilo ?? null, npc: pelea.npc ?? null, nombres, ...(pelea.partida === 'frente' ? { techo: true } : {}), estado: b.estado(), eventos, pide: b.peticion(lado), ...(pelea.torneo ? { torneo: pelea.torneo } : {}) });
       this.juego.difundir({ t: 'peleando', id: j.id, pelea: pelea.id });
