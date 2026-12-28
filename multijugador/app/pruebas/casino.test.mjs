@@ -12,7 +12,7 @@ import { PAGO_FICHA, VENTA_FICHAS } from '../publico/casinoReglas.js';
 import { DIRECCIONES, puedePisar } from '../publico/reglas.js';
 import { regionViva, datos } from './regionViva.mjs';
 
-test('tragaperras: más fichas, más líneas, y a la larga siempre gana un poco la casa', () => {
+test('tragaperras: más fichas, más líneas, y premios triples', () => {
   assert.equal(PAGOS.length, FIGURAS.length);
   const vuelve = [1, 2, 3].map((apuesta) => {
     let total = 0, n = 0;
@@ -20,7 +20,7 @@ test('tragaperras: más fichas, más líneas, y a la larga siempre gana un poco 
     return total / n / apuesta;
   });
   assert.ok(vuelve[0] < vuelve[1] && vuelve[1] < vuelve[2], vuelve.join(' '));
-  assert.ok(vuelve[2] > 0.88 && vuelve[2] < 0.97, `con 3 fichas devuelve ${vuelve[2]}`);
+  assert.ok(vuelve[2] > 2.8 && vuelve[2] < 2.85, `con 3 fichas devuelve ${vuelve[2]}`);
   const sietes = RODILLOS.map((r) => r.indexOf(0));
   assert.deepEqual([0, 1, 2].map((r) => figuraEn(r, sietes[r], 0)), [0, 0, 0]);
   assert.ok(pagoTragaperras(sietes, 1).gana >= PAGOS[0]);
@@ -31,10 +31,10 @@ test('ruleta: las tres apuestas valen lo mismo a la larga y solo se apuesta a lo
   for (const [a, n] of [['casilla', 12], ['pokemon', 4], ['color', 3]]) for (let k = 0; k < n; k++) {
     let total = 0;
     for (let sale = 0; sale < RULETA_CASILLAS; sale++) total += pagoRuleta(sale, a, k, 1);
-    assert.equal(total, RULETA_CASILLAS, `${a} ${k}`);
+    assert.equal(total, 2 * RULETA_CASILLAS, `${a} ${k}`);
   }
-  assert.equal(pagoRuleta(6, 'pokemon', 2, 10), 40); // 6 = verde (1) y SKITTY (2)
-  assert.equal(pagoRuleta(6, 'color', 1, 10), 30);
+  assert.equal(pagoRuleta(6, 'pokemon', 2, 10), 80); // 6 = verde (1) y SKITTY (2)
+  assert.equal(pagoRuleta(6, 'color', 1, 10), 60);
   assert.equal(pagoRuleta(6, 'casilla', 5, 10), 0);
   for (const [a, k] of [['casilla', 12], ['color', 3], ['pokemon', -1], ['constructor', 0], ['casilla', 1.5]]) assert.equal(apuestaValida(a, k), false);
 });
@@ -108,7 +108,7 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
     c.enviar({ t: 'casino', accion: 'ruleta', apuesta: 10, a: 'color', k: 1 });
     const antes = m.fichas;
     m = await c.hasta('casino');
-    assert.deepEqual([m.ruleta, m.fichas], [{ sale: 6, gana: 30 }, antes + 20]);
+    assert.deepEqual([m.ruleta, m.fichas], [{ sale: 6, gana: 60 }, antes + 50]);
     j.casinoListo = 0;
     casino.cuenta(j).fichas = 2;
     c.enviar({ t: 'casino', accion: 'tragaperras', apuesta: 3 });

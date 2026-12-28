@@ -10,6 +10,7 @@ import {
   NATURALEZAS, STATS, MAX_IV, MAX_EV, MAX_EV_TOTAL, esNaturaleza, efectoNaturaleza, describirNaturaleza,
   ivsValidos, evsValidos, calcularStats, curvaValida, expParaNivel, expValida,
 } from './crecimiento.js';
+import { botonFicha } from './fichas.js';
 import { Aprendizaje, MAX_MOVS, ppMaximos, fichaMov } from './movimientos.js';
 import { limpiarConcurso, cuboValido, MAX_CUBOS } from './concursoReglas.js';
 import { pintarCondicion } from './concurso.js';
@@ -301,7 +302,7 @@ export class EditorEquipo {
     if (Array.isArray(caja)) this.caja = caja.filter(setValido).slice(0, 120).map(copiaSet);
     this.recordar(equipo);
     this.movSel = this.porAprender = this.cajaSel = null;
-    this.mostrar({ comercio: 'Intercambio guardado en tu equipo.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mote: 'Mote guardado.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.', evolucion: '¡Tu Pokémon evolucionó!', guarderia: 'Listo: equipo, caja y GUARDERÍA al día.' }[desde]
+    this.mostrar({ comercio: 'Intercambio guardado.', historia: 'Tu equipo cambió.', caja: 'Listo: caja y equipo al día.', mote: 'Mote guardado.', mochila: 'Tu equipo cambió.', curar: 'Tu equipo está como nuevo.', evolucion: '¡Tu Pokémon evolucionó!', guarderia: 'Listo: equipo, caja y GUARDERÍA al día.' }[desde]
       ?? 'Tu equipo se actualizó tras la pelea.');
     if (this.abierto && this.datos) this.pintar();
     this.alCambiar?.();
@@ -777,7 +778,7 @@ export class EditorEquipo {
       const sacar = boton('Al equipo', () => this.deLaCaja(this.cajaSel, -1), 'boton primario');
       sacar.disabled = this.actual.length >= MAX;
       sacar.title = sacar.disabled ? 'Tu equipo ya tiene seis: cámbialo por uno.' : '';
-      detalle.append(quien, sacar);
+      detalle.append(quien, botonFicha(p, () => ({ ...d, movimientos: d.movs })), sacar);
       if (s) detalle.append(boton(`Cambiar por ${this.nombre(s)}`, () => this.deLaCaja(this.cajaSel, this.sel)));
     } else if (this.caja.length) detalle.append(el('p', 'nota quien', 'Elige uno de la caja para sacarlo o cambiarlo por el que tienes elegido a la izquierda.'));
     if (s) {

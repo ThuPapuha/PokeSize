@@ -3,7 +3,7 @@
 import { botonFicha } from './fichas.js';
 import { el, boton, iconoPk, iconoObjeto } from './piezas.js';
 import {
-  VENTA_FICHAS, PAGO_FICHA, FIGURAS, PAGOS, RODILLOS, LINEAS, RULETA_POKEMON, RULETA_COLORES, RULETA_CASILLAS, APUESTAS_RULETA, MAX_FICHAS, figuraEn,
+  VENTA_FICHAS, PAGO_FICHA, FIGURAS, PAGOS, PAGOS_RULETA, RODILLOS, LINEAS, RULETA_POKEMON, RULETA_COLORES, RULETA_CASILLAS, APUESTAS_RULETA, MAX_FICHAS, figuraEn,
 } from './casinoReglas.js';
 
 const VISTAS = { fichas: 'Caja del casino', premios: 'Premios de la hora', tragaperras: 'Tragaperras', ruleta: 'Ruleta' };
@@ -190,14 +190,14 @@ export class PanelCasino {
   pintar_ruleta(c) {
     const mesa = el('div', 'mesa-ruleta');
     mesa.append(el('span', 'casilla hueca'));
-    RULETA_POKEMON.forEach((sp, p) => { const b = this.opcion('pokemon', p, 'cabecera', iconoPk(sp), el('small', null, 'x4')); b.title = b.ariaLabel = `${NOMBRE_RULETA[p]} de cualquier color: paga 4 veces`; mesa.append(b); });
+    RULETA_POKEMON.forEach((sp, p) => { const b = this.opcion('pokemon', p, 'cabecera', iconoPk(sp), el('small', null, `x${PAGOS_RULETA.pokemon}`)); b.title = b.ariaLabel = `${NOMBRE_RULETA[p]} de cualquier color: paga ${PAGOS_RULETA.pokemon} veces`; mesa.append(b); });
     RULETA_COLORES.forEach((color, k) => {
-      const cab = this.opcion('color', k, `cabecera ${color}`, el('small', null, 'x3'));
-      cab.title = cab.ariaLabel = `Todo el ${color}: paga 3 veces`;
+      const cab = this.opcion('color', k, `cabecera ${color}`, el('small', null, `x${PAGOS_RULETA.color}`));
+      cab.title = cab.ariaLabel = `Todo el ${color}: paga ${PAGOS_RULETA.color} veces`;
       mesa.append(cab);
       RULETA_POKEMON.forEach((sp, p) => {
         const casilla = k * RULETA_POKEMON.length + p, b = this.opcion('casilla', casilla, color, iconoPk(sp));
-        b.title = b.ariaLabel = `${NOMBRE_RULETA[p]} ${color}: paga 12 veces`;
+        b.title = b.ariaLabel = `${NOMBRE_RULETA[p]} ${color}: paga ${PAGOS_RULETA.casilla} veces`;
         if (this.bola === casilla) b.classList.add('bola-aqui');
         mesa.append(b);
       });
@@ -208,6 +208,6 @@ export class PanelCasino {
       b.disabled = this.girando || !this.sobre || this.fichas < n;
       botones.append(b);
     }
-    c.append(el('p', 'nota', this.sobre ? 'Elige cuánto apostar.' : 'Elige una casilla, un POKéMON o un color.'), mesa, botones);
+    c.append(el('p', 'nota', this.sobre ? 'Elige cuánto apostar.' : `Elige una casilla (×${PAGOS_RULETA.casilla}), un POKéMON o un color.`), mesa, botones);
   }
 }

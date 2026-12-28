@@ -27,9 +27,9 @@ export function maquinaDe(mapa, x, y, dir) {
 }
 
 // ---- Tragaperras: tres rodillos de 21 figuras. Con 1 ficha juega la línea del medio; con 2, las tres; con 3, también
-// las diagonales. Tres iguales en una línea pagan. Lo que devuelven a la larga: 56 %, 84 % y 94 % (casino.test.mjs).
+// las diagonales. Tres iguales en una línea pagan. Premios triples para todas las líneas.
 export const FIGURAS = ['siete', 'pikachu', 'staryu', 'magikarp', 'baya', 'ficha'];
-export const PAGOS = [300, 90, 30, 15, 9, 6];
+export const PAGOS = [900, 270, 90, 45, 27, 18];
 export const RODILLOS = [
   [0, 5, 4, 3, 5, 2, 4, 5, 1, 3, 4, 5, 2, 3, 5, 4, 1, 5, 2, 4, 3],
   [0, 4, 5, 2, 3, 5, 4, 1, 5, 3, 4, 5, 2, 4, 3, 5, 1, 4, 2, 5, 3],
@@ -50,7 +50,8 @@ export function pagoTragaperras(paradas, apuesta) {
   return { gana, lineas };
 }
 
-// ---- Ruleta: 12 casillas (4 POKéMON por 3 colores). A una casilla paga 12 veces; a un POKéMON, 4; a un color, 3.
+// ---- Ruleta: 12 casillas (4 POKéMON por 3 colores).
+export const PAGOS_RULETA = { casilla: 24, pokemon: 8, color: 6 };
 export const RULETA_POKEMON = [360, 298, 300, 296]; // Wynaut, Azurill, Skitty y Makuhita
 export const RULETA_COLORES = ['naranja', 'verde', 'morado'];
 export const RULETA_CASILLAS = RULETA_POKEMON.length * RULETA_COLORES.length;
@@ -61,5 +62,5 @@ export const apuestaValida = (a, k) => Object.hasOwn(CUANTAS, a) && Number.isInt
 export function pagoRuleta(sale, a, k, apuesta) {
   const pokemon = sale % RULETA_POKEMON.length, color = Math.floor(sale / RULETA_POKEMON.length);
   const acierta = { casilla: sale === k, pokemon: pokemon === k, color: color === k }[a];
-  return acierta ? apuesta * { casilla: 12, pokemon: 4, color: 3 }[a] : 0;
+  return acierta ? apuesta * PAGOS_RULETA[a] : 0;
 }

@@ -133,6 +133,43 @@ test('conectados: la lista para comerciar no te incluye', { skip: sin }, async (
   assert.equal(l.lista[0].lugar, 'Plaza Prueba');
 });
 
+for (const destino of ['equipo', 'caja', 'cambio']) {
+  test(`intercambio desde la PC con ${destino}`, { skip: sin }, async () => {
+    const a = await entrar('Ana'), b = await entrar('Beto');
+    const ja = s.juego.jugadores.get(a.yo.id), jb = s.juego.jugadores.get(b.yo.id);
+    ja.equipo = Array.from({ length: 6 }, () => set('Pikachu'));
+    ja.caja = [...ja.equipo, set('Machoke')];
+    jb.equipo = [set('Lapras')];
+    jb.caja = [set('Pikachu')];
+    a.enviar({ t: 'trato_pedir', id: b.yo.id });
+    await b.hasta('trato_pide');
+    b.enviar({ t: 'trato_responder', id: a.yo.id, si: true });
+    await a.hasta('trato');
+    a.enviar({ t: 'trato_ofrecer', de: 'caja', i: 7 });
+    await a.hasta('error');
+    a.enviar({ t: 'trato_ofrecer', de: 'caja', i: 6 });
+    const de = destino === 'caja' ? 'caja' : 'equipo';
+    b.enviar({ t: 'trato_ofrecer', de, i: 0 });
+    const m = await a.hasta('trato', 3000, m => m.ofertas.every(Boolean));
+    assert.equal(m.ofertas[0].de, 'caja');
+    a.enviar({ t: 'trato_confirmar' });
+    await b.hasta('trato', 3000, m => m.ok[0]);
+    if (destino === 'cambio') ja.caja[6].nivel++;
+    b.enviar({ t: 'trato_confirmar' });
+    if (destino === 'cambio') {
+      await a.hasta('trato', 3000, m => m.estado === 'cerrado');
+      assert.equal(ja.caja[6].especie, sp('Machoke'));
+      assert.equal(jb.equipo[0].especie, sp('Lapras'));
+      return;
+    }
+    const ea = await a.hasta('equipo_ok'), eb = await b.hasta('equipo_ok');
+    assert.equal(ea.equipo.length, 6);
+    assert.equal(ea.caja.length, 7);
+    assert.equal(ea.caja[6].especie, sp(de === 'caja' ? 'Pikachu' : 'Lapras'));
+    assert.equal(eb[de][0].especie, sp('Machamp'));
+  });
+}
+
 test('comercio: ofrecer, confirmar los dos, evolución por intercambio y Pokédex en la cuenta', { skip: sin }, async () => {
   const a = await entrar('Ana'), b = await entrar('Beto');
   a.enviar({ t: 'equipo', equipo: [set('Machoke'), set('Pikachu')] });

@@ -1192,6 +1192,7 @@ body:not(.con-mando) #pantalla:has(.boton-bici:not([hidden])) .panel-mmo.v-salva
 .nota-comercio { margin-bottom: calc(4 * var(--p)); padding: calc(3 * var(--p)) calc(4 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); background: #5a4a10; color: var(--amarillo); }
 .mesa-trato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(5 * var(--p)); }
 .lado-trato { display: flex; flex-direction: column; gap: calc(2 * var(--p)); min-width: 0; }
+.lista-trato { position: relative; display: grid; gap: calc(2 * var(--p)); max-height: min(35vh, calc(210 * var(--p))); overflow-y: auto; }
 .lado-trato h4 { color: var(--amarillo); font: var(--t)/var(--renglon) var(--letra-titulo); margin-bottom: calc(2 * var(--p)); }
 .lado-trato .oferta { display: flex; flex-direction: column; gap: calc(2 * var(--p)); padding: calc(3 * var(--p)); border: var(--p) dashed var(--linea); border-radius: calc(3 * var(--p)); color: var(--suave); }
 

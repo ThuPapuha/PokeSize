@@ -1,6 +1,7 @@
 // Lo social del MMO: la Pokédex de cada jugador, la lista de amigos (solo con cuenta) y el comercio de
 // Pokémon entre jugadores conectados. Como todo lo demás: el navegador solo pide; aquí se revisa cada campo,
 // y los equipos que resultan de un intercambio se vuelven a validar antes de aceptarlos.
+import { isDeepStrictEqual } from 'node:util';
 import { limpiarNombre } from '../publico/reglas.js';
 import { validarEquipo } from './combate/pokemon.mjs';
 import { porIntercambio } from './evoluciones.mjs';
@@ -310,7 +311,7 @@ export class Social {
       const otro = lado ? t.a : t.b;
       this.juego.enviar(j, {
         t: 'trato', estado: t.estado, con: { id: otro.id, nombre: otro.nombre }, lado,
-        ofertas: t.oferta.map((i, k) => (i === null ? null : { i, set: (k ? t.b : t.a).equipo[i] ?? null })), ok: [...t.ok], texto,
+        ofertas: t.oferta, ok: [...t.ok], texto,
       });
     });
   }
@@ -318,8 +319,12 @@ export class Social {
   ofrecer(j, m) {
     const t = j.trato, lado = t ? this.ladoEn(t, j) : -1;
     if (lado < 0 || t.estado !== 'abierto') return this.juego.error(j, 'trato', 'No estás intercambiando.');
-    if (!esEntero(m.i, 0, 5) || !j.equipo[m.i]) return this.juego.error(j, 'trato', 'Ese Pokémon no está en tu equipo.');
-    t.oferta[lado] = m.i;
+    const de = m.de === undefined ? 'equipo' : m.de;
+    if (de !== 'equipo' && de !== 'caja') return this.juego.error(j, 'trato', 'Origen inválido.');
+    const lista = j[de];
+    if (!Array.isArray(lista) || !esEntero(m.i, 0, lista.length - 1) || !lista[m.i])
+      return this.juego.error(j, 'trato', de === 'caja' ? 'Ese Pokémon no está en tu PC.' : 'Ese Pokémon no está en tu equipo.');
+    t.oferta[lado] = { de, i: m.i, set: structuredClone(lista[m.i]) };
     t.ok = [false, false];
     this.mandarTrato(t);
     return undefined;
@@ -332,14 +337,21 @@ export class Social {
     t.ok[lado] = true;
     if (!t.ok[0] || !t.ok[1]) { this.mandarTrato(t); return undefined; }
     if (t.a.pelea || t.b.pelea) return this.cancelarTrato(t, 'Alguno de los dos entró a una pelea.');
-    const da = t.a.equipo[t.oferta[0]], db = t.b.equipo[t.oferta[1]];
-    if (!da || !db) return this.cancelarTrato(t, 'Los equipos cambiaron; vuelvan a empezar.');
+    const [a, b] = t.oferta;
+    const da = t.a[a.de]?.[a.i], db = t.b[b.de]?.[b.i];
+    if (!isDeepStrictEqual(da, a.set) || !isDeepStrictEqual(db, b.set))
+      return this.cancelarTrato(t, 'Cambió un Pokémon ofrecido. Vuelvan a empezar.');
     const recibeA = this.alRecibir(alVolver(alIrse(db, t.b), t.a), da), recibeB = this.alRecibir(alVolver(alIrse(da, t.a), t.b), db);
-    const nuevoA = t.a.equipo.map((s, i) => (i === t.oferta[0] ? recibeA.set : s));
-    const nuevoB = t.b.equipo.map((s, i) => (i === t.oferta[1] ? recibeB.set : s));
-    const ra = validarEquipo(this.datos, nuevoA), rb = validarEquipo(this.datos, nuevoB);
+    // La caja puede tener más de seis. Solo se valida el que entra en ella.
+    const preparar = (j, oferta, set) => {
+      const lista = j[oferta.de].with(oferta.i, set);
+      const r = validarEquipo(this.datos, oferta.de === 'caja' ? [set] : lista);
+      if (r.error) return r;
+      return { lista: oferta.de === 'caja' ? lista.with(oferta.i, r.equipo[0]) : r.equipo };
+    };
+    const ra = preparar(t.a, a, recibeA.set), rb = preparar(t.b, b, recibeB.set);
     if (ra.error || rb.error) return this.cancelarTrato(t, `El intercambio no se pudo hacer (${ra.error || rb.error}).`);
-    t.a.equipo = ra.equipo; t.b.equipo = rb.equipo;
+    t.a[a.de] = ra.lista; t.b[b.de] = rb.lista;
     this.juego.historiaDe(t.a)?.guardarEquipo(t.a);
     this.juego.historiaDe(t.b)?.guardarEquipo(t.b);
     this.atrapar(t.a, [db.especie, recibeA.set.especie]);
@@ -347,7 +359,7 @@ export class Social {
     t.estado = 'hecho';
     this.cerrarTrato(t);
     for (const [quien, recibe, de, dio] of [[t.a, recibeA, t.b, da], [t.b, recibeB, t.a, db]]) {
-      this.juego.enviar(quien, { t: 'equipo_ok', equipo: quien.equipo, desde: 'comercio' });
+      this.juego.enviar(quien, { t: 'equipo_ok', equipo: quien.equipo, caja: quien.caja, desde: 'comercio' });
       const texto = `¡Intercambio hecho! Le diste ${this.datos.nombreEspecie(dio.especie)} a ${de.nombre} y recibiste ${recibe.nombre}.`
         + (recibe.evoluciono ? ` ¡Y evolucionó a ${this.datos.nombreEspecie(recibe.set.especie)}!` : '');
       this.juego.enviar(quien, { t: 'trato', estado: 'hecho', texto, ofertas: [null, null], ok: [false, false] });

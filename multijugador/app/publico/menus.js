@@ -94,7 +94,7 @@ export class MenusMMO {
   // dibujo: { fuente, marcos, retrato() } del juego: las letras y los marcos de la ROM, y { img, sy } de tu personaje
   // equipables(): los objetos que se pueden llevar (para DAR en la mochila)
   constructor({ barra, zona = null, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, caja = () => [], alCerrar, historia = () => null, dibujo = null, equipables = () => [] }) {
-    Object.assign(this, { barra, zona, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, alCerrar, historia, dibujo, equipables });
+    Object.assign(this, { barra, zona, panel, solicitud, enviar, sonido, avisar, acciones, contexto, equipo, caja, alCerrar, historia, dibujo, equipables });
     this.ajustes = leerAjustes();
     this.ventanas = acciones.ventanas;
     this.paneles = new Map();
@@ -434,7 +434,11 @@ export class MenusMMO {
           return true;
         }
         const lado = m.lado === 1 ? 1 : 0;
-        const ofertas = (Array.isArray(m.ofertas) ? m.ofertas : [null, null]).slice(0, 2).map((o) => (o && entero(o.i, 0, 5) ? { i: o.i, set: o.set && typeof o.set === 'object' ? o.set : null } : null));
+        const ofertas = (Array.isArray(m.ofertas) ? m.ofertas : [null, null]).slice(0, 2).map(o => {
+          const de = o?.de === 'caja' ? 'caja' : 'equipo';
+          if (!o || !entero(o.i, 0, de === 'caja' ? 119 : 5)) return null;
+          return { i: o.i, de, set: o.set && typeof o.set === 'object' ? o.set : null };
+        });
         this.trato = {
           con: { id: entero(m.con?.id, 1, 2 ** 31) ? m.con.id : 0, nombre: limpiarNombre(m.con?.nombre) || '?' },
           lado, ofertas, ok: (Array.isArray(m.ok) ? m.ok : []).slice(0, 2).map((x) => x === true),
@@ -1093,15 +1097,35 @@ export class MenusMMO {
     const t = this.trato, yoLado = t.lado, otroLado = 1 - t.lado;
     c.append(el('h3', 'titulo-seccion', `Intercambio con ${t.con.nombre}`));
     const mesa = el('div', 'mesa-trato'), especies = this.datos?.especies ?? [];
-    // tu equipo: eliges qué ofreces
-    const mio = el('div', 'lado-trato');
+    const mio = el('div', 'lado-trato'), ofertaMia = t.ofertas[yoLado];
     mio.append(el('h4', null, t.ok[yoLado] ? 'Tú ofreces (confirmado)' : 'Tú ofreces'));
-    const equipo = this.equipo() || [];
-    equipo.slice(0, 6).forEach((s, i) => {
-      mio.append(ranura(s, especies[s.especie], { elegida: t.ofertas[yoLado]?.i === i, alClic: () => this.enviar({ t: 'trato_ofrecer', i }) }));
-    });
-    const ofrecido = t.ofertas[yoLado]?.set;
-    if (ofrecido) mio.append(botonFicha(ofrecido, () => this.datos));
+    const equipo = this.equipo() || [], caja = this.caja() || [];
+    const selector = el('div', 'fila-elegir'), lista = el('div', 'lista-trato');
+    const elegir = (de) => {
+      lista.replaceChildren();
+      for (const b of selector.children) b.disabled = b.value === de;
+      (de === 'caja' ? caja : equipo).forEach((s, i) => {
+        const elegida = ofertaMia?.de === de && ofertaMia.i === i;
+        lista.append(ranura(s, especies[s.especie], { elegida, alClic: () => this.enviar({ t: 'trato_ofrecer', de, i }) }));
+      });
+      requestAnimationFrame(() => {
+        lista.scrollTop = lista.querySelector('.elegida')?.offsetTop ?? 0;
+      });
+    };
+    if (caja.length) {
+      for (const [de, nombre] of [['equipo', 'Equipo'], ['caja', `PC (${caja.length})`]]) {
+        const b = boton(nombre, () => elegir(de), 'boton chico');
+        b.value = de;
+        selector.append(b);
+      }
+      mio.append(selector);
+    }
+    mio.append(lista);
+    elegir(ofertaMia?.de ?? 'equipo');
+    if (ofertaMia?.set) {
+      const p = ofertaMia.set;
+      mio.append(el('span', 'nota', `${ofertaMia.de === 'caja' ? 'PC' : 'Equipo'} · ${especies[p.especie]?.n ?? 'Pokémon'} Nv. ${p.nivel}`), botonFicha(p, () => this.datos));
+    }
     const suyo = el('div', 'lado-trato');
     suyo.append(el('h4', null, t.ok[otroLado] ? `${t.con.nombre} ofrece (confirmado)` : `${t.con.nombre} ofrece`));
     const oferta = t.ofertas[otroLado], carta = el('div', 'oferta');
