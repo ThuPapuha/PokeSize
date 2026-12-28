@@ -35,9 +35,10 @@ export class Seguidor {
     this.mov = null;
     this.brinco = 0;
     this.pie = 0;
+    this.elev = d.elev;
     this.agua = d.surf === true; // (en el agua no se ve: va en su POKé BALL)
     // por dónde pasaste: de su casilla (la primera) a la tuya (la última), y si ibas surfeando en cada una
-    this.camino = [{ x: d.x, y: d.y, agua: this.agua }];
+    this.camino = [{ x: d.x, y: d.y, elev: this.elev, agua: this.agua }];
   }
 
   // Pasaste a la ruta de al lado (otras coordenadas): todo corrido lo mismo
@@ -52,10 +53,10 @@ export class Seguidor {
   // brinca; si está más lejos, aparece ahí).
   seguir(x, y, total) {
     if (this.mov) this.terminar();
-    const d = this.dueno, aqui = { x: d.x, y: d.y, agua: d.surf === true };
+    const d = this.dueno, aqui = { x: d.x, y: d.y, elev: d.elev, agua: d.surf === true };
     const fin = this.camino.at(-1);
     if (!fin || fin.x !== x || fin.y !== y) { // el camino no cuadra (te movieron): de él a la casilla que dejaste
-      const dejada = { x, y, agua: fin?.agua ?? this.agua };
+      const dejada = { x, y, elev: fin?.elev ?? this.elev, agua: fin?.agua ?? this.agua };
       this.camino = misma(this, dejada) ? [dejada] : [{ x: this.x, y: this.y, agua: this.agua }, dejada];
     }
     const i = this.camino.findIndex((c) => misma(c, aqui));
@@ -73,6 +74,7 @@ export class Seguidor {
       this.camino = this.camino.slice(sobra - 1);
       const c = this.camino[0];
       this.ponerEn(c.x, c.y);
+      this.elev = c.elev;
       this.agua = c.agua;
     }
     this.camino.shift();
@@ -80,6 +82,7 @@ export class Seguidor {
   }
 
   irA(c, total) {
+    this.elev = c.elev;
     this.agua = c.agua;
     const dx = c.x - this.x, dy = c.y - this.y, d = Math.abs(dx) + Math.abs(dy);
     if (!d) return;

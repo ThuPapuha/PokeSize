@@ -21,6 +21,7 @@ const EMPUJES = { h: ['hielo', 0], a: ['alto', 0], ...Object.fromEntries([1, 2, 
 const SIN_SALIDA = new Set(['35.117', '39.34', '39.35']);
 const deTramos = (l) => new Set((Array.isArray(l) ? l : []).flatMap(([i, n]) => Array.from({ length: n }, (_, k) => i + k)));
 export function prepararMapa(m) {
+  m.conPuentes = m.celdas?.includes(15) ?? false;
   m.puertasSet = new Set((m.puertas || []).map(([x, y]) => y * m.ancho + x));
   m.hierbaSet = new Set(Array.isArray(m.hierba) ? m.hierba.filter(Number.isInteger) : []);
   m.salvajesSet = new Set(m.hierbaSet); // donde salen al caminar: la hierba alta y, en `salvajes`, el suelo de las cuevas...
@@ -281,6 +282,16 @@ export function empujon(m, q, puede = {}, ocupada = () => false, fuera = () => f
   if (celda(m, x, y) === null) return fuera(x, y, e.dir) ? e : null;
   const r = pasoPosible(m, q.x, q.y, x, y, e.dir, { elev: q.elev, surf: q.surf }, puede);
   return r && !ocupada(r.x, r.y) && !chocaGiro(m, x, y, e.dir) ? e : null;
+}
+
+// En los cruces (15) manda la altura por la que se entró: 4 es el tablero,
+// 1 es SURF y 3 es el camino inferior. El seguidor puede ir una casilla detrás.
+export function sobrePuente(m, p) {
+  if (!m.conPuentes || p.surf || p.agua) return false;
+  const piso = celda(m, Math.round(p.px / 16), Math.round(p.py / 16));
+  if (piso !== 15) return piso === 4;
+  const altura = p.elev ?? p.dueno?.elev;
+  return altura === 4 || altura === 15;
 }
 
 export function elevacionTras(m, x0, y0, x, y, elevacion) {

@@ -70,9 +70,13 @@ export function cargarHistoriaRegion(crudo, { proyecto, dirDatos = null, datos =
     try { (JSON.parse(fs.readFileSync(path.join(dirDatos, 'indice.json'), 'utf8')).npcs ?? []).forEach((s, k) => { if (Number.isInteger(s?.g) && !porG.has(s.g)) porG.set(s.g, k); }); } catch { /* sin índice */ }
   }
   const especie = (n) => (datos && typeof n === 'string' ? datos.especies.findIndex((e) => e?.sel && e.n === n) : -1);
+  // Pausar un evento regional también retira sus actores y colisiones, sin tocar las partidas.
+  const pausados = new Set(Array.isArray(crudo.gruposPausados) ? crudo.gruposPausados : []);
+  const escenas = Array.isArray(crudo.escenas) ? crudo.escenas : [];
+  const apartados = new Set(escenas.filter(e => pausados.has(e?.grupo)).map(e => e.actor));
   const actores = {};
   for (const [id, a0] of Object.entries({ ...crudo.actores, ...genteDe(crudo, dirDatos) })) {
-    if (!ID.test(id) || !a0 || typeof a0 !== 'object') continue;
+    if (apartados.has(id) || !ID.test(id) || !a0 || typeof a0 !== 'object') continue;
     const a = { ...a0 };
     if (esEntero(a.g, 0, 0xFFFF) && porG.has(a.g)) a.s = porG.get(a.g);
     if (typeof a.pk === 'string') { const sp = especie(a.pk); a.pk = sp > 0 ? sp : null; }
@@ -108,7 +112,7 @@ export function cargarHistoriaRegion(crudo, { proyecto, dirDatos = null, datos =
     mayab: {},
     sitios: { actores: {}, paradas: {}, puntos: {} },
     iniciales,
-    region: { proyecto, campana: crudo.campana, equivalencias: crudo.equivalencias, id: typeof crudo.region === 'string' ? crudo.region : null, nombre: typeof crudo.nombre === 'string' ? crudo.nombre : proyecto, primera: crudo.primera ?? null, regalos, cerrados, viajes, cinematicas, escenas: crudo.escenas, viajesCine: crudo.viajesCine ?? {} },
+    region: { proyecto, campana: crudo.campana, equivalencias: crudo.equivalencias, id: typeof crudo.region === 'string' ? crudo.region : null, nombre: typeof crudo.nombre === 'string' ? crudo.nombre : proyecto, primera: crudo.primera ?? null, regalos, cerrados, viajes, cinematicas, escenas: escenas.filter(e => !pausados.has(e?.grupo)), viajesCine: crudo.viajesCine ?? {} },
     puntos: crudo.puntos ?? {},
     turnos: crudo.turnos && typeof crudo.turnos === 'object' ? crudo.turnos : {},
     paradas: crudo.paradas && typeof crudo.paradas === 'object' ? crudo.paradas : {},

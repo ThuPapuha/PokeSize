@@ -1,6 +1,7 @@
 {
  "version": 1,
  "region": "hoenn",
+ "gruposPausados": ["team-rocket"],
  "campana": "quetzal-a9",
  "nombre": "Hoenn",
  "primera": "Hoenn",
