@@ -9,12 +9,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Rom } from './rom.mjs';
 import { HojaNpcs } from './npcs.mjs';
+import { GRAFICOS_FRENTE } from './frente.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(AQUI, '..');
 
 // Los que ponen los acertijos (herramientas/acertijos.mjs): las estatuas de ALGARIA
-export const GRAFICOS_ACERTIJOS = [224];
+export const GRAFICOS_ACERTIJOS = [224, ...GRAFICOS_FRENTE];
 
 // Los graphicsId que usan los actores de historia/*.json (menos guion.json, que es Mayab)
 export function graficosHistorias(carpeta = path.join(APP, 'historia')) {

@@ -34,7 +34,7 @@ export class BatallaDoble extends Batalla {
   }
   iniciar() {
     const rival = this.lados[1];
-    if (rival.entrenador) { this.t(`¡${rival.nombre} quieren pelear!`); if (rival.intro) this.t(rival.intro); }
+    if (rival.entrenador) { this.t(`¡${rival.nombre} ${rival.uno ? 'quiere' : 'quieren'} pelear!`); if (rival.intro) this.t(rival.intro); }
     for (const l of this.lados) for (const k of l.puestos) {
       l.activo = k;
       this.entrar(l.i,k);

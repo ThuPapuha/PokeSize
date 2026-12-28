@@ -1,4 +1,4 @@
-// El marcador de una partida con sus reglas aparte (el SAFARI, el concurso de bichos...): cómo vas, y el tiempo que queda.
+// El marcador de una partida con sus reglas aparte (el SAFARI, el concurso de bichos, el FRENTE BATALLA...): cómo vas, y el tiempo que queda.
 //   servidor -> navegador   { t: 'marcador', titulo, lineas, ms? }; sin título se quita
 import { el } from './piezas.js';
 
@@ -9,7 +9,7 @@ export class Marcador {
 
   recibir(m) {
     clearInterval(this.corre);
-    const titulo = typeof m.titulo === 'string' ? m.titulo.slice(0, 40) : '', lineas = (Array.isArray(m.lineas) ? m.lineas : []).filter((t) => typeof t === 'string').slice(0, 5);
+    const titulo = typeof m.titulo === 'string' ? m.titulo.slice(0, 40) : '', lineas = (Array.isArray(m.lineas) ? m.lineas : []).filter((t) => typeof t === 'string').slice(0, 6);
     this.caja.hidden = !titulo;
     this.caja.replaceChildren();
     if (!titulo) return;

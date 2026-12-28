@@ -7,9 +7,11 @@
 //   alPisar, puerta, alTerminar, trasPelea, alAgotar   true si ya se encargó
 //   marcador     { titulo, lineas } de lo que se ve arriba; con p.hasta también corre el tiempo
 //   lugar        dónde te quedas si te desconectas (y si vuelves pronto, sigues donde ibas)
+//   alReanudar, alCerrar   volviste, o se apaga el servidor
 //   servidor -> navegador   { t: 'marcador', titulo, lineas, ms? } | { t: 'marcador' } se quita
 import { Safari } from './partidas/safari.mjs';
 import { Bichos } from './partidas/bichos.mjs';
+import { Frente } from './partidas/frente.mjs';
 
 const VUELVE_MS = 600000; // cuánto se te guarda si se te va la conexión
 
@@ -18,8 +20,8 @@ export class Partidas {
     this.juego = juego;
     this.datos = datos;
     this.guardadas = new Map(); // cuenta -> { partida, lugar, hasta }
-    const d = crudo?.partidas ?? {};
-    this.tipos = !datos ? {} : Object.fromEntries(Object.entries({ safari: Safari, bichos: Bichos }).flatMap(([k, C]) => (d[k] ? [[k, new C(this, d[k])]] : [])));
+    const d = { ...(crudo?.partidas ?? {}), frente: crudo?.frente };
+    this.tipos = !datos ? {} : Object.fromEntries(Object.entries({ safari: Safari, bichos: Bichos, frente: Frente }).flatMap(([k, C]) => (d[k] ? [[k, new C(this, d[k])]] : [])));
   }
 
   tiene(r) { return Boolean(r?.partida); }
@@ -104,6 +106,9 @@ export class Partidas {
     if (j.cuenta && !p.fin) this.guardadas.set(j.cuenta, { partida: p, lugar: { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir, elev: j.elev, surf: j.surf }, hasta: Date.now() + VUELVE_MS });
   }
 
+  // ¿En ese mapa cada quien está solo? (las salas del FRENTE BATALLA)
+  aSolas(mapa) { return this.tipos.frente?.mapas.has(mapa) ?? false; }
+
   // Dónde se guarda que está (null: donde está)
   lugar(j) { return j.partida ? this.de(j).lugar?.(j, j.partida) ?? null : null; }
 
@@ -117,5 +122,17 @@ export class Partidas {
     return g.lugar;
   }
 
-  cerrar() { for (const j of this.juego.jugadores.values()) this.quitarReloj(j.partida); }
+  reanudar(j) {
+    if (!j.partida) return;
+    this.enviar(j);
+    this.de(j).alReanudar?.(j, j.partida);
+  }
+
+  cerrar() {
+    for (const j of this.juego.jugadores.values()) {
+      this.quitarReloj(j.partida);
+      if (j.partida) this.de(j).alCerrar?.(j.cuenta, j);
+    }
+    for (const [c, g] of this.guardadas) this.tipos[g.partida.tipo]?.alCerrar?.(c);
+  }
 }

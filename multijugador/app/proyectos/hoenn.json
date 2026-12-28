@@ -18233,6 +18233,9 @@
    0,
    1,
    2
+  ],
+  "26.4": [
+   1
   ]
  },
  "transportes": [
@@ -18456,6 +18459,91 @@
     "Allá se juntan los campeones de todas las regiones para pelear en TORNEOS. ¡Zarpamos!"
    ],
    "falta": "Este barco solo lleva a los CAMPEONES de la LIGA a la ISLA COLISEO. ¡Gana las 8 medallas y la LIGA!"
+  },
+  {
+   "clave": "frente-barco-1",
+   "mapa": "9.9",
+   "x": 14,
+   "y": 11,
+   "s": 58,
+   "dir": 1,
+   "nombre": "MARINERO",
+   "requiere": 8,
+   "soloCampeones": true,
+   "destino": {
+    "mapa": "26.4",
+    "x": 19,
+    "y": 67,
+    "dir": 2
+   },
+   "textos": [
+    "¡Hola, CAMPEÓN! El FERRY al FRENTE BATALLA está listo.",
+    "Allá te esperan siete edificios con sus propias reglas, y quienes mandan en ellos. ¡Zarpamos!"
+   ],
+   "falta": "El FERRY al FRENTE BATALLA solo lleva a los CAMPEONES de la LIGA. ¡Gana las 8 medallas y la LIGA!"
+  },
+  {
+   "clave": "frente-barco-2",
+   "mapa": "13.10",
+   "x": 7,
+   "y": 10,
+   "s": 58,
+   "dir": 1,
+   "nombre": "MARINERO",
+   "requiere": 8,
+   "soloCampeones": true,
+   "destino": {
+    "mapa": "26.4",
+    "x": 19,
+    "y": 67,
+    "dir": 2
+   },
+   "textos": [
+    "¡Hola, CAMPEÓN! El FERRY al FRENTE BATALLA está listo.",
+    "Allá te esperan siete edificios con sus propias reglas, y quienes mandan en ellos. ¡Zarpamos!"
+   ],
+   "falta": "El FERRY al FRENTE BATALLA solo lleva a los CAMPEONES de la LIGA. ¡Gana las 8 medallas y la LIGA!"
+  },
+  {
+   "clave": "frente-vuelta-1",
+   "mapa": "26.4",
+   "x": 19,
+   "y": 68,
+   "s": 58,
+   "dir": 2,
+   "nombre": "MARINERO",
+   "requiere": 0,
+   "destino": {
+    "mapa": "9.9",
+    "x": 14,
+    "y": 12,
+    "dir": 1
+   },
+   "textos": [
+    "Buenas. ¿A dónde te llevo?"
+   ],
+   "opcion": "C. PORTUAL"
+  },
+  {
+   "clave": "frente-vuelta-2",
+   "mapa": "26.4",
+   "x": 19,
+   "y": 68,
+   "s": 58,
+   "dir": 2,
+   "nombre": "MARINERO",
+   "requiere": 0,
+   "destino": {
+    "mapa": "13.10",
+    "x": 7,
+    "y": 11,
+    "dir": 1
+   },
+   "textos": [
+    "Buenas. ¿A dónde te llevo?"
+   ],
+   "con": "frente-vuelta-1",
+   "opcion": "C. CALAGUA"
   },
   {
    "clave": "auto-viaje-9",

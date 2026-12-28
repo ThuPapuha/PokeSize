@@ -13,6 +13,7 @@ import { PanelColiseo, ICONO_COLISEO } from './coliseo.js';
 import { PanelCasino } from './casino.js';
 import { PanelConcurso } from './concurso.js';
 import { PanelBase } from './base.js';
+import { PanelFrente } from './frente.js';
 import { PanelPiezas } from './paneles.js';
 import { PanelGuarderia } from './crianza.js';
 import { el, boton, barraVentana, iconoPk, dibujoPk, tiposDe, barra, ranura } from './piezas.js';
@@ -43,7 +44,8 @@ const ICONO_BUCEO = 9; // Buceo Ball
 const BOTON_ADMIN = { id: 'admin', nombre: 'Admin', icono: 4, tecla: 'KeyK', letra: 'K' }; // Master Ball
 // Paneles sin botón: los abre el servidor (hablar con alguien de una tienda o del casino; la guardería, desde la Caja)
 const OTROS = [{ id: 'tienda', nombre: 'Tienda' }, { id: 'casino', nombre: 'Casino' }, { id: 'guarderia', nombre: 'Guardería' },
-  { id: 'paneles', nombre: 'Paneles' }, { id: 'concurso', nombre: 'Concurso' }, { id: 'base', nombre: 'Base secreta' }];
+  { id: 'paneles', nombre: 'Paneles' }, { id: 'concurso', nombre: 'Concurso' }, { id: 'base', nombre: 'Base secreta' },
+  { id: 'frente', nombre: 'Frente Batalla' }];
 const CON_TECLA = [...BOTONES, BOTON_ZONA, BOTON_ADMIN];
 const panelDe = (id) => [...CON_TECLA, ...OTROS].find((b) => b.id === id);
 // Cómo evoluciona (los métodos de la ROM, ver servidor/evoluciones.mjs): (parámetro, quién) => texto. quién.pk, .obj y .mov
@@ -124,6 +126,7 @@ export class MenusMMO {
       cerrar: () => this.cerrar('concurso'), nombreObjeto: (o) => this.datos?.objetos?.[o]?.n ?? `BAYA ${o}`,
     });
     this.base = new PanelBase({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('base')) this.pintar('base'); }, mundo: () => this.contexto()?.mundo });
+    this.frente = new PanelFrente({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('frente')) this.pintar('frente'); } });
     this.guarderia = new PanelGuarderia({ enviar: (m) => this.enviar(m), equipo: () => this.equipo() ?? [], caja, nombre: (sp) => this.nombreEspecie(sp) });
     this.construirBarra();
   }
@@ -377,6 +380,12 @@ export class MenusMMO {
         const abre = this.base.recibir(m);
         if (abre === false) this.cerrar('base');
         else { if (abre) this.abrir('base'); if (this.abierta('base')) this.pintar('base'); }
+        return true;
+      }
+      case 'frente': {
+        const abre = this.frente.recibir(m);
+        if (abre === false) this.cerrar('frente');
+        else { if (abre) this.abrir('frente'); if (this.abierta('frente')) this.pintar('frente'); }
         return true;
       }
       case 'guarderia':
@@ -643,7 +652,7 @@ export class MenusMMO {
   // Cambiaste de mapa: si está abierto el panel de la zona, que enseñe la nueva
   cambioDeMapa() {
     if (this.abierta('concurso') && ['elige', 'cubo', 'cuadro', 'sala'].includes(this.concurso.fase)) this.cerrar('concurso');
-    for (const id of ['casino', 'paneles', 'base']) if (this.abierta(id)) this.cerrar(id); // (se quedaron allá)
+    for (const id of ['casino', 'paneles', 'base', 'frente']) if (this.abierta(id)) this.cerrar(id); // (se quedaron allá)
     this.pintar('salvajes');
     this.pintar('mapa');
   }
@@ -1026,6 +1035,7 @@ export class MenusMMO {
   pintar_concurso(c) { this.concurso.pintar(c); } // (publico/concurso.js)
   pintar_paneles(c) { this.piezas.pintar(c); } // (publico/paneles.js)
   pintar_base(c) { this.base.pintar(c); } // (publico/base.js)
+  pintar_frente(c) { this.frente.pintar(c); } // (publico/frente.js)
   pintar_guarderia(c) { this.guarderia.pintar(c); }
 
   // ---- Cambiar personaje (I): de vuelta al menú del principio, preguntando antes

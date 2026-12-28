@@ -512,7 +512,8 @@ function ponerAcertijo(m, recienLlegado = false) {
   mundo.fuerza = mio?.fuerza === 1; // ya usaste FUERZA aquí: las rocas se empujan
   // las estatuas y la gente que moviste: están en otro lado solo para ti
   const lista = (Array.isArray(mio?.npcs) ? mio.npcs : []).filter((e) => Array.isArray(e) && mundo.npcs[e[0]] && entero(e[1]) && entero(e[2]) && dirValida(e[3]));
-  for (const [i, x, y, dir, quitado] of lista) {
+  for (const [i, x, y, dir, quitado, s] of lista) {
+    if (entero(s, 0, 4095) && mundo.npcs[i].n.s !== s) mundo.npcs[i].n = { ...mundo.npcs[i].n, s }; // (tu rival en el FRENTE BATALLA)
     const n = mundo.npcs[i], fin = n.cola.filter((s) => !s.giro).pop() ?? n;
     n.quitado = quitado === 1;
     if (recienLlegado || Math.abs(fin.x - x) + Math.abs(fin.y - y) > 1) { n.cola.length = 0; n.colocar(x, y, dir); }
@@ -1807,7 +1808,7 @@ async function recibir(m) {
       }
       break;
     }
-    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles': case 'concurso': case 'licua': case 'base':
+    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles': case 'concurso': case 'licua': case 'base': case 'frente':
       menus.recibir(m);
       break;
     case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)

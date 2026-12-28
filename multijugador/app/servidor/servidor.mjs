@@ -306,7 +306,9 @@ export class Juego {
   mapaDe(j) { return (j.vista?.mapa.id === j.mapa ? j.vista.mapa : this.mapas.get(j.mapa)) ?? this.mapa; }
 
   // los demás jugadores del mapa de j
-  vecinos(j) { return [...this.jugadores.values()].filter((o) => o !== j && o.mapa === j.mapa && this.bases.juntos(j, o)); }
+  vecinos(j) { return [...this.jugadores.values()].filter((o) => o !== j && o.mapa === j.mapa && this.juntos(j, o)); }
+  // ¿Se ven estos dos? (en el mismo mapa ya están): cada BASE SECRETA es de alguien, y en el FRENTE BATALLA cada quien está solo
+  juntos(j, o) { return this.bases.juntos(j, o) && !this.partidas.aSolas(j.mapa); }
 
   enviar(j, msg) {
     j.con.enviar(JSON.stringify(msg));
@@ -373,7 +375,7 @@ export class Juego {
   // solo a quienes están en ese mapa
   difundirEn(idMapa, msg, excepto) {
     const s = JSON.stringify(msg);
-    for (const j of this.jugadores.values()) if (j !== excepto && j.mapa === idMapa && (!excepto || !this.bases.es(idMapa) || j.base === excepto.base)) j.con.enviar(s);
+    for (const j of this.jugadores.values()) if (j !== excepto && j.mapa === idMapa && (!excepto || this.juntos(j, excepto))) j.con.enviar(s);
   }
 
   conectar(con, ip) {
@@ -438,6 +440,10 @@ export class Juego {
       if (!esEntero(m.dir, 1, 4)) return this.error(j, 'mensaje_malo', 'Dirección inválida.');
       if (!j.pasos.tomar(1) || this.historiaDe(j)?.eventos?.enEscena(j)) return undefined;
       return this.acertijos.empujar(j, m.dir);
+    }
+    if (m.t === 'frente') { // lo que eliges en el FRENTE BATALLA
+      if (!j.acciones.tomar()) return this.error(j, 'rapido', 'Vas muy rápido; espera un momento.');
+      return this.partidas.tipos.frente?.mensaje(j, m);
     }
     if (m.t === 'panel') { // los paneles de las RUINAS ALFA
       if (!j.acciones.tomar()) return undefined;
@@ -638,7 +644,7 @@ export class Juego {
     this.mo.enviar(j);
     this.mercado.alEntrar(j); // lo que le pagaron en el comercio mientras no estaba (después de la bienvenida)
     this.coliseo.alEntrar(j); // el torneo de la isla (si hay) y el salón de campeones
-    if (j.partida) this.partidas.enviar(j);
+    this.partidas.reanudar(j);
     this.log(`entra ${nombre}${cuenta ? '' : ' (invitado)'}${this.admin.esAdmin(j) ? ' [admin]' : ''} (#${j.id}, ${apariencia.base})${j.region && this.regiones.length ? ` en ${j.region}` : ''} desde ${j.ip}; ${this.jugadores.size} conectados`);
     historia?.alLlegar(j, this.mapaDe(j));
     historia?.revisarSolos(j); // lo que se cumplió mientras no estabas (una medalla ganada antes de que tocara)
@@ -948,11 +954,11 @@ function leerArchivo(archivo, st, ext, aceptaGzip, listo) {
   });
 }
 
-const HALLAZGOS = 'hallazgos.json', CONCURSOS = 'concursos.json', BASES = 'bases.json'; // de herramientas/hallazgos.mjs, concursos.mjs y bases.mjs
+const HALLAZGOS = 'hallazgos.json', CONCURSOS = 'concursos.json', BASES = 'bases.json', FRENTE = 'frente.json'; // de herramientas/hallazgos.mjs, concursos.mjs, bases.mjs y frente.mjs
 export function leerHallazgos(carpeta) {
   const leer = (f) => { try { return JSON.parse(fs.readFileSync(path.join(carpeta, f), 'utf8')); } catch { return null; } };
   const h = leer(HALLAZGOS); // sin él, no hay objetos en el suelo
-  return h && { ...h, concursos: leer(CONCURSOS), bases: leer(BASES) };
+  return h && { ...h, concursos: leer(CONCURSOS), bases: leer(BASES), frente: leer(FRENTE) };
 }
 
 export function crearServidor({ puerto = 7380, host = '0.0.0.0', mapa, mapas = null, clave = '', max = 10, personajes, log = console.log, combate = null, opcionesPelea, cuentas = null, historia = null, proyecto = null, proyectos = null, admin = null, coliseo = null, hallazgos = null }) {

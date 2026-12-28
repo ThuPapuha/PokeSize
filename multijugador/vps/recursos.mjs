@@ -9,7 +9,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const origen = resolve(process.argv[2] || join(repo, '../quetzal-multi/app/datos'));
 const destino = resolve(process.argv[3] || join(repo, '../Quetzal-privado'));
 if (destino.toLowerCase().startsWith(resolve(repo).toLowerCase())) throw Error('Guarda los recursos fuera de Git');
-const permitidos = /^(?:(?:mapas|audio|combate|anim|interfaz|pokemon|pokemon-shiny|seguidores)\/[a-zA-Z0-9_.\/-]+|(?:indice|habitat|cinematicas|hallazgos|gente|concursos|bases)\.json|(?:personajes|npcs|mudanza)\.png)$/;
+const permitidos = /^(?:(?:mapas|audio|combate|anim|interfaz|pokemon|pokemon-shiny|seguidores)\/[a-zA-Z0-9_.\/-]+|(?:indice|habitat|cinematicas|hallazgos|gente|concursos|bases|frente)\.json|(?:personajes|npcs|mudanza)\.png)$/;
 const archivos = [];
 function listar(dir = '') {
   for (const e of readdirSync(join(origen, dir), { withFileTypes: true })) {

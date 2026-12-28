@@ -199,6 +199,7 @@ export function setDe(b, p, { capturado = false } = {}) {
 // Al vencer a un salvaje: experiencia (la mitad a los que no pelearon), EVs, niveles, movimientos y evolución
 // rival: el que cayó (por defecto el activo del otro lado); entrenador: vale 1.5 veces más
 export function repartirExp(b, li, caido = null, entrenador = false) {
+  if (b.sinExp) return; // (en el FRENTE BATALLA se pelea con copias)
   const lado = b.lados[li], rival = caido || b.activo(1 - li) || b.lados[1 - li].equipo[0];
   const er = b.datos.especie(rival.original);
   if (!er) return;

@@ -265,6 +265,7 @@ export class Peleas {
     if (!o.equipo.length) return this.juego.error(j, 'reto_malo', `${o.nombre} todavía no tiene Pokémon.`);
     if (o.pelea) return this.juego.error(j, 'reto_ocupado', `${o.nombre} ya está peleando.`);
     if (o.concurso) return this.juego.error(j, 'reto_ocupado', `${o.nombre} está en un CONCURSO POKéMON.`);
+    if ([j, o].some((q) => q.partida?.tipo === 'frente')) return this.juego.error(j, 'reto_ocupado', 'En pleno desafío no se puede.');
     if (o.mapa !== j.mapa) return this.juego.error(j, 'reto_malo', `${o.nombre} no está aquí.`);
     const ahora = Date.now();
     for (const [k, r] of this.retos) if (r.hasta < ahora) this.retos.delete(k);
@@ -316,7 +317,7 @@ export class Peleas {
       if (j.trato) this.juego.social?.cancelarTrato(j.trato, `${j.nombre} entró a una pelea.`);
       j.pelea = pelea;
       for (const [k, r] of this.retos) if (r.de === j || r.a === j) this.retirar(r);
-      this.juego.enviar(j, { t: 'combate', pelea: pelea.id, rol: 'jugador', caminar: !pelea.torneo && !(pelea.historia && this.juego.historiaDe(j)?.eventos), lado, tipo, estilo: pelea.estilo ?? null, npc: pelea.npc ?? null, nombres, estado: b.estado(), eventos, pide: b.peticion(lado), ...(pelea.torneo ? { torneo: pelea.torneo } : {}) });
+      this.juego.enviar(j, { t: 'combate', pelea: pelea.id, rol: 'jugador', caminar: !pelea.torneo && !(pelea.historia && this.juego.historiaDe(j)?.eventos), lado, tipo, estilo: pelea.estilo ?? null, npc: pelea.npc ?? null, nombres, ...(pelea.partida === 'frente' ? { techo: true } : {}), estado: b.estado(), eventos, pide: b.peticion(lado), ...(pelea.torneo ? { torneo: pelea.torneo } : {}) });
       this.juego.difundir({ t: 'peleando', id: j.id, pelea: pelea.id });
     });
     const quienes = jugadores.filter(Boolean).map((j) => j.nombre).join(' contra ');

@@ -297,7 +297,7 @@ export class VentanaCombate {
     this.lado = m.lado === 1 ? 1 : 0;
     this.tipo = ['jugadores', 'entrenador'].includes(m.tipo) ? m.tipo : 'salvaje';
     this.estilo = Object.hasOwn(ESTILOS, m.estilo) ? m.estilo : this.tipo === 'salvaje' ? 'salvaje' : 'entrenador';
-    this.terreno = this.tipo === 'jugadores' || BAJO_TECHO.has(this.estilo) ? TERRENO.jugadores : TERRENO.salvaje;
+    this.terreno = this.tipo === 'jugadores' || BAJO_TECHO.has(this.estilo) || m.techo === true ? TERRENO.jugadores : TERRENO.salvaje;
     if (this.usaGba) this.gba.empezar(this.terreno, this.doble);
     const nombres = Array.isArray(m.nombres) ? m.nombres.map((n) => texto(n, 16)) : ['', ''];
     this.nombres = nombres;
@@ -1299,7 +1299,7 @@ export class VentanaCombate {
 
   elegir(a) {
     const pide = this.menu?.pide;
-    if (this.doble && a.tipo === 'mov' && a.objetivo == null && pide?.movs[a.i]?.dirigido && pide.objetivos.every(Boolean)) {
+    if (this.doble && a.tipo === 'mov' && a.objetivo == null && !pide?.sinTutela && pide?.movs[a.i]?.dirigido && pide.objetivos.every(Boolean)) {
       this.menu = { modo:'objetivo', cursor:0, pide, anterior:this.menu, accion:a };
       return;
     }
@@ -1332,7 +1332,8 @@ export class VentanaCombate {
     const pide = menu.pide;
     switch (menu.modo) {
       case 'accion':
-        if (menu.cursor === 0) { this.menu = { modo: 'movs', pide, cursor: Math.max(0, pide.movs.findIndex((m) => m.ok)), truco: null }; this.sonido.efecto('seleccion'); }
+        if (menu.cursor === 0 && pide.sinTutela) this.elegir({ tipo: 'mov', i: 0 }); // (en el PALACIO BATALLA eligen ellos)
+        else if (menu.cursor === 0) { this.menu = { modo: 'movs', pide, cursor: Math.max(0, pide.movs.findIndex((m) => m.ok)), truco: null }; this.sonido.efecto('seleccion'); }
         else if (menu.cursor === 1) {
           if (!this.hayMochila(pide)) { this.sonido.efecto('choque'); return; }
           this.menu = { modo: 'mochila', pide: { ...pide, mochila: this.mochilaDe(pide) }, cursor: 0, desde: 0 };

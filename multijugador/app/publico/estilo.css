@@ -1748,3 +1748,40 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
   .plano-y-cosas { grid-template-columns: minmax(0, 1fr); }
   .lista-deco { max-height: none; }
 }
+
+/* FRENTE BATALLA (publico/frente.js): con quién entras, el trueque, el cuadro de la CÚPULA, el canje y los récords */
+.panel-mmo.v-frente { width: min(calc(340 * var(--p)), calc(100% - 8 * var(--p))); max-height: calc(100% - 40 * var(--p)); }
+.panel-frente { display: grid; align-content: start; gap: calc(3 * var(--p)); }
+.panel-frente > p, .panel-frente h3 { margin: 0; }
+.grupos-frente { display: grid; gap: calc(4 * var(--p)); }
+.grupos-frente.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grupo-frente { display: grid; align-content: start; gap: calc(2 * var(--p)); min-width: 0; }
+.lista-frente { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(140 * var(--p))), 1fr)); gap: calc(2 * var(--p)); margin: 0; padding: 0; list-style: none; }
+.ficha-frente { position: relative; display: flex; align-items: flex-start; gap: calc(3 * var(--p)); box-sizing: border-box; width: 100%; height: 100%; padding: calc(3 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); background: var(--tarjeta); color: inherit; font: inherit; text-align: left; }
+button.ficha-frente { cursor: pointer; touch-action: manipulation; }
+button.ficha-frente:is(:hover, :focus-visible) { background: var(--tarjeta-2); }
+button.ficha-frente[aria-pressed='true'] { border-color: var(--amarillo); background: var(--tarjeta-2); }
+button.ficha-frente:disabled { opacity: 0.5; cursor: default; }
+.ficha-frente .icono-pk { flex: none; }
+.ficha-frente .quien { display: grid; flex: 1; min-width: 0; }
+.ficha-frente small { color: var(--suave); overflow-wrap: anywhere; }
+.ficha-frente small.mal, .shiny-frente { color: var(--amarillo); }
+.objeto-frente { display: flex; align-items: center; gap: calc(1 * var(--p)); }
+.objeto-frente .icono-obj { flex: none; width: calc(12 * var(--p)); height: calc(12 * var(--p)); image-rendering: pixelated; }
+.puesto-frente { position: absolute; top: calc(2 * var(--p)); right: calc(3 * var(--p)); color: var(--amarillo); }
+.cuadro-cupula summary { cursor: pointer; }
+.cuadro-cupula ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--p) calc(6 * var(--p)); margin: calc(2 * var(--p)) 0 0; padding: 0; list-style: none; }
+.cuadro-cupula .yo, .cuadro-cupula .as { color: var(--amarillo); }
+.cuadro-cupula .fuera { color: var(--suave); }
+.simbolos-frente { display: flex; flex-wrap: wrap; gap: calc(2 * var(--p)); margin: 0; padding: 0; list-style: none; }
+.simbolos-frente li { padding: calc(1 * var(--p)) calc(4 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); color: var(--suave); }
+.simbolos-frente .plata { border-color: #c8d0dc; color: #eef2f8; }
+.simbolos-frente .oro { border-color: var(--amarillo); color: var(--amarillo); }
+.records-frente { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(140 * var(--p))), 1fr)); gap: calc(3 * var(--p)); }
+.records-frente section { display: grid; align-content: start; padding: calc(3 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(3 * var(--p)); background: var(--tarjeta); }
+.records-frente small { color: var(--suave); }
+.records-frente ol { margin: calc(1 * var(--p)) 0; padding-left: calc(12 * var(--p)); }
+.records-frente li .dato { float: right; }
+@media (max-width: 640px) {
+  .grupos-frente.dos { grid-template-columns: minmax(0, 1fr); }
+}

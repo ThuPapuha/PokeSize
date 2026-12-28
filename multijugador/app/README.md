@@ -728,6 +728,14 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   al día pelean con el equipo de su dueño. Se decora desde su PC (hasta 16 de 120 decoraciones), tocando el plano. Los 24
   interiores se repiten: dentro solo ves a quien está en la misma base (`j.base`). En la ROM solo quedaron dos vendedores de
   decoraciones (CIUDAD ARBORADA); las demás se compran en el propio PC, y los ESCUDOS y el ADORNO CRISTAL son premios.
+- **FRENTE BATALLA y TIENDAS DE BATALLA** (`servidor/partidas/frente.mjs`, `servidor/frente/`, `publico/frente.js`; los lee
+  `herramientas/frente.mjs` en `datos/frente.json`): las TIENDAS están en VERDEGAL, PORTUAL y PARDAL (tres combates y un objeto);
+  al FRENTE se llega en el FERRY de PORTUAL o CALAGUA siendo CAMPEÓN. TORRE, CÚPULA, PALACIO, DOJO, FÁBRICA y SIERPE, cada una
+  con sus reglas (`servidor/combate/reglas.mjs` y las de cada sitio), en NIVEL 50 o LIBRE, y en dobles donde los hay. Se pelea
+  con copias: a tu equipo no le pasa nada. Siete seguidos dan PUNTOS de BATALLA (tres veces los de la ROM; en la cuenta, `frente`)
+  que se canjean por objetos con precios propios; con suficiente racha sale el as del sitio y da su SÍMBOLO de PLATA u ORO. Cada
+  quien está solo en su sala. Si se va la conexión, el desafío espera 10 minutos (la primera vez que se corte en plena pelea se
+  repite; la segunda se pierde). Lo de jugar en pareja por cable no está.
 - **Objetos que mejoran a un POKéMON** (`servidor/mejoras.mjs`): vitaminas, plumas y mochis (EV), los de IV, CÁPSULA y PARCHE
   HABILIDAD, MENTAS, CARAMELOS EXP. (hasta el tope de nivel de tus medallas), TERALITOS y el MOCHI de borrón. Y todas las POKé
   BALLS especiales hacen lo suyo (`servidor/combate/objetos.mjs`): de noche o en cuevas, buceando, pescando, repetidas...
@@ -792,6 +800,7 @@ app/
 │   ├── treta.mjs      ← la CASA TRETA: escondites, habitaciones, preguntas y premios
 │   ├── concursos.mjs  ← los CONCURSOS POKéMON, el museo y la LICUABAYAS (datos/concursos.json)
 │   ├── bases.mjs      ← las BASES SECRETAS y sus decoraciones (datos/bases.json; lo corre acertijos.mjs)
+│   ├── frente.mjs     ← el FRENTE BATALLA y las TIENDAS: rivales, equipos, ases, canje, textos y salas (datos/frente.json)
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -815,7 +824,8 @@ app/
 │   ├── crianza.mjs    ← la GUARDERÍA y los HUEVOS
 │   ├── oficios.mjs    ← intercambios con la gente, fósiles, lotería, motes y entrenador original
 │   ├── mejoras.mjs    ← vitaminas, IV, habilidad, mentas, caramelos de experiencia, teralitos
-│   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos
+│   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos, FRENTE BATALLA
+│   ├── frente/        ← los rivales del FRENTE, el cuadro de la CÚPULA y los caminos de la SIERPE
 │   ├── treta.mjs      ← la CASA TRETA
 │   ├── concursos.mjs, concursos/ ← CONCURSOS POKéMON, salas de espera, museo, POKéCUBOS
 │   ├── licuadora.mjs  ← la LICUABAYAS
@@ -1088,6 +1098,8 @@ npm test
 - 4 de la CASA TRETA (`treta.test.mjs`): que las ocho habitaciones se puedan resolver y la partida del escondite al premio.
 - 8 de los CONCURSOS y la LICUABAYAS (`concursos.test.mjs`) y 4 de las BASES SECRETAS (`bases.test.mjs`): lo de la ROM, las
   reglas y todo jugado con el servidor.
+- 13 del FRENTE BATALLA y las TIENDAS (`frente.test.mjs`): lo de la ROM, las reglas del DOJO y del PALACIO en peleas enteras, el
+  cuadro de la CÚPULA y cada desafío jugado de principio a fin, con los cortes de conexión.
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

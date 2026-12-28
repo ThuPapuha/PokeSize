@@ -23,7 +23,8 @@ const rango = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export const REGIONES = {
   kanto: { nombre: 'Kanto', pueblo: 'PUEBLO PALETA', grupos: [36, 37, 38, 39], tabla: 'principal' },
   johto: { nombre: 'Johto', pueblo: 'PUEBLO PRIMAVERA', grupos: [34, 35], tabla: 'johto' },
-  hoenn: { nombre: 'Hoenn', pueblo: 'VILLA RAÍZ', grupos: rango(0, 33), tabla: 'principal', sueltos: ['ARRECÍPOLIS'], porGuion: ['24.36', '24.60', '24.64', '24.69', '24.71', '29.4', '29.5', '29.6', '29.7', '29.8', '29.9', '29.10', ...rango(0, 23).map((n) => `25.${n}`)] }, // CASA TRETA; BASES SECRETAS; BUCEO: Caverna Abisal, la bodega hundida de la Nao Abandonada y la Cámara Sellada
+  hoenn: { nombre: 'Hoenn', pueblo: 'VILLA RAÍZ', grupos: rango(0, 33), tabla: 'principal', sueltos: ['ARRECÍPOLIS'], porGuion: ['24.36', '24.60', '24.64', '24.69', '24.71', '29.4', '29.5', '29.6', '29.7', '29.8', '29.9', '29.10', ...rango(0, 23).map((n) => `25.${n}`),
+    '5.2', '5.3', '6.1', '6.2', '9.3', '9.4', ...[...rango(4, 8), ...rango(18, 39)].map((n) => `26.${n}`)] }, // TIENDAS DE BATALLA; FRENTE BATALLA; CASA TRETA; BASES SECRETAS; BUCEO: Caverna Abisal, la bodega hundida de la Nao Abandonada y la Cámara Sellada
 };
 
 // La primera entrada de cada tabla: el nombre de las secciones 0 y 1

@@ -23,6 +23,7 @@ export const PASOS = [
   ['entrenadoresRom.mjs'], // sus entrenadores (los escribe en proyectos/)
   ['hallazgos.mjs'], // objetos, bayas, regalos y tiendas
   ['concursos.mjs'], // los CONCURSOS POKéMON y la LICUABAYAS
+  ['frente.mjs'], // el FRENTE BATALLA y las TIENDAS DE BATALLA
   ['extraer.mjs', '--solo-audio'], // lo que suena en las escenas
 ];
 

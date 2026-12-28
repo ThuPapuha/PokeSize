@@ -62,7 +62,7 @@ export class Batalla {
       trucos: l.trucos && typeof l.trucos === 'object' ? { ...l.trucos } : {}, intro: typeof l.intro === 'string' ? l.intro : '',
       equipo: l.equipo.map((s, k) => crearPokemon(datos, s, l.ivs?.[k] ? { ivs: l.ivs[k] } : {})),
       activo: 0, cond: {}, usados: {}, eleccion: null, participantes: new Set(), capturado: null,
-      mochila: l.mochila instanceof Map ? l.mochila : null, caja: Boolean(l.caja), gasto: false, deJuego: l.deJuego === true,
+      mochila: l.mochila instanceof Map ? l.mochila : null, caja: Boolean(l.caja), gasto: false, deJuego: l.deJuego === true, uno: l.uno === true,
       permitidos: Array.isArray(l.trucosPermitidos) ? new Set(l.trucosPermitidos) : null,
     }));
     // sale el primero que pueda pelear (en la historia los PS se guardan entre peleas)
