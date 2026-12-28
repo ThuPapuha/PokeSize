@@ -135,7 +135,7 @@ function pokemonDe(p) {
   if (!p || typeof p !== 'object') return null;
   if (!entero(p.sp, 1, 4095) || !entero(p.ps, 0, 99999) || !entero(p.max, 1, 99999)) return null;
   return {
-    n: texto(p.n, 24) || '???', sp: p.sp, nv: entero(p.nv, 1, 120) ? p.nv : 1, ps: p.ps, max: p.max,
+    n: texto(p.n, 24) || '???', sp: p.sp, nv: entero(p.nv, 1, 100) ? p.nv : 1, ps: p.ps, max: p.max,
     genero: ['♀','♂'].includes(p.genero) ? p.genero : '', xp:p.xp, inicioXp:p.inicioXp, siguienteXp:p.siguienteXp,
     est: de(ICONO_ESTADO, p.est) !== undefined ? p.est : null,
     tipos: Array.isArray(p.tipos) ? p.tipos.filter((t) => entero(t, 0, 18)).slice(0, 3) : [],

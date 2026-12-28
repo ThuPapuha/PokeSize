@@ -212,8 +212,6 @@ export class Peleas {
     if (j.pelea || !puedePelear(j.equipo)) return;
     const v = validarEquipo(this.datos, r.sets);
     if (v.error) { this.juego.log(`Aviso: el equipo de ${r.nombre} (${paso}) no valió: ${v.error}`); return; }
-    // El límite de los equipos enviados o guardados sigue siendo 100.
-    if (extra.jefePapu) for (const p of v.equipo) p.nivel = 120;
     const Motor = r.doble && enPie(j.equipo) >= 2 && v.equipo.length >= 2 ? BatallaDoble : Batalla;
     const b = new Motor({
       datos: this.datos, azar: new Azar(), tipo: 'entrenador',

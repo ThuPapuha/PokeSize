@@ -28,7 +28,11 @@ test('Jefe Papu: medallas, derrota, victoria, ticket, captura y revancha', { ski
   assert.equal(inicio.npc.personaje, 'papuha');
   const b = j.pelea.b, rival = b.lados[1];
   assert.deepEqual(rival.equipo.map(p => p.especie), [1237,445,321,635,598,149]);
-  assert.ok(rival.equipo.every(p => p.nivel === 120));
+  for (const p of rival.equipo) {
+    assert.equal(p.nivel, 100);
+    assert.deepEqual(p.ivs, [31, 31, 31, 31, 31, 31]);
+    assert.deepEqual([...p.evs].sort((a, b) => b - a), [252, 252, 4, 0, 0, 0]);
+  }
   assert.ok(rival.equipo[2].shiny);
   assert.equal(b.puedeMega(rival.equipo[1]).especie, 940);
   assert.equal(rival.trucos[1], 'mega');
@@ -37,7 +41,7 @@ test('Jefe Papu: medallas, derrota, victoria, ticket, captura y revancha', { ski
   assert.equal(rival.eleccion.mega, true);
   b.megaevolucionar(rival.equipo[1]);
   assert.equal(rival.equipo[1].especie, 940);
-  assert.equal(rival.equipo[1].nivel, 120);
+  assert.equal(rival.equipo[1].nivel, 100);
   assert.ok(validarEquipo(datos, [{ ...j.equipo[0], nivel: 120 }]).error);
   acabar(1);
   assert.ok(!j.cuenta.jefePapu);

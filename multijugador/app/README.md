@@ -665,8 +665,9 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   siguen, con su forma, y dan su grito al hablarles.
 - **Ascensores, barcos y puertas** con sus reglas: se elige el piso y se sale caminando (`ascensor`), un paso puede cerrar un
   camino hasta otro (`cerrados`, `cierra`) y hay viajes que solo abren después (`transportes` del proyecto).
+- **Revivir Máximo** cuesta 4 000 $ en las tiendas del vestíbulo de la Liga de Hoenn, Kanto y Johto.
 - **Jefe Papu** espera en la sala de Máximo de Cueva Granito. Con las ocho medallas de Hoenn puedes retar a su equipo
-  de nivel 120. Cada victoria da 20 000 $ e inicia una espera de 12 horas por cuenta. La primera incluye un ticket
+  de nivel 100 con seis IV perfectos y EV entrenados (252/252/4). Cada victoria da 20 000 $ e inicia una espera de 12 horas por cuenta. La primera incluye un ticket
   para capturar a Lugia, Ho-Oh, Deoxys, Latias o Latios al nivel 70. Canjéalo con Papu, incluso durante la espera.
   El ticket solo se gasta al capturar. Las revanchas dan un dragón no legendario de nivel 50 con al menos tres IV
   perfectos, de 5 a 9 Caramelos Raros, de 2 a 10 Maxipepitas o una megapiedra para un Pokémon de tipo Dragón (25 % cada opción). Papu guarda los premios que no caben.

@@ -321,6 +321,8 @@ export class Mochila {
     const medallas = j.historia?.medallas?.length ?? 0;
     const nombres = herbolario ? HERBOLARIO : TIENDA.filter(([m]) => medallas >= m).flatMap(([, l]) => l);
     const ids = nombres.map((en) => this.datos.idObj(en));
+    const vestibulo = this.juego.proyectoDe?.(j)?.resumen?.liga?.salida?.mapa;
+    if (!herbolario && vestibulo && j.mapa === vestibulo) ids.push(this.datos.idObj('Max Revive'));
     if (!herbolario) ids.push(...TIENDA_MT.filter(([m]) => medallas >= m).flatMap(([, l]) => l).map((en) => this.mtDe(en)));
     return ids.filter((id) => id > 0 && this.precio(id) > 0 && !reservado(this.datos.enObj(id))).map((id) => [id, this.precio(id)]);
   }

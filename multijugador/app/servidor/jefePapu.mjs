@@ -12,7 +12,6 @@ const EVENTOS = [
 ];
 const cabePokemon = j => j.equipo.length < MAX_EQUIPO || (j.caja?.length ?? 0) < MAX_CAJA;
 
-// El rival se valida como un equipo normal antes de aplicar el nivel exclusivo de este combate.
 export function equipoPapu(d) {
   const especial = [4, 0, 0, 252, 0, 252], fisico = [4, 252, 0, 0, 0, 252];
   const pk = (especie, objeto, habilidad, naturaleza, evs, movs) => ({
@@ -114,7 +113,7 @@ export function hablarPapu(h, j, i) {
   }
   if (falta > 0) textos.push(`Jefe Papu: Vuelve en ${Math.floor(falta / 60)} h ${falta % 60} min para la revancha.`);
   else if (!r?.premio && !r?.dinero) {
-    textos.push('Jefe Papu: Mis seis Pokémon son de nivel 120. ¿Te atreves a retarme?');
+    textos.push('Jefe Papu: Mis seis Pokémon son de nivel 100. ¿Te atreves a retarme?');
     opciones.push('COMBATIR');
     acciones.push('reto');
   }

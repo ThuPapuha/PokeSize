@@ -105,7 +105,7 @@ export function expValida(curva, nivel, exp) {
 // base: la experiencia base del vencido; entrenador: si era de un entrenador (x1,5);
 // participo: si peleó (los que no, la mitad, como con el Repartir Experiencia).
 export function expGanada({ base, nivelRival, nivel, entrenador = false, participo = true, ajeno = false }) {
-  if (!entero(base, 0, 65535) || !entero(nivelRival, 1, 120) || !entero(nivel, 1, NIVEL_MAX)) return 0;
+  if (!entero(base, 0, 65535) || !entero(nivelRival, 1, NIVEL_MAX) || !entero(nivel, 1, NIVEL_MAX)) return 0;
   const a = Math.floor((base * nivelRival) / 5);
   const escala = ((2 * nivelRival + 10) / (nivelRival + nivel + 10)) ** 2.5;
   let exp = Math.floor(a * escala) + 1;
