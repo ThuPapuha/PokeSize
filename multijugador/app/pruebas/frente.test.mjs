@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { desafiar } from './frenteVivo.mjs';
 import { regionViva, datos, leerJson, especie, DATOS } from './regionViva.mjs';
 import { Batalla } from '../servidor/combate/motor.mjs';
 import { BatallaDoble } from '../servidor/combate/dobles.mjs';
@@ -15,9 +16,9 @@ import { limpiarFrente, SITIOS } from '../servidor/partidas/frente.mjs';
 const v = regionViva('hoenn'), hay = fs.existsSync(path.join(DATOS, 'frente.json')), sin = v.sin || (hay ? false : 'falta datos/frente.json');
 test.after(() => v.s?.cerrar?.());
 const d = sin ? null : leerJson('datos', 'frente.json'), T = d?.textos;
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const semilla = (n) => () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; };
 const rivales = (n = 7) => new Rivales(datos, d, semilla(n));
-const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 test('de la ROM: 300 entrenadores, sus equipos, los siete ases, los prohibidos y el canje', { skip: sin }, () => {
   assert.deepEqual([d.entrenadores.length, d.ases.length, d.prohibidos.length, Object.values(d.canje).flat().length], [300, 7, 112, 87]);
@@ -109,50 +110,13 @@ test('CÚPULA: dieciséis, cuatro rondas, y el ASTRO siempre está en la final',
 });
 
 test('lo guardado en la cuenta se revisa', () => {
-  assert.deepEqual(limpiarFrente(null), { pb: 0, rachas: {}, simbolos: {}, escudos: [] });
-  assert.deepEqual(limpiarFrente({ pb: -3, rachas: { torre: { r: 9, m: 7 }, nada: { r: 1, m: 1 }, dojoL: { r: 'x', m: 2 } }, simbolos: { torre: 2, dojo: 7 }, escudos: [42, 5], abierto: 'torre' }), { pb: 0, rachas: { torre: { r: 7, m: 7 } }, simbolos: { torre: 2 }, escudos: [42], abierto: 'torre' });
+  assert.deepEqual(limpiarFrente(null), { pb: 0, rachas: {}, simbolos: {}, escudos: [], bolsa: [], tiempos: {}, colina: { dia: '', dados: [] } });
+  assert.deepEqual(limpiarFrente({ pb: -3, rachas: { torre: { r: 9, m: 7 }, nada: { r: 1, m: 1 }, dojoL: { r: 'x', m: 2 } }, simbolos: { torre: 2, dojo: 7 }, escudos: [42, 5], abierto: 'torre' }), { pb: 0, rachas: { torre: { r: 7, m: 7 } }, simbolos: { torre: 2 }, escudos: [42], bolsa: [], tiempos: {}, colina: { dia: '', dados: [] }, abierto: 'torre' });
 });
 
 // ------------------------------------------------------------ los desafíos, por el protocolo
 
-const EQUIPO = ['Garchomp', 'Pikachu', 'Snorlax', 'Milotic', 'Gengar', 'Mewtwo'];
-async function preparar(nombre, equipo = EQUIPO, nivel = 70) {
-  if (!v.s) await v.abrir();
-  const c = await v.conectar(nombre), { j } = c, { h, s } = v;
-  h.eventos.rescate = () => false; h.puedeEntrar = () => true; h.visible = () => true;
-  j.equipo = [];
-  for (const n of equipo) h.darPokemon(j, n, nivel);
-  j.equipo.forEach((p, i) => { p.objeto = i < 2 ? datos.idObj('Oran Berry') : 0; });
-  s.juego.partidas.tipos.frente.azar = Math.random;
-  return Object.assign(c, { f: s.juego.partidas.tipos.frente });
-}
-async function ir(c, mapa, i) {
-  const m = v.s.juego.mapas.get(mapa), n = m.npcs.find((x) => x?.i === i);
-  c.j.cine = null; c.j.escena = null; c.j.pelea = null;
-  assert.ok(v.s.juego.teletransportar(c.j, mapa, n.x, n.y + 2 < m.alto ? n.y + 2 : n.y + 1, 2));
-  return v.s.juego.npcs.de(m).findIndex((o) => o?.n?.i === i);
-}
-async function hablar(c, mapa, i, ...opciones) {
-  const k = await ir(c, mapa, i);
-  await espera(30); // lo que quedara por llegar
-  c.cola.length = 0;
-  assert.equal(v.s.juego.hallazgos.hablar(c.j, k) || v.s.juego.acertijos.hablar(c.j, k), true);
-  let m = await c.hasta(['dialogo', 'frente']);
-  for (const o of opciones) m = await contestar(c, o);
-  return m;
-}
-async function contestar(c, opcion) {
-  v.s.juego.hallazgos.seguir(c.j, { opcion }, c.j.historiaEspera);
-  return c.hasta(['dialogo', 'frente', 'combate'], 3000, (m) => m.t !== 'frente' || m.modo);
-}
-function acabar(c, gana = true) { // (así, sin jugarla)
-  const p = c.j.pelea;
-  assert.ok(p, 'no hay pelea');
-  p.b.terminar(gana ? 0 : 1, 'debilitados');
-  v.s.juego.peleas.difundir(p, p.b.sacarEventos());
-}
-const elige = (c, m, ...listas) => { v.s.juego.partidas.tipos.frente.mensaje(c.j, { n: m.n, elige: listas }); };
-const siguiente = (c) => c.hasta(['dialogo', 'frente'], 3000, (m) => m.t !== 'frente' || m.modo);
+const { preparar, hablar, contestar, acabar, elige, siguiente } = desafiar(v);
 
 // Juega hasta que se acaba, siempre diciendo que sí. Devuelve el último cuadro
 async function jugar(c, m, alPelear = () => true) {
@@ -233,7 +197,7 @@ test('el as de la TORRE: al llegar a 35, y su SÍMBOLO de PLATA', { skip: sin },
 test('dobles, CÚPULA, PALACIO, DOJO, FÁBRICA y las tres TIENDAS, enteros', { skip: sin }, async () => {
   const c = await preparar('Todera', ['Garchomp', 'Pikachu', 'Snorlax', 'Milotic', 'Gengar'], 45), { j, f } = c;
   j.equipo[1].objeto = 0;
-  const de = Object.entries(d.puestos).filter(([, [q]]) => SITIOS[q] && q !== 'sierpe');
+  const de = Object.entries(d.puestos).filter(([, [q]]) => SITIOS[q] && !['sierpe', 'piramide', 'colina'].includes(q));
   for (const [k, [sitio, extra]] of de) for (const libre of SITIOS[sitio].tienda ? [true] : [false, true]) {
     const [mapa, i] = k.split('#'), doble = extra === 'doble';
     let m = await hablar(c, mapa, Number(i), ...(SITIOS[sitio].tienda ? [0] : [0, libre ? 1 : 0]));
@@ -293,10 +257,10 @@ test('SIERPE: siete cruces y siete salas, sin que nadie te cure', { skip: sin },
         else assert.equal(p.equipo[0].ps, 20); // nadie te cura
       } else if (tipo === 'salvaje') {
         assert.equal(j.mapa, '26.39');
-        f.sierpe.rivales.azar = () => 0;
+        f.aparte.sierpe.rivales.azar = () => 0;
         Object.assign(j, { x: 4, y: 17 });
         assert.equal(f.alPisar(j, p), true);
-        f.sierpe.rivales.azar = Math.random;
+        f.aparte.sierpe.rivales.azar = Math.random;
         assert.ok(j.pelea.b.lados[1].salvaje);
         acabar(c);
         assert.ok(j.partida, 'sigue');

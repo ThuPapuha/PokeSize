@@ -6,6 +6,7 @@
 //   ases          los siete que mandan: { nombre, s, foto, rachas: [plata, oro, cada cuánto], plata, oro: [[especie, objeto, IV, naturaleza, EVs, movs]] }
 //   palacio       por naturaleza: [% atacar, % hasta defender] con más de la mitad de los PS, y con menos
 //   puestos       quién atiende: { 'mapa#número': [sitio, 'doble'?] }; salas: dónde se pelea { mapa: { yo: [x, y, dir], npcs: [[x, y, dir, sprite?]...] } }
+//   piramide, colina   sus pisos (herramientas/piramide.mjs); bola: el sprite de los objetos del suelo
 //   prohibidos    los que no entran; canje: lo que da cada mostrador; textos: lo que dice cada quien
 // En esos mapas deja su `acertijo` (tipo 'frente': cada quien ve a su rival) y a la gente que falta, con los números de GENTE.
 // Lo atiende servidor/partidas/frente.mjs. Las direcciones se comprueban: si la ROM no cuadra, no se escribe nada.
@@ -17,7 +18,7 @@ import { Rom, leerTexto } from './rom.mjs';
 import { leerMensaje } from './guiones.mjs';
 import { seguir, guionesDe } from './acertijos.mjs';
 import { buscarGrupos, leerMapa } from './mapas.mjs';
-import { HojaNpcs } from './npcs.mjs';
+import { leerPiramide, leerColina, ponerPisos } from './piramide.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const GBA = 0x8000000, MARTE = 0x86;
@@ -34,9 +35,10 @@ const TIENDA_CANJE = '26.42', MOSTRADORES = [1, 6, 7, 8], GENTE = 90;
 // Los de la recepción. Los que faltan (26.5#7 y #8, 26.18...) son para jugar en pareja por cable
 const PUESTOS = {
   '26.5#1': ['torre'], '26.5#6': ['torre', 'doble'], '26.18#1': ['cupula'], '26.18#6': ['cupula', 'doble'], '26.22#1': ['palacio'], '26.22#6': ['palacio', 'doble'],
-  '26.28#1': ['dojo'], '26.31#1': ['fabrica'], '26.31#6': ['fabrica', 'doble'], '26.34#1': ['sierpe'],
+  '26.28#1': ['dojo'], '26.31#1': ['fabrica'], '26.31#6': ['fabrica', 'doble'], '26.34#1': ['sierpe'], '26.25#1': ['piramide'], '26.60#1': ['colina'],
   '6.0#1': ['tiendaPalacio'], '9.2#1': ['tiendaFabrica'], '5.1#1': ['tiendaDojo'], '26.40#1': ['records'], ...Object.fromEntries(MOSTRADORES.map((i) => [`${TIENDA_CANJE}#${i}`, ['canje', i]])),
 };
+const PANEL = { '26.60': [[8, 10]] }; // el de los TIEMPOS de la COLINA
 // Dónde te pones tú, dónde sale tu rival y dónde está quien te guía (con el sprite de su recepción, o de quien se diga)
 const SALAS = {
   '26.8': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '26.5#1']] },
@@ -47,11 +49,16 @@ const SALAS = {
   '26.36': { yo: [6, 9, 2], npcs: [[4, 10, 4, '26.34#1']] },
   '26.37': { yo: [4, 6, 2], npcs: [[4, 4, 1], [3, 4, 1]] },
   '26.39': { yo: [4, 18, 2], npcs: [] },
+  '26.26': { yo: [3, 4, 1], huecos: 16 },
+  '26.27': { yo: [17, 13, 2], npcs: [[17, 7, 1], [15, 11, 4, '26.25#1']], sin: [1] }, // (el de la ROM se quita: en medio no deja pasar)
+  ...Object.fromEntries(['26.61', '26.62', '26.63', '26.64'].map((id) => [id, { yo: [2, 2, 1], huecos: 2 }])),
+  '26.65': { yo: [9, 6, 1], npcs: [], lleva: { '26.88': ['26.60', 0] } }, // (el ascensor baja a la recepción)
   '6.2': { yo: [2, 5, 4], npcs: [[11, 5, 3], [2, 7, 1, '6.0#1']] },
   '9.4': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '9.2#1']] },
   '5.3': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '5.1#1']] },
 };
 export const GRAFICOS_FRENTE = [70, 71, 72, 73, 74, 75, 234, 28, 85, 44, 46, 21, 7, 5, 6, 8, 9, 10, 20, 34, 35, 36];
+const G_BOLA = 59;
 
 // Lo que dice cada quien (dónde está en la ROM). `seguir`: del segundo rival al último
 const TEXTOS = {
@@ -100,6 +107,7 @@ const TEXTOS = {
     cima: 0x345B4C, conquista: 0x345C2E, segundo: 0x345C72, animo: 0x3463DF,
     plata: { antes: [0x345DC8, 0x345ECD], reto: 0x345FEF, pierde: 0x346027, simbolo: 0x3460B0, adios: 0x3460F2 }, oro: { antes: 0x34611D, reto: 0x346253, pierde: 0x34628D, simbolo: 0x34631F, adios: 0x346359 },
   },
+  colina: { hola: 0x35A133, pregunta: 0x35A2A9, adios: 0x35A30C, reglas: 0x35A432, vamos: 0x35A2C7, pierde: 0x35A324, gracias: 0x35A419, dueno: 0x35A66F, regalo: 0x35A7BA, rapido: 0x35A83A, lento: 0x35A929, despide: 0x35A958, volver: 0x35AC78 },
   tiendaPalacio: { hola: 0x3BB8BD, pregunta: 0x3BB92F, adios: 0x3BBB8E, reglas: 0x3BB970, vamos: 0x3BBEE5, logro: 0x3BBF7D, premio: 0x3BC028 },
   tiendaFabrica: { hola: 0x3BC06E, pregunta: 0x3BC0DE, adios: 0x3BC367, reglas: 0x3BC120, vamos: 0x3BC44E, logro: 0, premio: 0x3BC5D9 },
   tiendaDojo: { hola: 0x3BB00D, pregunta: 0x3BB073, adios: 0x3BB0A3, reglas: 0x3BB0C1, vamos: 0x3BB5D0, logro: 0x3BB69E, premio: 0x3BB708 },
@@ -118,10 +126,17 @@ function comprobar(rom) {
     && [35, 70, 35, 1, 4, 9, 5, 0].every((v, i) => rom.u8(DIR.rachas + i) === v) && rom.u16(DIR.ases) === 65;
 }
 
+// Por clase de entrenador: el sprite de su mapa
+function clasesDe(rom) {
+  const clases = new Map();
+  for (let i = 0; i < HOMBRES + MUJERES; i++) clases.set(rom.u8(DIR.clases + i), rom.u8(DIR.graficos + i));
+  return clases;
+}
+const deClase = (rom, clases, fila, c) => ({ clase: leerTexto(rom, DIR.tablaClases + 13 * rom.u8(DIR.nombresClase + c), 13), s: fila(clases.get(c)), foto: rom.u8(DIR.dibujos + c) });
+
 // { entrenadores, pokes } con sus listas de equipos en `listas` (cada una, una sola vez)
 function leerTabla(rom, entrenadores, pokes, cuantos, fila, listas) {
-  const clases = new Map(), r = [];
-  for (let i = 0; i < HOMBRES + MUJERES; i++) clases.set(rom.u8(DIR.clases + i), rom.u8(DIR.graficos + i));
+  const clases = clasesDe(rom), r = [];
   let ultimo = 0;
   for (let i = 0; i < cuantos; i++) {
     const o = entrenadores + i * TAM, c = rom.u8(o), l = [];
@@ -130,7 +145,8 @@ function leerTabla(rom, entrenadores, pokes, cuantos, fila, listas) {
     const clave = l.join();
     let k = listas.findIndex((x) => x.clave === clave);
     if (k < 0) k = listas.push({ clave, l }) - 1;
-    r.push([leerTexto(rom, o + 4, 8), leerTexto(rom, DIR.tablaClases + 13 * rom.u8(DIR.nombresClase + c), 13), fila(clases.get(c)), rom.u8(DIR.dibujos + c), k]);
+    const { clase, s, foto } = deClase(rom, clases, fila, c);
+    r.push([leerTexto(rom, o + 4, 8), clase, s, foto, k]);
   }
   const q = Array.from({ length: ultimo + 1 }, (_, i) => {
     const o = pokes + i * 16;
@@ -168,7 +184,7 @@ export function leerFrente(rom, { fila, especies }) {
     }
   }
   const palacio = Array.from({ length: 25 }, (_, k) => [0, 1, 2, 3].map((x) => rom.u8(DIR.naturalezas + 4 * k + x)));
-  return { version: 1, puestos: PUESTOS, salas: Object.fromEntries(Object.entries(SALAS).map(([k, s]) => [k, { yo: s.yo }])), ...grande, listas: listas.map((x) => x.l), tiendas, ases, palacio, prohibidos, canje, textos: dichos };
+  return { version: 1, puestos: PUESTOS, salas: Object.fromEntries(Object.entries(SALAS).map(([k, s]) => [k, { yo: s.yo }])), ...grande, listas: listas.map((x) => x.l), tiendas, piramide: leerPiramide(rom, grupos), colina: leerColina(rom, (c) => deClase(rom, clasesDe(rom), fila, c)), bola: fila(G_BOLA), ases, palacio, prohibidos, canje, textos: dichos };
 }
 
 const PASILLOS = new Set(['26.23', '26.6', '26.7', '26.19', '26.20', '26.29', '26.32', '26.35']); // entre la recepción y la sala
@@ -181,14 +197,18 @@ export function ponerEnMapas(carpeta, fila) {
     const hay = abrir(id);
     if (!hay) { console.log(`  (falta el mapa ${id})`); continue; }
     const [f, m] = hay, sala = SALAS[id];
-    m.npcs = m.npcs.filter((n) => !(n?.i >= GENTE));
+    m.npcs = m.npcs.filter((n) => !(n?.i >= GENTE) && !sala?.sin?.includes(n?.i));
     if (!sala) for (const w of m.warps) if (w && (SALAS[w.a] || PASILLOS.has(w.a))) for (const k of ['tipo', 'dir', 'mira', 'sale', 'son', 'anim', 'tam']) delete w[k]; // (a las salas se entra con un desafío, no por la puerta)
-    for (const [k, [x, y, dir, s]] of (sala?.npcs ?? []).entries()) {
+    for (const w of m.warps) if (w && sala?.lleva?.[w.a]) [w.a, w.w] = sala.lleva[w.a];
+    // los huecos que llena cada quien: donde sea que se pueda estar, y nadie los ve si no tiene un desafío
+    const pisables = m.celdas.flatMap((c, k) => (c >> 4 ? [] : [[k % m.ancho, Math.floor(k / m.ancho), 1]]));
+    for (const [k, [x, y, dir, s]] of (sala?.npcs ?? pisables.slice(0, sala?.huecos ?? 0)).entries()) {
       m.npcs.push({ i: GENTE + k, x, y, e: m.celdas[y * m.ancho + x] & 15, s: typeof s === 'string' ? quien(s) : Math.max(0, fila(35)), mov: 'quieto', dir, textos: ['…'] });
     }
     if (PASILLOS.has(id)) { fs.writeFileSync(f, JSON.stringify(m)); continue; }
     const hablan = sala ? m.npcs.filter((n) => n).map((n) => n.i) : Object.keys(PUESTOS).filter((k) => k.startsWith(`${id}#`)).map((k) => Number(k.split('#')[1]));
-    m.acertijo = { tipo: 'frente', hablan };
+    const { piezas, cuadros, salida } = m.acertijo ?? {};
+    m.acertijo = { tipo: 'frente', hablan, ...(PANEL[id] ? { mira: PANEL[id] } : {}), ...(cuadros ? { piezas, cuadros, ...(salida ? { salida } : {}) } : {}) };
     fs.writeFileSync(f, JSON.stringify(m));
     cuantos++;
   }
@@ -203,7 +223,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const d = leerFrente(rom, { fila: (g) => filas.get(g) ?? -1, especies: leer('combate/especies.json') });
   if (!d) { console.error('Las tablas del FRENTE BATALLA no están donde se esperaban en esta ROM.'); process.exit(1); }
   fs.writeFileSync(path.join(DATOS, 'frente.json'), JSON.stringify(d));
+  ponerPisos(rom, buscarGrupos(rom), path.join(DATOS, 'mapas'));
   const mapas = ponerEnMapas(path.join(DATOS, 'mapas'), (g) => filas.get(g) ?? -1);
-  const sin = [...d.entrenadores, ...Object.values(d.tiendas).flatMap((t) => t.entrenadores)].filter((e) => e[2] < 0).length;
+  const sin = [...d.colina.modos.flatMap((q) => q.pisos.flat()).map((e) => [e.nombre, e.clase, e.s]), ...d.entrenadores, ...Object.values(d.tiendas).flatMap((t) => t.entrenadores)].filter((e) => e[2] < 0).length;
   console.log(`FRENTE BATALLA: ${d.entrenadores.length} entrenadores, ${d.pokes.length} POKéMON, ${d.ases.length} ases, ${d.prohibidos.length} prohibidos, ${Object.values(d.canje).flat().length} premios, ${mapas} mapas${sin ? ` (${sin} sin sprite)` : ''}`);
 }

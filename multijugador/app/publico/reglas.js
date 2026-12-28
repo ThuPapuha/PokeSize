@@ -340,10 +340,12 @@ export function conParches(base, parches = [], giros = null) {
   m.empujeMap = new Map(base.empujeMap);
   m.puertasSet = new Set(base.puertasSet);
   m.warps = base.warps?.slice() ?? [];
-  for (const [k, , c, uso, empuje] of parches) {
+  if (parches.some((p) => p[5])) m.saltosMap = new Map(base.saltosMap);
+  for (const [k, , c, uso, empuje, salto] of parches) {
     if (!Number.isInteger(k) || k < 0 || k >= m.celdas.length || !Number.isInteger(c)) continue;
     m.celdas[k] = c;
     if (Object.hasOwn(EMPUJES, empuje ?? '')) m.empujeMap.set(k, EMPUJES[empuje]); else m.empujeMap.delete(k);
+    if (salto) m.saltosMap.set(k, salto); // (un bordillo: solo en los pisos que se arman)
     if (uso === 'puerta') m.puertasSet.add(k); else m.puertasSet.delete(k);
     m.warps.forEach((w, i) => {
       if (!w || w.y * m.ancho + w.x !== k) return;
@@ -352,6 +354,22 @@ export function conParches(base, parches = [], giros = null) {
     });
   }
   return m;
+}
+
+// Los pisos que se arman al momento (la PIRÁMIDE BATALLA, la COLINA DESAFÍO): qué cuadro de `acertijo.cuadros` va en cada
+// lugar. cuadros: [[cuál, x, y]...]. Devuelve los parches (herramientas/piramide.mjs)
+export function deCuadros(base, cuadros) {
+  const a = base?.acertijo?.cuadros, r = [];
+  if (!a || !Array.isArray(cuadros)) return r;
+  for (const q of cuadros.slice(0, 64)) {
+    const [cual, x, y] = Array.isArray(q) ? q : [], c = a.lista[cual];
+    if (!Array.isArray(c) || ![x, y].every((v) => Number.isInteger(v) && v >= 0)) continue;
+    for (let i = 0; 2 * i < c.length; i++) {
+      const px = x + i % a.ancho, py = y + Math.floor(i / a.ancho);
+      if (px < base.ancho && py < base.alto) r.push([py * base.ancho + px, c[2 * i], c[2 * i + 1], 0, a.empujes?.[c[2 * i]], a.saltos?.[c[2 * i]]]);
+    }
+  }
+  return r;
 }
 
 // Rangos de puntos de código que se quitan: controles, dirección de texto (bidi) e invisibles.

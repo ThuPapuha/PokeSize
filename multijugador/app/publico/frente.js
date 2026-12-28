@@ -1,5 +1,5 @@
 // La ventana del FRENTE BATALLA y las TIENDAS DE BATALLA: con quién entras (o los que te prestan), el trueque de la FÁBRICA, el
-// cuadro de la CÚPULA, el canje de PUNTOS de BATALLA y los récords. Lo decide todo el servidor (servidor/partidas/frente.mjs).
+// cuadro de la CÚPULA, la BOLSA PIRÁMIDE, el canje de PUNTOS de BATALLA y los récords. Lo decide todo el servidor (servidor/partidas/frente.mjs).
 import { el, boton, iconoPk, iconoObjeto } from './piezas.js';
 
 const entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -24,8 +24,8 @@ export class PanelFrente {
         cuadro: lista(m.cuadro, 16).map((q) => ({ n: corto(q.n, 40), yo: q.yo === true, as: q.as === true, cae: entero(q.cae, 0, 3) ? q.cae : -1 })),
         grupos: lista(m.grupos, 3).map((g) => ({
           titulo: corto(g.titulo, 80), elige: entero(g.elige, 0, 6) ? g.elige : 0,
-          lista: lista(g.lista, 6).map((p) => ({
-            sp: entero(p.sp, 1, 4095) ? p.sp : 0, n: corto(p.n, 20), nv: entero(p.nv, 1, 100) ? p.nv : 1, shiny: p.shiny === true, obj: entero(p.obj, 1, 4095) ? p.obj : 0, objN: corto(p.objN, 24), nat: corto(p.nat, 16),
+          lista: lista(g.lista, 12).map((p) => ({
+            sp: entero(p.sp, 1, 4095) ? p.sp : 0, n: corto(p.n, 30), nv: entero(p.nv, 1, 100) ? p.nv : 1, det: corto(p.det, 24), shiny: p.shiny === true, obj: entero(p.obj, 1, 4095) ? p.obj : 0, objN: corto(p.objN, 24), nat: corto(p.nat, 16),
             movs: (Array.isArray(p.movs) ? p.movs : []).map((t) => corto(t, 24)).slice(0, 4), no: corto(p.no, 40),
           })),
         })),
@@ -35,8 +35,8 @@ export class PanelFrente {
       this.m = { modo: 'canje', n, pb: entero(m.pb, 0, 9999) ? m.pb : 0, lista: lista(m.lista, 60).filter((o) => entero(o.obj, 1, 4095) && entero(o.v, 0, 9999)).map((o) => ({ obj: o.obj, n: corto(o.n, 30), v: o.v, hay: entero(o.hay, 0, 9999) ? o.hay : 0 })) };
     } else if (m.modo === 'records') {
       this.m = {
-        modo: 'records', n, pb: entero(m.pb, 0, 9999) ? m.pb : 0, simbolos: lista(m.simbolos, 7).map((s) => ({ n: corto(s.n, 20), v: entero(s.v, 0, 2) ? s.v : 0 })),
-        tablas: lista(m.tablas, 24).map((t) => ({ titulo: corto(t.titulo), nivel: corto(t.nivel, 20), yo: entero(t.yo, 0, 9999) ? t.yo : 0, filas: lista(t.filas, 5).map((f) => ({ n: corto(f.n, 24), m: entero(f.m, 0, 9999) ? f.m : 0 })) })),
+        modo: 'records', n, pb: entero(m.pb, 0, 9999) ? m.pb : 0, titulo: corto(m.titulo), simbolos: lista(m.simbolos, 7).map((s) => ({ n: corto(s.n, 20), v: entero(s.v, 0, 2) ? s.v : 0 })),
+        tablas: lista(m.tablas, 24).map((t) => ({ titulo: corto(t.titulo), nivel: corto(t.nivel, 20), yo: entero(t.yo, 0, 9999) ? t.yo : 0, yoT: corto(t.yoT, 8), filas: lista(t.filas, 5).map((f) => ({ n: corto(f.n, 24), t: corto(f.t, 8), m: entero(f.m, 0, 9999) ? f.m : 0 })) })),
       };
     } else return null;
     Object.assign(this, { nota: corto(m.nota, 200), mal: m.mal === true });
@@ -79,14 +79,14 @@ export class PanelFrente {
   }
 
   ficha(p, g, k, i) {
-    const li = el('li'), puesto = this.elegidos[k].indexOf(i), b = g.elige ? boton('', () => this.tocar(g, k, i), 'ficha-frente') : el('div', 'ficha-frente'), quien = el('div', 'quien');
+    const li = el('li'), puesto = this.elegidos[k].indexOf(i), cosa = !p.sp && p.obj, b = g.elige ? boton('', () => this.tocar(g, k, i), 'ficha-frente') : el('div', 'ficha-frente'), quien = el('div', 'quien');
     const nombre = el('b', null, p.n);
     if (p.shiny) nombre.append(el('span', 'shiny-frente', ' ★'));
-    quien.append(nombre, el('small', null, [`Nv. ${p.nv}`, p.nat].filter(Boolean).join(' · ')));
-    if (p.obj) { const o = el('small', 'objeto-frente'); o.append(iconoObjeto(p.obj), p.objN); quien.append(o); }
+    quien.append(nombre, el('small', null, cosa ? p.det : [`Nv. ${p.nv}`, p.nat, p.det].filter(Boolean).join(' · ')));
+    if (p.obj && !cosa) { const o = el('small', 'objeto-frente'); o.append(iconoObjeto(p.obj), p.objN); quien.append(o); }
     if (p.movs.length) quien.append(el('small', 'movs-frente', p.movs.join(' · ')));
     if (p.no) quien.append(el('small', 'mal', p.no));
-    b.append(iconoPk(p.sp, p.shiny), quien);
+    b.append(cosa ? iconoObjeto(p.obj) : iconoPk(p.sp, p.shiny), quien);
     if (g.elige) {
       b.disabled = Boolean(p.no);
       b.setAttribute('aria-pressed', String(puesto >= 0));
@@ -135,17 +135,19 @@ export class PanelFrente {
 
   pintarRecords(c) {
     const { m } = this, s = el('ul', 'simbolos-frente');
-    c.append(el('p', 'saldo-fichas', `PUNTOS de BATALLA: ${m.pb}`), el('h3', null, 'Tus SÍMBOLOS'));
+    if (m.titulo) c.append(el('p', 'saldo-fichas', m.titulo));
+    else c.append(el('p', 'saldo-fichas', `PUNTOS de BATALLA: ${m.pb}`), el('h3', null, 'Tus SÍMBOLOS'));
     for (const q of m.simbolos) s.append(el('li', ['', 'plata', 'oro'][q.v], `${q.n}${q.v ? ` · ${['', 'plata', 'oro'][q.v]}` : ''}`));
-    c.append(s, el('h3', null, 'Los mejores'));
+    if (m.simbolos.length) c.append(s);
+    c.append(el('h3', null, 'Los mejores'));
     if (!m.tablas.length) c.append(el('p', 'nota', 'Todavía nadie tiene un récord. ¡Sé la primera persona!'));
     const caja = el('div', 'records-frente');
     for (const t of m.tablas) {
       const d = el('section'), ol = el('ol');
       d.append(el('b', null, t.titulo), el('small', null, t.nivel));
-      for (const f of t.filas) { const li = el('li', null, f.n); li.append(el('span', 'dato', String(f.m))); ol.append(li); }
+      for (const f of t.filas) { const li = el('li', null, f.n); li.append(el('span', 'dato', f.t || String(f.m))); ol.append(li); }
       d.append(ol);
-      if (t.yo) d.append(el('small', null, `Tu récord: ${t.yo}`));
+      if (t.yo || t.yoT) d.append(el('small', null, `Tu récord: ${t.yoT || t.yo}`));
       caja.append(d);
     }
     c.append(caja);

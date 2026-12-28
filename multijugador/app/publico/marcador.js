@@ -1,5 +1,5 @@
-// El marcador de una partida con sus reglas aparte (el SAFARI, el concurso de bichos, el FRENTE BATALLA...): cómo vas, y el tiempo que queda.
-//   servidor -> navegador   { t: 'marcador', titulo, lineas, ms? }; sin título se quita
+// El marcador de una partida con sus reglas aparte (el SAFARI, el concurso de bichos, el FRENTE BATALLA...): cómo vas, y el tiempo que queda (ms) o el que llevas (cuenta).
+//   servidor -> navegador   { t: 'marcador', titulo, lineas, ms?, cuenta? }; sin título se quita
 import { el } from './piezas.js';
 
 const reloj = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -21,6 +21,12 @@ export class Marcador {
         t.classList.toggle('poco', queda < 60000);
         if (!queda) clearInterval(this.corre);
       };
+      poner();
+      this.corre = setInterval(poner, 500);
+      this.caja.append(t);
+    }
+    if (Number.isFinite(m.cuenta)) {
+      const desde = Date.now() - m.cuenta, t = el('span', 'tiempo'), poner = () => { t.textContent = reloj(Math.max(0, Date.now() - desde)); };
       poner();
       this.corre = setInterval(poner, 500);
       this.caja.append(t);

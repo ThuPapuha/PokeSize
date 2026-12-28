@@ -190,11 +190,6 @@ export class Sierpe {
 
   // Cómo van los tuyos, para el marcador
   estado(p) {
-    return p.equipo.map((s) => {
-      const max = this.maximo(s), ps = s.ps ?? max;
-      return `${s.mote || this.datos.nombreEspecie(s.especie)}: ${ps}/${max}${ps > 0 && s.estado ? ` ${{ tox: 'ENV', ven: 'ENV', que: 'QUE', par: 'PAR', dor: 'DOR', con: 'CON' }[s.estado] ?? ''}` : ''}`;
-    });
+    return p.equipo.map((s) => this.frente.comoVa(s));
   }
-
-  maximo(s) { return this.frente.psMaximos(s); }
 }

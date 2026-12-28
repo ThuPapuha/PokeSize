@@ -94,11 +94,17 @@ export class Rivales {
   // El que manda en ese sitio. cual: 'plata' u 'oro'. prestados: los del JEFE de la FÁBRICA son de alquiler
   as(sitio, cual, nivel, prestados = 0) {
     const a = this.d.ases.find((x) => x.sitio === sitio);
-    const sets = prestados ? this.prestados({ desafio: cual === 'oro' ? 7 : 3, nivel, cuantos: prestados }) : a[cual].map(([especie, objeto, iv, naturaleza, evs, movs]) => {
-      const [ps, at, df, ve, ae, de] = evs, e = this.datos.especie(especie);
-      return this.aNivel({ especie, movimientos: movs.filter((m) => m > 0), habilidad: 0, objeto, tera: e.t[0], naturaleza, ivs: Array(6).fill(Math.min(31, iv)), evs: this.sinPasarse([ps, at, df, ae, de, ve]) }, nivel);
-    });
+    const sets = prestados ? this.prestados({ desafio: cual === 'oro' ? 7 : 3, nivel, cuantos: prestados }) : this.fijos(a[cual], nivel);
     return { as: cual, clase: '', nombre: a.nombre, s: a.s, foto: a.foto, sets };
+  }
+
+  // POKéMON que la ROM trae enteros: [especie, objeto, IV (uno para todos, o los seis), naturaleza, EVs, movimientos]
+  fijos(lista, nivel) {
+    const orden = ([ps, at, df, ve, ae, de]) => [ps, at, df, ae, de, ve]; // (la ROM pone la VELOCIDAD antes)
+    return lista.map(([especie, objeto, iv, naturaleza, evs, movs]) => this.aNivel({
+      especie, movimientos: movs.filter((m) => m > 0), habilidad: 0, objeto, tera: this.datos.especie(especie).t[0], naturaleza,
+      ivs: Array.isArray(iv) ? orden(iv) : Array(6).fill(Math.min(31, iv)), evs: this.sinPasarse(orden(evs)),
+    }, nivel));
   }
 
   sinPasarse(evs) {

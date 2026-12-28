@@ -30,7 +30,7 @@ import { basesDe, prepararInterior, escribirBases, esInterior } from './bases.mj
 export const REGIONES_ACERTIJOS = ['hoenn', 'kanto', 'johto'];
 const SOLIDO = 0xC00;
 // MB_* -> tipo de `empujes`. 1 abajo, 2 arriba, 3 izquierda, 4 derecha
-const MB_EMPUJES = new Map([[0x20, 'h'], [0x48, 'h'], [0x40, 'v4'], [0x41, 'v3'], [0x42, 'v2'], [0x43, 'v1'], [0x44, 'v4'], [0x45, 'v3'], [0x46, 'v2'], [0x47, 'v1'],
+export const MB_EMPUJES = new Map([[0x20, 'h'], [0x48, 'h'], [0x40, 'v4'], [0x41, 'v3'], [0x42, 'v2'], [0x43, 'v1'], [0x44, 'v4'], [0x45, 'v3'], [0x46, 'v2'], [0x47, 'v1'],
   [0x50, 'v4'], [0x51, 'v3'], [0x52, 'v2'], [0x53, 'v1'], [0x54, 'g4'], [0x55, 'g3'], [0x56, 'g2'], [0x57, 'g1'], [0x58, 'a']]);
 export const MB_HIELO_FINO = 0x26;
 

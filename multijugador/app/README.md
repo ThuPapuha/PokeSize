@@ -731,11 +731,18 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **FRENTE BATALLA y TIENDAS DE BATALLA** (`servidor/partidas/frente.mjs`, `servidor/frente/`, `publico/frente.js`; los lee
   `herramientas/frente.mjs` en `datos/frente.json`): las TIENDAS están en VERDEGAL, PORTUAL y PARDAL (tres combates y un objeto);
   al FRENTE se llega en el FERRY de PORTUAL o CALAGUA siendo CAMPEÓN. TORRE, CÚPULA, PALACIO, DOJO, FÁBRICA y SIERPE, cada una
-  con sus reglas (`servidor/combate/reglas.mjs` y las de cada sitio), en NIVEL 50 o LIBRE, y en dobles donde los hay. Se pelea
+  con sus reglas (y la PIRÁMIDE, aquí abajo; `servidor/combate/reglas.mjs` y las de cada sitio), en NIVEL 50 o LIBRE, y en dobles donde los hay. Se pelea
   con copias: a tu equipo no le pasa nada. Siete seguidos dan PUNTOS de BATALLA (tres veces los de la ROM; en la cuenta, `frente`)
   que se canjean por objetos con precios propios; con suficiente racha sale el as del sitio y da su SÍMBOLO de PLATA u ORO. Cada
   quien está solo en su sala. Si se va la conexión, el desafío espera 10 minutos (la primera vez que se corte en plena pelea se
   repite; la segunda se pierde). Lo de jugar en pareja por cable no está.
+- **PIRÁMIDE BATALLA** (en el FRENTE; `servidor/frente/piramide.mjs`): siete pisos a oscuras que se arman al azar con los
+  dieciséis cuadros de la ROM (`acertijo.cuadros` en el mapa, `deCuadros` en `publico/reglas.js`), con entrenadores que te ven,
+  salvajes y objetos. Los tres POKéMON entran sin objetos y nadie los cura: solo cuentas con la BOLSA PIRÁMIDE (A sin nadie
+  enfrente), que se conserva de un desafío a otro si llegas a la cima. Cada victoria deja ver más lejos y da una pista.
+- **COLINA DESAFÍO** (RUTA 111, con el equipo entero y sin condiciones; `servidor/frente/colina.mjs`): cuatro desafíos de cuatro
+  pisos contra el reloj, a tu nivel. El dueño regala algo según el tiempo, una vez al día por desafío, y el PANEL de TIEMPOS
+  guarda las mejores marcas. Los pisos de los dos sitios los lee `herramientas/piramide.mjs`.
 - **Objetos que mejoran a un POKéMON** (`servidor/mejoras.mjs`): vitaminas, plumas y mochis (EV), los de IV, CÁPSULA y PARCHE
   HABILIDAD, MENTAS, CARAMELOS EXP. (hasta el tope de nivel de tus medallas), TERALITOS y el MOCHI de borrón. Y todas las POKé
   BALLS especiales hacen lo suyo (`servidor/combate/objetos.mjs`): de noche o en cuevas, buceando, pescando, repetidas...
@@ -801,6 +808,7 @@ app/
 │   ├── concursos.mjs  ← los CONCURSOS POKéMON, el museo y la LICUABAYAS (datos/concursos.json)
 │   ├── bases.mjs      ← las BASES SECRETAS y sus decoraciones (datos/bases.json; lo corre acertijos.mjs)
 │   ├── frente.mjs     ← el FRENTE BATALLA y las TIENDAS: rivales, equipos, ases, canje, textos y salas (datos/frente.json)
+│   ├── piramide.mjs   ← los pisos de la PIRÁMIDE BATALLA y de la COLINA DESAFÍO, con su gente, salvajes y objetos (lo corre frente.mjs)
 │   ├── cinematicas.mjs ← las escenas de la historia, sacadas de los guiones de la ROM (datos/cinematicas.json)
 │   ├── linea.mjs      ← la línea del tiempo: recorre la historia de una región en la ROM para saber quién está dónde y cuándo
 │   ├── gente.mjs      ← la gente de Kanto y Johto en cada momento (datos/gente.json y los npcs de sus mapas)
@@ -825,7 +833,7 @@ app/
 │   ├── oficios.mjs    ← intercambios con la gente, fósiles, lotería, motes y entrenador original
 │   ├── mejoras.mjs    ← vitaminas, IV, habilidad, mentas, caramelos de experiencia, teralitos
 │   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos, FRENTE BATALLA
-│   ├── frente/        ← los rivales del FRENTE, el cuadro de la CÚPULA y los caminos de la SIERPE
+│   ├── frente/        ← los rivales del FRENTE, el cuadro de la CÚPULA, los caminos de la SIERPE, la PIRÁMIDE y la COLINA
 │   ├── treta.mjs      ← la CASA TRETA
 │   ├── concursos.mjs, concursos/ ← CONCURSOS POKéMON, salas de espera, museo, POKéCUBOS
 │   ├── licuadora.mjs  ← la LICUABAYAS
@@ -1099,7 +1107,8 @@ npm test
 - 8 de los CONCURSOS y la LICUABAYAS (`concursos.test.mjs`) y 4 de las BASES SECRETAS (`bases.test.mjs`): lo de la ROM, las
   reglas y todo jugado con el servidor.
 - 13 del FRENTE BATALLA y las TIENDAS (`frente.test.mjs`): lo de la ROM, las reglas del DOJO y del PALACIO en peleas enteras, el
-  cuadro de la CÚPULA y cada desafío jugado de principio a fin, con los cortes de conexión.
+  cuadro de la CÚPULA y cada desafío jugado de principio a fin, con los cortes de conexión. Y 5 de la PIRÁMIDE y la COLINA (`piramide.test.mjs`): que
+  a la salida de cada piso siempre se llegue, y los dos desafíos enteros.
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

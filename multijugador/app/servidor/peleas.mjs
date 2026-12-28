@@ -177,12 +177,13 @@ export class Peleas {
     return { agua: Boolean(j.surf || mapa?.sumergido), pesca, oscuro: Boolean(mapa && mapa.cielo !== true && mapa.encuentros), atrapados: j.dex?.atrapados };
   }
 
-  empezarSalvaje(j, tabla, { pesca = false } = {}) {
+  empezarSalvaje(j, tabla, { pesca = false, movimientos = null } = {}) { // movimientos: los que lleva cada especie, si no son los de su nivel
     const azar = new Azar();
     // el salvaje sale a un nivel parecido al de tu primer Pokémon (en la historia, al nivel de la zona)
     const s = salvaje(this.datos, tabla, azar, this.juego.historiaDe(j)?.activa(j) ? 0 : j.equipo[0].nivel);
     if (!s) return;
     this.tirarShiny(j, s.set);
+    if (movimientos?.get(s.set.especie)?.length) s.set.movimientos = [...movimientos.get(s.set.especie)];
     const suyo = this.juego.partidas?.lado(j); // en una partida (el SAFARI, un concurso) se pelea con lo de la partida
     const b = new Batalla({
       datos: this.datos, azar, tipo: 'salvaje', lugar: this.lugarDe(j, pesca),

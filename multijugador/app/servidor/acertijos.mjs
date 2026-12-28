@@ -8,7 +8,7 @@
 // j.vista = { mapa, est, npcs } mientras el mapa tiene uno: `mapa` es el mapa como lo ve j (conParches de reglas.js, con
 // `propios`: número de NPC -> dónde está para él) y est, lo que lleva hecho. Al navegador le llega entero en `acertijo` (al
 // llegar y cada vez que cambia): { mapa, parches, npcs?: [[i, x, y, dir, quitado?]], oscuro?, giros?, suena? }.
-import { DIRECCIONES, conParches, casillaDeEnfrente, giroAlEntrar, celda, cruce, pasoPosible, bucearEn } from '../publico/reglas.js';
+import { DIRECCIONES, conParches, casillaDeEnfrente, giroAlEntrar, celda, cruce, pasoPosible, bucearEn, deCuadros } from '../publico/reglas.js';
 import { hayRocas, rocasNuevas, verRocas, empujar, regresar } from './rocas.mjs';
 import { TIPOS_TRETA } from './treta.mjs';
 import { TIPOS_BASES } from './bases.mjs';
@@ -357,7 +357,7 @@ export class Acertijos {
     const r = { parches: [], npcs: new Map() }, q = this.datos(j, r), { base, e } = q;
     q.tipo?.ver?.(q);
     if (hayRocas(base)) verRocas(q);
-    const mapa = conParches(base, r.parches, e.o ?? null), todos = this.juego.npcs.de(base), antes = j.vista.mapa.propios;
+    const mapa = conParches(base, r.extra?.cuadros ? [...deCuadros(base, r.extra.cuadros), ...r.parches] : r.parches, e.o ?? null), todos = this.juego.npcs.de(base), antes = j.vista.mapa.propios;
     mapa.propios = new Map();
     for (const [i, p] of r.npcs) if (todos[i]) mapa.propios.set(i, Object.assign(Object.create(todos[i]), { pausa: antes?.get(i)?.pausa ?? 0 }, p));
     mapa.dueno = j;

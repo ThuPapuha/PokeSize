@@ -1,6 +1,6 @@
 // Los acertijos del mapa tal como los ve este jugador (servidor/acertijos.mjs): las casillas cambiadas, las puertas
 // giratorias y la oscuridad de AZULIZA. El servidor manda siempre el estado entero: { mapa, parches, npcs, oscuro, giros }.
-import { conParches, girosDe } from './reglas.js';
+import { conParches, deCuadros, girosDe } from './reglas.js';
 
 const GIRO = 14; // cuadros que tarda en girar una puerta
 const entero = (v) => Number.isInteger(v) && v >= 0 && v < 65536;
@@ -18,7 +18,7 @@ export class VistaAcertijo {
 
   // El estado que mandó el servidor (null: como recién hecho). Cambia mundo.mapa, mundo.abajo y mundo.arriba
   poner(m, recienLlegado = false) {
-    const { mundo, base } = this, parches = (Array.isArray(m?.parches) ? m.parches : []).filter(parcheValido).slice(0, 4000);
+    const { mundo, base } = this, parches = [...deCuadros(base, m?.cuadros), ...(Array.isArray(m?.parches) ? m.parches : []).filter(parcheValido).slice(0, 4000)];
     const giros = Array.isArray(m?.giros) && m.giros.every(Number.isInteger) ? m.giros : null;
     const antes = girosDe(mundo.mapa);
     mundo.mapa = conParches(base, parches, giros);
