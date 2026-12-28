@@ -51,6 +51,26 @@ function dibujado() {
   return vistos;
 }
 
+test('el botón A abre EXCAVAR y el montículo desaparece al confirmar', { skip: sin }, async () => {
+  const ruta = '0.16', m = s.juego.mapas.get(ruta);
+  await llevar(ruta, ...m.inicio, 1);
+  const [[x, y]] = n.estado.excavacion.puntos;
+  const dir = [1, 2, 3, 4].find(d => {
+    const [dx, dy] = DIRECCIONES[d], k = (y - dy) * m.ancho + x - dx;
+    return m.celdas[k] === m.celdas[y * m.ancho + x] && !s.juego.npcs.en(m, x - dx, y - dy, n.j);
+  });
+  const [dx, dy] = DIRECCIONES[dir];
+  await llevar(ruta, x - dx, y - dy, dir);
+  const mt = s.juego.mochila.mtDe('Dig');
+  n.j.mochila.set(mt, 1);
+  const cantidad = () => [...n.j.mochila.values()].reduce((a, b) => a + b, 0);
+  const antes = cantidad();
+  tecla('KeyZ');
+  await n.jugar(() => n.libre() && !n.estado.excavacion.puntos.length, 'excavar en la Ruta 101', 1200);
+  assert.equal(cantidad(), antes + 1);
+  assert.equal(n.j.mochila.get(mt), 1);
+});
+
 test('en tu pelea mueven WASD y las flechas, también si tocaste el mapa, y no caminas', { skip: sin, timeout: 60000 }, async () => {
   const { j, jugar } = n, ruta = '0.16';
   const { x, y, dir } = carril(ruta, false);

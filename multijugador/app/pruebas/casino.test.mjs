@@ -208,6 +208,7 @@ test('cada hora, Pokémon sin legendarios y tesoros vendibles sin arbitraje', { 
   for (const cual of Object.keys(PREMIOS)) for (let hora = 0; hora < 48; hora++) {
     const lista = casino.lista(cual, hora);
     assert.equal(lista.length, 8);
+    for (const p of lista) if (p.obj) assert.ok(!['Rare Candy', 'Bottle Cap', 'Destiny Knot'].includes(datos.enObj(p.obj)));
     assert.deepEqual(lista.slice(0, 3).map(p => p.perfectos), [1, 2, 3]);
     assert.ok(lista.slice(3, 6).every(p => p.venta > 0 && p.venta <= 12500));
     assert.ok(lista.every(p => p.precio <= MAX_FICHAS));

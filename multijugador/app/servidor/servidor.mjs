@@ -338,7 +338,7 @@ export class Juego {
     const cierres = this.cierres(j);
     j.cierres = JSON.stringify(cierres);
     const hay = Object.keys(cierres.warps).length + Object.keys(cierres.bordes).length;
-    return { ...this.acertijos.llegar(j, guardado), ...(hay ? { cierres } : {}) };
+    return { monticulos: this.hallazgos.monticulos(j), ...this.acertijos.llegar(j, guardado), ...(hay ? { cierres } : {}) };
   }
 
   // Las salidas del mapa de j por las que todavía no puede pasar, con lo que se le dice: { mapa, warps: { número: texto },
@@ -871,6 +871,7 @@ export class Juego {
   }
 
   _latido() {
+    for (const j of this.jugadores.values()) this.hallazgos.nuevoDia(j);
     for (const j of this.conexiones) {
       if (!j.con.vivo) j.con.cerrar(1001, 'sin respuesta');
       else { j.con.vivo = false; j.con.ping(); }

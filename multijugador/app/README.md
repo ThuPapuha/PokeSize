@@ -478,8 +478,7 @@ no existe, la crea con una contraseña al azar que deja en `cuentas/prueba-<nomb
   USAR gasta uno y durante **30 minutos** los shiny salen **3 veces más** (1 de 1365). Usar otro con el efecto
   andando le suma 30 minutos (hasta 4 horas). El tiempo es de reloj (corre aunque no estés conectado) y se
   guarda en la cuenta (`cuenta.amuleto`); al acabarse te avisa. Cuánto le queda sale en la mochila (en su
-  descripción), en «Pokémon de la zona» (H) y en el panel de admin. Se vende en las tiendas desde la **3.ª
-  medalla** a 10 000 $ (los que quieras; no se vende de vuelta).
+  descripción), en «Pokémon de la zona» (H) y en el panel de admin. Las tiendas no lo venden ni lo recompran.
 - **Panel de admin (K):** quién es admin lo dice `cuentas/admin.json` (se crea solo la primera vez, junto a
   las cuentas; no se sirve por la red ni va a git):
 
@@ -666,6 +665,10 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   siguen, con su forma, y dan su grito al hablarles.
 - **Ascensores, barcos y puertas** con sus reglas: se elige el piso y se sale caminando (`ascensor`), un paso puede cerrar un
   camino hasta otro (`cerrados`, `cierra`) y hay viajes que solo abren después (`transportes` del proyecto).
+- **Excavar** en rutas, bosques y cuevas. Mira hacia un montículo brillante desde la casilla vecina y pulsa A (Z o espacio).
+  Hace falta tener la MT28 o llevar un Pokémon que sepa Excavar. La MT se conserva. Cada punto da un objeto por jugador
+  y día del servidor. Hay un 40 % de Polvo Estelar, 20 % de Pepita, 25 % de bayas u objetos de combate, 12 % de Caramelo
+  Exp. y 3 % de Caramelo Raro. Si falta espacio, el premio se mantiene en el mismo lugar hasta que cambie el día.
 - **Objetos** (`datos/hallazgos.json`, `servidor/hallazgos.mjs`): las POKé BALL del suelo y los objetos escondidos (una
   vez por jugador), las bayas que crecen, la gente que regala algo (a veces a cambio de un objeto, de una respuesta o de cuántas
   especies llevas), las cañas de pescar, las tiendas con su propia lista y las máquinas de bebidas.

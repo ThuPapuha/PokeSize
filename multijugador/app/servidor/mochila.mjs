@@ -11,7 +11,7 @@ import { movsPorNivel } from './historia.mjs';
 import { CANAS } from './hallazgos.mjs';
 import { BICIS } from './mo.mjs';
 import { evolutivos, porObjeto } from './evoluciones.mjs';
-import { esMejora, mejorar, topeDe } from './mejoras.mjs';
+import { esMejora, mejorar, reservado, topeDe } from './mejoras.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 import { precioVenta } from '../publico/venta.js';
 
@@ -47,9 +47,6 @@ const TIENDA_MT = [
 ];
 // La MT que regala cada líder con su medalla (como en los juegos)
 const MT_DE_MEDALLA = { 1: 'Giga Drain', 2: 'Attract', 3: 'Brick Break', 4: 'Water Pulse', 5: 'Aerial Ace', 6: 'Thunderbolt', 7: 'Rock Tomb', 8: 'Dragon Claw' };
-// Objetos clave que la ROM no vende (precio 0) y aquí sí: [medallas, nombre en inglés, precio]. El Amuleto Iris se
-// usa (se gasta) y durante 30 minutos hace 3 veces más probable encontrar POKéMON shiny (servidor/shiny.mjs).
-export const TIENDA_ESPECIAL = [[3, AMULETO, 10000]];
 // Billetes de barco: los vende el tendero de ISLA SECUNDA desde ese momento de la historia (servidor/proyectos.mjs, deBarcos)
 const BILLETES = { 'Mystic Ticket': 'e:k-celio-rubi', 'Aurora Ticket': 'e:k-celio-rubi' };
 const PIDEN = new Set(['Prison Bottle', ...Object.keys(BILLETES)]); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
@@ -306,11 +303,11 @@ export class Mochila {
     this.juego.enviar(j, { t: 'tienda', nombre: n.maquina ? 'MÁQUINA' : herbolario ? 'HERBOLARIO' : 'TIENDA', venta: lista, ...this.estado(j) });
   }
 
-  // ¿Aquí vale para algo? (los vendedores de la ROM tienen también vitaminas, mentas, caramelos… que aquí no hacen nada)
+  // Los vendedores con catálogo propio usan los mismos límites que la tienda general.
   sirve(id) {
     const en = this.datos.enObj(id);
-    if (!this.existe(id) || !(this.precio(id) > 0)) return false;
-    return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || en === 'Rare Candy' || PIDEN.has(en) || esMejora(this.datos, id)
+    if (!this.existe(id) || reservado(en) || !(this.precio(id) > 0)) return false;
+    return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || PIDEN.has(en) || esMejora(this.datos, id)
       || this.datos.reglas.movDeMT.has(id) || evolutivos(this.datos).has(id));
   }
 
@@ -320,21 +317,16 @@ export class Mochila {
     const nombres = herbolario ? HERBOLARIO : TIENDA.filter(([m]) => medallas >= m).flatMap(([, l]) => l);
     const ids = nombres.map((en) => this.datos.idObj(en));
     if (!herbolario) ids.push(...TIENDA_MT.filter(([m]) => medallas >= m).flatMap(([, l]) => l).map((en) => this.mtDe(en)));
-    if (!herbolario) ids.push(...TIENDA_ESPECIAL.filter(([m]) => medallas >= m).map(([, en]) => this.datos.idObj(en)));
-    return ids.filter((id) => id > 0 && this.precio(id) > 0).map((id) => [id, this.precio(id)]);
+    return ids.filter((id) => id > 0 && this.precio(id) > 0 && !reservado(this.datos.enObj(id))).map((id) => [id, this.precio(id)]);
   }
 
-  // Lo que cuesta en la tienda (el de la ROM, o el de TIENDA_ESPECIAL)
-  precio(id) {
-    const especial = TIENDA_ESPECIAL.find(([, en]) => this.datos.idObj(en) === id);
-    return especial ? especial[2] : this.datos.precio(id);
-  }
+  precio(id) { return this.datos.precio(id); }
 
   enTienda(j) { const t = j.tienda; return Boolean(t && t.mapa === j.mapa && t.hasta > Date.now() && !j.pelea); }
 
   comprar(j, id, n) {
     if (!this.enTienda(j)) return this.enviar(j, 'Ya no estás en la tienda.');
-    if (!j.tienda.ids.has(id) || !esEntero(n, 1, MAX_COMPRA)) return this.enviar(j, 'Eso no se vende aquí.');
+    if (!j.tienda.ids.has(id) || reservado(this.datos.enObj(id)) || !esEntero(n, 1, MAX_COMPRA)) return this.enviar(j, 'Eso no se vende aquí.');
     if (this.datos.bolsillo(id) === BOLSILLO_MT) { // una MT no se gasta: con una basta
       if (j.mochila.has(id)) return this.enviar(j, 'Ya tienes esa MT: sirve todas las veces que quieras.');
       n = 1;

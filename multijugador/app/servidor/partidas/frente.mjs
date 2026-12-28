@@ -15,6 +15,7 @@
 //   escudos: [los que ya le dieron], bolsa: [[objeto, cuántos]...] la de la PIRÁMIDE, tiempos y colina (los de la COLINA), tiemposTorre y torreDesafio (los de la TORRE DESAFÍO), abierto: la clave del desafío a medias }. La clave es el sitio, y luego D (dobles) y L (nivel libre).
 //   navegador -> servidor   { t: 'frente', n, elige: [[números]...] } | { t: 'frente', n, no: true } | { t: 'frente', n, compra: k }
 //   servidor -> navegador   { t: 'frente', n, modo: 'elegir' | 'canje' | 'records', ... } (publico/frente.js) | { t: 'frente' } se cierra
+import { reservado } from '../mejoras.mjs';
 import { Batalla } from '../combate/motor.mjs';
 import { BatallaDoble } from '../combate/dobles.mjs';
 import { conJuez, sinTutela } from '../combate/reglas.mjs';
@@ -492,7 +493,7 @@ export class Frente {
 
   verCanje(j, i, nota = '', mal = false) {
     if (!this.juego.hallazgos.activa(j)) { this.partidas.decir(j, ['Aquí se cambian los PUNTOS de BATALLA por premios. Para ganarlos necesitas tu propia aventura.']); return true; }
-    const lista = this.d.canje[i].filter((o) => this.juego.mochila.existe(o));
+    const lista = this.d.canje[i].filter((o) => this.juego.mochila.existe(o) && !reservado(this.datos.enObj(o)));
     j.panelFrente = { fase: 'canje', n: ++this.numero, mapa: j.mapa, i, lista };
     this.juego.enviar(j, { t: 'frente', modo: 'canje', n: this.numero, pb: this.de(j).pb, lista: lista.map((o) => ({ obj: o, n: this.juego.mochila.nombre(o), v: this.precio(i, o), hay: j.mochila.get(o) ?? 0 })), ...(nota ? { nota, mal } : {}) });
     return true;
@@ -501,6 +502,7 @@ export class Frente {
   comprar(j, q, k) {
     const f = this.de(j), obj = q.lista[k], v = this.precio(q.i, obj), mo = this.juego.mochila;
     if (!j.acciones.tomar()) return undefined;
+    if (reservado(this.datos.enObj(obj))) return this.verCanje(j, q.i, 'Ese premio ya no está disponible.', true);
     if (f.pb < v) return this.verCanje(j, q.i, 'No te alcanzan los PUNTOS de BATALLA.', true);
     if (!mo.cabe(j, obj, 1)) return this.verCanje(j, q.i, 'No te cabe en la MOCHILA.', true);
     f.pb -= v;

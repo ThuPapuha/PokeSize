@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
 import { Historia, movsPorNivel } from '../servidor/historia.mjs';
-import { Mochila, TIENDA_ESPECIAL } from '../servidor/mochila.mjs';
+import { Mochila } from '../servidor/mochila.mjs';
 import { Peleas } from '../servidor/peleas.mjs';
 import { Admin } from '../servidor/admin.mjs';
 import { TASA_SHINY, TASA_MAX, AMULETO, DURACION_AMULETO, MAX_AMULETO, probShiny, amuletoActivo, restanteAmuleto, activarAmuleto, minutos, unoDe } from '../servidor/shiny.mjs';
@@ -184,21 +184,21 @@ test('mochila: los objetos que no son MT llevan su cantidad (el movimiento 0 se 
 
 // ---------------------------------------------------------------- tienda
 
-test('Amuleto Iris: se vende desde la 3.ª medalla a 10000$, se compran varios y se gastan al usarlos', { skip: sin }, () => {
+test('Amuleto Iris: no se vende y los que ya tienes se gastan al usarlos', { skip: sin }, () => {
   assert.ok(obj(AMULETO) > 0, 'el Amuleto Iris existe en la ROM');
   assert.equal(datos.bolsillo(obj(AMULETO)), 11, 'está con los objetos clave');
-  assert.deepEqual(TIENDA_ESPECIAL, [[3, 'Shiny Charm', 10000]]);
   const { juego } = armar();
   const am = obj(AMULETO);
   const con2 = juego.entra('Ana', { medallas: 2 });
   assert.ok(!juego.mochila.listaTienda(con2).some(([id]) => id === am), 'con 2 medallas no');
   const j = juego.entra('Beto', { medallas: 3, dinero: 70000 });
-  assert.deepEqual(juego.mochila.listaTienda(j).find(([id]) => id === am), [am, 10000]);
+  assert.ok(!juego.mochila.listaTienda(j).some(([id]) => id === am));
   assert.ok(!juego.mochila.listaTienda(j, true).some(([id]) => id === am), 'el herbolario no lo vende');
   j.tienda = { mapa: j.mapa, ids: new Map([[am, 10000]]), hasta: Date.now() + 60000 };
   juego.mochila.comprar(j, am, 3);
-  assert.equal(j.mochila.get(am), 3, 'se compran varios');
-  assert.equal(j.dinero, 40000);
+  assert.equal(j.mochila.has(am), false);
+  assert.equal(j.dinero, 70000);
+  juego.mochila.sumar(j, am, 3);
   assert.equal(juego.mochila.vendible(am), false, 'no se vende de vuelta');
   // tenerlo en la mochila no hace nada: hay que usarlo
   assert.equal(juego.probShiny(j), 1 / 4096);

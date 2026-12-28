@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
 import { crearServidor, leerHallazgos, PROTOCOLO } from '../servidor/servidor.mjs';
+import { ubicaciones } from '../servidor/excavar.mjs';
 import { cosecha, CANAS } from '../servidor/hallazgos.mjs';
 import { cargarHistoriaRegion, ponerActores } from '../servidor/historias.mjs';
 import { cargarProyecto } from '../servidor/proyectos.mjs';
@@ -96,6 +97,57 @@ test('de la ROM salieron las Poké Balls, los escondidos, los árboles y los reg
   assert.ok(h.bayas.slice(1).every((b) => b.max >= b.min && b.horas >= 1));
 });
 
+test('Excavar: MT o movimiento, confirmación, mochila llena, persistencia y renovación diaria', { skip: sin }, async () => {
+  const c = await conectar('Tierra'), otro = await conectar('Piedra'), mapa = '0.16';
+  const j = c.j, mt = s.juego.mochila.mtDe('Dig');
+  const [p] = ubicaciones(s.juego.mapas.get(mapa), h.mapas.get(mapa));
+  await frente(c, mapa, ...p);
+  await frente(otro, mapa, ...p);
+  assert.deepEqual(h.monticulos(j)[0], p);
+  c.enviar({ t: 'buscar' });
+  assert.match((await c.hasta('dialogo')).textos[0], /MT28/);
+  j.mochila.set(mt, 1);
+  const pedir = async () => {
+    c.enviar({ t: 'buscar' });
+    assert.deepEqual((await c.hasta('dialogo')).opciones, ['SÍ', 'NO']);
+  };
+  await pedir();
+  c.enviar({ t: 'historia_seguir', opcion: 1 });
+  await pedir();
+  const clave = j.historiaEspera.clave;
+  const dir = j.dir;
+  j.dir = OPUESTA[dir];
+  c.enviar({ t: 'historia_seguir', opcion: 0 });
+  assert.deepEqual((await c.hasta('monticulos')).monticulos[0], p);
+  j.dir = dir;
+  const cabe = s.juego.mochila.cabe;
+  try {
+    s.juego.mochila.cabe = () => false;
+    await pedir();
+    c.enviar({ t: 'historia_seguir', opcion: 0 });
+    assert.match((await c.hasta('dialogo')).textos[0], /espacio/);
+  } finally { s.juego.mochila.cabe = cabe; }
+  const obj = j.cuenta.excavaciones.puntos[clave], antes = j.mochila.get(obj) ?? 0;
+  assert.ok(obj > 0);
+  await pedir();
+  c.enviar({ t: 'historia_seguir', opcion: 0 });
+  assert.equal((await c.hasta('monticulos')).monticulos.length, 0);
+  assert.match((await c.hasta('dialogo')).textos[0], /Desenterraste/);
+  assert.equal(j.mochila.get(obj), antes + 1);
+  assert.equal(j.mochila.get(mt), 1);
+  assert.deepEqual(h.monticulos(otro.j)[0], p);
+  otro.j.equipo = [{ movimientos: [datos.idMov('Dig')] }];
+  assert.ok(h.puedeExcavar(otro.j));
+  otro.j.equipo = [];
+  await cerrar(c);
+  const vuelta = await conectar('Tierra');
+  await frente(vuelta, mapa, ...p);
+  assert.equal(h.monticulos(vuelta.j).length, 0);
+  vuelta.j.cuenta.excavaciones.dia = 'ayer';
+  h.nuevoDia(vuelta.j);
+  assert.deepEqual(h.monticulos(vuelta.j)[0], p);
+});
+
 test('una Poké Ball del suelo estorba, se recoge una sola vez y cada quien tiene la suya', { skip: sin }, async () => {
   const a = await conectar('Lola'), b = await conectar('Pepe'), m = s.juego.mapas.get('0.19'), q = sitio('bolas', '0.19', '0.19#21');
   assert.ok(!a.yo.hallazgos.bolas.length && a.yo.hallazgos.arboles[8][1] === 5);
@@ -160,7 +212,7 @@ test('la gente regala su objeto una vez; si pregunta, hay que decir que sí', { 
   assert.equal(c.j.mochila.get(obj), n + 1);
 });
 
-test('quien vende lo suyo (gemas, mochis) lo vende, y la tienda de siempre, lo de siempre', { skip: sin }, async () => {
+test('las tiendas conservan las gemas y los teralitos y excluyen las mejoras reservadas', { skip: sin }, async () => {
   const c = await conectar('Tendera'), moch = s.juego.mochila;
   const abre = async (mapa, i) => {
     const m = s.juego.mapas.get(mapa), k = m.npcs.findIndex((q) => q?.i === i), n = m.npcs[k], p = moch.frenteA(m, n);
@@ -179,11 +231,16 @@ test('quien vende lo suyo (gemas, mochis) lo vende, y la tienda de siempre, lo d
   assert.deepEqual([tengo(c, 'Normal Gem'), c.j.dinero], [2, 10000]);
   c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('Poké Ball'), n: 1 });
   assert.match((await c.hasta('mochila')).texto, /no se vende/);
-  const deMochis = (await abre('0.1', 22)).map(([id]) => datos.enObj(id));
-  for (const o of ['Health Mochi', 'Muscle Mochi', 'Resist Mochi', 'Genius Mochi', 'Clever Mochi', 'Swift Mochi', 'Fresh Start Mochi']) assert.ok(deMochis.includes(o), `${o}: los pide PECHARUNT`);
-  // las vitaminas ya hacen lo suyo: quien las vende tiene su lista
-  const deVitaminas = (await abre('13.18', 4)).map(([id]) => datos.enObj(id));
-  assert.ok(deVitaminas.includes('Protein') && !deVitaminas.includes('Poké Ball'), deVitaminas.join());
+  for (const [mapa, npc] of [['0.1', 22], ['13.18', 4], ['0.1', 43], ['0.1', 8], ['0.1', 20]]) {
+    const lista = await abre(mapa, npc);
+    assert.ok(lista.length);
+    for (const [id] of lista) assert.doesNotMatch(datos.enObj(id), /Mochi|Mint|Candy|IV |Feather|Ability |Destiny Knot|Protein|Shiny Charm/);
+  }
+  const saldo = c.j.dinero;
+  c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('IV Max'), n: 1 });
+  assert.match((await c.hasta('mochila')).texto, /no se vende/);
+  assert.equal(c.j.dinero, saldo);
+  assert.ok((await abre('0.1', 6)).some(([id]) => datos.nombreObj(id).startsWith('Teralito ')));
 });
 
 test('los árboles: recoger, plantar, regar y esperar a que crezca', { skip: sin }, async () => {

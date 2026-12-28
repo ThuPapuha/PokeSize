@@ -4,6 +4,7 @@
 // Los datos salen de la ROM: herramientas/hallazgos.mjs -> datos/hallazgos.json (sin él, no hay nada de esto).
 // En la cuenta: `hallazgos` (["0.19#21", "0.19@44" escondido, "r:0.19#16" regalo]), `regalosHoy` { clave: día } y
 // `arboles` { árbol: [baya, cuándo se plantó, fases regadas (bits)] }, con baya 0 si no hay nada plantado.
+import { desenterrar, ubicaciones } from './excavar.mjs';
 import { DIRECCIONES, casillaDeEnfrente, esAgua } from '../publico/reglas.js';
 import { puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { MAX_CAJA } from './historia.mjs';
@@ -37,6 +38,7 @@ export class Hallazgos {
   constructor(juego, datos, crudo) {
     this.juego = juego;
     this.datos = datos;
+    this.sitios = new Map();
     this.mapas = new Map(); // mapa -> { bolas, ocultos, arboles: Map(casilla -> ...), regalos }
     this.arboles = new Map(); // árbol -> la baya que tenía al empezar
     this.bayas = Array.isArray(crudo?.bayas) ? crudo.bayas : [];
@@ -153,10 +155,74 @@ export class Hallazgos {
 
   fanfarria(obj) { return this.datos.reglas?.movDeMT?.has(obj) ? FANFARRIA.mt : FANFARRIA.objeto; }
 
+  // Un registro por día y cuenta. Cero indica recogido, un id positivo queda pendiente si la mochila se llenó.
+  monticulos(j) {
+    if (!this.activa(j)) return [];
+    const dia = hoy();
+    const registro = j.cuenta.excavaciones;
+    if (registro?.dia !== dia || !registro.puntos || typeof registro.puntos !== 'object' || Array.isArray(registro.puntos))
+      j.cuenta.excavaciones = { dia, puntos: {} };
+    if (!this.sitios.has(j.mapa)) {
+      this.sitios.set(j.mapa, ubicaciones(this.juego.mapas.get(j.mapa), this.mapas.get(j.mapa)));
+    }
+    return this.sitios.get(j.mapa).filter(([x, y]) => j.cuenta.excavaciones.puntos[`${j.mapa}:${x},${y}`] !== 0);
+  }
+
+  actualizarTierra(j) {
+    this.juego.enviar(j, { t: 'monticulos', mapa: j.mapa, monticulos: this.monticulos(j) });
+  }
+
+  nuevoDia(j) {
+    if (this.activa(j) && j.cuenta.excavaciones?.dia !== hoy()) this.actualizarTierra(j);
+  }
+
+  puntoDelante(j) {
+    if (j.surf || j.trato || j.pelea || !DIRECCIONES[j.dir]) return null;
+    const [dx, dy] = DIRECCIONES[j.dir], x = j.x + dx, y = j.y + dy;
+    if (!this.monticulos(j).some(([a, b]) => a === x && b === y)) return null;
+    const mapa = this.juego.mapaDe(j);
+    if (mapa.celdas[y * mapa.ancho + x] !== mapa.celdas[j.y * mapa.ancho + j.x] || this.juego.npcs.en(mapa, x, y, j)) return null;
+    return `${j.mapa}:${x},${y}`;
+  }
+
+  puedeExcavar(j) {
+    const mov = this.datos.idMov('Dig');
+    return j.mochila.has(this.juego.mochila.mtDe('Dig')) || j.equipo.some(p => p.movimientos.includes(mov));
+  }
+
+  excavar(j, e) {
+    if (e.dia !== hoy() || this.puntoDelante(j) !== e.clave || !this.puedeExcavar(j)) return this.actualizarTierra(j);
+    const puntos = j.cuenta.excavaciones.puntos;
+    const pendiente = puntos[e.clave];
+    const obj = this.sirve(pendiente) ? pendiente : this.datos.idObj(desenterrar());
+    if (!this.sirve(obj)) return this.dialogo(j, ['No se pudo sacar el objeto. Vuelve a intentarlo.']);
+    if (!this.meter(j, obj, 1)) {
+      puntos[e.clave] = obj;
+      this.guardar(j);
+      return this.dialogo(j, ['No cabe en la MOCHILA. Haz espacio y vuelve a excavar aquí.']);
+    }
+    puntos[e.clave] = 0;
+    this.guardar(j);
+    this.actualizarTierra(j);
+    this.juego.mochila.enviar(j, '');
+    return this.dialogo(j, [`¡Desenterraste ${this.llama(obj)}!`], { fan: [0, this.fanfarria(obj)] });
+  }
+
   // Pulsaste A sin nadie enfrente: ¿una Poké Ball, un árbol de bayas o algo escondido? true si había algo
   buscar(j) {
     const mapa = this.juego.mapaDe(j), s = this.mapas.get(mapa?.id);
-    if (!s || !this.activa(j) || j.pelea) return false;
+    if (!this.activa(j) || j.pelea) return false;
+    const clave = this.puntoDelante(j);
+    if (clave) {
+      if (!this.puedeExcavar(j)) {
+        this.dialogo(j, ['Hay tierra removida. Necesitas la MT28 o un Pokémon que sepa EXCAVAR.']);
+      } else {
+        this.dialogo(j, ['Algo brilla bajo la tierra.\n¿Quieres usar EXCAVAR?'], { opciones: ['SÍ', 'NO'], seguir: true });
+        this.esperar(j, { tipo: 'excavar', clave, dia: hoy() });
+      }
+      return true;
+    }
+    if (!s) return false;
     const [ex, ey] = casillaDeEnfrente(mapa, j.x, j.y, j.dir), [dx, dy] = DIRECCIONES[j.dir];
     const bola = s.bolas.get(ey * mapa.ancho + ex), aqui = (j.y + dy) * mapa.ancho + j.x + dx;
     if (bola && !j.hallazgos.has(bola.clave)) return this.recoger(j, bola);
@@ -309,6 +375,7 @@ export class Hallazgos {
   // Contestaste a un regalo o a un árbol (lo llama Historia.seguir: ya revisó el mapa y la hora)
   seguir(j, m, e) {
     if (!this.activa(j)) return undefined;
+    if (e.tipo === 'excavar') return m.opcion === 0 ? this.excavar(j, e) : undefined;
     if (e.oficio) return this.juego.oficios.seguir(j, m, e);
     if (e.partida) return this.juego.partidas.seguir(j, m, e);
     if (e.tipo === 'regalo') {

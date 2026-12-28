@@ -4,6 +4,7 @@
 //                           { accion: 'fichas', k } | { accion: 'tragaperras', apuesta } | { accion: 'ruleta', apuesta, a, k }
 //                           { accion: 'premio', i, lote } | { accion: 'actualizar' } | { accion: 'cobrar', n }
 //   servidor -> navegador   { t: 'casino', fichas, abrir?, premios?, giro?, ruleta?, nota? }
+import { reservado } from './mejoras.mjs';
 import crypto from 'node:crypto';
 import { MAX_DINERO } from './mochila.mjs';
 import { esLegendario } from './tiendaPk.mjs';
@@ -20,7 +21,7 @@ export const PREMIOS = {
   malvalona: [ob('TM32', 1500), ob('TM29', 3500), ob('TM35', 4000), ob('TM24', 4000), ob('TM13', 4000)],
   azulonaPokemon: [pk('Abra', 9, 180), pk('Clefairy', 8, 500), pk('Dratini', 18, 2800), pk('Scyther', 25, 5500), pk('Porygon', 26, 9999)],
   azulonaMt: [ob('TM23', 3500), ob('TM13', 4000), ob('TM24', 4000), ob('TM35', 4000), ob('TM30', 4500)],
-  azulonaObjetos: [ob('Miracle Seed', 1000), ob('Charcoal', 1000), ob('Mystic Water', 1000), ob('Everstone', 1000), ob('Scope Lens', 1600), ob('Destiny Knot', 3000)],
+  azulonaObjetos: [ob('Miracle Seed', 1000), ob('Charcoal', 1000), ob('Mystic Water', 1000), ob('Everstone', 1000), ob('Scope Lens', 1600)],
   trigalMt: [ob('TM24', 4000), ob('TM13', 4000), ob('TM35', 4000), ob('TM29', 3500)],
   trigalPokemon: [pk('Abra', 5, 200), pk('Cubone', 15, 800), pk('Wobbuffet', 15, 1500), pk('Dratini', 15, 2800)],
 };
@@ -34,8 +35,8 @@ const GRUPOS = [
   [35, 850, 3, ['Gabite', 'Metang', 'Axew', 'Pupitar', 'Dreepy', 'Shelgon', 'Goomy', 'Deino', 'Hakamo-o', 'Arctibax']],
 ];
 const TESOROS = [
-  ['Nugget', 'Big Pearl', 'Star Piece', 'Balm Mushroom'],
-  ['Rare Candy', 'Bottle Cap', 'Max Mushrooms'],
+  ['Nugget', 'Big Pearl'],
+  ['Star Piece', 'Balm Mushroom', 'Max Mushrooms'],
   ['Pearl String', 'Focus Sash', 'Comet Shard', 'Leftovers', 'Life Orb'],
 ];
 
@@ -110,7 +111,7 @@ export class Casino {
     const clasicos = PREMIOS[cual];
     // Saltear una posición evita repetir un premio del turno anterior.
     const extras = [elegir(clasicos), clasicos[(hora + 2) % clasicos.length]];
-    return [...pokes, ...tesoros, ...extras].filter(p => p && (!p.poke || this.especies.has(p.poke))).map((p) => {
+    return [...pokes, ...tesoros, ...extras].filter(p => p && (p.poke ? this.especies.has(p.poke) : !reservado(p.obj))).map((p) => {
       const id = p.obj ? this.datos.idObj(p.obj) : this.especies.get(p.poke);
       const mov = p.obj ? this.datos.reglas.movDeMT.get(id) : undefined;
       return p.obj ? { obj: id, venta: p.venta, nombre: `${this.datos.objetos[id].n}${mov ? ` (${this.datos.nombreMov(mov)})` : ''}`, precio: p.precio }
@@ -196,7 +197,7 @@ export class Casino {
       return this.catalogo(j, { nota: 'Los premios cambiaron. Elige de nuevo. Conservas tus fichas.' });
     }
     const p = Number.isInteger(m.i) ? premios[m.i] : null;
-    if (!p) return this.juego.error(j, 'mensaje_malo', 'Ese premio no está.');
+    if (!p || (p.obj && reservado(this.datos.enObj(p.obj)))) return this.juego.error(j, 'mensaje_malo', 'Ese premio no está.');
     if (this.cuenta(j).fichas < p.precio) return this.enviar(j, { nota: 'No te alcanzan las FICHAS.' });
     if (p.poke) {
       if (j.equipo.length >= MAX_EQUIPO && (j.caja ?? []).length >= MAX_CAJA) return this.enviar(j, { nota: 'Tu equipo y tu caja están llenos.' });

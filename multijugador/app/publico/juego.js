@@ -32,6 +32,7 @@ import { esDelCasino, maquinaDe } from './casinoReglas.js';
 import { atiendeConcurso, licuadoraEn, marcoEn } from './concursoReglas.js';
 import { Muneco, munecosDe } from './base.js';
 import { TilesAnimados } from './tilesAnimados.js';
+import { dibujarMonticulos, indicarExcavar } from './monticulos.js';
 import { EfectosCampo } from './efectos.js';
 import { dibujarBraille, ANCHO_BRAILLE } from './braille.js';
 import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, QUIETO_MS, cuadroDe, columnaDe, distanciaPara } from './seguidores.js';
@@ -1464,6 +1465,11 @@ async function recibir(m) {
   const deEsaPelea = m.t.startsWith('combate_') && m.pelea === ventana.pelea && ventana.pelea !== 0;
   if (estado.trasPelea && m.t !== 'bienvenida' && !deEsaPelea) { estado.trasPelea.push(m); return; }
   if (m.t === 'viaje' && ventana.abierta && ventana.rol === 'jugador') { estado.trasPelea = [m]; return; }
+  if (['bienvenida', 'viaje', 'cruce', 'monticulos'].includes(m.t)) {
+    estado.excavacion = { mapa: m.mapa, puntos: (Array.isArray(m.monticulos) ? m.monticulos : [])
+      .slice(0, 3).filter(p => Array.isArray(p) && entero(p[0]) && entero(p[1])) };
+    if (m.t === 'monticulos') return;
+  }
   switch (m.t) {
     case 'bienvenida': {
       $('pendientes').replaceChildren(); cerrarReto();
@@ -3628,6 +3634,7 @@ function dibujar(ahora) {
   dibujarPuertas(cx, cy);
   dibujarCierres(g, estado.mundo, estado.cierres, estado.historia, cx, cy);
   efectos.dibujarSuelo(g, cx, cy);
+  const miraTierra = estado.excavacion?.mapa === mapa.id && dibujarMonticulos(g, estado.excavacion.puntos, cx, cy, ahora, yo);
   if ((estado.escena?.camion || estado.cine?.camion) && camion.naturalWidth) g.drawImage(camion,80,0,48,48,16-cx,128-cy,48,48);
   const todos = [...estado.mundo.cosas.filter((c) => c.visible), ...(estado.mundo.munecos ?? []), ...estado.mundo.npcs.filter((n) => n && !oculto(n)), ...(estado.escena?.npc ? [estado.escena.npc] : []), ...(cine?.actores.map((a) => a.p) ?? []), ...otrosVisibles(), ...(estado.viaje?.oculto || cine?.yoSeVe === false ? [] : [yo])].sort((a, b) => a.py - b.py || (a === yo) - (b === yo));
   // la gente de los mapas pegados que cabe en la pantalla, cada quien en su lugar (ver mundosVecinos)
@@ -3673,6 +3680,8 @@ function dibujar(ahora) {
   clima.poner(estado.cine?.clima ?? climaDe(mapa, estado.historia?.climas), ahora);
   clima.dibujar(g, ahora, cx, cy, VW, VH);
   dibujarMarcas(enOrden, lejos, cx, cy, ahora);
+  if (miraTierra && fuente.listo && !cine && !estado.viaje && !estado.dialogo && !estado.opciones && !estado.escena)
+    indicarExcavar(g, fuente, yo.x * 16 + 8 - cx, yo.y * 16 - 38 - cy);
   acertijo?.dibujarOscuro(g, Math.round(yo.px) + 8 - cx, Math.round(yo.py) + 8 - cy, VW, VH);
   if (cine) dibujarCine(cine, cx, cy, ahora);
   estado.hudJuego = marcos.listo && fuente.listo;

@@ -917,7 +917,7 @@ export class Historia {
     j.historiaEspera = null;
     if (!e || e.hasta < Date.now() || e.mapa !== j.mapa || j.pelea) return;
     if (e.tipo === 'centro') return this.juego.mochila?.seguirCentro(j, m);
-    if (e.tipo === 'regalo' || e.tipo === 'arbol') return this.juego.hallazgos?.seguir(j, m, e);
+    if (e.tipo === 'regalo' || e.tipo === 'arbol' || e.tipo === 'excavar') return this.juego.hallazgos?.seguir(j, m, e);
     if (e.tipo === 'ruta') return this.juego.entrenadores?.pelear(j, e);
     if (e.tipo === 'acertijo') return this.juego.acertijos.seguir(j, e, m);
     if (e.tipo === 'salvaje') return this.juego.peleas.empezarSalvaje(j, e.tabla, { pesca: e.pesca === true });

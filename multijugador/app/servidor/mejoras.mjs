@@ -14,6 +14,16 @@ const EVS = {
 };
 const UN_IV = new Set(['IV Up', 'Bottle Cap']), TODOS_IV = new Set(['IV Max', 'Gold Bottle Cap']);
 const EXP = { 'Exp. Candy XS': 100, 'Exp. Candy S': 800, 'Exp. Candy M': 3000, 'Exp. Candy L': 10000, 'Exp. Candy XL': 30000 };
+// Bloqueo de compra y canje. No afecta al uso de objetos que ya están en la mochila.
+const RESERVADOS = new Set([
+  ...Object.keys(EVS), ...Object.keys(EXP), ...UN_IV, ...TODOS_IV,
+  'Fresh Start Mochi', 'Rare Candy', 'Max Candy', 'Ability Capsule', 'Ability Patch',
+  'Shiny Charm', 'Destiny Knot', 'Macho Brace', 'Power Weight', 'Power Bracer',
+  'Power Belt', 'Power Lens', 'Power Band', 'Power Anklet',
+  'Pomeg Berry', 'Kelpsy Berry', 'Qualot Berry', 'Hondew Berry', 'Grepa Berry', 'Tamato Berry',
+]);
+export const reservado = (en) => RESERVADOS.has(en) || en?.endsWith(' Mint');
+
 // El nivel al que llega el Maxicaramelo según tus medallas (la tabla de la ROM); con la liga ganada, 100
 export const TOPES = {
   hoenn: [15, 19, 24, 29, 31, 33, 42, 46, 58], johto: [11, 16, 21, 25, 31, 36, 38, 45, 56], kanto: [14, 21, 24, 29, 43, 43, 47, 50, 63],

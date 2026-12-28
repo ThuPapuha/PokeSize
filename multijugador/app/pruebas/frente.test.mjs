@@ -320,6 +320,8 @@ test('el canje, los récords, y cada quien solo en su sala', { skip: sin }, asyn
   f.mensaje(j, { n: m.n, compra: k });
   await c.hasta('frente', 3000, (x) => /Aquí tienes/.test(x.nota ?? ''));
   assert.deepEqual([j.mochila.get(m.lista[k].obj), f.de(j).pb], [antes + 1, 100 - m.lista[k].v]);
+  const premios = await hablar(c, '26.42', 7);
+  assert.ok(premios.lista.length && !premios.lista.some(x => x.obj === datos.idObj('Destiny Knot')));
   for (const i of [1, 6, 7, 8]) for (const x of d.canje[i]) assert.ok(f.precio(i, x) >= 16);
   o.j.cuenta.frente = limpiarFrente({ rachas: { torre: { r: 0, m: 12 } } });
   m = await hablar(c, '26.40', 1);
