@@ -5,7 +5,7 @@
 //   tiendas       { dojo, palacio, fabrica }: lo mismo, con 30 entrenadores cada una
 //   ases          los siete que mandan: { nombre, s, foto, rachas: [plata, oro, cada cuánto], plata, oro: [[especie, objeto, IV, naturaleza, EVs, movs]] }
 //   palacio       por naturaleza: [% atacar, % hasta defender] con más de la mitad de los PS, y con menos
-//   puestos       quién atiende: { 'mapa#número': [sitio, 'doble'?] }; salas: dónde se pelea { mapa: { yo: [x, y, dir], npcs: [[x, y, dir, sprite?]...] } }
+//   puestos       quién atiende: { 'mapa#número': [sitio, 'doble'?, desde dónde se le habla ([x, y, dir], si no es de frente)] }; salas: dónde se pelea { mapa: { yo: [x, y, dir], npcs: [[x, y, dir, sprite?]...] } }
 //   piramide, colina   sus pisos (herramientas/piramide.mjs); bola: el sprite de los objetos del suelo
 //   prohibidos    los que no entran; canje: lo que da cada mostrador; textos: lo que dice cada quien
 // En esos mapas deja su `acertijo` (tipo 'frente': cada quien ve a su rival) y a la gente que falta, con los números de GENTE.
@@ -36,9 +36,12 @@ const TIENDA_CANJE = '26.42', MOSTRADORES = [1, 6, 7, 8], GENTE = 90;
 const PUESTOS = {
   '26.5#1': ['torre'], '26.5#6': ['torre', 'doble'], '26.18#1': ['cupula'], '26.18#6': ['cupula', 'doble'], '26.22#1': ['palacio'], '26.22#6': ['palacio', 'doble'],
   '26.28#1': ['dojo'], '26.31#1': ['fabrica'], '26.31#6': ['fabrica', 'doble'], '26.34#1': ['sierpe'], '26.25#1': ['piramide'], '26.60#1': ['colina'],
+  '37.7#3': ['desafio', null, [9, 7, 4]],
   '6.0#1': ['tiendaPalacio'], '9.2#1': ['tiendaFabrica'], '5.1#1': ['tiendaDojo'], '26.40#1': ['records'], ...Object.fromEntries(MOSTRADORES.map((i) => [`${TIENDA_CANJE}#${i}`, ['canje', i]])),
 };
-const PANEL = { '26.60': [[8, 10]] }; // el de los TIEMPOS de la COLINA
+const PANEL = { '26.60': [[8, 10]], '37.7': [[8, 10]] }; // el de los TIEMPOS de la COLINA y el de la TORRE DESAFÍO
+const TORRE = ['36.124', '36.125', '37.0', '37.1', '37.2', '37.3', '37.4', '37.5']; // los pisos de la TORRE DESAFÍO
+const SIN_HACER = /^Esta interacción de Kanto/; // lo que dice quien en esta ROM no hace nada todavía
 // Dónde te pones tú, dónde sale tu rival y dónde está quien te guía (con el sprite de su recepción, o de quien se diga)
 const SALAS = {
   '26.8': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '26.5#1']] },
@@ -53,6 +56,8 @@ const SALAS = {
   '26.27': { yo: [17, 13, 2], npcs: [[17, 7, 1], [15, 11, 4, '26.25#1']], sin: [1] }, // (el de la ROM se quita: en medio no deja pasar)
   ...Object.fromEntries(['26.61', '26.62', '26.63', '26.64'].map((id) => [id, { yo: [2, 2, 1], huecos: 2 }])),
   '26.65': { yo: [9, 6, 1], npcs: [], lleva: { '26.88': ['26.60', 0] } }, // (el ascensor baja a la recepción)
+  ...Object.fromEntries(TORRE.map((id) => [id, { yo: [4, 7, 1], npcs: [[10, 12, 1]], sin: [1] }])),
+  '37.6': { yo: [4, 7, 1], npcs: [], lleva: { '37.8': ['37.7', 2] } },
   '6.2': { yo: [2, 5, 4], npcs: [[11, 5, 3], [2, 7, 1, '6.0#1']] },
   '9.4': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '9.2#1']] },
   '5.3': { yo: [1, 5, 4], npcs: [[8, 5, 3], [5, 7, 1, '5.1#1']] },
@@ -187,7 +192,7 @@ export function leerFrente(rom, { fila, especies }) {
   return { version: 1, puestos: PUESTOS, salas: Object.fromEntries(Object.entries(SALAS).map(([k, s]) => [k, { yo: s.yo }])), ...grande, listas: listas.map((x) => x.l), tiendas, piramide: leerPiramide(rom, grupos), colina: leerColina(rom, (c) => deClase(rom, clasesDe(rom), fila, c)), bola: fila(G_BOLA), ases, palacio, prohibidos, canje, textos: dichos };
 }
 
-const PASILLOS = new Set(['26.23', '26.6', '26.7', '26.19', '26.20', '26.29', '26.32', '26.35']); // entre la recepción y la sala
+const PASILLOS = new Set(['37.8', '26.23', '26.6', '26.7', '26.19', '26.20', '26.29', '26.32', '26.35']); // entre la recepción y la sala
 // Los mapas del FRENTE y las TIENDAS: quién atiende, y la gente de cada sala
 export function ponerEnMapas(carpeta, fila) {
   const abrir = (id) => { const f = path.join(carpeta, `${id}.json`); return fs.existsSync(f) ? [f, JSON.parse(fs.readFileSync(f, 'utf8'))] : null; };
@@ -207,12 +212,25 @@ export function ponerEnMapas(carpeta, fila) {
     }
     if (PASILLOS.has(id)) { fs.writeFileSync(f, JSON.stringify(m)); continue; }
     const hablan = sala ? m.npcs.filter((n) => n).map((n) => n.i) : Object.keys(PUESTOS).filter((k) => k.startsWith(`${id}#`)).map((k) => Number(k.split('#')[1]));
+    for (const n of m.npcs) if (n && SIN_HACER.test(n.textos?.[0] ?? '')) n.textos = ['…'];
     const { piezas, cuadros, salida } = m.acertijo ?? {};
     m.acertijo = { tipo: 'frente', hablan, ...(PANEL[id] ? { mira: PANEL[id] } : {}), ...(cuadros ? { piezas, cuadros, ...(salida ? { salida } : {}) } : {}) };
     fs.writeFileSync(f, JSON.stringify(m));
     cuantos++;
   }
+  abrirTorre(abrir('37.115'), abrir('37.7'));
   return cuantos;
+}
+
+// La TORRE DESAFÍO por fuera: en esta ROM está «en construcción» (alguien tapa la puerta y no lleva a ningún lado)
+function abrirTorre(hay, sala) {
+  if (!hay || !sala) return;
+  Object.assign(sala[1].warps[2], { mira: 1, sale: true }); // de vuelta de la azotea, por el ascensor
+  fs.writeFileSync(sala[0], JSON.stringify(sala[1]));
+  const [f, m] = hay, x = 58, y = 7;
+  m.npcs = m.npcs.filter((n) => !(n?.x === x && n.y === y + 1));
+  if (!m.warps.some((w) => w?.a === '37.7')) m.warps.push({ x, y, e: 3, a: '37.7', w: 1, tipo: 'pisar', mira: 1, sale: true });
+  fs.writeFileSync(f, JSON.stringify(m));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

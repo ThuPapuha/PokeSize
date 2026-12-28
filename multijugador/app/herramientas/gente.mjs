@@ -17,7 +17,7 @@ import { movimiento, detalleMovimiento, OBSTACULOS, GFX_ENFERMERA, esPokemon, ca
 import { especiesPorGrafico } from './seguidores.mjs';
 import { trazar, nombrar } from './cinematicas.mjs';
 import { leerOficio } from './oficios.mjs';
-import { cargarLinea } from './linea.mjs';
+import { cargarLinea, adelantables } from './linea.mjs';
 import { leerRegalo, pideAlgo, textosLimpios as textosDe } from './hallazgos.mjs';
 import { hojaConHistorias, graficosHistorias } from './spritesHistoria.mjs';
 
@@ -29,6 +29,8 @@ const VENCIDO = 0x500; // las banderas de a quién le ganaste
 // TEAM ROCKET que aparece en una ciudad al azar (ese lo pone historia/johto.json)
 const OCULTAS = new Set([11947, 4893, 4894, 4895, 4897, 5155, 5264, 5281, 5282, 5283, 5284, 5289, 5300]);
 const LEGENDARIO = new Set([705, 709, 758]); // el special con que te hablan los legendarios (los pone historia/<región>.json)
+const TENDEROS = new Set(['37.70#1']); // el de los billetes de barco: qué vende depende de una variable (servidor/mochila.mjs, BILLETES)
+const TORRE = new Set(['36.124', '36.125', '37.0', '37.1', '37.2', '37.3', '37.4', '37.5']); // los pisos de la TORRE DESAFÍO: sus rivales los pone servidor/frente/desafio.mjs
 const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
 // Un Map o un Set que apuntan lo que se les pregunta: así se sabe de qué depende un guion
@@ -56,7 +58,7 @@ function mirar(rom, linea, q, { nombre, clave, conEscena }) {
   // (a quien da algo en su escena, mientras no le toca, se le oye lo de después)
   const corte = conEscena ? no.findLastIndex((o) => ['obj', 'poke'].includes(o[0])) + 1 : 0, sigue = textosDe(no.slice(corte), nombre);
   const regalo = hace ? null : leerOficio(rom, q.guion, nombre, { vars, banderas }) ?? (ops.some((o) => o[0] === 'obj') || pideAlgo(clave) ? leerRegalo(rom, q.guion, clave, nombre, { vars, banderas }) : null);
-  return { ...base, tipo: 'gente', ...(grito ? { grito } : {}), textos: corte && sigue.length ? sigue : textosDe(no, nombre), ...(regalo ? { regalo } : {}), ...(hace ? { hace: hace[0] } : {}), ...(recorrer(rom, q.guion, new Set(banderas)).tienda ? { tienda: true } : {}) };
+  return { ...base, tipo: 'gente', ...(grito ? { grito } : {}), textos: corte && sigue.length ? sigue : textosDe(no, nombre), ...(regalo ? { regalo } : {}), ...(hace ? { hace: hace[0] } : {}), ...(TENDEROS.has(clave) || recorrer(rom, q.guion, new Set(banderas)).tienda ? { tienda: true } : {}) };
 }
 
 const legendario = (rom, q) => rom.esPtr(q.guion) && trazar(rom, q.guion, { vars: new Map(), banderas: new Set(), jugador: { x: q.x, y: q.y + 1, dir: 2 } }).ops.some((o) => o[0] === 'sp' && LEGENDARIO.has(o[1]));
@@ -67,7 +69,7 @@ export function leerGente(rom, momentos, mapas, { nombre, conEscena = new Set() 
   const r = [];
   for (const id of mapas) {
     const { m: { ancho, alto }, eventos } = momentos[0].linea.mapa(id);
-    const personas = eventos.filter((q) => !BOLAS.has(q.g) && q.g !== ARBOL && !OCULTAS.has(q.bandera) && !(esPokemon(q.g) && legendario(rom, q)));
+    const personas = eventos.filter((q) => !BOLAS.has(q.g) && q.g !== ARBOL && !OCULTAS.has(q.bandera) && !(TORRE.has(id) && q.i > 1) && !(esPokemon(q.g) && legendario(rom, q)));
     if (!personas.length) continue;
     const memo = new Map(); // persona -> [{ leidas: Map(k -> valor), ...lo que se vio }]
     const tramos = new Map(personas.map((q) => [q.i, []]));
@@ -139,11 +141,13 @@ export function repartir(personas, momentos, historia, { sprite, pokemon = new M
   const base = new Map(), actores = {}, graficos = new Set(), regalos = {}, dudas = [], fin = momentos.length;
   const ocupados = aMano(historia, momentos);
   const nombreDe = (k) => momentos[k].id;
-  // cuándo deja de estar: en ese momento o, si es una escena suelta (que puede quedar para después), en el paso que sigue
+  // cuándo deja de estar: en ese momento o, si es una escena suelta (que puede quedar para después), en el paso que sigue. Y si
+  // es un paso, también al ver alguna de las que se pueden adelantar a él y que lo vuelven a cambiar (linea.mjs)
+  const antes = adelantables(historia.escenas);
   const finDe = (k, resto) => {
     if (k >= fin) return null;
     const id = nombreDe(k), paso = id.startsWith('e:') ? resto.map((q) => nombreDe(q)).find((x) => !x.startsWith('e:')) : null;
-    return paso ? `${id}|${paso}` : id;
+    return [id, ...(paso ? [paso] : resto.map(nombreDe).filter((x) => antes.get(x) === id))].join('|');
   };
   for (const p of personas) {
     const quien = `${p.mapa}#${p.i}`, s = (g) => { graficos.add(g); return sprite(g); };
@@ -227,7 +231,7 @@ export async function gentedeRegion(rom, region, DATOS) {
   try { cinematicas = JSON.parse(fs.readFileSync(path.join(DATOS, 'cinematicas.json'), 'utf8')); } catch { /* todavía no se han sacado */ }
   let proyecto = null;
   try { proyecto = JSON.parse(fs.readFileSync(path.join(AQUI, '..', 'proyectos', `${region}.json`), 'utf8')); } catch { /* sin proyecto */ }
-  const delProyecto = new Set([...(proyecto?.entrenadores ?? []).filter((t) => t.tipo !== 'ruta'), ...(proyecto?.transportes ?? [])].filter((t) => Number.isInteger(t.eventoRom)).map((t) => `${t.mapa}#${t.eventoRom}`));
+  const delProyecto = new Set([...(proyecto?.entrenadores ?? []).filter((t) => t.tipo !== 'ruta'), ...(proyecto?.transportes ?? []), ...(proyecto?.barcos?.puertos ?? [])].filter((t) => Number.isInteger(t.eventoRom)).map((t) => `${t.mapa}#${t.eventoRom}`));
   return { historia, cine, momentos, personas, mapas, indice, datos, nombre, pokemon: especiesPorGrafico(datos.especies), usados: peleasDeHistoria(historia, cinematicas), delProyecto };
 }
 
@@ -262,7 +266,8 @@ async function main() {
     const { base, actores, regalos, dudas } = repartir(personas, momentos, historia, { sprite: (g) => porG.get(g) ?? -1, pokemon, usados, delProyecto });
     for (const id of mapas) {
       const f = path.join(DATOS, 'mapas', `${id}.json`), texto = fs.readFileSync(f, 'utf8'), m = JSON.parse(texto);
-      m.npcs = (base.get(id) ?? []).filter((n) => esEntero(n.x, 0, m.ancho - 1) && esEntero(n.y, 0, m.alto - 1) && n.s >= 0);
+      const mudos = (m.npcs ?? []).filter((n) => n?.mudo); // (los de un acertijo, que puso herramientas/acertijos.mjs, van al final)
+      m.npcs = [...(base.get(id) ?? []).filter((n) => esEntero(n.x, 0, m.ancho - 1) && esEntero(n.y, 0, m.alto - 1) && n.s >= 0), ...mudos];
       const nuevo = JSON.stringify(m);
       if (nuevo === texto) continue;
       fs.writeFileSync(`${f}.tmp`, nuevo);

@@ -10,7 +10,7 @@ import { trazar, conNombres } from './cinematicas.mjs';
 import { leerTexto } from './rom.mjs';
 
 const VAR_A = 0x8004, VAR_B = 0x8005, VAR_C = 0x8006, VAR_OBJ = 0x800E, VAR_ESPECIE = 0x800A;
-const SP = { ELEGIR: 172, CAMBIO: 265, CUAL: 268, HAY_FOSIL: 561, ELIGE_FOSIL: 562, ES_FOSIL: 563, ES_MITAD: 564, ENCAJAN: 565, REVIVE: 567, NUMERO: 270, DICE_NUMERO: 349, COMPARA: 271, MOTE: 339 };
+const SP = { ELEGIR: 172, CAMBIO: 265, CUAL: 268, HAY_FOSIL: 561, ELIGE_FOSIL: 562, ES_FOSIL: 563, ES_MITAD: 564, ENCAJAN: 565, REVIVE: 567, NUMERO: 270, DICE_NUMERO: 349, COMPARA: 271, MOTE: 339, CON_MOTE: 348 };
 const CAMBIOS = 0x5E7C94, CAMBIO = 60; // sIngameTrades, y lo que ocupa cada uno
 const FOSILES = 0x12C002E, PRIMER_FOSIL = 165, ULTIMO_FOSIL = 179, AVES = [176, 177], PLESIO = [178, 179]; // una mitad y la otra
 export const NIVEL_FOSIL = 20;
@@ -102,5 +102,5 @@ export function leerOficio(rom, guion, nombre, estado = {}) {
   if (usa.has(SP.CAMBIO)) return cambio(rom, guion, nombre, estado);
   if (usa.has(SP.HAY_FOSIL)) return fosiles(rom, guion, nombre, estado);
   if (usa.has(SP.NUMERO) && usa.has(SP.DICE_NUMERO)) return loteria(rom, guion, nombre, estado);
-  return usa.has(SP.MOTE) ? motes(rom, guion, nombre, estado) : null;
+  return usa.has(SP.MOTE) && usa.has(SP.CON_MOTE) ? motes(rom, guion, nombre, estado) : null;
 }

@@ -29,6 +29,7 @@ export class Laberinto {
     p.fase = 'sala';
     p.contra = k;
     p.rival = g.rival;
+    p.doble = g.doble === true;
     g.frase ??= this.rivales.frase();
     if (pasos >= 0) {
       j.visto = { mapa: j.mapa, hasta: Date.now() + 1200 + pasos * 300 };

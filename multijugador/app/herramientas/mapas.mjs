@@ -128,6 +128,16 @@ const reja = (x, y, mas = 0) => [0, 1].flatMap((k) => [[x, y + k, 645 + mas], [x
 // las plataformas del gimnasio de ENDRINO, de (x1, y1) a (x2, y2); con borde, las que se ven de frente
 const suelo = (x1, y1, x2, y2, borde = false) => Array.from({ length: x2 - x1 + 1 }, (_, i) => x1 + i).flatMap((x) => [
   ...Array.from({ length: y2 - y1 + 1 }, (_, k) => [x, y1 + k, borde && !k ? 857 : 858]), ...(borde ? [[x, y2 + 1, 865 | 0xC00]] : [])]);
+// El túnel de la VÍA ISLA TERA: en esta ROM solo está dibujada la entrada, y al otro lado (la repisa de ISLA TERA) no se llega
+const tunel = () => {
+  const r = [], pon = (y, t, x1, x2 = x1) => { for (let x = x1; x <= x2; x++) r.push([x, y, t === 641 || t === 647 ? t : t | 0xC00]); };
+  pon(1, 710, 7); pon(1, 657, 8, 9); pon(2, 665, 7, 20); pon(3, 641, 6, 21); pon(4, 649, 6, 20); pon(5, 676, 6, 20); pon(6, 657, 5, 8);
+  pon(1, 667, 21); pon(1, 665, 22, 27); pon(1, 668, 28); pon(2, 666, 21); pon(4, 650, 21); pon(5, 658, 21);
+  for (const y of [2, 3, 4, 5]) { pon(y, 641, 22, 27); pon(y, 710, 28); }
+  pon(5, 647, 25); pon(6, 649, 22, 27); pon(6, 711, 21); pon(6, 712, 24); pon(6, 713, 25); pon(6, 714, 26); pon(6, 676, 28);
+  return r;
+};
+const HUECO = 646; // los de la CUEVA PUNTEADA: por todos se cae (en esta ROM llevan colisión, y del tercer piso no se pasaba)
 export const CAMBIADOS = {
   '0.46': { disposicion: 319 }, '24.78': { tiles: [[14, 4, 0x2AA], [14, 5, 0x2B2]] },
   '24.79': { disposicion: 433 }, '24.80': { disposicion: 434 }, '24.81': { disposicion: 435, caen: '24.82' },
@@ -156,6 +166,11 @@ export const CAMBIADOS = {
   '35.22': { tiles: [[14, 19, 888], [15, 19, 889], [16, 19, 889], [14, 20, 896], [15, 20, 889], [16, 20, 889]] },
   '35.62': { tiles: [[5, 1], [21, 1], [5, 18], [21, 18]].map(([x, y]) => [x, y, 776]) },
   '34.8': { tiles: [...suelo(19, 47, 21, 54), ...suelo(17, 35, 19, 40), ...suelo(20, 32, 22, 34, true), ...suelo(17, 26, 23, 28, true), ...suelo(19, 11, 21, 15)] },
+  // ISLAS SETE: la puerta de la SALA RUBÍ, la del ALMACÉN (dos contraseñas), la CUEVA PUNTEADA y las flechas del fondo del ALMACÉN
+  '36.97': { tiles: [[42, 39, 838]] }, '37.109': { tiles: [[12, 21, 687 | 0xC00]] }, '37.114': { tiles: [[24, 24, 856]] }, '36.114': { tiles: [[26, 20, 672], [27, 20, 672]] },
+  // (en la recepción de la TORRE DESAFÍO, la barrera del ascensor: en la ROM la abre una escena)
+  '37.7': { tiles: [[17, 10, 647]] }, '37.31': { tiles: tunel() }, '36.115': { tiles: [[6, 5, HUECO]] },
+  ...Object.fromEntries([116, 117, 118, 119].map((n) => [`36.${n}`, { tiles: [[6, 1], [1, 5], [11, 5], [6, 9]].map(([x, y]) => [x, y, HUECO]) }])),
   '36.62': { tiles: [[12, 8, 677 | 0xC00], [12, 9, 685 | 0xC00], [12, 10, 647], [12, 11, 646], [12, 12, 688], ...reja(20, 22, 2)] },
 };
 const otras = new WeakMap(); // rom -> Map(mapa -> su otra disposición)

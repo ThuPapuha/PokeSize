@@ -25,6 +25,7 @@ import { LETRAS_BRAILLE } from '../publico/braille.js';
 import { animarMapa, escribirIndiceAnimados } from './animMapas.mjs';
 import { buscarTablaGraficos } from './npcs.mjs';
 import { treta } from './treta.mjs';
+import { sete } from './sete.mjs';
 import { basesDe, prepararInterior, escribirBases, esInterior } from './bases.mjs';
 
 export const REGIONES_ACERTIJOS = ['hoenn', 'kanto', 'johto'];
@@ -73,7 +74,7 @@ export function seguir(rom, ptr, visto = new Set()) {
   return r;
 }
 const TEXTO = 0x0F, BANDERA = 0x29, COMPARA = 0x21, PIDE_ENTRENADOR = 0x60;
-const textosDe = (rom, ptr) => seguir(rom, ptr).filter(([op, , l8]) => op === TEXTO && !l8(0)).map(([, , , , l32]) => leerMensaje(rom, l32(1)));
+export const textosDe = (rom, ptr) => seguir(rom, ptr).filter(([op, , l8]) => op === TEXTO && !l8(0)).map(([, , , , l32]) => leerMensaje(rom, l32(1)));
 const tilesTodos = (rom, ptr) => seguir(rom, ptr).filter(([op]) => op === 0xA2).map(([, , , l16]) => [l16(0), l16(2), l16(4) | (l16(6) ? SOLIDO : 0)]);
 const xy = (k) => k.split(',').map(Number);
 
@@ -312,8 +313,9 @@ export const ACERTIJOS = {
   '36.87': corrientes(900),
 
   ...treta(), // la CASA TRETA
+  ...sete(), // las ISLAS SETE
 };
-const original = (rom, grupos, id, cambio = {}) => leerMapa(rom, grupos, ...id.split('.').map(Number), cambio);
+export const original = (rom, grupos, id, cambio = {}) => leerMapa(rom, grupos, ...id.split('.').map(Number), cambio);
 
 // Las placas en BRAILLE (braillemessage): lo que dice cada una y desde dónde se lee
 const BRAILLE = 0x78;
@@ -326,13 +328,16 @@ function leerBraille(rom, ptr) {
   }
   return s;
 }
-function braille(puerta, sella = null) {
+export function braille(puerta, sella = null) {
   return ({ rom, m, p, g }) => {
     const placas = new Map();
     for (const [k, ptr] of g.carteles) {
-      const q = seguir(rom, ptr).find(([op]) => op === BRAILLE)?.[4](0);
+      const paginas = [];
+      recorrer(rom, ptr, (op, l8, l16, l32) => { if (op === BRAILLE) paginas.push(l32(0)); });
+      const [q] = paginas;
       if (!q) continue;
-      if (!placas.has(q)) placas.set(q, { en: [], texto: leerBraille(rom, q) });
+      const textos = paginas.map((t) => leerBraille(rom, t));
+      if (!placas.has(q)) placas.set(q, { en: [], texto: textos.length > 1 ? textos : textos[0] });
       placas.get(q).en.push(xy(k));
     }
     const lista = [...placas.values()];

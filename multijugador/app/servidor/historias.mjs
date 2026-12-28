@@ -104,7 +104,7 @@ export function cargarHistoriaRegion(crudo, { proyecto, dirDatos = null, datos =
     try { cinematicas = JSON.parse(fs.readFileSync(path.join(dirDatos, 'cinematicas.json'), 'utf8')); } catch { /* no se han sacado */ }
   }
   return {
-    guion: { variantesLiga: crudo.variantesLiga ?? {}, fin: crudo.fin ?? {}, transporte: crudo.transporte && typeof crudo.transporte === 'object' ? crudo.transporte : {}, actores, equipos: crudo.equipos ?? {}, capitulos: crudo.capitulos, climas: Array.isArray(crudo.climas) ? crudo.climas : [] },
+    guion: { variantesLiga: crudo.variantesLiga ?? {}, fin: crudo.fin ?? {}, aparte: (Array.isArray(crudo.aparte) ? crudo.aparte : []).filter((a) => typeof a?.desde === 'string' && typeof a.hasta === 'string' && typeof a.objetivo === 'string'), transporte: crudo.transporte && typeof crudo.transporte === 'object' ? crudo.transporte : {}, actores, equipos: crudo.equipos ?? {}, capitulos: crudo.capitulos, climas: Array.isArray(crudo.climas) ? crudo.climas : [] },
     mayab: {},
     sitios: { actores: {}, paradas: {}, puntos: {} },
     iniciales,

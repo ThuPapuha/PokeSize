@@ -136,7 +136,7 @@ export class Historia {
     }
     this.conLlave = new Set([...this.cerrados.keys()].filter((k) => k.includes('#')).map((k) => k.split('#')[0])); // mapas con una puerta cerrada
     // los transportes del proyecto que la historia cierra hasta cierto paso (ver servidor/historias.mjs)
-    this.viajes = (Array.isArray(region?.viajes) ? region.viajes : []).filter((v) => this.pasos.has(v.abre));
+    this.viajes = (Array.isArray(region?.viajes) ? region.viajes : []).filter((v) => this.pasos.has(v.abre) || v.abre.includes(':'));
     this.ultimo = this.capitulos.length ? this.capitulos[this.capitulos.length - 1].n + 1 : 0;
     this.rivales = this.armarRivales();
     this.porNombre = new Map();
@@ -531,12 +531,14 @@ export class Historia {
   // ("e:a|e:b": cualquiera de los dos)
   hecho(j, id) {
     if (id.includes('|')) return id.split('|').some((k) => this.hecho(j, k));
+    if (id.includes('&')) return id.split('&').every((k) => this.hecho(j, k));
     if (id.startsWith('e:')) { // una escena suelta que ya viste (sin cinemáticas, en cuanto te tocaría)
       if (!this.activa(j)) return false;
       const e = this.cine ? null : (this.region?.escenas ?? []).find((x) => x?.id === id.slice(2));
       return this.cine ? j.historia.escenas?.has(id.slice(2)) === true || this.cine.caduca(j, id.slice(2)) : Boolean(e && (!e.desde || this.hecho(j, e.desde)));
     }
     if (id.startsWith('a:')) return this.juego.acertijos?.fijo(j).has(Number(id.slice(2))) === true; // lo que dejó hecho en un acertijo (servidor/acertijos.mjs)
+    if (id.startsWith('o:')) return j.mochila instanceof Map && j.mochila.has(Number(id.slice(2))); // llevas ese objeto (su número)
     if (id.startsWith('t:')) return this.juego.entrenadores?.vencidos(j).has(id.slice(2)) === true; // le ganaste a ese entrenador
     const p = this.pasos.get(id);
     return Boolean(p && this.activa(j)) && (j.historia.hechos.has(id) || p.cap < j.historia.cap);
@@ -577,9 +579,11 @@ export class Historia {
     const objetivo = pasos.length
       ? pasos[0].objetivo.replace('{HECHOS}', String(c.pasos.filter((p) => p.grupo === pasos[0].grupo && h.hechos.has(p.id)).length))
       : this.guion.fin?.objetivo ?? '';
+    // lo que hay además de los capítulos (`aparte`: [{ titulo, desde, hasta, objetivo }]): por dónde vas en las ISLAS SETE
+    const aparte = (this.guion.aparte ?? []).find((a) => this.hecho(j, a.desde) && !this.hecho(j, a.hasta));
     return {
       activa: true, cap: h.cap, titulo: c?.titulo ?? this.guion.fin?.titulo ?? '', objetivo, medallas: h.medallas,
-      total: this.ultimo, ocultos: this.ocultos(j),
+      total: this.ultimo, ocultos: this.ocultos(j), ...(aparte ? { aparte: `${aparte.titulo}: ${aparte.objetivo}` } : {}),
       // con quién hay que hablar (o pelear) ahora: el navegador le pone una marca encima y una flecha si no se ve
       actores: [...new Set(pasos.flatMap((p) => [p.actor, ...(p.actores ?? [])]).filter((a) => typeof a === 'string' && !a.startsWith('parada-') && this.visible(j, a)))],
       claves: this.ayudantes(j, pasos),
@@ -641,20 +645,22 @@ export class Historia {
         if (!n?.proyecto) continue;
         if (gimnasio && n.lider && n.medalla && !tengo.has(n.medalla) && (n.requiere ?? 0) <= tengo.size && n.ruta) r.add(n.ruta);
         if (!n.transporte || !n.clave) continue;
-        if (guias.includes(n.clave) && !this.viajeCerrado(j, m.id, n.transporte.mapa)) r.add(n.clave);
+        if (guias.includes(n.clave) && !this.viajeCerrado(j, m.id, n.transporte.mapa, n)) r.add(n.clave);
         // El viaje que completa un paso al hablar con el barquero.
         if (viajes.some((v) => v.mapa === m.id && [n, ...(n.destinos ?? [])].some((d) => d.transporte.mapa === v.a))) r.add(n.clave);
-        if (llegar.size && (n.requiere ?? 0) <= tengo.size && deAhi(n.transporte.mapa) && !this.viajeCerrado(j, m.id, n.transporte.mapa)
+        if (llegar.size && (n.requiere ?? 0) <= tengo.size && deAhi(n.transporte.mapa) && !this.viajeCerrado(j, m.id, n.transporte.mapa, n)
           && this.puedeEntrar(j, this.juego.mapas?.get(n.transporte.mapa))) r.add(n.clave);
       }
     }
     return [...r].sort();
   }
 
-  // ¿La historia cierra el transporte del proyecto que está en el mapa `mapa` y lleva a `destino`? Su cierre o null
-  viajeCerrado(j, mapa, destino) {
+  // ¿La historia cierra el transporte del proyecto que está en el mapa `mapa` y lleva a `destino`? Su cierre o null. n: el
+  // transporte, por si trae el suyo (`abre`: los barcos de las ISLAS SETE)
+  viajeCerrado(j, mapa, destino, n = null) {
     if (!this.activa(j)) return null;
-    return this.viajes.find((v) => v.mapa === mapa && v.a === destino && !this.hecho(j, v.abre)) ?? null;
+    return this.viajes.find((v) => v.mapa === mapa && v.a === destino && !this.hecho(j, v.abre))
+      ?? (n?.abre && !this.hecho(j, n.abre) ? { mapa, a: destino, abre: n.abre, textos: n.cierre ? [{ texto: n.cierre.map((t) => `${n.nombre}: ${t}`) }] : [] } : null);
   }
 
   // Le hablas a un transporte del proyecto n (lo llama Entrenadores.transporte antes de las medallas). Si el paso que
@@ -668,7 +674,7 @@ export class Historia {
       if (!this.cine?.conViaje(j, n.clave)) this.dialogo(j, paso.texto); // en su cinemática ya lo dicen
       this.completar(j, paso);
     }
-    const v = this.viajeCerrado(j, mapa.id, destino);
+    const v = this.viajeCerrado(j, mapa.id, destino, n);
     if (!v) {
       // tampoco te lleva a un lugar que la historia todavía cierra
       const m = this.juego.mapas?.get(destino);
@@ -748,7 +754,7 @@ export class Historia {
       const m = cola.pop();
       if (m.id === inicio) return true;
       const salidas = [...(this.conLlave.has(m.id) ? m.warps.filter((w, i) => !this.puertaCerrada(j, m, i)) : m.warps ?? []).map((w) => w?.a), ...(m.conexiones ?? []).map((c) => c?.a),
-        ...(m.npcs ?? []).map((n) => n?.transporte?.mapa).filter((a) => a && !this.viajeCerrado(j, m.id, a)),
+        ...(m.npcs ?? []).filter((n) => n?.transporte).flatMap((n) => [n, ...(n.destinos ?? [])]).filter((d) => !this.viajeCerrado(j, m.id, d.transporte.mapa, d)).map((d) => d.transporte.mapa),
         ...[m.bucea, m.sube, ...(m.sube?.en ?? [])].map((b) => b?.a)]; // y por debajo del agua
       for (const a of salidas) {
         if (a === '*') return true; // un ascensor: sale al piso por donde entraste

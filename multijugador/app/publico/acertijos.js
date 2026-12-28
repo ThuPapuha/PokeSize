@@ -22,6 +22,7 @@ export class VistaAcertijo {
     const giros = Array.isArray(m?.giros) && m.giros.every(Number.isInteger) ? m.giros : null;
     const antes = girosDe(mundo.mapa);
     mundo.mapa = conParches(base, parches, giros);
+    if (m?.duerme) mundo.mapa.encuentros = null; // las CÁMARAS TANOBY, sin abrir: no sale nada
     if (!recienLlegado) girosDe(mundo.mapa).forEach((o, i) => { if (o !== antes[i] && !this.giran.has(i)) this.giran.set(i, { de: antes[i], t: 0 }); });
     this.oscuro = entero(m?.oscuro) ? m.oscuro : 0;
     if (recienLlegado) this.radio = this.oscuro || null;

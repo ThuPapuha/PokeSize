@@ -7,12 +7,12 @@
 //   FÁBRICA  con POKéMON prestados; al ganar puedes cambiar uno por uno suyo  (la TIENDA de PORTUAL)
 //   SIERPE   tres caminos, y no se sabe qué hay detrás de cada uno (servidor/frente/sierpe.mjs)
 //   PIRÁMIDE siete pisos a oscuras, sin objetos puestos y sin que nadie te cure (servidor/frente/piramide.mjs)
-// También la COLINA DESAFÍO, una carrera contra el reloj (servidor/frente/colina.mjs).
+// También la COLINA DESAFÍO, una carrera contra el reloj (servidor/frente/colina.mjs), y la TORRE DESAFÍO de ISLA SÉTIMA (servidor/frente/desafio.mjs).
 // Los rivales, sus equipos, los siete ases, los textos y el canje salen de la ROM (datos/frente.json, herramientas/frente.mjs).
 // Es una partida (servidor/partidas.mjs): se pelea con copias, así que a tu equipo no le pasa nada, y cada quien está solo en su sala.
 //
 // En la cuenta: `frente` = { pb: PUNTOS de BATALLA, rachas: { clave: { r: victorias seguidas, m: su récord } }, simbolos: { sitio: 1 plata, 2 oro },
-//   escudos: [los que ya le dieron], bolsa: [[objeto, cuántos]...] la de la PIRÁMIDE, tiempos y colina (los de la COLINA), abierto: la clave del desafío a medias }. La clave es el sitio, y luego D (dobles) y L (nivel libre).
+//   escudos: [los que ya le dieron], bolsa: [[objeto, cuántos]...] la de la PIRÁMIDE, tiempos y colina (los de la COLINA), tiemposTorre y torreDesafio (los de la TORRE DESAFÍO), abierto: la clave del desafío a medias }. La clave es el sitio, y luego D (dobles) y L (nivel libre).
 //   navegador -> servidor   { t: 'frente', n, elige: [[números]...] } | { t: 'frente', n, no: true } | { t: 'frente', n, compra: k }
 //   servidor -> navegador   { t: 'frente', n, modo: 'elegir' | 'canje' | 'records', ... } (publico/frente.js) | { t: 'frente' } se cierra
 import { Batalla } from '../combate/motor.mjs';
@@ -24,6 +24,7 @@ import { nuevoCuadro, rivalDeRonda, pasaRonda, vistaCuadro, RONDAS_CUPULA } from
 import { Sierpe } from '../frente/sierpe.mjs';
 import { Piramide, BOLSA_MAX, POR_OBJETO } from '../frente/piramide.mjs';
 import { Colina, MODOS, RECEPCION, TIEMPO_MAX, enReloj } from '../frente/colina.mjs';
+import { TorreDesafio, MODOS_TORRE, RECEPCION_TORRE } from '../frente/desafio.mjs';
 import { NATURALEZAS, calcularStats } from '../../publico/crecimiento.js';
 
 const MAX_PB = 9999, PB_AS = 30, MAX_RACHA = 9999;
@@ -37,7 +38,8 @@ export const SITIOS = {
   fabrica: { nombre: 'FÁBRICA BATALLA', sala: '26.33', bono: 1, pb: [9, 9, 12, 12, 15, 15, 18, 18, 21, 21, 24, 24, 27, 27, 30] },
   sierpe: { nombre: 'SIERPE BATALLA', sala: '26.36', bono: 2, pb: [3, 3, 6, 6, 12, 12, 24, 24, 27, 27, 30] },
   piramide: { nombre: 'PIRÁMIDE BATALLA', sala: '26.26', bono: 0, pb: [15, 15, 18, 18, 21, 21, 24, 24, 27, 27, 30] },
-  colina: { nombre: 'COLINA DESAFÍO', sala: '26.61' },
+  colina: { nombre: 'COLINA DESAFÍO', sala: '26.61', carrera: true },
+  desafio: { nombre: 'TORRE DESAFÍO', sala: '36.124', carrera: true },
   tiendaPalacio: { nombre: 'TIENDA DE VERDEGAL', sala: '6.2', tienda: 'palacio', premio: 'Nest Ball' },
   tiendaDojo: { nombre: 'TIENDA DE PARDAL', sala: '5.3', tienda: 'dojo', premio: 'Hyper Potion' },
   tiendaFabrica: { nombre: 'TIENDA DE PORTUAL', sala: '9.4', tienda: 'fabrica', premio: 'Full Heal' },
@@ -66,8 +68,11 @@ export function limpiarFrente(c) {
   }
   for (const k of Object.keys(SIMBOLO)) if (entero(c?.simbolos?.[k], 1, 2)) f.simbolos[k] = c.simbolos[k];
   f.bolsa = (Array.isArray(c?.bolsa) ? c.bolsa : []).filter((q) => Array.isArray(q) && entero(q[0], 1, 65535) && entero(q[1], 1, POR_OBJETO)).slice(0, BOLSA_MAX).map(([o, n]) => [o, n]);
-  f.tiempos = Object.fromEntries(MODOS.flatMap((_, k) => (entero(c?.tiempos?.[k], 1000, TIEMPO_MAX) ? [[k, c.tiempos[k]]] : [])));
-  f.colina = typeof c?.colina?.dia === 'string' && Array.isArray(c.colina.dados) ? { dia: c.colina.dia.slice(0, 10), dados: MODOS.map((_, k) => k).filter((k) => c.colina.dados.includes(k)) } : { dia: '', dados: [] };
+  for (const [tiempos, regalos, modos] of [['tiempos', 'colina', MODOS], ['tiemposTorre', 'torreDesafio', MODOS_TORRE]]) {
+    const t = c?.[tiempos], g = c?.[regalos];
+    f[tiempos] = Object.fromEntries(modos.flatMap((_, k) => (entero(t?.[k], 1000, TIEMPO_MAX) ? [[k, t[k]]] : [])));
+    f[regalos] = typeof g?.dia === 'string' && Array.isArray(g.dados) ? { dia: g.dia.slice(0, 10), dados: modos.map((_, k) => k).filter((k) => g.dados.includes(k)) } : { dia: '', dados: [] };
+  }
   if (typeof c?.abierto === 'string' && (f.rachas[c.abierto] || /^[a-z]+D?L?$/.test(c.abierto))) f.abierto = c.abierto.slice(0, 20);
   return f;
 }
@@ -78,7 +83,7 @@ export class Frente {
     this.mapas = new Set(Object.keys(d.salas));
     this.rivales = new Rivales(this.datos, d, azar);
     this.prohibidos = new Set(d.prohibidos);
-    this.aparte = { sierpe: new Sierpe(this), ...(d.piramide ? { piramide: new Piramide(this) } : {}), ...(d.colina ? { colina: new Colina(this) } : {}) }; // los que no son una sala de combates seguidos
+    this.aparte = { sierpe: new Sierpe(this), ...(d.piramide ? { piramide: new Piramide(this) } : {}), ...(d.colina ? { colina: new Colina(this), desafio: new TorreDesafio(this) } : {}) }; // los que no son una sala de combates seguidos
     this.numero = 0;
   }
 
@@ -103,7 +108,7 @@ export class Frente {
   }
 
   textos(sitio, doble = false) {
-    const t = this.d.textos[sitio];
+    const t = SITIOS[sitio]?.carrera ? this.aparte[sitio].t : this.d.textos[sitio];
     return doble ? { ...t, ...Object.fromEntries(Object.entries(t.dobles ?? {}).filter(([, v]) => v)) } : t;
   }
 
@@ -126,7 +131,7 @@ export class Frente {
     if (que === 'canje') return this.verCanje(j, extra);
     const t = this.textos(que, extra === 'doble');
     if (!this.juego.hallazgos.activa(j)) { this.partidas.decir(j, [t.hola, 'Para participar necesitas tu propia aventura: entra con tu cuenta.']); return true; }
-    if (que !== 'colina') this.revisarAbierto(j);
+    if (!SITIOS[que].carrera) this.revisarAbierto(j);
     this.menu(j, { sitio: que, doble: extra === 'doble' }, [t.hola]);
     return true;
   }
@@ -150,13 +155,13 @@ export class Frente {
     if (!s || !this.esSuPuesto(j, e)) return undefined;
     const t = this.textos(e.sitio, e.doble), adios = () => this.partidas.decir(j, [t.adios]);
     if (e.fase === 'menu') {
-      if (m.opcion === 1) return this.menu(j, { sitio: e.sitio, doble: e.doble }, [t.reglas, `Si se te va la conexión, tu desafío te espera diez minutos.${s.tienda || e.sitio === 'colina' ? '' : ' Si te retiras, tu racha vuelve a empezar.'}`]);
+      if (m.opcion === 1) return this.menu(j, { sitio: e.sitio, doble: e.doble }, [t.reglas, `Si se te va la conexión, tu desafío te espera diez minutos.${s.tienda || s.carrera ? '' : ' Si te retiras, tu racha vuelve a empezar.'}`]);
       if (m.opcion !== 0) return adios();
       if (s.tienda) return this.inscribir(j, { ...e, libre: true });
-      if (e.sitio === 'colina') return this.partidas.preguntar(j, ['¿Qué desafío?'], { ...e, fase: 'nivel' }, [...MODOS, 'SALIR']);
+      if (s.carrera) return this.partidas.preguntar(j, ['¿Qué desafío?'], { ...e, fase: 'nivel' }, [...this.aparte[e.sitio].modos, 'SALIR']);
       return this.partidas.preguntar(j, [t.nivel], { ...e, fase: 'nivel' }, ['NIVEL 50', 'NIVEL LIBRE', 'SALIR']);
     }
-    if (e.fase === 'nivel' && e.sitio === 'colina') return entero(m.opcion, 0, MODOS.length - 1) ? this.entrarColina(j, m.opcion) : adios();
+    if (e.fase === 'nivel' && s.carrera) return entero(m.opcion, 0, this.aparte[e.sitio].modos.length - 1) ? this.entrarCarrera(j, e.sitio, m.opcion) : adios();
     if (e.fase === 'nivel') return m.opcion === 0 || m.opcion === 1 ? this.inscribir(j, { ...e, libre: m.opcion === 1 }) : adios();
     return undefined;
   }
@@ -258,14 +263,14 @@ export class Frente {
     return this.proximo(j, p);
   }
 
-  // La COLINA: con todo tu equipo, a su nivel
-  entrarColina(j, modo) {
+  // La COLINA y la TORRE DESAFÍO: con todo tu equipo, a su nivel
+  entrarCarrera(j, sitio, modo) {
     if (!puedePelear(j.equipo)) return this.partidas.decir(j, ['Tus POKéMON están muy cansados. ¡Cúralos antes de empezar!']);
     const equipo = j.equipo.map((x) => this.rivales.aNivel(x, x.nivel));
-    const p = { tipo: 'frente', sitio: 'colina', modo, reglas: 'colina', tienda: null, doble: false, libre: true, n: 0, cortes: 0, dice: [], nivel: this.nivelLibre(equipo, 1), equipo, de: { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir } };
+    const p = { tipo: 'frente', sitio, modo, reglas: sitio, tienda: null, doble: false, libre: true, n: 0, cortes: 0, dice: [], nivel: this.nivelLibre(equipo, 1), equipo, de: { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir } };
     this.partidas.empezar(j, p);
-    if (!this.llevar(j, SITIOS.colina.sala)) { this.partidas.terminar(j); return undefined; }
-    this.juego.log?.(`${j.nombre} empieza la COLINA DESAFÍO (${MODOS[modo]})`);
+    if (!this.llevar(j, SITIOS[sitio].sala)) { this.partidas.terminar(j); return undefined; }
+    this.juego.log?.(`${j.nombre} empieza la ${SITIOS[sitio].nombre} (${this.suyo(p).modos[modo]})`);
     return this.suyo(p).empezar(j, p);
   }
 
@@ -340,14 +345,15 @@ export class Frente {
   alBuscar(j, mapa, x, y) {
     const p = this.partida(j);
     if (p) return this.suyo(p) ? this.suyo(p).alBuscar(j, p) : this.sigue(j, p);
-    if (mapa.id === RECEPCION) return mapa.acertijo.mira?.some(([a, b]) => a === x && b === y) ? this.verTiempos(j) : false;
+    if (mapa.id === RECEPCION || mapa.id === RECEPCION_TORRE) return mapa.acertijo.mira?.some(([a, b]) => a === x && b === y) ? this.verTiempos(j, mapa.id === RECEPCION ? 'colina' : 'desafio') : false;
     return this.d.salas[mapa.id] ? this.sacar(j, mapa.id) : false;
   }
 
   // Se quedó en una sala sin desafío: a su recepción
   sacar(j, mapa) {
-    const s = Object.entries(SITIOS).find(([, x]) => x.sala === mapa)?.[0] ?? (mapa === '26.27' ? 'piramide' : /^26\.6/.test(mapa) ? 'colina' : 'sierpe'), k = Object.keys(this.d.puestos).find((q) => this.d.puestos[q][0] === s), [id, i] = k.split('#');
-    const n = this.juego.mapas.get(id)?.npcs.find((x) => x?.i === Number(i));
+    const s = Object.entries(SITIOS).find(([, x]) => x.sala === mapa)?.[0] ?? (mapa === '26.27' ? 'piramide' : /^26\.6/.test(mapa) ? 'colina' : /^3[67]\./.test(mapa) ? 'desafio' : 'sierpe'), k = Object.keys(this.d.puestos).find((q) => this.d.puestos[q][0] === s), [id, i] = k.split('#');
+    const n = this.juego.mapas.get(id)?.npcs.find((x) => x?.i === Number(i)), en = this.d.puestos[k][2]; // (en la TORRE DESAFÍO se le habla de lado)
+    if (en) return this.juego.teletransportar(j, id, ...en) || true;
     return n ? this.juego.teletransportar(j, id, n.x, n.y + 1, 2) || true : true;
   }
 
@@ -413,7 +419,7 @@ export class Frente {
 
   // Se acabó el desafío: a la recepción, con lo que ganó
   acabar(j, p, gano, dice = p.dice, seRetira = false, conAs = false) {
-    if (p.sitio === 'colina') return this.suyo(p).salir(j, p, [this.textos('colina').pierde]);
+    if (SITIOS[p.sitio].carrera) return this.suyo(p).salir(j, p, [this.textos(p.sitio).pierde]);
     const t = this.deSala(p), f = this.de(j), textos = [...dice], s = SITIOS[p.sitio];
     let fan = -1;
     if (gano) {
@@ -520,14 +526,14 @@ export class Frente {
 
   todas() { return [...(this.juego.cuentas?.lista?.values() ?? [])]; }
 
-  // El PANEL de TIEMPOS de la COLINA
-  verTiempos(j) {
-    const cuentas = this.todas(), mio = this.de(j).tiempos;
-    const tablas = MODOS.map((titulo, k) => ({
-      titulo, nivel: '', filas: cuentas.map((c) => ({ n: c.nombre, m: c.frente?.tiempos?.[k] ?? 0 })).filter((x) => x.m > 0).sort((a, b) => a.m - b.m).slice(0, MUESTRA).map((x) => ({ n: x.n, m: 0, t: enReloj(x.m) })), yo: 0, ...(mio[k] ? { yoT: enReloj(mio[k]) } : {}),
+  // El PANEL de TIEMPOS de la COLINA o de la TORRE DESAFÍO
+  verTiempos(j, sitio) {
+    const { modos, titulo: donde, guarda: [clave] } = this.aparte[sitio], cuentas = this.todas(), mio = this.de(j)[clave];
+    const tablas = modos.map((titulo, k) => ({
+      titulo, nivel: '', filas: cuentas.map((c) => ({ n: c.nombre, m: c.frente?.[clave]?.[k] ?? 0 })).filter((x) => x.m > 0).sort((a, b) => a.m - b.m).slice(0, MUESTRA).map((x) => ({ n: x.n, m: 0, t: enReloj(x.m) })), yo: 0, ...(mio[k] ? { yoT: enReloj(mio[k]) } : {}),
     }));
     j.panelFrente = null;
-    this.juego.enviar(j, { t: 'frente', modo: 'records', n: ++this.numero, titulo: 'PANEL de TIEMPOS de la COLINA DESAFÍO', simbolos: [], tablas: tablas.filter((t) => t.filas.length) });
+    this.juego.enviar(j, { t: 'frente', modo: 'records', n: ++this.numero, titulo: `PANEL de TIEMPOS de la ${donde}`, simbolos: [], tablas: tablas.filter((t) => t.filas.length) });
     return true;
   }
 
@@ -548,7 +554,7 @@ export class Frente {
 
   marcador(j, p) {
     if (p.fin) return null;
-    if (p.sitio === 'colina') return this.suyo(p).marcador(j, p);
+    if (SITIOS[p.sitio].carrera) return this.suyo(p).marcador(j, p);
     const r = this.racha(j, p), que = p.cuadro ? `Ronda ${p.n + 1} de ${p.total}` : p.sitio === 'sierpe' ? `Sala ${Math.min(p.n + 1, p.total)} de ${p.total}` : p.sitio === 'piramide' ? (p.n < p.total ? `Piso ${p.n + 1} de ${p.total}` : 'La cima') : `Combate ${Math.min(p.n + 1, p.total)} de ${p.total}`;
     return { titulo: SITIOS[p.sitio].nombre, lineas: [que, ...(p.tienda ? [] : [p.libre ? 'NIVEL LIBRE' : 'NIVEL 50', `Racha: ${r}`]), ...(this.suyo(p)?.estado?.(p) ?? [])] };
   }
@@ -556,8 +562,8 @@ export class Frente {
   lugar(j, p) { return p.de; }
   alPisar(j, p) { return this.suyo(p)?.alPisar(j, p) ?? false; }
 
-  // La puerta de la sala: solo se sale retirándose (en la COLINA se sube y se baja)
-  puerta(j, p) { if (p.sitio === 'colina') return false; this.retirarse(j, p); return true; }
+  // La puerta de la sala: solo se sale retirándose (en la COLINA y en la TORRE DESAFÍO se sube y se baja)
+  puerta(j, p) { if (SITIOS[p.sitio].carrera) return false; this.retirarse(j, p); return true; }
 
   // Volvió después de que se le fuera la conexión
   alReanudar(j, p) { if (this.suyo(p)) this.suyo(p).alReanudar(j, p); else this.pedir(j, p); }

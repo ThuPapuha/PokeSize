@@ -4,6 +4,9 @@
 // dice (lo usa herramientas/gente.mjs), y de paso se comprueba que las escenas van en el orden de la ROM.
 // La ROM solo se lee: los guiones se trazan (trazar, en cinematicas.mjs), no se ejecuta nada.
 //
+// Una escena suelta va detrás de su `desde`; con `linea: "liga"` va detrás de ese paso aunque se pueda ver antes (las ISLAS
+// SETE: se puede ir al ganar la séptima medalla, pero quien no va tiene que verlas como siempre).
+//
 // Lo que la ROM hace en un paso que aquí es solo texto se dice en `momentos` de historia/<región>-cinematicas.json:
 //   { "<paso>" (o "e:<escena suelta>"): [ { mapa, guion, en?, respuestas?, vars? }, { pon: { "511a": 5 }, banderas: [8611], quita: [8610] } ] }
 //
@@ -144,6 +147,18 @@ export class Linea {
 }
 
 const lista = (v) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []);
+
+// Las escenas sueltas que se pueden ver antes de su sitio en la línea, con todo lo que les sigue: "e:<id>" -> ese paso
+export function adelantables(escenas = []) {
+  const r = new Map(), id = (e) => `e:${e.grupo ?? e.id}`, de = (e) => e.linea ?? e.desde ?? '';
+  for (const e of escenas) if (e.linea && !e.linea.includes(':')) r.set(id(e), e.linea);
+  for (let hay = r.size; hay;) {
+    const antes = r.size;
+    for (const e of escenas) if (!r.has(id(e)) && r.has(de(e))) r.set(id(e), r.get(de(e)));
+    hay = r.size > antes;
+  }
+  return r;
+}
 const base = (ref) => ref.split('#')[0];
 
 // Recorre la historia de una región. Devuelve [{ id, cap, linea (cómo queda todo), cambios, avisos }]: el primero ('') es
@@ -175,7 +190,7 @@ export function recorrerHistoria(rom, grupos, region, historia, cine, lideres = 
   const vistas = new Set(), sueltas = (desde, cap) => {
     for (const e of historia.escenas ?? []) {
       const id = `e:${e.grupo ?? e.id}`;
-      if (e.siempre || (e.desde ?? '') !== desde || vistas.has(id)) continue;
+      if (e.siempre || (e.linea ?? e.desde ?? '') !== desde || vistas.has(id)) continue;
       if (e.pide || lista(e.cine ?? e.id).some((k) => cine.escenas[base(k)]?.legendario)) continue; // un legendario no cambia la historia
       vistas.add(id);
       escenas(lista(e.cine ?? e.id));

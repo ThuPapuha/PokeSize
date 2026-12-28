@@ -49,7 +49,9 @@ const MT_DE_MEDALLA = { 1: 'Giga Drain', 2: 'Attract', 3: 'Brick Break', 4: 'Wat
 // Objetos clave que la ROM no vende (precio 0) y aquí sí: [medallas, nombre en inglés, precio]. El Amuleto Iris se
 // usa (se gasta) y durante 30 minutos hace 3 veces más probable encontrar POKéMON shiny (servidor/shiny.mjs).
 export const TIENDA_ESPECIAL = [[3, AMULETO, 10000]];
-const PIDEN = new Set(['Prison Bottle']); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
+// Billetes de barco: los vende el tendero de ISLA SECUNDA desde ese momento de la historia (servidor/proyectos.mjs, deBarcos)
+const BILLETES = { 'Mystic Ticket': 'e:k-celio-rubi', 'Aurora Ticket': 'e:k-celio-rubi' };
+const PIDEN = new Set(['Prison Bottle', ...Object.keys(BILLETES)]); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
 const HERBOLARIO = ['Energy Powder', 'Energy Root', 'Heal Powder', 'Revival Herb'];
 // Premio por ganar: el nivel más alto del rival por esto (según la música del combate)
 const PREMIO = { gimnasio: 100, altoMando: 100, campeon: 200, jefe: 80, rival: 60, malo: 40, entrenador: 40 };
@@ -295,7 +297,9 @@ export class Mochila {
     const herbolario = (n.textos || []).some((t) => /HERBOLARIO/i.test(t));
     // (una lista propia puede traer el precio de cada cosa: las máquinas de bebidas)
     const suya = (this.juego.hallazgos?.loQueVende(j.mapa, n.i) ?? []).map((v) => (Array.isArray(v) ? v : [v, this.precio(v)])).filter(([id]) => this.sirve(id));
-    const lista = suya.length ? suya : this.listaTienda(j, herbolario);
+    // (los billetes, solo cuando toca; y además vende lo de siempre)
+    const billete = ([id]) => BILLETES[this.datos.enObj(id)], hay = suya.filter((v) => !billete(v) || this.juego.historiaDe(j)?.hecho(j, billete(v)));
+    const lista = hay.some((v) => !billete(v)) ? hay : [...hay, ...this.listaTienda(j, herbolario)];
     j.tienda = { mapa: j.mapa, ids: new Map(lista), hasta: Date.now() + TIENDA_MS };
     this.juego.enviar(j, { t: 'tienda', nombre: n.maquina ? 'MÁQUINA' : herbolario ? 'HERBOLARIO' : 'TIENDA', venta: lista, ...this.estado(j) });
   }

@@ -5523,6 +5523,1155 @@
    "fin": "t:rom-36-94-3"
   },
   {
+   "clave": "rom-36-97-2",
+   "tipo": "ruta",
+   "mapa": "36.97",
+   "x": 41,
+   "y": 40,
+   "s": 197,
+   "g": 16189,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 0,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Has estado espiándonos, ¿eh?"
+   ],
+   "vencido": [
+    "¿Qué ha pasado?"
+   ],
+   "despues": [
+    "¿Por qué me has ganado?"
+   ],
+   "equipo": [
+    {
+     "especie": 966,
+     "nivel": 37,
+     "movs": [
+      662,
+      7,
+      155,
+      261
+     ]
+    },
+    {
+     "especie": 758,
+     "nivel": 37,
+     "movs": [
+      53,
+      188,
+      406,
+      417
+     ]
+    }
+   ],
+   "entrenadorRom": 8729,
+   "foto": 271,
+   "eventoRom": 2,
+   "desde": "e:k-celio-gema",
+   "fin": "e:k-rubi"
+  },
+  {
+   "clave": "rom-36-97-3",
+   "tipo": "ruta",
+   "mapa": "36.97",
+   "x": 42,
+   "y": 40,
+   "s": 197,
+   "g": 16189,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 0,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "¿Te crees que vas a pillar cacho de nuestro tesoro? ¡Ni lo sueñes!"
+   ],
+   "vencido": [
+    "¡Ahora quien está soñando soy yo!"
+   ],
+   "despues": [
+    "Hazme un favorcito, olvídate de lo que has oído, anda."
+   ],
+   "equipo": [
+    {
+     "especie": 950,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 51,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 28,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 262,
+     "nivel": 35,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8730,
+   "foto": 271,
+   "eventoRom": 3,
+   "desde": "e:k-celio-gema",
+   "fin": "e:k-rubi"
+  },
+  {
+   "clave": "rom-36-97-4",
+   "tipo": "ruta",
+   "mapa": "36.97",
+   "x": 22,
+   "y": 35,
+   "s": 347,
+   "g": 16103,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 5,
+   "ry": 3,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ],
+   "vista": 1,
+   "nombre": "LUCHADORA CESARINA",
+   "estilo": "entrenador",
+   "reto": [
+    "He estado entrenándome para recuperar mi fuerza interior... ¡Y lo que sin duda he conseguido ha sido ponerme en forma!"
+   ],
+   "vencido": [
+    "Creo que he exagerado..."
+   ],
+   "despues": [
+    "Luchando me recuerdas a mi antiguo noviete..."
+   ],
+   "equipo": [
+    {
+     "especie": 448,
+     "nivel": 38,
+     "movs": [
+      396,
+      430,
+      399,
+      410
+     ]
+    },
+    {
+     "especie": 1252,
+     "nivel": 38,
+     "movs": [
+      9,
+      370,
+      8,
+      183
+     ]
+    }
+   ],
+   "entrenadorRom": 8784,
+   "foto": 236,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-36-97-5",
+   "tipo": "ruta",
+   "mapa": "36.97",
+   "x": 15,
+   "y": 28,
+   "s": 187,
+   "g": 16115,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 5,
+   "nombre": "POKéGUARDA GONZALO",
+   "estilo": "entrenador",
+   "reto": [
+    "Se dice que un volcán está activo, cuando entra en erupción o está a punto."
+   ],
+   "vencido": [
+    "Guau... ¡qué pasada! ¡Me ha entrado un calor!"
+   ],
+   "despues": [
+    "Dicen que hay unos 1.500 volcanes activos en todo el mundo. Cada vez que lo pienso, ¡me entra una cosa!"
+   ],
+   "equipo": [
+    {
+     "especie": 324,
+     "nivel": 37,
+     "movs": [
+      436,
+      414,
+      704,
+      281
+     ]
+    },
+    {
+     "especie": 776,
+     "nivel": 40,
+     "movs": [
+      53,
+      406,
+      430,
+      658
+     ]
+    }
+   ],
+   "entrenadorRom": 8787,
+   "foto": 264,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-36-97-6",
+   "tipo": "ruta",
+   "mapa": "36.97",
+   "x": 14,
+   "y": 42,
+   "s": 198,
+   "g": 16177,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 3,
+   "nombre": "POKéGUARDA BEATRIZ",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Sabes cómo se forman las cuevas en el interior de los volcanes?"
+   ],
+   "vencido": [
+    "¡Aaaah! ¡Eres increíble!"
+   ],
+   "despues": [
+    "Cuando la lava de la superficie se solidifica, aún puede quedar magma por salir. Y son los conductos que abre en su camino al exterior, los que pasan a ser las cuevas."
+   ],
+   "equipo": [
+    {
+     "especie": 332,
+     "nivel": 38,
+     "movs": []
+    },
+    {
+     "especie": 1281,
+     "nivel": 38,
+     "movs": []
+    },
+    {
+     "especie": 556,
+     "nivel": 38,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8789,
+   "foto": 263,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-36-114-1",
+   "tipo": "ruta",
+   "mapa": "36.114",
+   "x": 15,
+   "y": 11,
+   "s": 197,
+   "g": 16189,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 1,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "¿Has venido hasta aquí sabiendo que era el ALMACÉN ROCKET?"
+   ],
+   "vencido": [
+    "Pero bueno, ¿tú qué te crees?"
+   ],
+   "despues": [
+    "¿Que si el TEAM ROCKET se ha separado? Pero ¿tú de qué planeta vienes?"
+   ],
+   "equipo": [
+    {
+     "especie": 534,
+     "nivel": 48,
+     "movs": [
+      184,
+      223,
+      359,
+      444
+     ]
+    },
+    {
+     "especie": 675,
+     "nivel": 48,
+     "movs": [
+      575,
+      242,
+      656,
+      34
+     ]
+    },
+    {
+     "especie": 68,
+     "nivel": 48,
+     "movs": [
+      370,
+      282,
+      157,
+      484
+     ]
+    }
+   ],
+   "entrenadorRom": 8733,
+   "foto": 271,
+   "eventoRom": 1,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-36-114-2",
+   "tipo": "ruta",
+   "mapa": "36.114",
+   "x": 17,
+   "y": 15,
+   "s": 197,
+   "g": 16189,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Me han hablado mucho de ti. ¡Ante nuestro JEFE GIOVANNI no vas a poder hacer nada!"
+   ],
+   "vencido": [
+    "No... te... rías... Grrr..."
+   ],
+   "despues": [
+    "¡No deberías meter las narices en las cosas de los mayores, cotilla!"
+   ],
+   "equipo": [
+    {
+     "especie": 97,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 687,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8734,
+   "foto": 271,
+   "eventoRom": 2,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-36-114-3",
+   "tipo": "ruta",
+   "mapa": "36.114",
+   "x": 27,
+   "y": 16,
+   "s": 156,
+   "g": 16188,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 3,
+   "nombre": "TEAM ROCKET ADMIN",
+   "estilo": "malo",
+   "reto": [
+    "Ni sé ni me importa si lo que hago está bien o no... Yo confío en GIOVANNI y cumplo con lo que se me dice."
+   ],
+   "vencido": [
+    "Es-estoy... sin aliento..."
+   ],
+   "despues": [
+    "He dejado esto así para que puedas volver a entrar. ¿No quieres descansar antes de continuar con lo que te queda? El ADMINISTRADOR que me sigue es mejor ENTRENADOR que yo. Más vale que te prepares para un difícil encuentro."
+   ],
+   "equipo": [
+    {
+     "especie": 758,
+     "nivel": 58,
+     "movs": []
+    },
+    {
+     "especie": 452,
+     "nivel": 59,
+     "movs": []
+    },
+    {
+     "especie": 71,
+     "nivel": 60,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8735,
+   "foto": 270,
+   "eventoRom": 3,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-36-114-4",
+   "tipo": "ruta",
+   "mapa": "36.114",
+   "x": 25,
+   "y": 11,
+   "s": 197,
+   "g": 16189,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 3,
+   "nombre": "TEAM ROCKET ADMIN",
+   "estilo": "malo",
+   "reto": [
+    "Ya está bien de ir de guay. Lo de contar que el TEAM ROCKET se ha separado es... un intento descarado de causar el desconcierto entre nosotros. Pero afortunadamente no somos lelos y no nos tragamos semejantes chorradas. ¡Te vas a enterar de lo que llegan a molestar estas cosas!"
+   ],
+   "vencido": [
+    "Grrrrrr... ¡Eres demasiado fuerte!... ¡Eh!... ¡Ésa es la MEDALLA de GIOVANNI! Entonces, ¿es verdad que el TEAM ROCKET se ha disuelto?"
+   ],
+   "despues": [
+    "¡Nos iremos del ALMACÉN!... Pero no te pienses que la cosa se queda ahí. ¡Ya me ocuparé yo! Iré a buscar a GIOVANNI y reuniré al TEAM ROCKET. ¡Ya lo verás! ¡Hasta entonces, ya nos veremos!"
+   ],
+   "equipo": [
+    {
+     "especie": 973,
+     "nivel": 59,
+     "movs": []
+    },
+    {
+     "especie": 169,
+     "nivel": 60,
+     "movs": []
+    },
+    {
+     "especie": 229,
+     "nivel": 62,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8736,
+   "foto": 271,
+   "eventoRom": 4,
+   "fin": "t:rom-36-114-4"
+  },
+  {
+   "clave": "rom-36-114-5",
+   "tipo": "ruta",
+   "mapa": "36.114",
+   "x": 6,
+   "y": 6,
+   "s": 156,
+   "g": 16188,
+   "mov": "mirar",
+   "dir": 2,
+   "dirs": [
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Tus POKéMON parecen muy fuertes. ¿No te gustaría venderlos? ¡Ah, que quieres luchar!"
+   ],
+   "vencido": [
+    "Ufff... Ha sido mucha paliza..."
+   ],
+   "despues": [
+    "¡Oye, te podemos pagar mucho por tus POKéMON!"
+   ],
+   "equipo": [
+    {
+     "especie": 229,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 1272,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8708,
+   "foto": 270,
+   "eventoRom": 5,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-36-121-1",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 48,
+   "y": 15,
+   "s": 137,
+   "g": 16216,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 3,
+   "nombre": "CRIAPOKéMON MARISA",
+   "estilo": "entrenador",
+   "reto": [
+    "Oye, que me pica la curiosidad, ¿cómo crías a tus POKéMON?"
+   ],
+   "vencido": [
+    "¡Veo que con mucho cariño!"
+   ],
+   "despues": [
+    "Hay que criarlos con el mismo cariño con el que una madre cría a sus pequeños."
+   ],
+   "equipo": [
+    {
+     "especie": 115,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8801,
+   "foto": 262,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-36-121-2",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 10,
+   "y": 5,
+   "s": 137,
+   "g": 16216,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    4
+   ],
+   "vista": 2,
+   "nombre": "CRIAPOKéMON ARACELI",
+   "estilo": "entrenador",
+   "reto": [
+    "Yo me encargo de preservar el entorno natural de los POKéMON."
+   ],
+   "vencido": [
+    "¡Para la edad que tienes, eres increíble!"
+   ],
+   "despues": [
+    "¡Yo no he dicho que no debas atrapar POKéMON! Sólo quiero que la gente los críe de forma responsable."
+   ],
+   "equipo": [
+    {
+     "especie": 416,
+     "nivel": 48,
+     "movs": [
+      92,
+      454,
+      455,
+      194
+     ]
+    },
+    {
+     "especie": 192,
+     "nivel": 48,
+     "movs": [
+      76,
+      38,
+      241,
+      437
+     ]
+    },
+    {
+     "especie": 671,
+     "nivel": 48,
+     "movs": [
+      585,
+      412,
+      94,
+      235
+     ]
+    }
+   ],
+   "entrenadorRom": 8802,
+   "foto": 262,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-36-121-3",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 51,
+   "y": 6,
+   "s": 335,
+   "g": 16113,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "CAZABICHOS GABRIEL",
+   "estilo": "entrenador",
+   "reto": [
+    "He atrapado un POKéMON del tipo BICHO que sólo vive por aquí."
+   ],
+   "vencido": [
+    "Je, je, je... ¿No es impresionante mi POKéMON?"
+   ],
+   "despues": [
+    "Hay una chica cerca del arbusto, que mide las fuerzas de HERACROSS."
+   ],
+   "equipo": [
+    {
+     "especie": 214,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8803,
+   "foto": 228,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-36-121-4",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 12,
+   "y": 13,
+   "s": 335,
+   "g": 16113,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 2,
+   "vista": 2,
+   "nombre": "CAZABICHOS JONÁS",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Sabes? Si no uso POKéMON del tipo BICHO, no disfruto los combates."
+   ],
+   "vencido": [
+    "No pasa nada, perder tiene también su encanto."
+   ],
+   "despues": [
+    "A todo esto, lo del “encanto” lo digo porque hay que saber ganar y perder. Es como el blanco y el negro, como el día y la noche. ¿No?"
+   ],
+   "equipo": [
+    {
+     "especie": 284,
+     "nivel": 45,
+     "movs": []
+    },
+    {
+     "especie": 738,
+     "nivel": 45,
+     "movs": []
+    },
+    {
+     "especie": 545,
+     "nivel": 46,
+     "movs": []
+    },
+    {
+     "especie": 212,
+     "nivel": 47,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8804,
+   "foto": 228,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-36-121-5",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 37,
+   "y": 23,
+   "s": 335,
+   "g": 16113,
+   "mov": "pasear",
+   "dir": 3,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 5,
+   "recorrido": [
+    3,
+    2,
+    4,
+    1
+   ],
+   "vista": 1,
+   "nombre": "CAZABICHOS VAN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mira qué POKéMON del tipo BICHO tengo! ¡Sí, señor!"
+   ],
+   "vencido": [
+    "¡Me han ganado en plena euforia!"
+   ],
+   "despues": [
+    "La próxima vez, me vengo con mi hermano pequeño."
+   ],
+   "equipo": [
+    {
+     "especie": 49,
+     "nivel": 48,
+     "movs": [
+      405,
+      188,
+      94,
+      79
+     ]
+    },
+    {
+     "especie": 873,
+     "nivel": 48,
+     "movs": [
+      58,
+      405,
+      202,
+      483
+     ]
+    }
+   ],
+   "entrenadorRom": 8805,
+   "foto": 228,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-36-121-6",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 32,
+   "y": 5,
+   "s": 121,
+   "g": 16220,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "JOVEN NEMO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mira al suelo! Qué dibujos más raros... ¿verdad?"
+   ],
+   "vencido": [
+    "¡Increíble!"
+   ],
+   "despues": [
+    "Los dibujos tan raros del suelo... ¡Se parecen al estampado de la ropa de mi abuelo!"
+   ],
+   "equipo": [
+    {
+     "especie": 24,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 676,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 586,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8806,
+   "foto": 282,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-36-121-7",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 52,
+   "y": 20,
+   "s": 121,
+   "g": 16220,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 4,
+   "nombre": "JOVEN JUACO",
+   "estilo": "entrenador",
+   "reto": [
+    "Crees que soy inofensivo, ¿eh?"
+   ],
+   "vencido": [
+    "Crees que soy débil, ¿no?"
+   ],
+   "despues": [
+    "La gente de ciudad siempre viene dándose demasiados aires... Aunque a mí no me vendrían mal unos pocos..."
+   ],
+   "equipo": [
+    {
+     "especie": 865,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 430,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8807,
+   "foto": 282,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-36-121-8",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 8,
+   "y": 21,
+   "s": 129,
+   "g": 16150,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 5,
+   "nombre": "CHICA DALILA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Mmmm, respira hondo! Qué aire tan puro..."
+   ],
+   "vencido": [
+    "Si quieres, puedo enseñarte técnicas de respiración."
+   ],
+   "despues": [
+    "Espira... Hasta que no te quede aire... Cuando no puedas espirar más, ¡inspira! ¿No es una sensación de frescor fantástica?"
+   ],
+   "equipo": [
+    {
+     "especie": 189,
+     "nivel": 46,
+     "movs": []
+    },
+    {
+     "especie": 830,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 754,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 407,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8808,
+   "foto": 250,
+   "eventoRom": 8
+  },
+  {
+   "clave": "rom-36-121-9",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 39,
+   "y": 6,
+   "s": 129,
+   "g": 16150,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 3,
+   "nombre": "CHICA SONIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Me encantan los POKéMON del tipo BICHO. Por eso estoy siempre aquí. Supongo que no seré la única..."
+   ],
+   "vencido": [
+    "No pienso perder la sonrisa. Supongo que no soy la única..."
+   ],
+   "despues": [
+    "Voy a seguir coleccionando POKéMON del tipo BICHO. Supongo que no soy la única..."
+   ],
+   "equipo": [
+    {
+     "especie": 743,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8809,
+   "foto": 250,
+   "eventoRom": 9
+  },
+  {
+   "clave": "rom-36-121-10",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 3,
+   "y": 9,
+   "s": 187,
+   "g": 16115,
+   "mov": "pasear",
+   "dir": 2,
+   "dirs": [
+    1,
+    2
+   ],
+   "rx": 1,
+   "ry": 2,
+   "vista": 3,
+   "nombre": "CAMPISTA RAÚL",
+   "estilo": "entrenador",
+   "reto": [
+    "Este sitio es estupendo. Voy a colocar la tienda aquí."
+   ],
+   "vencido": [
+    "Qué paliza..."
+   ],
+   "despues": [
+    "Me quedaré aquí para observar las estrellas."
+   ],
+   "equipo": [
+    {
+     "especie": 127,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 826,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8810,
+   "foto": 230,
+   "eventoRom": 10
+  },
+  {
+   "clave": "rom-36-121-11",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 19,
+   "y": 24,
+   "s": 198,
+   "g": 16177,
+   "mov": "pasear",
+   "dir": 4,
+   "dirs": [
+    3,
+    4
+   ],
+   "rx": 5,
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ],
+   "vista": 1,
+   "nombre": "DOMINGUERA MARCELA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Ay! Creo que me ha picado algo..."
+   ],
+   "vencido": [
+    "No ha sido ningún bicho, me he cortado con el césped."
+   ],
+   "despues": [
+    "Un cortecillo así... Se cura con un poco de saliva."
+   ],
+   "equipo": [
+    {
+     "especie": 542,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 1249,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 47,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8811,
+   "foto": 260,
+   "eventoRom": 11
+  },
+  {
+   "clave": "rom-36-121-12",
+   "tipo": "ruta",
+   "mapa": "36.121",
+   "x": 30,
+   "y": 19,
+   "s": 132,
+   "g": 16140,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 3,
+   "nombre": "RUINAMANÍACO LANTEO",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Has visto algo raro por aquí?"
+   ],
+   "vencido": [
+    "Yo que tú, miraría bien por el suelo."
+   ],
+   "despues": [
+    "Hay sitios en el BOSQUEJO, en los que no crece la hierba. ¿Por qué será?"
+   ],
+   "equipo": [
+    {
+     "especie": 558,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 51,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 1299,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8812,
+   "foto": 272,
+   "eventoRom": 12
+  },
+  {
+   "clave": "rom-37-10-1",
+   "tipo": "ruta",
+   "mapa": "37.10",
+   "x": 5,
+   "y": 4,
+   "s": 132,
+   "g": 16140,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "RUINAMANÍACO LENI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Ay, mamaíta, qué miedo! Yo pensaba que en estas ruinas tan antiguas no había nada de nada, ¡pero creo que hay fantasmas!"
+   ],
+   "vencido": [
+    "¡Aaaaaah! ¡Estoy temblando de miedo!"
+   ],
+   "despues": [
+    "Estoy intentando salir de aquí, pero siempre llego al mismo sitio. Yo creo que el número de piedras que hay, quiere decir algo..."
+   ],
+   "equipo": [
+    {
+     "especie": 530,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 703,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 105,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8799,
+   "foto": 272,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-13-1",
+   "tipo": "ruta",
+   "mapa": "37.13",
+   "x": 6,
+   "y": 4,
+   "s": 122,
+   "g": 16215,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "MÉDIUM LAURA",
+   "estilo": "entrenador",
+   "reto": [
+    "A mí me parece que en esta cueva se está cociendo algo."
+   ],
+   "vencido": [
+    "Como no tomes el túnel adecuado, no conseguirás avanzar."
+   ],
+   "despues": [
+    "Hace poco entró una señora en las cuevas de ahí."
+   ],
+   "equipo": [
+    {
+     "especie": 178,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 358,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 196,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8800,
+   "foto": 265,
+   "eventoRom": 1
+  },
+  {
    "clave": "rom-37-78-2",
    "tipo": "ruta",
    "mapa": "37.78",
@@ -12904,6 +14053,3433 @@
    "eventoRom": 9
   },
   {
+   "clave": "rom-37-102-1",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 11,
+   "y": 32,
+   "s": 377,
+   "g": 16205,
+   "mov": "mirar",
+   "dir": 3,
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 4,
+   "nombre": "NADADORA MIRIAM",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hace un día espléndido! ¡El tiempo ideal para luchar!"
+   ],
+   "vencido": [
+    "¡Ayyyyyy!"
+   ],
+   "despues": [
+    "¡Bueno, por lo menos no me has quitado el maquillaje!"
+   ],
+   "equipo": [
+    {
+     "especie": 457,
+     "nivel": 37,
+     "movs": []
+    },
+    {
+     "especie": 368,
+     "nivel": 37,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8739,
+   "foto": 277,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-102-2",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 17,
+   "y": 132,
+   "s": 417,
+   "g": 16204,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "NADADORA ADELA",
+   "estilo": "entrenador",
+   "reto": [
+    "Me estoy empezando a quemar..."
+   ],
+   "vencido": [
+    "¡Eres lo peor!"
+   ],
+   "despues": [
+    "Me gusta la ropa que llevas. Igual me convendría ponerme algo..."
+   ],
+   "equipo": [
+    {
+     "especie": 845,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 581,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 55,
+     "nivel": 37,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8740,
+   "foto": 277,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-102-3",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 7,
+   "y": 39,
+   "s": 199,
+   "g": 16207,
+   "mov": "pasear",
+   "dir": 4,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 6,
+   "ry": 3,
+   "recorrido": [
+    4,
+    1,
+    3,
+    2
+   ],
+   "vista": 1,
+   "nombre": "NADADOR AMARO",
+   "estilo": "entrenador",
+   "reto": [
+    "Si lo miras desde aquí, parece que el MT. ASCUAS toca el cielo."
+   ],
+   "vencido": [
+    "¡Ufff, eres fuerte!"
+   ],
+   "despues": [
+    "El cielo se puede observar muy bien en esta zona."
+   ],
+   "equipo": [
+    {
+     "especie": 230,
+     "nivel": 38,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8741,
+   "foto": 278,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-102-4",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 19,
+   "y": 79,
+   "s": 378,
+   "g": 16206,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "NADADOR MONTI",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Y he dejado de nadar para enfrentarme contigo?"
+   ],
+   "vencido": [
+    "¡Oye, oye, realmente eres impresionante!"
+   ],
+   "despues": [
+    "Te recomiendo que nades de vez en cuando y que no uses tanto SURF."
+   ],
+   "equipo": [
+    {
+     "especie": 693,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 565,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 9,
+     "nivel": 38,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8742,
+   "foto": 278,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-102-5",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 15,
+   "y": 25,
+   "s": 355,
+   "g": 16134,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 0,
+   "nombre": "PESCADOR TOMI",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Eh, un momento! ¡Acaba de picar uno enorme!"
+   ],
+   "vencido": [
+    "¡Lo he vuelto a perder!"
+   ],
+   "despues": [
+    "¡No sólo he perdido, también me he quedado sin el ejemplar de antes!"
+   ],
+   "equipo": [
+    {
+     "especie": 211,
+     "nivel": 33,
+     "movs": []
+    },
+    {
+     "especie": 224,
+     "nivel": 33,
+     "movs": []
+    },
+    {
+     "especie": 171,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 847,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 319,
+     "nivel": 35,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8743,
+   "foto": 244,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-102-6",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 9,
+   "y": 53,
+   "s": 347,
+   "g": 16103,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2
+   ],
+   "rx": 1,
+   "ry": 7,
+   "recorrido": [
+    1,
+    2
+   ],
+   "vista": 1,
+   "nombre": "LUCHADORA SILVANA",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Me echas una mano con mi entrenamiento?"
+   ],
+   "vencido": [
+    "Me has ganado por muy poco."
+   ],
+   "despues": [
+    "Está claro que sabes lo que haces. ¡Te admiro!"
+   ],
+   "equipo": [
+    {
+     "especie": 57,
+     "nivel": 37,
+     "movs": []
+    },
+    {
+     "especie": 107,
+     "nivel": 37,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8710,
+   "foto": 236,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-37-102-7",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 18,
+   "y": 105,
+   "s": 347,
+   "g": 16103,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 4,
+   "recorrido": [
+    1,
+    3,
+    2,
+    4
+   ],
+   "vista": 1,
+   "nombre": "LUCHADORA TANIA",
+   "estilo": "entrenador",
+   "reto": [
+    "No hay un solo día en el que no me entrene."
+   ],
+   "vencido": [
+    "¡Qué forma tan tonta de perder!"
+   ],
+   "despues": [
+    "¡A partir de ahora me entrenaré más!"
+   ],
+   "equipo": [
+    {
+     "especie": 106,
+     "nivel": 38,
+     "movs": []
+    },
+    {
+     "especie": 237,
+     "nivel": 38,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8744,
+   "foto": 236,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-37-102-8",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 16,
+   "y": 64,
+   "s": 139,
+   "g": 16107,
+   "mov": "pasear",
+   "dir": 3,
+   "dirs": [
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "KARATEKA SHEA",
+   "estilo": "entrenador",
+   "reto": [
+    "Cada mañana, antes de desayunar, rodeo a nado la isla."
+   ],
+   "vencido": [
+    "Agggg... Agggg..."
+   ],
+   "despues": [
+    "He perdido porque esta mañana corrí mucho y estoy cansado."
+   ],
+   "equipo": [
+    {
+     "especie": 62,
+     "nivel": 38,
+     "movs": [
+      664,
+      409,
+      8,
+      95
+     ]
+    },
+    {
+     "especie": 853,
+     "nivel": 38,
+     "movs": [
+      409,
+      664,
+      282,
+      339
+     ]
+    }
+   ],
+   "entrenadorRom": 8745,
+   "foto": 227,
+   "eventoRom": 8
+  },
+  {
+   "clave": "rom-37-102-9",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 11,
+   "y": 64,
+   "s": 139,
+   "g": 16107,
+   "mov": "pasear",
+   "dir": 4,
+   "dirs": [
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 1,
+   "recorrido": [
+    4,
+    3
+   ],
+   "vista": 1,
+   "nombre": "KARATEKA HUGO",
+   "estilo": "entrenador",
+   "reto": [
+    "Para luchar hay que ir vestido en condiciones, ¡y no como tú!"
+   ],
+   "vencido": [
+    "¡¿Por qué?!"
+   ],
+   "despues": [
+    "Hasta los profesionales de las artes marciales nos preocupamos de la moda últimamente."
+   ],
+   "equipo": [
+    {
+     "especie": 620,
+     "nivel": 37,
+     "movs": []
+    },
+    {
+     "especie": 701,
+     "nivel": 37,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8746,
+   "foto": 227,
+   "eventoRom": 9
+  },
+  {
+   "clave": "rom-37-102-10",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 11,
+   "y": 89,
+   "s": 187,
+   "g": 16115,
+   "mov": "mirar",
+   "dir": 3,
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 3,
+   "nombre": "CAMPISTA SUSO",
+   "estilo": "entrenador",
+   "reto": [
+    "Cuando se está al aire libre, todo sabe mucho mejor."
+   ],
+   "vencido": [
+    "¡Hala!"
+   ],
+   "despues": [
+    "¿Sabías que el agua de las zonas volcánicas es muy buena?"
+   ],
+   "equipo": [
+    {
+     "especie": 820,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 232,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 957,
+     "nivel": 36,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8747,
+   "foto": 230,
+   "eventoRom": 10
+  },
+  {
+   "clave": "rom-37-102-11",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 9,
+   "y": 108,
+   "s": 198,
+   "g": 16177,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "DOMINGUERA ISA",
+   "estilo": "entrenador",
+   "reto": [
+    "La comida ha sido demasiado abundante. ¿Luchamos?"
+   ],
+   "vencido": [
+    "¡Sí que he quemado calorías!"
+   ],
+   "despues": [
+    "¿Qué hago? ¡Otra vez tengo hambre!"
+   ],
+   "equipo": [
+    {
+     "especie": 26,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 832,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 428,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 36,
+     "nivel": 35,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8748,
+   "foto": 260,
+   "eventoRom": 11
+  },
+  {
+   "clave": "rom-37-102-12",
+   "tipo": "ruta",
+   "mapa": "37.102",
+   "x": 8,
+   "y": 68,
+   "s": 139,
+   "g": 16107,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "PAREJA JOVEN FER y PÍA",
+   "estilo": "entrenador",
+   "reto": [
+    "FER: ¡Junto a PÍA no tengo miedo de nada!"
+   ],
+   "vencido": [
+    "FER: ¡Buaaaah, eres demasiado!"
+   ],
+   "despues": [
+    "FER: ¿Cómo ha podido fallar nuestro equipo?"
+   ],
+   "equipo": [
+    {
+     "especie": 539,
+     "nivel": 39,
+     "movs": []
+    },
+    {
+     "especie": 538,
+     "nivel": 39,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8749,
+   "foto": 237,
+   "eventoRom": 12,
+   "doble": true,
+   "faltan": "FER: ¿Quieres luchar con nosotros? Pues vuelve con dos POKéMON por lo menos.",
+   "pareja": {
+    "x": 9,
+    "y": 68,
+    "s": 347,
+    "g": 16103,
+    "dir": 1,
+    "reto": [
+     "PÍA: ¡Mi hermano mayor y yo hacemos un equipo increíble!"
+    ],
+    "vencido": [
+     "PÍA: ¡No me lo puedo creer!"
+    ],
+    "eventoRom": 13
+   }
+  },
+  {
+   "clave": "rom-37-103-1",
+   "tipo": "ruta",
+   "mapa": "37.103",
+   "x": 8,
+   "y": 11,
+   "s": 377,
+   "g": 16205,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "NADADORA AMARA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Me encanta quedarme flotando y notar el movimiento de las olas!"
+   ],
+   "vencido": [
+    "¡He perdido! ¡Eso ya no me gusta nada!"
+   ],
+   "despues": [
+    "El mar tiene una temperatura increíble en esta zona."
+   ],
+   "equipo": [
+    {
+     "especie": 594,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 593,
+     "nivel": 36,
+     "movs": []
+    },
+    {
+     "especie": 226,
+     "nivel": 36,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8738,
+   "foto": 277,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-105-1",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 27,
+   "y": 10,
+   "s": 137,
+   "g": 16216,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 5,
+   "nombre": "SRTA. AROMA MÓNICA",
+   "estilo": "entrenador",
+   "reto": [
+    "El intenso olor a sal del mar, aaaah... me llega al corazón."
+   ],
+   "vencido": [
+    "Pero ahora me huele... ¡a derrota!"
+   ],
+   "despues": [
+    "¿No serán tus POKéMON los que huelen mal?"
+   ],
+   "equipo": [
+    {
+     "especie": 182,
+     "nivel": 37,
+     "movs": [
+      202,
+      585,
+      188,
+      78
+     ]
+    },
+    {
+     "especie": 754,
+     "nivel": 37,
+     "movs": [
+      348,
+      404,
+      280,
+      235
+     ]
+    }
+   ],
+   "entrenadorRom": 8715,
+   "foto": 223,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-105-2",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 68,
+   "y": 10,
+   "s": 137,
+   "g": 16216,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 2,
+   "nombre": "SRTA. AROMA VIOLETA",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Por qué vas con tanta prisa?"
+   ],
+   "vencido": [
+    "¡Estás entrenando a tus POKéMON de maravilla!"
+   ],
+   "despues": [
+    "Si sigues el camino que llevas, llegarás al BOSQUE BAYA."
+   ],
+   "equipo": [
+    {
+     "especie": 407,
+     "nivel": 36,
+     "movs": [
+      202,
+      188,
+      326,
+      78
+     ]
+    },
+    {
+     "especie": 830,
+     "nivel": 36,
+     "movs": [
+      202,
+      304,
+      639,
+      47
+     ]
+    },
+    {
+     "especie": 45,
+     "nivel": 36,
+     "movs": [
+      202,
+      188,
+      585,
+      79
+     ]
+    }
+   ],
+   "entrenadorRom": 8750,
+   "foto": 223,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-105-3",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 33,
+   "y": 13,
+   "s": 419,
+   "g": 16210,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "PLAYERA PIZPI",
+   "estilo": "entrenador",
+   "reto": [
+    "Mi mami me ha dicho que no debo nadar sin flotador."
+   ],
+   "vencido": [
+    "¡Buaaaaa! ¡Buaaaaaaaaaaa!"
+   ],
+   "despues": [
+    "Este año, seguro que aprendo a nadar sola."
+   ],
+   "equipo": [
+    {
+     "especie": 184,
+     "nivel": 34,
+     "movs": []
+    },
+    {
+     "especie": 419,
+     "nivel": 35,
+     "movs": []
+    },
+    {
+     "especie": 195,
+     "nivel": 34,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8711,
+   "foto": 280,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-105-4",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 50,
+   "y": 11,
+   "s": 419,
+   "g": 16210,
+   "mov": "pasear",
+   "dir": 3,
+   "dirs": [
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 1,
+   "recorrido": [
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "PLAYERA ALEXA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡POKéMON, POKéMON! ¡A mí me gustan los POKéMON!"
+   ],
+   "vencido": [
+    "¿Qué ha pasado?"
+   ],
+   "despues": [
+    "¿Mis POKéMON me han fallado?"
+   ],
+   "equipo": [
+    {
+     "especie": 342,
+     "nivel": 34,
+     "movs": []
+    },
+    {
+     "especie": 1290,
+     "nivel": 34,
+     "movs": []
+    },
+    {
+     "especie": 99,
+     "nivel": 34,
+     "movs": []
+    },
+    {
+     "especie": 222,
+     "nivel": 34,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8751,
+   "foto": 280,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-105-5",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 36,
+   "y": 4,
+   "s": 377,
+   "g": 16205,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "NADADORA TALÍA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡No, no, déjame, por favor! ¡Déjame en paz!"
+   ],
+   "vencido": [
+    "Vale, has ganado, ¿te irás ahora?"
+   ],
+   "despues": [
+    "¡Un POKéMON me ha enganchado por el bañador! ¡No me puedo mover!"
+   ],
+   "equipo": [
+    {
+     "especie": 834,
+     "nivel": 38,
+     "movs": [
+      664,
+      157,
+      242,
+      423
+     ]
+    }
+   ],
+   "entrenadorRom": 8753,
+   "foto": 277,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-105-6",
+   "tipo": "ruta",
+   "mapa": "37.105",
+   "x": 77,
+   "y": 5,
+   "s": 359,
+   "g": 16152,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "GEMELAS FELI y MATI",
+   "estilo": "entrenador",
+   "reto": [
+    "FELI: Te vamos a enseñar cuál es nuestro POKéMON preferido."
+   ],
+   "vencido": [
+    "FELI: Oh..., MATI..."
+   ],
+   "despues": [
+    "FELI: Bueno, me lo he pasado bien. Espero que podamos repetirlo."
+   ],
+   "equipo": [
+    {
+     "especie": 36,
+     "nivel": 37,
+     "movs": []
+    },
+    {
+     "especie": 40,
+     "nivel": 37,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8752,
+   "foto": 281,
+   "eventoRom": 6,
+   "doble": true,
+   "faltan": "FELI: Con un POKéMON no tienes nada que hacer. Para eso, lucho con MATI.",
+   "pareja": {
+    "x": 78,
+    "y": 5,
+    "s": 359,
+    "g": 16152,
+    "dir": 1,
+    "reto": [
+     "MATI: Te vamos a enseñar cuál es nuestro POKéMON favorito."
+    ],
+    "vencido": [
+     "MATI: Oh..., FELI..."
+    ],
+    "eventoRom": 7
+   }
+  },
+  {
+   "clave": "rom-37-107-1",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 44,
+   "y": 10,
+   "s": 129,
+   "g": 16150,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    4
+   ],
+   "vista": 3,
+   "nombre": "ENTRE. AZUCENA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Con mis manos, crearé mi propia victoria!"
+   ],
+   "vencido": [
+    "Qué vergüenza... Estoy como un tomate..."
+   ],
+   "despues": [
+    "¡Se me han caído todos los tubos de pintura!"
+   ],
+   "equipo": [
+    {
+     "especie": 866,
+     "nivel": 50,
+     "movs": [
+      58,
+      94,
+      411,
+      252
+     ]
+    }
+   ],
+   "entrenadorRom": 8718,
+   "foto": 259,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-107-2",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 33,
+   "y": 12,
+   "s": 129,
+   "g": 16150,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 4,
+   "nombre": "ENTRE. ANABEL",
+   "estilo": "entrenador",
+   "reto": [
+    "Perdona, estoy pintando, ¿te puedes quitar de ahí?"
+   ],
+   "vencido": [
+    "Qué forma de perder... Estoy abatida."
+   ],
+   "despues": [
+    "GALENIA, por favor gira un poco la cabeza. ¡Así, perfecto!"
+   ],
+   "equipo": [
+    {
+     "especie": 1274,
+     "nivel": 50,
+     "movs": [
+      398,
+      282,
+      67,
+      14
+     ]
+    }
+   ],
+   "entrenadorRom": 8754,
+   "foto": 259,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-107-3",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 12,
+   "y": 10,
+   "s": 129,
+   "g": 16150,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "ENTRE. RANIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Mmm... Este ángulo no es el mejor..."
+   ],
+   "vencido": [
+    "Oh... Qué tristeza tan profunda..."
+   ],
+   "despues": [
+    "El mar y el cielo son tan... volubles. Es difícil plasmarlos en el lienzo."
+   ],
+   "equipo": [
+    {
+     "especie": 779,
+     "nivel": 50,
+     "movs": [
+      664,
+      660,
+      242,
+      453
+     ]
+    }
+   ],
+   "entrenadorRom": 8755,
+   "foto": 259,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-107-4",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 23,
+   "y": 9,
+   "s": 137,
+   "g": 16216,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "DAMISELA JADE",
+   "estilo": "entrenador",
+   "reto": [
+    "Estoy de visita en la zona de recreo, para tu información."
+   ],
+   "vencido": [
+    "¡Qué fuerte eres!"
+   ],
+   "despues": [
+    "Es un auténtico placer combatir disfrutando de la brisa marina."
+   ],
+   "equipo": [
+    {
+     "especie": 189,
+     "nivel": 48,
+     "movs": [
+      512,
+      178,
+      369,
+      202
+     ]
+    },
+    {
+     "especie": 671,
+     "nivel": 50,
+     "movs": [
+      585,
+      412,
+      94,
+      235
+     ]
+    }
+   ],
+   "entrenadorRom": 8717,
+   "foto": 249,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-107-5",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 33,
+   "y": 8,
+   "s": 137,
+   "g": 16216,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "DAMISELA GALENIA",
+   "estilo": "entrenador",
+   "reto": [
+    "Estoy pensando en construir una piscina para mis POKéMON."
+   ],
+   "vencido": [
+    "¡Aaaaaaah! ¡Qué bochorno!"
+   ],
+   "despues": [
+    "Una piscina no estaría nada mal, pero un solárium sería fabuloso."
+   ],
+   "equipo": [
+    {
+     "especie": 131,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 730,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 181,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8756,
+   "foto": 249,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-107-6",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 33,
+   "y": 3,
+   "s": 121,
+   "g": 16220,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 10,
+   "ry": 1,
+   "recorrido": [
+    1,
+    4,
+    2,
+    3
+   ],
+   "vista": 1,
+   "nombre": "JOVEN DIEGO",
+   "estilo": "entrenador",
+   "reto": [
+    "No hay nadie que corra más rápido que yo."
+   ],
+   "vencido": [
+    "¡Vaya, la velocidad no lo es todo!"
+   ],
+   "despues": [
+    "Cuando corro en el sentido del viento es como si volara."
+   ],
+   "equipo": [
+    {
+     "especie": 85,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 836,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8757,
+   "foto": 282,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-37-107-7",
+   "tipo": "ruta",
+   "mapa": "37.107",
+   "x": 56,
+   "y": 7,
+   "s": 199,
+   "g": 16207,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "NADADOR TANIO",
+   "estilo": "entrenador",
+   "reto": [
+    "La fauna marina de esta zona me fascina."
+   ],
+   "vencido": [
+    "¡Que me pase esto a mí!"
+   ],
+   "despues": [
+    "Me parece que te lo has tomado demasiado en serio."
+   ],
+   "equipo": [
+    {
+     "especie": 171,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 368,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 73,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8758,
+   "foto": 278,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-37-108-2",
+   "tipo": "ruta",
+   "mapa": "37.108",
+   "x": 9,
+   "y": 7,
+   "s": 137,
+   "g": 16216,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "CRIAPOKéMON FLOR",
+   "estilo": "entrenador",
+   "reto": [
+    "Éste es un sitio estupendo para criar POKéMON."
+   ],
+   "vencido": [
+    "¡Tus POKéMON van de maravilla!"
+   ],
+   "despues": [
+    "Creo que eres genial criando POKéMON."
+   ],
+   "equipo": [
+    {
+     "especie": 951,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 184,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 36,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8712,
+   "foto": 262,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-109-1",
+   "tipo": "ruta",
+   "mapa": "37.109",
+   "x": 18,
+   "y": 18,
+   "s": 156,
+   "g": 16188,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Aunque me ganaras, estarías perdiendo el tiempo."
+   ],
+   "vencido": [
+    "¡Agggrrr! ¡Qué fastidio!"
+   ],
+   "despues": [
+    "Bueno, de todas formas no vas a poder entrar sin las contraseñas."
+   ],
+   "equipo": [
+    {
+     "especie": 24,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 71,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 591,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8761,
+   "foto": 270,
+   "eventoRom": 1,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-37-109-2",
+   "tipo": "ruta",
+   "mapa": "37.109",
+   "x": 17,
+   "y": 5,
+   "s": 197,
+   "g": 16189,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 5,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "¡Ésta es una zona privada! ¡Fuera de aquí!"
+   ],
+   "vencido": [
+    "¿Por qué me pasa esto a mí?"
+   ],
+   "despues": [
+    "Aquí no tienes nada que hacer. ¡Vete a casa!"
+   ],
+   "equipo": [
+    {
+     "especie": 435,
+     "nivel": 48,
+     "movs": [
+      398,
+      400,
+      53,
+      92
+     ]
+    },
+    {
+     "especie": 569,
+     "nivel": 48,
+     "movs": [
+      441,
+      409,
+      402,
+      191
+     ]
+    },
+    {
+     "especie": 89,
+     "nivel": 48,
+     "movs": [
+      441,
+      282,
+      7,
+      8
+     ]
+    }
+   ],
+   "entrenadorRom": 8759,
+   "foto": 271,
+   "eventoRom": 2,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-37-109-3",
+   "tipo": "ruta",
+   "mapa": "37.109",
+   "x": 11,
+   "y": 27,
+   "s": 197,
+   "g": 16189,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 3,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Esto no es más que nuestro ALMACÉN. No entiendo qué te trae por aquí."
+   ],
+   "vencido": [
+    "No entiendo cómo he podido perder..."
+   ],
+   "despues": [
+    "¿Tienes curiosidad por ver qué hay en el ALMACÉN? Yo creo que es mejor que no lo sepas. Por tu propio bien..."
+   ],
+   "equipo": [
+    {
+     "especie": 110,
+     "nivel": 49,
+     "movs": [
+      188,
+      53,
+      85,
+      114
+     ]
+    },
+    {
+     "especie": 452,
+     "nivel": 49,
+     "movs": [
+      398,
+      282,
+      89,
+      390
+     ]
+    }
+   ],
+   "entrenadorRom": 8760,
+   "foto": 271,
+   "eventoRom": 3,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-37-110-2",
+   "tipo": "ruta",
+   "mapa": "37.110",
+   "x": 12,
+   "y": 6,
+   "s": 128,
+   "g": 16187,
+   "mov": "mirar",
+   "dir": 2,
+   "dirs": [
+    2,
+    3,
+    4
+   ],
+   "vista": 3,
+   "nombre": "ORNITÓLOGO MILO",
+   "estilo": "entrenador",
+   "reto": [
+    "Soy el mayor de los HERMANOS PÁJARO. Lo mejor que tienen los pájaros debe de ser el pico."
+   ],
+   "vencido": [
+    "¡Eso sí que ha sido como un picotazo!"
+   ],
+   "despues": [
+    "Desde aquí se puede ir volando a ISLA QUARTA."
+   ],
+   "equipo": [
+    {
+     "especie": 733,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 85,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8762,
+   "foto": 226,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-110-3",
+   "tipo": "ruta",
+   "mapa": "37.110",
+   "x": 14,
+   "y": 17,
+   "s": 128,
+   "g": 16187,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3
+   ],
+   "vista": 2,
+   "nombre": "ORNITÓLOGO TEO",
+   "estilo": "entrenador",
+   "reto": [
+    "Soy el mediano de los HERMANOS PÁJARO. Lo mejor que tienen los pájaros deben de ser las alas."
+   ],
+   "vencido": [
+    "¡Qué batida!"
+   ],
+   "despues": [
+    "Más adelante hay un tipo de lo más extraño."
+   ],
+   "equipo": [
+    {
+     "especie": 1270,
+     "nivel": 47,
+     "movs": []
+    },
+    {
+     "especie": 628,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8763,
+   "foto": 226,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-110-4",
+   "tipo": "ruta",
+   "mapa": "37.110",
+   "x": 17,
+   "y": 31,
+   "s": 128,
+   "g": 16187,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 3,
+   "nombre": "ORNITÓLOGO HORACIO",
+   "estilo": "entrenador",
+   "reto": [
+    "Soy el pequeño de los HERMANOS PÁJARO. Lo mejor que tienen los pájaros deben de ser las plumas."
+   ],
+   "vencido": [
+    "Con tanta pluma me he despistado..."
+   ],
+   "despues": [
+    "A mí me encanta ver pájaros POKéMON jugueteando tan contentos."
+   ],
+   "equipo": [
+    {
+     "especie": 334,
+     "nivel": 47,
+     "movs": [
+      406,
+      332,
+      585,
+      297
+     ]
+    },
+    {
+     "especie": 164,
+     "nivel": 49,
+     "movs": [
+      253,
+      355,
+      585,
+      95
+     ]
+    }
+   ],
+   "entrenadorRom": 8764,
+   "foto": 226,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-111-1",
+   "tipo": "ruta",
+   "mapa": "37.111",
+   "x": 9,
+   "y": 24,
+   "s": 197,
+   "g": 16189,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "TEAM ROCKET SOLDADO",
+   "estilo": "malo",
+   "reto": [
+    "Por aquí no hay ni un sólo POKéMON raro. ¡Ni uno! ¡Estoy hasta el gorro de buscar! ¡Te ha tocado pagar el mosqueo, lo siento!"
+   ],
+   "vencido": [
+    "¡¿Qué?!"
+   ],
+   "despues": [
+    "Tú no has visto ningún POKéMON raro, ¿no?"
+   ],
+   "equipo": [
+    {
+     "especie": 89,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 22,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 950,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8732,
+   "foto": 271,
+   "eventoRom": 1,
+   "fin": "e:k-zafiro-vuelve"
+  },
+  {
+   "clave": "rom-37-111-2",
+   "tipo": "ruta",
+   "mapa": "37.111",
+   "x": 12,
+   "y": 15,
+   "s": 355,
+   "g": 16134,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "PESCADOR TONIO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Qué mala suerte tengo hoy! ¡Igual la cosa cambia si luchamos!"
+   ],
+   "vencido": [
+    "Nada, hoy no es mi día."
+   ],
+   "despues": [
+    "¡Pero es que no puedo volver a casa con las manos vacías!"
+   ],
+   "equipo": [
+    {
+     "especie": 1212,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 211,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8765,
+   "foto": 244,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-111-3",
+   "tipo": "ruta",
+   "mapa": "37.111",
+   "x": 13,
+   "y": 34,
+   "s": 199,
+   "g": 16207,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "NADADOR JUAN",
+   "estilo": "entrenador",
+   "reto": [
+    "Ufff... Ufff... Vengo nadando desde el PUERTO de ISLA EXTA sin parar."
+   ],
+   "vencido": [
+    "Ufff... Ufff..."
+   ],
+   "despues": [
+    "Voy por la mitad... Y ya no puedo más..."
+   ],
+   "equipo": [
+    {
+     "especie": 847,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 321,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8766,
+   "foto": 278,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-111-4",
+   "tipo": "ruta",
+   "mapa": "37.111",
+   "x": 14,
+   "y": 61,
+   "s": 377,
+   "g": 16205,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 4,
+   "recorrido": [
+    1,
+    3,
+    2,
+    4
+   ],
+   "vista": 1,
+   "nombre": "NADADORA NICOLASA",
+   "estilo": "entrenador",
+   "reto": [
+    "No es fácil sacar POKéMON mientras se nada, ¿lo sabías?"
+   ],
+   "vencido": [
+    "He perdido, pero seguro que nadando no me ganas."
+   ],
+   "despues": [
+    "¿Vas a la isla que hay al norte? Yo no vi nada de interés."
+   ],
+   "equipo": [
+    {
+     "especie": 419,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8767,
+   "foto": 277,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-111-5",
+   "tipo": "ruta",
+   "mapa": "37.111",
+   "x": 10,
+   "y": 44,
+   "s": 377,
+   "g": 16205,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "HERMANOS ALI y ROS",
+   "estilo": "entrenador",
+   "reto": [
+    "ALI: ¡Vamos a echarnos un combate disfrutando de la brisa marina!"
+   ],
+   "vencido": [
+    "ALI: ¡Eres increíble! ¡Además no te hace falta nadie de apoyo!"
+   ],
+   "despues": [
+    "ALI: Prefiero mil veces el mar antes que la piscina."
+   ],
+   "equipo": [
+    {
+     "especie": 368,
+     "nivel": 50,
+     "movs": []
+    },
+    {
+     "especie": 367,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8768,
+   "foto": 275,
+   "eventoRom": 5,
+   "doble": true,
+   "faltan": "ALI: ¿Quieres luchar con nosotros? Pues te hacen falta dos POKéMON por lo menos para luchar.",
+   "pareja": {
+    "x": 11,
+    "y": 44,
+    "s": 380,
+    "g": 16211,
+    "dir": 2,
+    "reto": [
+     "ROS: Hermanita, ¡ayuda! ¡Lucha conmigo!"
+    ],
+    "vencido": [
+     "ROS: Hermanita, ¡qué fuerte es!"
+    ],
+    "eventoRom": 6
+   }
+  },
+  {
+   "clave": "rom-37-112-1",
+   "tipo": "ruta",
+   "mapa": "37.112",
+   "x": 11,
+   "y": 8,
+   "s": 122,
+   "g": 16215,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 2,
+   "nombre": "MÉDIUM JACINTA",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Mmm?... Me pareció haber elegido mi casa con TELETRANSPORTE, pero... ¿dónde estoy?"
+   ],
+   "vencido": [
+    "¡Auuuuuch!"
+   ],
+   "despues": [
+    "No sé muy bien dónde estoy... Debo centrarme en TELETRANSPORTE para volver a mi casa..."
+   ],
+   "equipo": [
+    {
+     "especie": 178,
+     "nivel": 48,
+     "movs": [
+      94,
+      403,
+      257,
+      100
+     ]
+    },
+    {
+     "especie": 80,
+     "nivel": 48,
+     "movs": [
+      503,
+      94,
+      58,
+      303
+     ]
+    },
+    {
+     "especie": 282,
+     "nivel": 49,
+     "movs": [
+      473,
+      585,
+      595,
+      100
+     ]
+    }
+   ],
+   "entrenadorRom": 8709,
+   "foto": 265,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-113-1",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 12,
+   "y": 13,
+   "s": 137,
+   "g": 16216,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3
+   ],
+   "vista": 3,
+   "nombre": "SRTA. AROMA ROSA",
+   "estilo": "entrenador",
+   "reto": [
+    "He llegado hasta aquí dejándome llevar por un agradable aroma."
+   ],
+   "vencido": [
+    "Ganas en encanto cuando muestras la fuerza que tienes."
+   ],
+   "despues": [
+    "Me gustaría ir al bosque que hay por ahí, pero... Está lleno de POKéMON del tipo BICHO, y me dan mucho miedo."
+   ],
+   "equipo": [
+    {
+     "especie": 182,
+     "nivel": 49,
+     "movs": [
+      202,
+      585,
+      188,
+      78
+     ]
+    },
+    {
+     "especie": 547,
+     "nivel": 49,
+     "movs": [
+      412,
+      585,
+      94,
+      78
+     ]
+    }
+   ],
+   "entrenadorRom": 8769,
+   "foto": 223,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-113-2",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 11,
+   "y": 52,
+   "s": 128,
+   "g": 16187,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 3,
+   "nombre": "MALABARISTA EDUARDO",
+   "estilo": "entrenador",
+   "reto": [
+    "Practico en secreto para que no me vea nadie."
+   ],
+   "vencido": [
+    "No me habrá visto nadie, ¿no?"
+   ],
+   "despues": [
+    "Como artista, no me gusta que nadie me vea cuando ensayo."
+   ],
+   "equipo": [
+    {
+     "especie": 101,
+     "nivel": 46,
+     "movs": [
+      85,
+      521,
+      492,
+      86
+     ]
+    },
+    {
+     "especie": 344,
+     "nivel": 46,
+     "movs": [
+      414,
+      94,
+      58,
+      229
+     ]
+    },
+    {
+     "especie": 866,
+     "nivel": 47,
+     "movs": [
+      573,
+      94,
+      411,
+      227
+     ]
+    },
+    {
+     "especie": 424,
+     "nivel": 48,
+     "movs": [
+      252,
+      458,
+      67,
+      282
+     ]
+    }
+   ],
+   "entrenadorRom": 8483,
+   "foto": 248,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-113-3",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 13,
+   "y": 35,
+   "s": 199,
+   "g": 16207,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 4,
+   "nombre": "NADADOR SAMEL",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Perdona? ¿Que no te gusta la gente que hace natación como yo? ¡No fastidies!"
+   ],
+   "vencido": [
+    "¡Vale, me queda claro!"
+   ],
+   "despues": [
+    "Vaya, no he conseguido dejar alto el pabellón de natación..."
+   ],
+   "equipo": [
+    {
+     "especie": 1306,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8770,
+   "foto": 278,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-113-4",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 15,
+   "y": 45,
+   "s": 377,
+   "g": 16205,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "NADADORA DESIRÉ",
+   "estilo": "entrenador",
+   "reto": [
+    "Como mi chico está siempre liado, me voy a nadar yo sola."
+   ],
+   "vencido": [
+    "¡Sabía que acabaría así!"
+   ],
+   "despues": [
+    "Cuando mi chico está ocupado, me entretengo con los POKéMON que me dio."
+   ],
+   "equipo": [
+    {
+     "especie": 594,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 171,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8771,
+   "foto": 277,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-113-5",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 6,
+   "y": 21,
+   "s": 359,
+   "g": 16152,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "GEMELAS MARU y MÍA",
+   "estilo": "entrenador",
+   "reto": [
+    "MARU: ¡Queridos POKéMON! ¡Vamos a jugar!"
+   ],
+   "vencido": [
+    "MARU: ¡Nooooo! ¡Mamiiiiiii!"
+   ],
+   "despues": [
+    "MARU: Cuando pierdo me pongo muy triste..."
+   ],
+   "equipo": [
+    {
+     "especie": 26,
+     "nivel": 50,
+     "movs": []
+    },
+    {
+     "especie": 951,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8772,
+   "foto": 281,
+   "eventoRom": 5,
+   "doble": true,
+   "faltan": "MARU: MÍA y yo somos gemelas. Nos encanta luchar juntas.",
+   "pareja": {
+    "x": 7,
+    "y": 21,
+    "s": 359,
+    "g": 16152,
+    "dir": 1,
+    "reto": [
+     "MÍA: ¡Queridos POKéMON! ¡Vamos a luchar!"
+    ],
+    "vencido": [
+     "MÍA: ¡Hay que ver cómo eres! ¡No está bien que ganes!"
+    ],
+    "eventoRom": 6
+   }
+  },
+  {
+   "clave": "rom-37-113-7",
+   "tipo": "ruta",
+   "mapa": "37.113",
+   "x": 11,
+   "y": 76,
+   "s": 132,
+   "g": 16140,
+   "mov": "mirar",
+   "dir": 2,
+   "dirs": [
+    2,
+    3
+   ],
+   "vista": 4,
+   "nombre": "MONTAÑERO VÍCTOR",
+   "estilo": "entrenador",
+   "reto": [
+    "Oye, ¿dónde están las montañas de esta zona?"
+   ],
+   "vencido": [
+    "¡Me he perdido con tanta lucha!"
+   ],
+   "despues": [
+    "¿Hay montañas por aquí o no?"
+   ],
+   "equipo": [
+    {
+     "especie": 526,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 673,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8773,
+   "foto": 247,
+   "eventoRom": 7
+  },
+  {
+   "clave": "rom-37-114-2",
+   "tipo": "ruta",
+   "mapa": "37.114",
+   "x": 32,
+   "y": 11,
+   "s": 132,
+   "g": 16140,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3
+   ],
+   "vista": 4,
+   "nombre": "RUINAMANÍACO SILVANO",
+   "estilo": "entrenador",
+   "reto": [
+    "Creo que en este mundo quedan misterios por resolver."
+   ],
+   "vencido": [
+    "Mmmm..."
+   ],
+   "despues": [
+    "Creo que también deberías dedicar un tiempo a pensar en la cantidad de cosas que hay por averiguar."
+   ],
+   "equipo": [
+    {
+     "especie": 526,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 208,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 346,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8716,
+   "foto": 272,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-114-3",
+   "tipo": "ruta",
+   "mapa": "37.114",
+   "x": 33,
+   "y": 16,
+   "s": 132,
+   "g": 16140,
+   "mov": "mirar",
+   "dir": 3,
+   "dirs": [
+    3,
+    4
+   ],
+   "vista": 2,
+   "nombre": "RUINAMANÍACO FAUSTO",
+   "estilo": "entrenador",
+   "reto": [
+    "Oye, ¿qué te trae hasta aquí?"
+   ],
+   "vencido": [
+    "Llevo tanto sin luchar que no tengo reflejos..."
+   ],
+   "despues": [
+    "Hay varias ruinas en ARCHI7. La mayoría datan de tiempos inmemoriales."
+   ],
+   "equipo": [
+    {
+     "especie": 962,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8774,
+   "foto": 272,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-114-4",
+   "tipo": "ruta",
+   "mapa": "37.114",
+   "x": 31,
+   "y": 24,
+   "s": 132,
+   "g": 16140,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 1,
+   "nombre": "RUINAMANÍACO LEANDRO",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que hay misteriosas piedras en esta isla. Supongo que tendrán algo que ver con las ruinas de aquí."
+   ],
+   "vencido": [
+    "Eh... muy interesante."
+   ],
+   "despues": [
+    "Las ruinas de ahí... Son rarísimas, yo no he conseguido entrar todavía."
+   ],
+   "equipo": [
+    {
+     "especie": 338,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 337,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8775,
+   "foto": 272,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-114-5",
+   "tipo": "ruta",
+   "mapa": "37.114",
+   "x": 14,
+   "y": 10,
+   "s": 132,
+   "g": 16140,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 2,
+   "nombre": "MONTAÑERO CIPRI",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Luchar contigo? ¡Ahora mismo!"
+   ],
+   "vencido": [
+    "No soporto el sabor de la derrota ante ti..."
+   ],
+   "despues": [
+    "Deberías hacer escalada."
+   ],
+   "equipo": [
+    {
+     "especie": 1263,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8776,
+   "foto": 247,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-114-6",
+   "tipo": "ruta",
+   "mapa": "37.114",
+   "x": 21,
+   "y": 29,
+   "s": 202,
+   "g": 16203,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 2,
+   "ry": 3,
+   "vista": 1,
+   "nombre": "POKéMANÍACO HÉCTOR",
+   "estilo": "entrenador",
+   "reto": [
+    "Yo me conozco bien toda esta zona."
+   ],
+   "vencido": [
+    "Tampoco es para ponerse así. Puedes preguntarme lo que quieras."
+   ],
+   "despues": [
+    "La entrada a las ruinas... Tiene unos dibujos extrañísimos grabados. Y no tengo ni idea de lo que significan."
+   ],
+   "equipo": [
+    {
+     "especie": 697,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 115,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8777,
+   "foto": 261,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-37-115-1",
+   "tipo": "ruta",
+   "mapa": "37.115",
+   "x": 56,
+   "y": 26,
+   "s": 125,
+   "g": 16110,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 1,
+   "nombre": "MÉDIUM FERMÍN",
+   "estilo": "entrenador",
+   "reto": [
+    "He notado que te acercabas."
+   ],
+   "vencido": [
+    "Me rindo..."
+   ],
+   "despues": [
+    "Siento que te vas a encontrar con mucha gente. Establecerás cierta conexión mediante una extraña fuerza."
+   ],
+   "equipo": [
+    {
+     "especie": 1310,
+     "nivel": 52,
+     "movs": [
+      94,
+      304,
+      605,
+      86
+     ]
+    }
+   ],
+   "entrenadorRom": 8778,
+   "foto": 266,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-115-2",
+   "tipo": "ruta",
+   "mapa": "37.115",
+   "x": 56,
+   "y": 29,
+   "s": 122,
+   "g": 16215,
+   "mov": "quieto",
+   "dir": 1,
+   "vista": 1,
+   "nombre": "MÉDIUM ROSANA",
+   "estilo": "entrenador",
+   "reto": [
+    "En alguna parte de esta isla, hay extraños POKéMON durmiendo."
+   ],
+   "vencido": [
+    "¡Tú sí que sabes entrenar POKéMON!"
+   ],
+   "despues": [
+    "En alguna parte de esta isla, hay extraños POKéMON durmiendo. ¿Te estarán esperando?"
+   ],
+   "equipo": [
+    {
+     "especie": 518,
+     "nivel": 48,
+     "movs": [
+      473,
+      412,
+      236,
+      281
+     ]
+    },
+    {
+     "especie": 606,
+     "nivel": 48,
+     "movs": [
+      94,
+      85,
+      412,
+      105
+     ]
+    },
+    {
+     "especie": 97,
+     "nivel": 50,
+     "movs": [
+      94,
+      605,
+      247,
+      95
+     ]
+    }
+   ],
+   "entrenadorRom": 8779,
+   "foto": 265,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-116-1",
+   "tipo": "ruta",
+   "mapa": "37.116",
+   "x": 12,
+   "y": 6,
+   "s": 137,
+   "g": 16216,
+   "mov": "quieto",
+   "dir": 3,
+   "vista": 5,
+   "nombre": "SRTA. AROMA JAZMÍN",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Voy a acabar contigo en un abrir y cerrar de ojos!"
+   ],
+   "vencido": [
+    "¡Ufff... demasiado para mí!"
+   ],
+   "despues": [
+    "¿Cómo? ¿Que las apariencias engañan? ¡Eh, es parte de mi estrategia!"
+   ],
+   "equipo": [
+    {
+     "especie": 332,
+     "nivel": 50,
+     "movs": []
+    },
+    {
+     "especie": 1281,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8780,
+   "foto": 223,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-116-2",
+   "tipo": "ruta",
+   "mapa": "37.116",
+   "x": 3,
+   "y": 34,
+   "s": 200,
+   "g": 16104,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "PAREJA JOVEN ELE y RUS",
+   "estilo": "entrenador",
+   "reto": [
+    "ELE: Yo formo equipo con RUS para luchar."
+   ],
+   "vencido": [
+    "ELE: Pues hemos perdido RUS y yo, je."
+   ],
+   "despues": [
+    "ELE: Tengo que entrenarme más con RUS."
+   ],
+   "equipo": [
+    {
+     "especie": 31,
+     "nivel": 50,
+     "movs": [
+      414,
+      188,
+      58,
+      270
+     ]
+    },
+    {
+     "especie": 34,
+     "nivel": 50,
+     "movs": [
+      529,
+      398,
+      157,
+      224
+     ]
+    }
+   ],
+   "entrenadorRom": 8781,
+   "foto": 283,
+   "eventoRom": 2,
+   "doble": true,
+   "faltan": "ELE: Junto a RUS, me gustaría luchar contra ti. ¡Pero necesitas al menos dos POKéMON!",
+   "pareja": {
+    "x": 4,
+    "y": 34,
+    "s": 131,
+    "g": 16158,
+    "dir": 3,
+    "reto": [
+     "RUS: Cuando estoy con ELE, creo que no voy a perder nunca."
+    ],
+    "vencido": [
+     "RUS: Cuando estoy con ELE, no tengo sensación de derrota."
+    ],
+    "eventoRom": 3
+   }
+  },
+  {
+   "clave": "rom-37-116-4",
+   "tipo": "ruta",
+   "mapa": "37.116",
+   "x": 11,
+   "y": 26,
+   "s": 187,
+   "g": 16115,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    4
+   ],
+   "vista": 2,
+   "nombre": "POKéGUARDA NICOLÁS",
+   "estilo": "entrenador",
+   "reto": [
+    "Esta isla tiene una extensión muy particular, no es fácil patrullar."
+   ],
+   "vencido": [
+    "Vaya..."
+   ],
+   "despues": [
+    "Los ENTRENADORES de ciudad, como tú, deben de ser fuertes. Tú irás a la TORRE, ¿no?"
+   ],
+   "equipo": [
+    {
+     "especie": 330,
+     "nivel": 51,
+     "movs": [
+      337,
+      89,
+      157,
+      369
+     ]
+    },
+    {
+     "especie": 673,
+     "nivel": 51,
+     "movs": [
+      532,
+      89,
+      157,
+      208
+     ]
+    }
+   ],
+   "entrenadorRom": 8713,
+   "foto": 264,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-116-5",
+   "tipo": "ruta",
+   "mapa": "37.116",
+   "x": 10,
+   "y": 26,
+   "s": 198,
+   "g": 16177,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3
+   ],
+   "vista": 2,
+   "nombre": "POKéGUARDA MIRANDA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡La gente que se pasa con los POKéMON se las ve conmigo!"
+   ],
+   "vencido": [
+    "¡Tú te portas como debe ser!"
+   ],
+   "despues": [
+    "Si tratas a los POKéMON con amabilidad, reaccionarán bien."
+   ],
+   "equipo": [
+    {
+     "especie": 1231,
+     "nivel": 51,
+     "movs": [
+      348,
+      370,
+      789,
+      79
+     ]
+    },
+    {
+     "especie": 59,
+     "nivel": 51,
+     "movs": [
+      394,
+      245,
+      242,
+      261
+     ]
+    }
+   ],
+   "entrenadorRom": 8714,
+   "foto": 263,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-116-6",
+   "tipo": "ruta",
+   "mapa": "37.116",
+   "x": 11,
+   "y": 17,
+   "s": 128,
+   "g": 16187,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vueltas": -1,
+   "vista": 1,
+   "nombre": "MALABARISTA MARIANO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Hola, cara de bola! ¿Eres de mi club de fans?"
+   ],
+   "vencido": [
+    "O sea, que de fan nada... Pues ¿qué le vamos a hacer? ¿Y si te canto un poco?"
+   ],
+   "despues": [
+    "Oye el boom, boom... Oye el boom, boom, boom, de mis POKéMON, ven y dime tú, no me digas no..."
+   ],
+   "equipo": [
+    {
+     "especie": 205,
+     "nivel": 47,
+     "movs": [
+      360,
+      704,
+      157,
+      191
+     ]
+    },
+    {
+     "especie": 101,
+     "nivel": 47,
+     "movs": [
+      85,
+      521,
+      492,
+      269
+     ]
+    },
+    {
+     "especie": 426,
+     "nivel": 47,
+     "movs": [
+      247,
+      85,
+      94,
+      261
+     ]
+    },
+    {
+     "especie": 295,
+     "nivel": 47,
+     "movs": [
+      586,
+      53,
+      58,
+      411
+     ]
+    }
+   ],
+   "entrenadorRom": 8782,
+   "foto": 248,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-37-117-1",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 13,
+   "y": 43,
+   "s": 347,
+   "g": 16103,
+   "mov": "quieto",
+   "dir": 2,
+   "vista": 2,
+   "nombre": "LUCHADORA CECILIA",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Estoy realmente en forma!"
+   ],
+   "vencido": [
+    "¿Mmm? Aquí hay algo que falla..."
+   ],
+   "despues": [
+    "Así no puedo presentarme a la TORRE DESAFÍO..."
+   ],
+   "equipo": [
+    {
+     "especie": 1308,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 237,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 620,
+     "nivel": 48,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8783,
+   "foto": 236,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-117-2",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 13,
+   "y": 36,
+   "s": 131,
+   "g": 16158,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    4
+   ],
+   "vista": 2,
+   "nombre": "DOMADRAGÓN BLASCO",
+   "estilo": "entrenador",
+   "reto": [
+    "Da igual que tengas los POKéMON más fuertes... ¡Lo importante es saber cómo tratarlos!"
+   ],
+   "vencido": [
+    "Sabes bien lo que haces..."
+   ],
+   "despues": [
+    "Hay mucho ENTRENADOR por ahí suelto con POKéMON increíbles y sin idea de cómo hay que tratarlos. Antes de entrenar POKéMON, son los propios ENTRENADORES los que deben crecer como personas."
+   ],
+   "equipo": [
+    {
+     "especie": 553,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 463,
+     "nivel": 48,
+     "movs": []
+    },
+    {
+     "especie": 1209,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8785,
+   "foto": 279,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-117-3",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 3,
+   "y": 35,
+   "s": 187,
+   "g": 16115,
+   "mov": "mirar",
+   "dir": 2,
+   "dirs": [
+    2,
+    3,
+    4
+   ],
+   "vista": 3,
+   "nombre": "POKéGUARDA JOAQUÍN",
+   "estilo": "entrenador",
+   "reto": [
+    "Yo protejo el medio ambiente y él me protege a mí."
+   ],
+   "vencido": [
+    "¡Buah, eres fuerte! ¿Y a mí quién me protege ahora?"
+   ],
+   "despues": [
+    "Visto desde las estrellas, nuestro planeta es un granito de arena. Y debemos proteger ese granito de arena por el bien de todos."
+   ],
+   "equipo": [
+    {
+     "especie": 465,
+     "nivel": 49,
+     "movs": [
+      202,
+      282,
+      89,
+      79
+     ]
+    },
+    {
+     "especie": 389,
+     "nivel": 49,
+     "movs": [
+      452,
+      766,
+      444,
+      235
+     ]
+    },
+    {
+     "especie": 346,
+     "nivel": 49,
+     "movs": [
+      202,
+      157,
+      414,
+      105
+     ]
+    }
+   ],
+   "entrenadorRom": 8788,
+   "foto": 264,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-117-4",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 3,
+   "y": 36,
+   "s": 198,
+   "g": 16177,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    3,
+    4
+   ],
+   "vista": 3,
+   "nombre": "POKéGUARDA CATALINA",
+   "estilo": "entrenador",
+   "reto": [
+    "Tienes unos zapatos muy llamativos."
+   ],
+   "vencido": [
+    "¡Cualquiera diría que eres tan fuerte! ¡No lo aparentas!"
+   ],
+   "despues": [
+    "¿Te ha comprado tu mamá esas DEPORTIVAS tan chulas? ¡Debe de adorarte!"
+   ],
+   "equipo": [
+    {
+     "especie": 763,
+     "nivel": 52,
+     "movs": [
+      651,
+      136,
+      583,
+      282
+     ]
+    }
+   ],
+   "entrenadorRom": 8790,
+   "foto": 263,
+   "eventoRom": 4
+  },
+  {
+   "clave": "rom-37-117-5",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 7,
+   "y": 56,
+   "s": 140,
+   "g": 16125,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "ENTRE. GUAY LORENZO",
+   "estilo": "entrenador",
+   "reto": [
+    "¡Pareces fuerte! ¡Vamos a luchar, anda!"
+   ],
+   "vencido": [
+    "¡Lo sabía! ¡Sabía que eras increíble!"
+   ],
+   "despues": [
+    "La forma de luchar que tienes dice mucho de ti. ¡Gracias!"
+   ],
+   "equipo": [
+    {
+     "especie": 464,
+     "nivel": 47,
+     "movs": [
+      529,
+      444,
+      8,
+      224
+     ]
+    },
+    {
+     "especie": 80,
+     "nivel": 48,
+     "movs": [
+      503,
+      94,
+      53,
+      303
+     ]
+    },
+    {
+     "especie": 115,
+     "nivel": 47,
+     "movs": [
+      38,
+      409,
+      389,
+      252
+     ]
+    },
+    {
+     "especie": 534,
+     "nivel": 48,
+     "movs": [
+      409,
+      183,
+      282,
+      8
+     ]
+    },
+    {
+     "especie": 1209,
+     "nivel": 50,
+     "movs": [
+      766,
+      38,
+      583,
+      7
+     ]
+    }
+   ],
+   "entrenadorRom": 8791,
+   "foto": 234,
+   "eventoRom": 5
+  },
+  {
+   "clave": "rom-37-117-6",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 11,
+   "y": 63,
+   "s": 133,
+   "g": 16124,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "ENTRE. GUAY MICAELA",
+   "estilo": "entrenador",
+   "reto": [
+    "He recibido la mejor educación para tener la fuerza que tengo. ¡No pienso perder ante nadie!"
+   ],
+   "vencido": [
+    "Gracias, ya no tengo la presión de antes."
+   ],
+   "despues": [
+    "La cosa más mínima, me ponía de mal humor. Ahora, con respirar hondo, se me pasa."
+   ],
+   "equipo": [
+    {
+     "especie": 510,
+     "nivel": 47,
+     "movs": [
+      282,
+      583,
+      369,
+      227
+     ]
+    },
+    {
+     "especie": 350,
+     "nivel": 47,
+     "movs": [
+      503,
+      58,
+      406,
+      105
+     ]
+    },
+    {
+     "especie": 955,
+     "nivel": 48,
+     "movs": [
+      58,
+      585,
+      573,
+      417
+     ]
+    },
+    {
+     "especie": 969,
+     "nivel": 48,
+     "movs": [
+      583,
+      427,
+      630,
+      224
+     ]
+    },
+    {
+     "especie": 1310,
+     "nivel": 50,
+     "movs": [
+      94,
+      304,
+      605,
+      86
+     ]
+    }
+   ],
+   "entrenadorRom": 8792,
+   "foto": 233,
+   "eventoRom": 6
+  },
+  {
+   "clave": "rom-37-117-7",
+   "tipo": "ruta",
+   "mapa": "37.117",
+   "x": 14,
+   "y": 13,
+   "s": 140,
+   "g": 16125,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "PAREJA JOVEN LINO y ABA",
+   "estilo": "entrenador",
+   "reto": [
+    "LINO: Mi adorada ABA, ¡no hay nadie que pueda con nosotros!"
+   ],
+   "vencido": [
+    "LINO: Me parece que he bajado la guardia..."
+   ],
+   "despues": [
+    "LINO: Creo que ha sido una buena experiencia para ABA. Gracias."
+   ],
+   "equipo": [
+    {
+     "especie": 765,
+     "nivel": 52,
+     "movs": [
+      94,
+      412,
+      115,
+      281
+     ]
+    },
+    {
+     "especie": 766,
+     "nivel": 52,
+     "movs": [
+      370,
+      282,
+      157,
+      442
+     ]
+    }
+   ],
+   "entrenadorRom": 8793,
+   "foto": 235,
+   "eventoRom": 7,
+   "doble": true,
+   "faltan": "LINO: ¿Podrías luchar con los dos a la vez?",
+   "pareja": {
+    "x": 14,
+    "y": 14,
+    "s": 133,
+    "g": 16124,
+    "dir": 4,
+    "reto": [
+     "ABA: Me esforzaré mucho para no defraudar a mi maestro LINO."
+    ],
+    "vencido": [
+     "ABA: Oooh... Lo siento..."
+    ],
+    "eventoRom": 8
+   }
+  },
+  {
+   "clave": "rom-37-118-1",
+   "tipo": "ruta",
+   "mapa": "37.118",
+   "x": 35,
+   "y": 7,
+   "s": 132,
+   "g": 16140,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "RUINAMANÍACO BARTOLO",
+   "estilo": "entrenador",
+   "reto": [
+    "¿Sabes algo de esta cámara de piedra?"
+   ],
+   "vencido": [
+    "Oye, tampoco había que recurrir a la fuerza."
+   ],
+   "despues": [
+    "Las RUINAS SETE tienen unos 1.500 años. Pero nadie ha conseguido averiguar cuál es su razón de ser."
+   ],
+   "equipo": [
+    {
+     "especie": 867,
+     "nivel": 50,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8794,
+   "foto": 272,
+   "eventoRom": 1
+  },
+  {
+   "clave": "rom-37-118-2",
+   "tipo": "ruta",
+   "mapa": "37.118",
+   "x": 121,
+   "y": 11,
+   "s": 132,
+   "g": 16140,
+   "mov": "mirar",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "vista": 1,
+   "nombre": "RUINAMANÍACO BENJAMÍN",
+   "estilo": "entrenador",
+   "reto": [
+    "Dicen que aquí dentro duerme un mítico POKéMON."
+   ],
+   "vencido": [
+    "A mí lo de los combates no se me da bien."
+   ],
+   "despues": [
+    "Yo he oído que hay otras ruinas como éstas. ¿Serán lugares de descanso de otros míticos POKéMON?"
+   ],
+   "equipo": [
+    {
+     "especie": 344,
+     "nivel": 48,
+     "movs": [
+      414,
+      94,
+      58,
+      322
+     ]
+    },
+    {
+     "especie": 623,
+     "nivel": 48,
+     "movs": [
+      89,
+      325,
+      8,
+      409
+     ]
+    },
+    {
+     "especie": 437,
+     "nivel": 48,
+     "movs": [
+      360,
+      704,
+      94,
+      95
+     ]
+    }
+   ],
+   "entrenadorRom": 8795,
+   "foto": 272,
+   "eventoRom": 2
+  },
+  {
+   "clave": "rom-37-118-3",
+   "tipo": "ruta",
+   "mapa": "37.118",
+   "x": 85,
+   "y": 8,
+   "s": 129,
+   "g": 16150,
+   "mov": "quieto",
+   "dir": 4,
+   "vista": 1,
+   "nombre": "ENTRE. ELSA",
+   "estilo": "entrenador",
+   "reto": [
+    "CLEN está enseñándome a pintar."
+   ],
+   "vencido": [
+    "Igual nos llaman la atención por haber hecho tanto ruido."
+   ],
+   "despues": [
+    "Yo quería pintar un edificio antiguo. Por eso me trajo CLEN hasta aquí."
+   ],
+   "equipo": [
+    {
+     "especie": 561,
+     "nivel": 50,
+     "movs": [
+      473,
+      403,
+      257,
+      355
+     ]
+    }
+   ],
+   "entrenadorRom": 8796,
+   "foto": 259,
+   "eventoRom": 3
+  },
+  {
+   "clave": "rom-37-118-4",
+   "tipo": "ruta",
+   "mapa": "37.118",
+   "x": 85,
+   "y": 5,
+   "s": 124,
+   "g": 16137,
+   "mov": "pasear",
+   "dir": 1,
+   "dirs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rx": 1,
+   "ry": 1,
+   "vista": 1,
+   "nombre": "CABALLERO CLEN",
+   "estilo": "entrenador",
+   "reto": [
+    "Hoy, como complemento a la clase, hemos venido a visitar la cámara."
+   ],
+   "vencido": [
+    "Qué barbaridad..."
+   ],
+   "despues": [
+    "Así que tú estudias a los POKéMON por tu cuenta... La verdad es que es digno de admiración..."
+   ],
+   "equipo": [
+    {
+     "especie": 178,
+     "nivel": 49,
+     "movs": []
+    },
+    {
+     "especie": 563,
+     "nivel": 49,
+     "movs": []
+    }
+   ],
+   "entrenadorRom": 8797,
+   "foto": 246,
+   "eventoRom": 4
+  },
+  {
    "clave": "rom-37-124-1",
    "tipo": "ruta",
    "mapa": "37.124",
@@ -16506,5 +21082,183 @@
    "y": 3,
    "dir": 2
   }
+ },
+ "barcos": {
+  "nombre": "MARINERO",
+  "g": 16193,
+  "textos": [
+   "¡El SURCAMAR VELOCE está listo para zarpar! ¿A dónde vamos?"
+  ],
+  "puertos": [
+   {
+    "clave": "carmin",
+    "mapa": "37.62",
+    "x": 24,
+    "y": 33,
+    "dir": 2,
+    "eventoRom": 4,
+    "llega": [
+     23,
+     33,
+     2
+    ],
+    "opcion": "CIUDAD CARMÍN",
+    "requiere": 0,
+    "cierre": [
+     "El S.S. ANNE está al final del muelle.",
+     "Para ir a las ISLAS SETE en el otro barco hace falta un pase, y no lo vendo yo."
+    ]
+   },
+   {
+    "clave": "prima",
+    "mapa": "38.122",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA PRIMA",
+    "requiere": 7,
+    "abre": "e:k-sete"
+   },
+   {
+    "clave": "secunda",
+    "mapa": "39.1",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA SECUNDA",
+    "requiere": 7,
+    "abre": "e:k-sete"
+   },
+   {
+    "clave": "tera",
+    "mapa": "39.28",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA TERA",
+    "requiere": 7,
+    "abre": "e:k-sete"
+   },
+   {
+    "clave": "quarta",
+    "mapa": "39.15",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA QUARTA",
+    "requiere": 8,
+    "abre": "e:k-celio-rubi"
+   },
+   {
+    "clave": "inta",
+    "mapa": "39.20",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA INTA",
+    "requiere": 8,
+    "abre": "e:k-celio-rubi"
+   },
+   {
+    "clave": "exta",
+    "mapa": "39.25",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA EXTA",
+    "requiere": 8,
+    "abre": "e:k-celio-rubi"
+   },
+   {
+    "clave": "setima",
+    "mapa": "38.117",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA SÉTIMA",
+    "requiere": 8,
+    "abre": "e:k-celio-rubi"
+   },
+   {
+    "clave": "ombligo",
+    "mapa": "37.56",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ROCA OMBLIGO",
+    "requiere": 8,
+    "abre": "o:729",
+    "solo": [
+     "carmin"
+    ]
+   },
+   {
+    "clave": "origen",
+    "mapa": "37.55",
+    "x": 8,
+    "y": 6,
+    "dir": 2,
+    "eventoRom": 2,
+    "llega": [
+     8,
+     5,
+     2
+    ],
+    "opcion": "ISLA ORIGEN",
+    "requiere": 8,
+    "abre": "o:730",
+    "solo": [
+     "carmin"
+    ]
+   }
+  ]
  }
 }

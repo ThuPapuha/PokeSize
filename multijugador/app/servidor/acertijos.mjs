@@ -13,6 +13,7 @@ import { hayRocas, rocasNuevas, verRocas, empujar, regresar } from './rocas.mjs'
 import { TIPOS_TRETA } from './treta.mjs';
 import { TIPOS_BASES } from './bases.mjs';
 import { TIPOS_FRENTE } from './partidas/frente.mjs';
+import { TIPOS_SETE } from './sete.mjs';
 
 const ESPERA_MS = 90000; // lo que se espera a que conteste una pregunta
 const RADIOS = [0, 72, 64, 56, 48, 40, 32, 24]; // cuánto se ve a cada nivel de oscuridad (sFlashLevelToRadius); 0 = todo
@@ -35,7 +36,7 @@ function dosBotes() {
 
 // Cada tipo: nuevo(c) lo que lleva hecho al llegar; alLlegar(q) antes de verlo por primera vez; ver(q) llena q.r ({ parches, npcs, oscuro, giros }); pisar(q, k) al
 // pisar la casilla k (true: ya no pasa nada más en este paso); frente(q, x, y) al apretar A mirando a (x, y) (true: ya contestó);
-// hablar(q, i) al hablarle al NPC i (ídem).
+// hablar(q, i) al hablarle al NPC i (ídem); roca(q, { x, y }) al dejar ahí una roca de FUERZA (el sonido de lo que pasó, si pasó algo).
 // q = { a (Acertijos), j, base, c (lo del mapa), e (lo que lleva), listo (ya le ganó al líder), r }
 const TIPOS = {
   // AZULIZA: cada entrenador vencido da más luz, y MARCIAL la prende toda
@@ -277,6 +278,7 @@ const TIPOS = {
   ...TIPOS_TRETA, // la CASA TRETA
   ...TIPOS_BASES, // las BASES SECRETAS
   ...TIPOS_FRENTE, // las salas del FRENTE BATALLA y las TIENDAS
+  ...TIPOS_SETE, // las ISLAS SETE
 };
 // Estos cierran el paso: a quien aparece adentro sin haberlo resuelto (una partida de antes) se le abren
 const CIERRAN = new Set(['basura', 'preguntas', 'plataformas', 'estatuas', 'interruptores', 'barreras', 'braille']);
@@ -361,6 +363,7 @@ export class Acertijos {
     mapa.propios = new Map();
     for (const [i, p] of r.npcs) if (todos[i]) mapa.propios.set(i, Object.assign(Object.create(todos[i]), { pausa: antes?.get(i)?.pausa ?? 0 }, p));
     mapa.dueno = j;
+    if (r.extra?.duerme) mapa.encuentros = null; // (ahí todavía no sale nada)
     j.vista.mapa = mapa;
     return {
       mapa: base.id, parches: r.parches, ...(r.npcs.size ? { npcs: [...r.npcs].map(([i, p]) => [i, p.x, p.y, p.dir, ...(p.quitado ? [1] : p.s !== undefined ? [0, p.s] : [])]) } : {}),
@@ -426,7 +429,8 @@ export class Acertijos {
     j.dir = dir;
     const r = empujar(this, j, dir);
     if (!r) { this.juego.enviar(j, { t: 'roca', mapa: j.mapa }); return; }
-    if (r.boton) this.refrescar(j, 'interruptor'); else this.montar(j);
+    const q = this.datos(j), pasa = r.cae ? null : q.tipo?.roca?.(q, r);
+    if (r.boton || pasa) this.refrescar(j, pasa || 'interruptor'); else this.montar(j);
     this.juego.enviar(j, { t: 'roca', mapa: j.mapa, i: r.i, x: r.x, y: r.y, dir, ...(r.cae ? { cae: true } : {}) });
   }
 
@@ -455,9 +459,9 @@ export class Acertijos {
 
   decir(j, textos, extra) { this.juego.entrenadores.dialogo(j, textos, extra); }
 
-  // Una placa en BRAILLE; al cerrarla, luego()
+  // Una placa en BRAILLE (texto: una página o varias); al cerrarla, luego()
   leer(j, texto, luego) {
-    this.decir(j, [texto], { braille: true, seguir: true });
+    this.decir(j, [texto].flat(), { braille: true, seguir: true });
     j.historiaEspera = { tipo: 'acertijo', si: luego, no: luego, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };
   }
 

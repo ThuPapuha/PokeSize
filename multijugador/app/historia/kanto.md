@@ -19,24 +19,34 @@
 
 La Liga va así: ALTO MANDO LORELEI → ALTO MANDO BRUNO → ALTO MANDO AGATHA → ALTO MANDO LANCE → CAMPEÓN AZUL.
 
+## Las ISLAS SETE
+
+Con la MEDALLA VOLCÁN, BILL te busca en ISLA CANELA y te lleva a ISLA PRIMA. No cuentan para los capítulos: su objetivo sale debajo del principal y se pueden dejar para después.
+
+1. Lleva el METEORITO a los RECREATIVOS de ISLA SECUNDA. PEDRITA no ha vuelto: echa a los MOTORISTAS de ISLA TERA y búscala en el BOSQUE BAYA. De vuelta en ISLA PRIMA, BILL y CELIO terminan por ahora.
+2. Siendo CAMPEÓN, CELIO pide dos piedras. El RUBÍ está en el fondo del MT. ASCUAS; al entregarlo, el barco llega también a ISLA QUARTA, INTA, EXTA y SÉTIMA.
+3. El ZAFIRO está en la CUEVA PUNTEADA (VALLE RUINAS, ISLA EXTA), pero se lo llevan: hay que recuperarlo en el ALMACÉN ROCKET del PRADO ISLA INTA, con dos contraseñas. LORELEI pide ayuda en la CUEVA GLACIADA de ISLA QUARTA.
+
+Además: las siete rocas de la LLAVE SETE, que despiertan a los UNOWN de las RUINAS SETE; ROCA OMBLIGO (LUGIA y HO-OH) e ISLA ORIGEN (DEOXYS), con los tickets que vende el tendero de ISLA SECUNDA; los legendarios que la ROM reparte por las islas, y la TORRE DESAFÍO, que en la ROM no está terminada y aquí es propia.
+
 ## Cómo se adaptó la fuente
 
 Todo sale de la edición española Alpha 9 v1 aportada, que solo se lee. `herramientas/linea.mjs` recorre la historia en el orden de aquí corriendo en papel los guiones de la ROM; de ahí salen la gente (`herramientas/gente.mjs`) y los entrenadores (`herramientas/entrenadoresRom.mjs`) de cada momento.
 
-- **Gente**: 502 personas que están siempre igual y 123 que aparecen, se mueven, dicen otra cosa o se van según por dónde vas. En la torre de LAVANDA, SILPH S. A. y la GUARIDA ROCKET, los ROCKET se van cuando toca.
-- **Entrenadores**: 325 de rutas, cuevas y gimnasios en su sitio, con su equipo, su foto y sus palabras (8 parejas, que pelean en doble si llevas dos POKéMON), más los 8 líderes y las 5 salas de la Liga, que conservan el equipo de `herramientas/dificultad.mjs`. Los ocho megaevolucionan con la piedra que les da la ROM; a BROCK se le suma por eso el BARBARACLE de su equipo difícil.
+- **Gente**: 748 personas que están siempre igual y 177 que aparecen, se mueven, dicen otra cosa o se van según por dónde vas. En la torre de LAVANDA, SILPH S. A. y la GUARIDA ROCKET, los ROCKET se van cuando toca.
+- **Entrenadores**: 417 de rutas, cuevas y gimnasios en su sitio, con su equipo, su foto y sus palabras (14 parejas, que pelean en doble si llevas dos POKéMON), más los 8 líderes y las 5 salas de la Liga, que conservan el equipo de `herramientas/dificultad.mjs`. Los ocho megaevolucionan con la piedra que les da la ROM; a BROCK se le suma por eso el BARBARACLE de su equipo difícil.
 - **AZUL** lleva el inicial que le gana al tuyo, con las fichas de la ROM; si elegiste uno de otra página, se adapta el suyo en los duelos.
-- **Objetos**: 128 POKé BALLS del suelo (dos de la CENTRAL ENERGÍA son ELECTRODE), 112 escondidos, 20 personas que regalan algo, 13 tiendas con su propia lista y las 3 máquinas de la azotea de AZULONA.
+- **Objetos**: 167 POKé BALLS del suelo (dos de la CENTRAL ENERGÍA son ELECTRODE), 171 escondidos, 34 personas que regalan algo, 19 tiendas con su propia lista y las 3 máquinas de la azotea de AZULONA.
 - **Favores**: los ayudantes del PROF. OAK (cuentan las especies de KANTO que tienes), la niña con sed, el BONO de la BICI, la DENTADURA del GUARDA de FUCSIA, el EEVEE de AZULONA, los HITMON del DOJO, el LAPRAS de SILPH, el vendedor de MAGIKARP y el TÉ para los guardias de AZAFRÁN.
 - **Ascensores** de la GUARIDA ROCKET (con su LLAVE), SILPH y los grandes almacenes; el S.S. ANNE zarpa después de ayudar al CAPITÁN.
-- **Legendarios**: más de 70 parados por los mapas, cada uno con lo que pide la ROM a tu equipo (ver `servidor/legendarios.mjs`), y los que salen de un sueño: MEW, DARKRAI y ARCEUS.
+- **Legendarios**: 120 parados por los mapas, cada uno con lo que pide la ROM a tu equipo (ver `servidor/legendarios.mjs`), y los que salen de un sueño: MEW, DARKRAI y ARCEUS.
 - **Después de la Liga**: el trío del TEAM ROCKET aparece en CIUDAD AZAFRÁN (se le gana una vez y deja un PIKACHU con gorra) y MAGNO y AQUILES esperan con sus Prismas. El barco de la ISLA COLISEO sale de CARMÍN.
 
 Las MO se entregan con las medallas y piden las de la ROM: CORTE 2, FUERZA 4, SURF 5, GOLPE ROCA 6 y CASCADA 7.
 
 ## Lo que no está
 
-Las ISLAS SETE, el casino y sus premios, la gente del cable link, andar en la BICI y el BUSCAOBJETOS. Las tiendas especiales no ofrecen las vitaminas, mentas y otros objetos que aquí todavía no hacen nada.
+La gente del cable link, los juegos de los RECREATIVOS de ISLA SECUNDA y el BUSCAOBJETOS. Las tiendas especiales no ofrecen los objetos que aquí todavía no hacen nada.
 
 ## Guardados y comprobación
 

@@ -30,9 +30,9 @@ async function hablar(c, mapa, i, ...opciones) {
   return dichos.map((d) => d.textos.join(' '));
 }
 
-test('de la ROM: 16 intercambios, tres que reviven fósiles, dos loterías y el INSPECTOR', { skip: v.sin }, () => {
+test('de la ROM: 17 intercambios, tres que reviven fósiles, dos loterías y el INSPECTOR', { skip: v.sin }, () => {
   const cambios = oficios('cambio');
-  assert.equal(cambios.length, 16);
+  assert.equal(cambios.length, 17);
   for (const [k, { cambio: c, antes, luego, otro, ya, no }] of cambios) {
     for (const sp of [c.pide, c.da]) assert.ok(datos.especie(sp)?.sel, `${k}: ${sp}`);
     assert.ok(antes.join(' ').includes(datos.nombreEspecie(c.pide)), `${k} no dice qué quiere`);

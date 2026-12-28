@@ -2,9 +2,9 @@
 // se llaman sus lugares.
 //
 // Cada región se recorre desde su pueblo de inicio por los bordes (también bucear y emerger) y por todos sus warps,
-// sin salir de sus grupos de mapas. Así quedan fuera lo que el juego une con guiones (las Islas Sete, a las que se
-// llega en barco) y el tren magnético entre Kanto y Johto. Se siguen hasta los warps que el juego abre con un guion
-// (las salas del Alto Mando): son de la región aunque al principio no se pueda pasar.
+// sin salir de sus grupos de mapas. Así queda fuera lo que el juego une con guiones, como el tren magnético
+// entre Kanto y Johto, salvo lo que se diga en `porGuion` (se llega en barco). Se siguen hasta los warps que el juego abre con un guion
+// (las salas del Alto Mando): son de la región aunque al principio no se pueda pasar. Las ISLAS SETE van en `porGuion`.
 //
 // Nombres de lugares: la ROM tiene dos tablas de secciones (struct { u8 x, y, ancho, alto; *nombres }, con los
 // nombres en 4 idiomas). Hoenn y Kanto usan la principal; los mapas de Johto usan los mismos números de sección
@@ -21,7 +21,8 @@ const rango = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // pueblo: dónde se empieza (se busca un pueblo o ciudad de sus grupos con ese nombre). sueltos: lugares a los que en
 // esta ROM no llega ningún borde ni puerta (a Arrecípolis se entra con un guion); se recorren aparte.
 export const REGIONES = {
-  kanto: { nombre: 'Kanto', pueblo: 'PUEBLO PALETA', grupos: [36, 37, 38, 39], tabla: 'principal' },
+  kanto: { nombre: 'Kanto', pueblo: 'PUEBLO PALETA', grupos: [36, 37, 38, 39], tabla: 'principal',
+    porGuion: [...rango(69, 75).map((n) => `37.${n}`), '36.123', '37.53', '37.6'] }, // ISLAS SETE, ROCA OMBLIGO, ISLA ORIGEN y la TORRE DESAFÍO
   johto: { nombre: 'Johto', pueblo: 'PUEBLO PRIMAVERA', grupos: [34, 35], tabla: 'johto' },
   hoenn: { nombre: 'Hoenn', pueblo: 'VILLA RAÍZ', grupos: rango(0, 33), tabla: 'principal', sueltos: ['ARRECÍPOLIS'], porGuion: ['24.36', '24.60', '24.64', '24.69', '24.71', '29.4', '29.5', '29.6', '29.7', '29.8', '29.9', '29.10', ...rango(0, 23).map((n) => `25.${n}`),
     '5.2', '5.3', '6.1', '6.2', '9.3', '9.4', ...[...rango(4, 8), ...rango(18, 39)].map((n) => `26.${n}`)] }, // TIENDAS DE BATALLA; FRENTE BATALLA; CASA TRETA; BASES SECRETAS; BUCEO: Caverna Abisal, la bodega hundida de la Nao Abandonada y la Cámara Sellada

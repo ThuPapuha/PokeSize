@@ -115,11 +115,11 @@ for (const [region, { h, pre, son }] of Object.entries(REGIONES)) {
     const especies = datos.especies.map((x, sp) => sp).filter((sp) => datos.especie(sp)?.sel);
     // ¿algún Pokémon puede ser así? (con los movimientos que aprende, y el objeto, la naturaleza y el sexo que haga falta)
     const alguien = (f) => especies.some((sp) => {
-      const sabe = [...(datos.aprende[sp] ?? [])], movs = [f.mov, ...(f.algunMov ?? []).filter((m) => sabe.includes(m)).slice(0, 1), ...(f.ataques ?? []).map((t) => sabe.find((m) => datos.mov(m)?.t === t && (f.clase === undefined || datos.mov(m).c === f.clase))),
+      const sabe = [...(datos.aprende[sp] ?? [])], suyos = datos.especie(sp).t, movs = [f.mov, ...(f.cruce ? [sabe.find((m) => datos.mov(m)?.t === f.cruce[suyos.includes(f.cruce[0]) ? 1 : 0])] : []), ...(f.algunMov ?? []).filter((m) => sabe.includes(m)).slice(0, 1), ...(f.ataques ?? []).map((t) => sabe.find((m) => datos.mov(m)?.t === t && (f.clase === undefined || datos.mov(m).c === f.clase))),
         ...(f.bandera ? [sabe.find((m) => datos.mov(m).f & f.bandera)] : []), ...(f.concurso !== undefined ? sabe.filter((m) => datos.mov(m).k === f.concurso).slice(0, 4) : [])].filter(Boolean);
       if (!movs.every((m) => sabe.includes(m))) return false;
       const objeto = f.objetos?.[0] ?? (f.bolsillo ? datos.equipables.find((o) => datos.bolsillo(o) === f.bolsillo) : 0);
-      return [0, 1, 2].some((habilidad) => [0, 1, 2].some((naturaleza) => [0, 31].some((iv) => casa({ especie: sp, nivel: 100, movimientos: movs, habilidad, naturaleza, objeto, ivs: Array(6).fill(iv) }, f, datos))));
+      return [0, 1, 2].some((habilidad) => [0, 1, 2, 5].some((naturaleza) => [0, 31].some((iv) => casa({ especie: sp, nivel: 100, movimientos: movs, habilidad, naturaleza, objeto, ivs: Array(6).fill(iv) }, f, datos))));
     });
     for (const [k, a] of legendarios) {
       const e = escenas.get(k);
@@ -143,7 +143,8 @@ for (const [region, { h, pre, son }] of Object.entries(REGIONES)) {
 
 // En la ROM empiezan ocultos y salen con tu equipo (`pide`); los que no, están tras una puerta o un paso de la historia
 test('ninguno está suelto antes de tiempo: o pide un equipo, o espera a su paso', () => {
-  const libres = ['kanto:legendario-articuno', 'kanto:legendario-zapdos']; // en la ROM también: basta con llegar con SURF
+  // en la ROM también: basta con llegar con SURF, subir al MT. ASCUAS o comprar el ticket de su barco
+  const libres = ['articuno', 'zapdos', 'moltres', 'lugia', 'ho-oh'].map((k) => `kanto:legendario-${k}`);
   for (const [region, { h }] of Object.entries(REGIONES)) {
     for (const [id, a] of Object.entries(h.actores)) {
       if (id.startsWith('legendario-') && !a.pide && !a.desde) assert.ok(libres.includes(`${region}:${id}`), `${region}: ${id} sale desde el principio`);

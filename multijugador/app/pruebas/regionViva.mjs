@@ -241,5 +241,5 @@ export function regionViva(region) {
     return [...visto, ...r];
   }
 
-  return Object.assign(v, { abrir, cerrar, cerrarTodos, conectar, seguir, pararse, irCon, hablarCon, embarcar, pisar, casillas, escenasDespues, hacerPaso });
+  return Object.assign(v, { abrir, cerrar, cerrarTodos, conectar, seguir, pararse, irCon, hablarCon, embarcar, pisar, casillas, provocar, escenasDespues, hacerPaso });
 }

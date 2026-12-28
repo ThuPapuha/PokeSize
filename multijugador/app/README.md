@@ -14,7 +14,7 @@ Mayab son **mapas nuevos**, armados casilla por casilla con las piezas de la ROM
 Palacio de Gobierno y la Casa de Montejo del Centro, que son interiores propios. En la historia hay **mochila y
 dinero**, tiendas, Centros Pokémon y entrenadores en los sacbés, gimnasios y cuevas que te ven y
 te retan (ver [ENTRENADORES.md](ENTRENADORES.md)). Sin la historia de Mayab se juegan **Kanto, Johto y Hoenn
-completas** (las tres regiones clásicas que trae Quetzal: 256, 240 y 346 mapas con todas sus ciudades, rutas,
+completas** (las tres regiones clásicas que trae Quetzal: 414, 240 y 435 mapas con todas sus ciudades, rutas,
 cuevas e interiores) en **un solo servidor**: al entrar por primera vez eliges región y no sales de ella hasta
 ganarle a su liga. Cada una trae (en `proyectos/`, ver [EDITOR.md](EDITOR.md)) los entrenadores de la ROM en sus rutas,
 **8 gimnasios con su líder y el Alto Mando**, las **MO** de verdad (SURF, CASCADA, CORTE, GOLPE ROCA y FUERZA, cada una con las medallas que
@@ -71,7 +71,7 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
    Además saca **completas Kanto, Johto y Hoenn** (`herramientas/regiones.mjs`): cada una se recorre
    desde su pueblo de inicio (Pueblo Paleta 37.57, Pueblo Primavera 34.123, Villa Raíz 0.9) por sus bordes,
    el buceo y todas sus puertas, sin salir de sus grupos de mapas (Kanto 36-39, Johto 34-35, Hoenn 0-33).
-   Quedan fuera las Islas Sete (en la ROM se llega con un guion). Cada mapa dice su región en su JSON
+   Las Islas Sete van en Kanto (se llega en barco, así que se dicen aparte: `porGuion`). Cada mapa dice su región en su JSON
    (`region`) y en `indice.json` (con `regiones`: nombre, inicio y cuántos mapas); las puertas que
    llevan a otra región (el tren magnético de Azafrán a Trigal) quedan cerradas. Los nombres de Johto salen
    de su propia tabla de lugares, y los tilesets de Kanto y Johto (de Rojo Fuego: 640 tiles, 640 bloques
@@ -701,7 +701,7 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   se caía a charcos sin salida; quien se guardó en uno aparece en su último Centro POKéMON al volver a entrar.
 - **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
   la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos. Todo lo sortea el servidor.
-- **Oficios** (`servidor/oficios.mjs`, leídos por `herramientas/oficios.mjs`): 16 personas te cambian un POKéMON por el suyo (el
+- **Oficios** (`servidor/oficios.mjs`, leídos por `herramientas/oficios.mjs`): 17 personas te cambian un POKéMON por el suyo (el
   que piden y los datos del que dan son los de la ROM); en DEVON, en ISLA CANELA y en las RUINAS ALFA reviven FÓSILES (los de
   GALAR, de dos en dos), que salen en la TORRE ESPEJISMO y, a veces, al romper piedras con GOLPE ROCA (esto último es de aquí:
   el juego no los da); la LOTERÍA de CALAGUA y la de TRIGAL, una vez al día (el premio gordo es un AMULETO IRIS: la MASTER BALL
@@ -743,6 +743,17 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **COLINA DESAFÍO** (RUTA 111, con el equipo entero y sin condiciones; `servidor/frente/colina.mjs`): cuatro desafíos de cuatro
   pisos contra el reloj, a tu nivel. El dueño regala algo según el tiempo, una vez al día por desafío, y el PANEL de TIEMPOS
   guarda las mejores marcas. Los pisos de los dos sitios los lee `herramientas/piramide.mjs`.
+- **ISLAS SETE** (Kanto): con siete medallas, BILL te espera en ISLA CANELA y te lleva a ISLA PRIMA; desde ahí el barco
+  (`barcos` de `proyectos/kanto.json`, `deBarcos` en `servidor/proyectos.mjs`) une CARMÍN con las islas que la historia haya abierto.
+  La de CELIO (el METEORITO, los MOTORISTAS, PEDRITA, el RUBÍ, el ZAFIRO y el ALMACÉN ROCKET) va aparte de los capítulos: su
+  objetivo sale debajo del principal (`aparte` en `historia/kanto.json`). Sus acertijos (`servidor/sete.mjs`, `herramientas/sete.mjs`):
+  el hielo fino de la CUEVA GLACIADA, los puntos y la puerta de CORTE de la CUEVA PUNTEADA, las dos contraseñas del ALMACÉN, las
+  siete rocas de la LLAVE SETE (hasta entonces las RUINAS SETE están dormidas) y el triángulo de ISLA ORIGEN. El tendero de los
+  RECREATIVOS de ISLA SECUNDA vende el MISTI-TICKET y el ORI-TICKET para ROCA OMBLIGO e ISLA ORIGEN. En esta ROM la VÍA ISLA TERA
+  está a medio dibujar y los huecos de la CUEVA PUNTEADA no dejan caer: los dos se completaron (`CAMBIADOS` en `herramientas/mapas.mjs`).
+- **TORRE DESAFÍO** (ISLA SÉTIMA; `servidor/frente/desafio.mjs`): en la ROM está «en construcción», así que esta es propia. Ocho pisos
+  contra el reloj con todo tu equipo, un entrenador del FRENTE en cada uno a tu nivel, INDIVIDUAL, DOBLE o VARIADO. El dueño regala algo
+  según el tiempo, una vez al día por desafío, y hay PANEL de TIEMPOS.
 - **Objetos que mejoran a un POKéMON** (`servidor/mejoras.mjs`): vitaminas, plumas y mochis (EV), los de IV, CÁPSULA y PARCHE
   HABILIDAD, MENTAS, CARAMELOS EXP. (hasta el tope de nivel de tus medallas), TERALITOS y el MOCHI de borrón. Y todas las POKé
   BALLS especiales hacen lo suyo (`servidor/combate/objetos.mjs`): de noche o en cuevas, buceando, pescando, repetidas...
@@ -833,7 +844,7 @@ app/
 │   ├── oficios.mjs    ← intercambios con la gente, fósiles, lotería, motes y entrenador original
 │   ├── mejoras.mjs    ← vitaminas, IV, habilidad, mentas, caramelos de experiencia, teralitos
 │   ├── partidas.mjs, partidas/ ← los juegos con sus reglas aparte: SAFARI, concurso de bichos, FRENTE BATALLA
-│   ├── frente/        ← los rivales del FRENTE, el cuadro de la CÚPULA, los caminos de la SIERPE, la PIRÁMIDE y la COLINA
+│   ├── frente/        ← los rivales del FRENTE, el cuadro de la CÚPULA, los caminos de la SIERPE, la PIRÁMIDE, la COLINA y la TORRE DESAFÍO
 │   ├── treta.mjs      ← la CASA TRETA
 │   ├── concursos.mjs, concursos/ ← CONCURSOS POKéMON, salas de espera, museo, POKéCUBOS
 │   ├── licuadora.mjs  ← la LICUABAYAS
@@ -1109,6 +1120,8 @@ npm test
 - 13 del FRENTE BATALLA y las TIENDAS (`frente.test.mjs`): lo de la ROM, las reglas del DOJO y del PALACIO en peleas enteras, el
   cuadro de la CÚPULA y cada desafío jugado de principio a fin, con los cortes de conexión. Y 5 de la PIRÁMIDE y la COLINA (`piramide.test.mjs`): que
   a la salida de cada piso siempre se llegue, y los dos desafíos enteros.
+- 6 de las ISLAS SETE (`sete.test.mjs`): cuándo zarpa cada barco, la historia de CELIO entera, y que las siete rocas, el triángulo,
+  los huecos y las contraseñas se puedan resolver. Y 2 de la TORRE DESAFÍO (`desafio.test.mjs`).
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).

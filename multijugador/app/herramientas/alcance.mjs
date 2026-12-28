@@ -63,6 +63,10 @@ function vecinos(mapas, id, x, y, e, surf, puede, tapada, f) {
   const m = mapas.get(id);
   const i = warpEn(m, x, y, e, (w) => USABLES.has(w.tipo));
   if (i >= 0) llegadas(mapas, m.warps[i], f);
+  if (m.acertijo?.tipo === 'hielo' && m.acertijo.partes.some((p) => p.hielo.includes(y * m.ancho + x))) { // el hielo se rompe: al piso de abajo
+    const v = mapas.get(m.acertijo.cae);
+    if (v) f(v.id, x, y, celda(v, x, y) & 15, esAgua(v, x, y));
+  }
   const b = m.sumergido || (puede.buceo && surf) ? bucearEn(m, x, y) : null, v = b && mapas.get(b.a);
   if (v && cabeBuceando(v, b.x, b.y)) f(b.a, b.x, b.y, celda(v, b.x, b.y) & 15, esAgua(v, b.x, b.y));
   for (const [dir, dx, dy] of PASOS) {

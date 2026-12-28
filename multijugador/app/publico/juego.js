@@ -153,8 +153,9 @@ const editor = new EditorEquipo({ raiz: $('equipo'), enviar, alCambiar: () => hu
 const ventanas = new Ventanas($('pantalla'));
 const objetivo = $('historia');
 const pista = el('p', 'texto-objetivo');
+const pistaAparte = el('p', 'texto-objetivo dato');
 const avanceHistoria = el('p', 'avance-historia');
-objetivo.append(barraVentana('Historia', null, 'Q'), avanceHistoria, pista);
+objetivo.append(barraVentana('Historia', null, 'Q'), avanceHistoria, pista, pistaAparte);
 ventanas.registrar(objetivo, 'historia');
 ventanas.registrar($('equipo'), 'equipo');
 ventanas.registrar($('combate'), 'combate');
@@ -1373,6 +1374,7 @@ function ponerHistoria(h) {
     total: entero2(h.total, 0, 99) ? h.total : 0,
     titulo: limpiarTexto(h.titulo, 80),
     objetivo: limpiarTexto(h.objetivo, 200),
+    aparte: typeof h.aparte === 'string' ? limpiarTexto(h.aparte, 200) : '',
     medallas: Array.isArray(h.medallas) ? h.medallas.filter((x) => entero2(x, 1, 8)) : [],
     ocultos: new Set(Array.isArray(h.ocultos) ? h.ocultos.filter((a) => typeof a === 'string' && /^[a-z0-9-]{1,48}$/.test(a)) : []),
     // con quién toca hablar o pelear (ver dibujarMarcas)
@@ -1397,6 +1399,8 @@ function ponerHistoria(h) {
   avanceHistoria.textContent = hActual.cap >= hActual.total ? 'Historia completa'
     : 'Capítulo ' + hActual.cap + ' · Medallas ' + hActual.medallas.length + '/8';
   pista.textContent = hActual.objetivo;
+  pistaAparte.textContent = hActual.aparte;
+  pistaAparte.hidden = !hActual.aparte;
 }
 
 // Partir un texto en líneas de n letras (si todavía no cargan las letras del juego)

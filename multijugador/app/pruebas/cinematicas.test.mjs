@@ -74,8 +74,10 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
       if (e.actor) assert.ok(h.actores[e.actor], `${e.id}: ${e.actor}`);
       if (e.reta) assert.ok(proyecto.entrenadores.some((t) => t.clave === e.reta), `${e.id}: ${e.reta}`);
     }
+    // (a:<bandera>: lo que se deja hecho en un acertijo)
+    const hechos = new Set(Object.entries(leer('datos/indice.json').mapas).filter(([, m]) => m.region === region).map(([id]) => leer(`datos/mapas/${id}.json`)?.acertijo?.hecho).filter(Boolean).map((k) => `a:${k}`));
     const entrenadores = new Set(proyecto.entrenadores.map((t) => `t:${t.clave}`));
-    const existe = (v) => !v || entrenadores.has(v) || (v.includes('|') ? v.split('|').every(existe) : v.startsWith('e:') ? sueltas.has(v.slice(2)) || grupos.has(v.slice(2)) : ids.has(v));
+    const existe = (v) => !v || entrenadores.has(v) || hechos.has(v) || (/[|&]/.test(v) ? v.split(/[|&]/).every(existe) : v.startsWith('e:') ? sueltas.has(v.slice(2)) || grupos.has(v.slice(2)) : ids.has(v));
     for (const [id, a] of [...Object.entries(h.actores), ...(h.escenas ?? []).map((e) => [e.id, { ...e, fin: e.hasta }]), ...Object.entries(h.turnos ?? {}), ...proyecto.entrenadores.map((t) => [t.clave, t])]) {
       assert.ok(existe(a.desde) && existe(a.fin), `${id}: ${a.desde} ${a.fin}`);
       for (const c of a.charlas ?? []) assert.ok(existe(c.desde), `${id}: ${c.desde}`);

@@ -41,6 +41,86 @@
   "titulo": "Hall de la Fama",
   "objetivo": "¡Has ganado la Liga de Kanto! Tu equipo está en el Hall de la Fama. Puedes volver a explorar la región."
  },
+ "aparte": [
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "medalla-7",
+   "hasta": "e:k-sete",
+   "objetivo": "BILL te busca en ISLA CANELA: quiere que lo acompañes a unas islas."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-sete",
+   "hasta": "e:k-pedrita-papa",
+   "objetivo": "Lleva el METEORITO de BILL a los RECREATIVOS de ISLA SECUNDA. Se llega en barco desde ISLA PRIMA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-pedrita-papa",
+   "hasta": "e:k-moteros",
+   "objetivo": "PEDRITA no ha vuelto a casa. Búscala en ISLA TERA, donde unos moteros cortan el paso."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-moteros",
+   "hasta": "e:k-pedrita",
+   "objetivo": "PEDRITA está en el BOSQUE BAYA, al otro lado del puente de ISLA TERA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-pedrita",
+   "hasta": "e:k-muestra",
+   "objetivo": "Entrega el METEORITO al padre de PEDRITA, en los RECREATIVOS de ISLA SECUNDA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-muestra",
+   "hasta": "e:k-bill-vuelve",
+   "objetivo": "Vuelve con BILL y CELIO al CENTRO POKéMON de ISLA PRIMA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "liga&e:k-bill-vuelve",
+   "hasta": "e:k-celio-gema",
+   "objetivo": "CELIO necesita tu ayuda en el CENTRO POKéMON de ISLA PRIMA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-celio-gema",
+   "hasta": "e:k-rubi",
+   "objetivo": "El RUBÍ está en el fondo del MT. ASCUAS, al norte de ISLA PRIMA. El TEAM ROCKET anda cerca."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-rubi",
+   "hasta": "e:k-celio-rubi",
+   "objetivo": "Lleva el RUBÍ a CELIO, en ISLA PRIMA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-celio-rubi",
+   "hasta": "e:k-zafiro",
+   "objetivo": "El ZAFIRO está en la CUEVA PUNTEADA del VALLE RUINAS, en ISLA EXTA. Lee los puntos de la puerta."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-zafiro",
+   "hasta": "e:k-zafiro-vuelve",
+   "objetivo": "Recupera el ZAFIRO en el ALMACÉN ROCKET del PRADO ISLA INTA. Se abre con dos contraseñas."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-zafiro-vuelve",
+   "hasta": "e:k-celio-zafiro",
+   "objetivo": "Lleva el ZAFIRO a CELIO, en ISLA PRIMA."
+  },
+  {
+   "titulo": "ISLAS SETE",
+   "desde": "e:k-celio-rubi",
+   "hasta": "e:k-lorelei-cueva",
+   "objetivo": "LORELEI, del ALTO MANDO, está en apuros en la CUEVA GLACIADA de ISLA QUARTA."
+  }
+ ],
  "cerrados": {
   "37.60": 2,
   "37.62": 3,
@@ -2889,6 +2969,2192 @@
    "charla": [
     "¿Quieres dormir un rato?"
    ]
+  },
+  "rubi": {
+   "nombre": "RUBÍ",
+   "mapa": "36.102",
+   "x": 7,
+   "y": 7,
+   "dir": 1,
+   "g": 16191,
+   "eventoRom": 1,
+   "mesa": true,
+   "desde": "e:k-celio-gema",
+   "fin": "e:k-rubi",
+   "charla": [
+    "¡Es un RUBÍ!"
+   ]
+  },
+  "zafiro": {
+   "nombre": "ZAFIRO",
+   "mapa": "36.120",
+   "x": 7,
+   "y": 7,
+   "dir": 1,
+   "g": 16194,
+   "eventoRom": 1,
+   "mesa": true,
+   "desde": "e:k-celio-rubi",
+   "fin": "e:k-zafiro",
+   "charla": [
+    "¡Es un ZAFIRO!"
+   ]
+  },
+  "tumba-tectonix": {
+   "nombre": "PIEDRA",
+   "mapa": "37.110",
+   "x": 9,
+   "y": 43,
+   "dir": 1,
+   "g": 16142,
+   "invisible": true,
+   "charla": [
+    "“Aquí yace TECTONIX”, pone en una piedra."
+   ]
+  },
+  "legendario-moltres": {
+   "nombre": "MOLTRES",
+   "mapa": "36.101",
+   "x": 9,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 146,
+   "animacion": "marcha",
+   "fin": "e:k-moltres",
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-lugia": {
+   "nombre": "LUGIA",
+   "mapa": "37.35",
+   "x": 10,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 249,
+   "animacion": "marcha",
+   "fin": "e:k-lugia",
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-entei": {
+   "nombre": "ENTEI",
+   "mapa": "36.97",
+   "x": 26,
+   "y": 46,
+   "dir": 1,
+   "eventoRom": 21,
+   "pk": 244,
+   "animacion": "marcha",
+   "fin": "e:k-entei",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-heatran": {
+   "nombre": "HEATRAN",
+   "mapa": "36.100",
+   "x": 5,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 485,
+   "animacion": "marcha",
+   "fin": "e:k-heatran",
+   "pide": {
+    "cuantos": 6,
+    "cruce": [
+     8,
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-diancie": {
+   "nombre": "DIANCIE",
+   "mapa": "36.102",
+   "x": 7,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 719,
+   "animacion": "marcha",
+   "fin": "e:k-diancie",
+   "pide": {
+    "cuantos": 6,
+    "delante": [
+     703
+    ],
+    "primero": {
+     "ataques": [
+      18
+     ]
+    },
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chi-yu": {
+   "nombre": "CHI-YU",
+   "mapa": "36.106",
+   "x": 24,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 1333,
+   "animacion": "marcha",
+   "fin": "e:k-chi-yu",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     10
+    ],
+    "primero": {
+     "peor": "de"
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-calyrex": {
+   "nombre": "CALYREX",
+   "mapa": "36.109",
+   "x": 40,
+   "y": 31,
+   "dir": 1,
+   "eventoRom": 15,
+   "pk": 898,
+   "animacion": "marcha",
+   "fin": "e:k-calyrex",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-glastrier",
+     "k-spectrier"
+    ],
+    "pareja": [
+     [
+      896
+     ],
+     [
+      897
+     ]
+    ],
+    "tipos": [
+     12,
+     14
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-munkidori": {
+   "nombre": "MUNKIDORI",
+   "mapa": "36.109",
+   "x": 19,
+   "y": 16,
+   "dir": 1,
+   "eventoRom": 16,
+   "pk": 1358,
+   "animacion": "marcha",
+   "fin": "e:k-munkidori",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     14
+    ],
+    "primero": {
+     "tipos": [
+      3
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-chien-pao": {
+   "nombre": "CHIEN-PAO",
+   "mapa": "36.110",
+   "x": 20,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 1331,
+   "animacion": "marcha",
+   "fin": "e:k-chien-pao",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ],
+    "primero": {
+     "peor": "df"
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-glastrier": {
+   "nombre": "GLASTRIER",
+   "mapa": "36.112",
+   "x": 10,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 896,
+   "animacion": "marcha",
+   "fin": "e:k-glastrier",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ],
+    "primeroEs": "lento"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-genesect": {
+   "nombre": "GENESECT",
+   "mapa": "36.114",
+   "x": 17,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 649,
+   "animacion": "marcha",
+   "fin": "e:k-genesect",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "ataques": [
+      11,
+      10,
+      13,
+      15
+     ]
+    },
+    "aparte": 1,
+    "lista": "fosil"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-terapagos": {
+   "nombre": "TERAPAGOS",
+   "mapa": "36.120",
+   "x": 7,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 1377,
+   "animacion": "marcha",
+   "fin": "e:k-terapagos",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ],
+    "distintos": "tera"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zarude": {
+   "nombre": "ZARUDE",
+   "mapa": "36.121",
+   "x": 24,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 13,
+   "pk": 1204,
+   "animacion": "marcha",
+   "fin": "e:k-zarude",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-celebi"
+    ],
+    "delante": [
+     251
+    ],
+    "tipos": [
+     12
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-celebi": {
+   "nombre": "CELEBI",
+   "mapa": "36.121",
+   "x": 45,
+   "y": 6,
+   "dir": 1,
+   "eventoRom": 14,
+   "pk": 251,
+   "animacion": "marcha",
+   "fin": "e:k-celebi",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-raikou",
+     "k-entei",
+     "k-suicune",
+     "k-raging-bolt",
+     "k-gouging-fire",
+     "k-walking-wake"
+    ],
+    "juntos": [
+     243,
+     244,
+     245,
+     1374,
+     1373,
+     1338
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-spectrier": {
+   "nombre": "SPECTRIER",
+   "mapa": "37.10",
+   "x": 4,
+   "y": 7,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 897,
+   "animacion": "marcha",
+   "fin": "e:k-spectrier",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     7
+    ],
+    "primeroEs": "rapido"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regirock": {
+   "nombre": "REGIROCK",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice": {
+   "nombre": "REGICE",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock"
+  },
+  "legendario-registeel": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock",
+    "legendario-regice"
+   ]
+  },
+  "legendario-regieleki": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock",
+    "legendario-regice",
+    "legendario-registeel"
+   ]
+  },
+  "legendario-regidrago": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock",
+    "legendario-regice",
+    "legendario-registeel",
+    "legendario-regieleki"
+   ]
+  },
+  "legendario-regigigas": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.24",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock",
+    "legendario-regice",
+    "legendario-registeel",
+    "legendario-regieleki",
+    "legendario-regidrago"
+   ]
+  },
+  "legendario-regirock-2": {
+   "nombre": "REGIROCK",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-2": {
+   "nombre": "REGICE",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-2"
+  },
+  "legendario-registeel-2": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-2",
+    "legendario-regice-2"
+   ]
+  },
+  "legendario-regieleki-2": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-2",
+    "legendario-regice-2",
+    "legendario-registeel-2"
+   ]
+  },
+  "legendario-regidrago-2": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-2",
+    "legendario-regice-2",
+    "legendario-registeel-2",
+    "legendario-regieleki-2"
+   ]
+  },
+  "legendario-regigigas-2": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.25",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-2",
+    "legendario-regice-2",
+    "legendario-registeel-2",
+    "legendario-regieleki-2",
+    "legendario-regidrago-2"
+   ]
+  },
+  "legendario-regirock-3": {
+   "nombre": "REGIROCK",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-3": {
+   "nombre": "REGICE",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-3"
+  },
+  "legendario-registeel-3": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-3",
+    "legendario-regice-3"
+   ]
+  },
+  "legendario-regieleki-3": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-3",
+    "legendario-regice-3",
+    "legendario-registeel-3"
+   ]
+  },
+  "legendario-regidrago-3": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-3",
+    "legendario-regice-3",
+    "legendario-registeel-3",
+    "legendario-regieleki-3"
+   ]
+  },
+  "legendario-regigigas-3": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.26",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-3",
+    "legendario-regice-3",
+    "legendario-registeel-3",
+    "legendario-regieleki-3",
+    "legendario-regidrago-3"
+   ]
+  },
+  "legendario-regirock-4": {
+   "nombre": "REGIROCK",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-4": {
+   "nombre": "REGICE",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-4"
+  },
+  "legendario-registeel-4": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-4",
+    "legendario-regice-4"
+   ]
+  },
+  "legendario-regieleki-4": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-4",
+    "legendario-regice-4",
+    "legendario-registeel-4"
+   ]
+  },
+  "legendario-regidrago-4": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-4",
+    "legendario-regice-4",
+    "legendario-registeel-4",
+    "legendario-regieleki-4"
+   ]
+  },
+  "legendario-regigigas-4": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.27",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-4",
+    "legendario-regice-4",
+    "legendario-registeel-4",
+    "legendario-regieleki-4",
+    "legendario-regidrago-4"
+   ]
+  },
+  "legendario-regirock-5": {
+   "nombre": "REGIROCK",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-5": {
+   "nombre": "REGICE",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-5"
+  },
+  "legendario-registeel-5": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-5",
+    "legendario-regice-5"
+   ]
+  },
+  "legendario-regieleki-5": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-5",
+    "legendario-regice-5",
+    "legendario-registeel-5"
+   ]
+  },
+  "legendario-regidrago-5": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-5",
+    "legendario-regice-5",
+    "legendario-registeel-5",
+    "legendario-regieleki-5"
+   ]
+  },
+  "legendario-regigigas-5": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.28",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-5",
+    "legendario-regice-5",
+    "legendario-registeel-5",
+    "legendario-regieleki-5",
+    "legendario-regidrago-5"
+   ]
+  },
+  "legendario-regirock-6": {
+   "nombre": "REGIROCK",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-6": {
+   "nombre": "REGICE",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-6"
+  },
+  "legendario-registeel-6": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-6",
+    "legendario-regice-6"
+   ]
+  },
+  "legendario-regieleki-6": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-6",
+    "legendario-regice-6",
+    "legendario-registeel-6"
+   ]
+  },
+  "legendario-regidrago-6": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-6",
+    "legendario-regice-6",
+    "legendario-registeel-6",
+    "legendario-regieleki-6"
+   ]
+  },
+  "legendario-regigigas-6": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.29",
+   "x": 11,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-6",
+    "legendario-regice-6",
+    "legendario-registeel-6",
+    "legendario-regieleki-6",
+    "legendario-regidrago-6"
+   ]
+  },
+  "legendario-regirock-7": {
+   "nombre": "REGIROCK",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 377,
+   "animacion": "marcha",
+   "fin": "e:k-regirock-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     5
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-regice-7": {
+   "nombre": "REGICE",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 378,
+   "animacion": "marcha",
+   "fin": "e:k-regice-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": "legendario-regirock-7"
+  },
+  "legendario-registeel-7": {
+   "nombre": "REGISTEEL",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 379,
+   "animacion": "marcha",
+   "fin": "e:k-registeel-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     8
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-7",
+    "legendario-regice-7"
+   ]
+  },
+  "legendario-regieleki-7": {
+   "nombre": "REGIELEKI",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 894,
+   "animacion": "marcha",
+   "fin": "e:k-regieleki-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     13
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-7",
+    "legendario-regice-7",
+    "legendario-registeel-7"
+   ]
+  },
+  "legendario-regidrago-7": {
+   "nombre": "REGIDRAGO",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 895,
+   "animacion": "marcha",
+   "fin": "e:k-regidrago-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-7",
+    "legendario-regice-7",
+    "legendario-registeel-7",
+    "legendario-regieleki-7"
+   ]
+  },
+  "legendario-regigigas-7": {
+   "nombre": "REGIGIGAS",
+   "mapa": "37.30",
+   "x": 11,
+   "y": 9,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 486,
+   "animacion": "marcha",
+   "fin": "e:k-regigigas-visto",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "releva": [
+    "legendario-regirock-7",
+    "legendario-regice-7",
+    "legendario-registeel-7",
+    "legendario-regieleki-7",
+    "legendario-regidrago-7"
+   ]
+  },
+  "legendario-volcanion": {
+   "nombre": "VOLCANION",
+   "mapa": "37.54",
+   "x": 14,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 721,
+   "animacion": "marcha",
+   "fin": "e:k-volcanion",
+   "pide": {
+    "cuantos": 6,
+    "cruce": [
+     11,
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pecharunt": {
+   "nombre": "PECHARUNT",
+   "mapa": "37.70",
+   "x": 34,
+   "y": 4,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1378,
+   "animacion": "marcha",
+   "fin": "e:k-pecharunt",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-okidogi",
+     "k-munkidori",
+     "k-fezandipiti"
+    ],
+    "delante": [
+     1357,
+     1358,
+     1359
+    ],
+    "primeros": [
+     3,
+     {
+      "habilidad": 302,
+      "objetos": [
+       516
+      ]
+     }
+    ],
+    "tipos": [
+     3,
+     7
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-blacephalon": {
+   "nombre": "BLACEPHALON",
+   "mapa": "37.70",
+   "x": 39,
+   "y": 12,
+   "dir": 1,
+   "eventoRom": 11,
+   "pk": 806,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:k-blacephalon",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     10,
+     7
+    ],
+    "ambos": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-pheromosa": {
+   "nombre": "PHEROMOSA",
+   "mapa": "37.107",
+   "x": 29,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 795,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:k-pheromosa",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     6,
+     1
+    ],
+    "ambos": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-stakataka": {
+   "nombre": "STAKATAKA",
+   "mapa": "37.118",
+   "x": 120,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 5,
+   "pk": 805,
+   "animacion": "marcha",
+   "desde": "liga",
+   "fin": "e:k-stakataka",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-cosmog"
+    ],
+    "primero": {
+     "lista": "cosmog"
+    },
+    "aparte": 1,
+    "tipos": [
+     5,
+     8
+    ],
+    "ambos": true
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-okidogi": {
+   "nombre": "OKIDOGI",
+   "mapa": "37.71",
+   "x": 11,
+   "y": 33,
+   "dir": 1,
+   "eventoRom": 15,
+   "pk": 1357,
+   "animacion": "marcha",
+   "fin": "e:k-okidogi",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     1
+    ],
+    "primero": {
+     "tipos": [
+      3
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-fezandipiti": {
+   "nombre": "FEZANDIPITI",
+   "mapa": "37.105",
+   "x": 77,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 1359,
+   "animacion": "marcha",
+   "fin": "e:k-fezandipiti",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     18
+    ],
+    "primero": {
+     "tipos": [
+      3
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ogerpon": {
+   "nombre": "OGERPON",
+   "mapa": "37.106",
+   "x": 34,
+   "y": 8,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 1360,
+   "animacion": "marcha",
+   "fin": "e:k-ogerpon",
+   "pide": {
+    "cuantos": 4,
+    "tras": [
+     "k-pecharunt",
+     "k-okidogi",
+     "k-munkidori",
+     "k-fezandipiti"
+    ],
+    "primero": {
+     "especies": [
+      1378
+     ]
+    },
+    "juntos": [
+     1357,
+     1358,
+     1359
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-manaphy": {
+   "nombre": "MANAPHY",
+   "mapa": "37.103",
+   "x": 15,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 490,
+   "animacion": "marcha",
+   "fin": "e:k-manaphy",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     11
+    ],
+    "distintos": "especie",
+    "primero": {
+     "objetos": [
+      470
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-walking-wake": {
+   "nombre": "WALKING WAKE",
+   "mapa": "37.104",
+   "x": 12,
+   "y": 21,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 1338,
+   "animacion": "marcha",
+   "fin": "e:k-walking-wake",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-suicune"
+    ],
+    "delante": [
+     245
+    ],
+    "lista": "pasado",
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-uxie": {
+   "nombre": "UXIE",
+   "mapa": "37.104",
+   "x": 12,
+   "y": 29,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 480,
+   "animacion": "marcha",
+   "fin": "e:k-uxie",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     14
+    ],
+    "primero": {
+     "naturaleza": "defensiva"
+    }
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-articuno-galar": {
+   "nombre": "ARTICUNO",
+   "mapa": "37.107",
+   "x": 67,
+   "y": 15,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 975,
+   "animacion": "marcha",
+   "fin": "e:k-articuno-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-articuno"
+    ],
+    "delante": [
+     144
+    ],
+    "tipos": [
+     14
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-zapdos-galar": {
+   "nombre": "ZAPDOS",
+   "mapa": "37.116",
+   "x": 14,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 976,
+   "animacion": "marcha",
+   "fin": "e:k-zapdos-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-zapdos"
+    ],
+    "delante": [
+     145
+    ],
+    "tipos": [
+     1
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-moltres-galar": {
+   "nombre": "MOLTRES",
+   "mapa": "37.110",
+   "x": 12,
+   "y": 43,
+   "dir": 1,
+   "eventoRom": 6,
+   "pk": 977,
+   "animacion": "marcha",
+   "fin": "e:k-moltres-galar",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-moltres"
+    ],
+    "delante": [
+     146
+    ],
+    "tipos": [
+     17
+    ],
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-keldeo": {
+   "nombre": "KELDEO",
+   "mapa": "37.108",
+   "x": 20,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 3,
+   "pk": 647,
+   "animacion": "marcha",
+   "fin": "e:k-keldeo",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-cobalion",
+     "k-terrakion",
+     "k-virizion"
+    ],
+    "delante": [
+     638,
+     639,
+     640
+    ],
+    "primeros": [
+     3,
+     {
+      "ataques": [
+       1
+      ]
+     }
+    ],
+    "tipos": [
+     11
+    ],
+    "ataques": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-cobalion": {
+   "nombre": "COBALION",
+   "mapa": "37.109",
+   "x": 14,
+   "y": 28,
+   "dir": 1,
+   "eventoRom": 8,
+   "pk": 638,
+   "animacion": "marcha",
+   "fin": "e:k-cobalion",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "t:rom-36-114-4"
+    ],
+    "tipos": [
+     8
+    ],
+    "ataques": [
+     1
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-landorus": {
+   "nombre": "LANDORUS",
+   "mapa": "37.113",
+   "x": 12,
+   "y": 64,
+   "dir": 1,
+   "eventoRom": 10,
+   "pk": 645,
+   "animacion": "marcha",
+   "fin": "e:k-landorus",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-tornadus",
+     "k-thundurus"
+    ],
+    "tipos": [
+     4
+    ],
+    "primero": {
+     "tipos": [
+      2
+     ]
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-raging-bolt": {
+   "nombre": "RAGING BOLT",
+   "mapa": "37.114",
+   "x": 39,
+   "y": 14,
+   "dir": 1,
+   "eventoRom": 18,
+   "pk": 1374,
+   "animacion": "marcha",
+   "fin": "e:k-raging-bolt",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-raikou"
+    ],
+    "delante": [
+     243
+    ],
+    "lista": "pasado",
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-gouging-fire": {
+   "nombre": "GOUGING FIRE",
+   "mapa": "37.117",
+   "x": 12,
+   "y": 5,
+   "dir": 1,
+   "eventoRom": 21,
+   "pk": 1373,
+   "animacion": "marcha",
+   "fin": "e:k-gouging-fire",
+   "pide": {
+    "cuantos": 6,
+    "tras": [
+     "k-entei"
+    ],
+    "delante": [
+     244
+    ],
+    "lista": "pasado",
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-wo-chien": {
+   "nombre": "WO-CHIEN",
+   "mapa": "37.114",
+   "x": 14,
+   "y": 33,
+   "dir": 1,
+   "eventoRom": 19,
+   "pk": 1330,
+   "animacion": "marcha",
+   "fin": "e:k-wo-chien",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     12
+    ],
+    "primero": {
+     "peor": "at"
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-ting-lu": {
+   "nombre": "TING-LU",
+   "mapa": "37.117",
+   "x": 9,
+   "y": 42,
+   "dir": 1,
+   "eventoRom": 22,
+   "pk": 1332,
+   "animacion": "marcha",
+   "fin": "e:k-ting-lu",
+   "pide": {
+    "cuantos": 6,
+    "tipos": [
+     4
+    ],
+    "primero": {
+     "peor": "ae"
+    }
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-meloetta": {
+   "nombre": "MELOETTA",
+   "mapa": "39.33",
+   "x": 6,
+   "y": 3,
+   "dir": 1,
+   "eventoRom": 4,
+   "pk": 648,
+   "animacion": "marcha",
+   "fin": "e:k-meloetta",
+   "pide": {
+    "cuantos": 6,
+    "primero": {
+     "especies": [
+      113
+     ],
+     "objetos": [
+      395
+     ],
+     "mov": 47
+    },
+    "aparte": 1,
+    "bandera": 65536,
+    "distintos": "especie"
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-deoxys": {
+   "nombre": "DEOXYS",
+   "mapa": "37.53",
+   "x": 15,
+   "y": 10,
+   "dir": 1,
+   "eventoRom": 2,
+   "pk": 386,
+   "animacion": "marcha",
+   "desde": "a:8715",
+   "fin": "e:k-deoxys",
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus-tierra": {
+   "nombre": "ARCEUS",
+   "mapa": "37.117",
+   "x": 10,
+   "y": 58,
+   "dir": 1,
+   "eventoRom": 23,
+   "pk": 1051,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-tierra",
+   "pide": {
+    "tras": [
+     "k-arceus"
+    ],
+    "solo": 100,
+    "tipos": [
+     4
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus-fantasma": {
+   "nombre": "ARCEUS",
+   "mapa": "37.110",
+   "x": 13,
+   "y": 48,
+   "dir": 1,
+   "eventoRom": 7,
+   "pk": 1054,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-fantasma",
+   "pide": {
+    "tras": [
+     "k-arceus"
+    ],
+    "solo": 100,
+    "tipos": [
+     7
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus-fuego": {
+   "nombre": "ARCEUS",
+   "mapa": "37.102",
+   "x": 10,
+   "y": 79,
+   "dir": 1,
+   "eventoRom": 30,
+   "pk": 1056,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-fuego",
+   "pide": {
+    "tras": [
+     "k-arceus"
+    ],
+    "solo": 100,
+    "tipos": [
+     10
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus-hielo": {
+   "nombre": "ARCEUS",
+   "mapa": "37.72",
+   "x": 36,
+   "y": 17,
+   "dir": 1,
+   "eventoRom": 13,
+   "pk": 1061,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-hielo",
+   "pide": {
+    "tras": [
+     "k-arceus"
+    ],
+    "solo": 100,
+    "tipos": [
+     15
+    ]
+   },
+   "charla": [
+    "…"
+   ],
+   "agua": true
+  },
+  "legendario-arceus-dragon": {
+   "nombre": "ARCEUS",
+   "mapa": "37.116",
+   "x": 7,
+   "y": 13,
+   "dir": 1,
+   "eventoRom": 9,
+   "pk": 1062,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-dragon",
+   "pide": {
+    "tras": [
+     "k-arceus"
+    ],
+    "solo": 100,
+    "tipos": [
+     16
+    ]
+   },
+   "charla": [
+    "…"
+   ]
+  },
+  "legendario-arceus-normal": {
+   "nombre": "ARCEUS",
+   "mapa": "36.122",
+   "x": 26,
+   "y": 11,
+   "dir": 1,
+   "eventoRom": 1,
+   "pk": 493,
+   "animacion": "marcha",
+   "desde": "e:k-arceus",
+   "fin": "e:k-arceus-normal",
+   "pide": {
+    "tras": [
+     "k-arceus",
+     "k-arceus-lucha",
+     "k-arceus-volador",
+     "k-arceus-veneno",
+     "k-arceus-tierra",
+     "k-arceus-roca",
+     "k-arceus-bicho",
+     "k-arceus-fantasma",
+     "k-arceus-acero",
+     "k-arceus-fuego",
+     "k-arceus-agua",
+     "k-arceus-planta",
+     "k-arceus-electrico",
+     "k-arceus-psiquico",
+     "k-arceus-hielo",
+     "k-arceus-dragon",
+     "k-arceus-siniestro",
+     "k-arceus-hada"
+    ],
+    "solo": 100,
+    "tipos": [
+     0
+    ]
+   },
+   "charla": [
+    "…"
+   ]
   }
  },
  "equipos": {
@@ -5325,7 +7591,52 @@
      "k-kyogre",
      "k-rayquaza",
      "k-mew-camion",
-     "k-darkrai-visto"
+     "k-darkrai-visto",
+     "k-moltres",
+     "k-lugia",
+     "k-entei",
+     "k-heatran",
+     "k-diancie",
+     "k-chi-yu",
+     "k-calyrex",
+     "k-munkidori",
+     "k-chien-pao",
+     "k-glastrier",
+     "k-genesect",
+     "k-terapagos",
+     "k-zarude",
+     "k-celebi",
+     "k-spectrier",
+     "k-regirock-visto",
+     "k-regice-visto",
+     "k-registeel-visto",
+     "k-regieleki-visto",
+     "k-regidrago-visto",
+     "k-regigigas-visto",
+     "k-volcanion",
+     "k-pecharunt",
+     "k-blacephalon",
+     "k-pheromosa",
+     "k-stakataka",
+     "k-okidogi",
+     "k-fezandipiti",
+     "k-ogerpon",
+     "k-manaphy",
+     "k-walking-wake",
+     "k-uxie",
+     "k-articuno-galar",
+     "k-zapdos-galar",
+     "k-moltres-galar",
+     "k-keldeo",
+     "k-cobalion",
+     "k-landorus",
+     "k-raging-bolt",
+     "k-gouging-fire",
+     "k-wo-chien",
+     "k-ting-lu",
+     "k-meloetta",
+     "k-deoxys",
+     "k-ho-oh"
     ]
    }
   },
@@ -5406,7 +7717,52 @@
      "k-kyogre",
      "k-rayquaza",
      "k-mew-camion",
-     "k-darkrai-visto"
+     "k-darkrai-visto",
+     "k-moltres",
+     "k-lugia",
+     "k-entei",
+     "k-heatran",
+     "k-diancie",
+     "k-chi-yu",
+     "k-calyrex",
+     "k-munkidori",
+     "k-chien-pao",
+     "k-glastrier",
+     "k-genesect",
+     "k-terapagos",
+     "k-zarude",
+     "k-celebi",
+     "k-spectrier",
+     "k-regirock-visto",
+     "k-regice-visto",
+     "k-registeel-visto",
+     "k-regieleki-visto",
+     "k-regidrago-visto",
+     "k-regigigas-visto",
+     "k-volcanion",
+     "k-pecharunt",
+     "k-blacephalon",
+     "k-pheromosa",
+     "k-stakataka",
+     "k-okidogi",
+     "k-fezandipiti",
+     "k-ogerpon",
+     "k-manaphy",
+     "k-walking-wake",
+     "k-uxie",
+     "k-articuno-galar",
+     "k-zapdos-galar",
+     "k-moltres-galar",
+     "k-keldeo",
+     "k-cobalion",
+     "k-landorus",
+     "k-raging-bolt",
+     "k-gouging-fire",
+     "k-wo-chien",
+     "k-ting-lu",
+     "k-meloetta",
+     "k-deoxys",
+     "k-ho-oh"
     ]
    }
   },
@@ -5416,7 +7772,569 @@
    "actor": "cama-2",
    "siempre": true,
    "cura": true
+  },
+  {
+   "id": "k-sete-bill",
+   "cine": [
+    "k-bill-canela",
+    "k-isla-prima",
+    "k-celio"
+   ],
+   "grupo": "k-sete",
+   "desde": "medalla-7",
+   "linea": "liga"
+  },
+  {
+   "id": "k-sete-bill-2",
+   "cine": [
+    "k-bill-canela-2",
+    "k-isla-prima",
+    "k-celio"
+   ],
+   "grupo": "k-sete",
+   "entrar": true,
+   "visita": true,
+   "desde": "medalla-7",
+   "linea": "liga"
+  },
+  {
+   "id": "k-pedrita-papa",
+   "entrar": true,
+   "desde": "e:k-sete"
+  },
+  {
+   "id": "k-moteros-rine",
+   "desde": "e:k-pedrita-papa"
+  },
+  {
+   "id": "k-moteros",
+   "desde": "e:k-moteros-rine"
+  },
+  {
+   "id": "k-pedrita",
+   "npc": 1,
+   "cine": [
+    "k-pedrita",
+    "k-pedrita-casa"
+   ],
+   "desde": "e:k-moteros"
+  },
+  {
+   "id": "k-muestra",
+   "npc": 1,
+   "desde": "e:k-pedrita"
+  },
+  {
+   "id": "k-bill-vuelve",
+   "cine": [
+    "k-bill-vuelve",
+    "k-bill-adios"
+   ],
+   "desde": "e:k-muestra"
+  },
+  {
+   "id": "k-celio-gema",
+   "npc": 3,
+   "desde": "liga&e:k-bill-vuelve",
+   "linea": "e:k-bill-vuelve"
+  },
+  {
+   "id": "k-contrasena",
+   "desde": "e:k-celio-gema"
+  },
+  {
+   "id": "k-rubi",
+   "actor": "rubi",
+   "desde": "e:k-celio-gema"
+  },
+  {
+   "id": "k-celio-rubi",
+   "npc": 3,
+   "desde": "e:k-rubi",
+   "toma": [
+    "Ruby",
+    1
+   ]
+  },
+  {
+   "id": "k-azul-quarta",
+   "entrar": true,
+   "desde": "e:k-celio-rubi"
+  },
+  {
+   "id": "k-lorelei-cueva",
+   "desde": "e:k-celio-rubi"
+  },
+  {
+   "id": "k-consu",
+   "entrar": true,
+   "desde": "e:k-celio-rubi"
+  },
+  {
+   "id": "k-azul-exta",
+   "entrar": true,
+   "desde": "e:k-azul-quarta"
+  },
+  {
+   "id": "k-zafiro",
+   "actor": "zafiro",
+   "desde": "e:k-celio-rubi"
+  },
+  {
+   "id": "k-zafiro-vuelve",
+   "npc": 6,
+   "desde": "e:k-zafiro"
+  },
+  {
+   "id": "k-lorelei-casa",
+   "npc": 1,
+   "desde": "t:rom-36-114-4&e:k-lorelei-cueva",
+   "linea": "e:k-zafiro-vuelve"
+  },
+  {
+   "id": "k-celio-zafiro",
+   "npc": 3,
+   "desde": "e:k-zafiro-vuelve",
+   "toma": [
+    "Sapphire",
+    1
+   ]
+  },
+  {
+   "id": "k-togepi",
+   "npc": 1
+  },
+  {
+   "id": "k-tectonix",
+   "actor": "tumba-tectonix",
+   "toma": [
+    "Lemonade",
+    1
+   ]
+  },
+  {
+   "id": "k-heracross",
+   "npc": 1,
+   "pide": {
+    "cuantos": 1,
+    "alguno": {
+     "especies": [
+      214
+     ]
+    }
+   }
+  },
+  {
+   "id": "k-balneario",
+   "siempre": true,
+   "visita": true,
+   "cura": true
+  },
+  {
+   "id": "k-chansey",
+   "npc": 1,
+   "siempre": true,
+   "cura": true
+  },
+  {
+   "id": "k-ho-oh"
+  },
+  {
+   "id": "k-moltres",
+   "actor": "legendario-moltres"
+  },
+  {
+   "id": "k-lugia",
+   "actor": "legendario-lugia"
+  },
+  {
+   "id": "k-entei",
+   "actor": "legendario-entei"
+  },
+  {
+   "id": "k-heatran",
+   "actor": "legendario-heatran"
+  },
+  {
+   "id": "k-diancie",
+   "actor": "legendario-diancie"
+  },
+  {
+   "id": "k-chi-yu",
+   "actor": "legendario-chi-yu"
+  },
+  {
+   "id": "k-calyrex",
+   "actor": "legendario-calyrex"
+  },
+  {
+   "id": "k-munkidori",
+   "actor": "legendario-munkidori"
+  },
+  {
+   "id": "k-chien-pao",
+   "actor": "legendario-chien-pao"
+  },
+  {
+   "id": "k-glastrier",
+   "actor": "legendario-glastrier"
+  },
+  {
+   "id": "k-genesect",
+   "actor": "legendario-genesect"
+  },
+  {
+   "id": "k-terapagos",
+   "actor": "legendario-terapagos"
+  },
+  {
+   "id": "k-zarude",
+   "actor": "legendario-zarude"
+  },
+  {
+   "id": "k-celebi",
+   "actor": "legendario-celebi"
+  },
+  {
+   "id": "k-spectrier",
+   "actor": "legendario-spectrier"
+  },
+  {
+   "id": "k-regirock",
+   "actor": "legendario-regirock",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice",
+   "actor": "legendario-regice",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel",
+   "actor": "legendario-registeel",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki",
+   "actor": "legendario-regieleki",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago",
+   "actor": "legendario-regidrago",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas",
+   "actor": "legendario-regigigas",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-2",
+   "actor": "legendario-regirock-2",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-2",
+   "actor": "legendario-regice-2",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-2",
+   "actor": "legendario-registeel-2",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-2",
+   "actor": "legendario-regieleki-2",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-2",
+   "actor": "legendario-regidrago-2",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-2",
+   "actor": "legendario-regigigas-2",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-3",
+   "actor": "legendario-regirock-3",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-3",
+   "actor": "legendario-regice-3",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-3",
+   "actor": "legendario-registeel-3",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-3",
+   "actor": "legendario-regieleki-3",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-3",
+   "actor": "legendario-regidrago-3",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-3",
+   "actor": "legendario-regigigas-3",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-4",
+   "actor": "legendario-regirock-4",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-4",
+   "actor": "legendario-regice-4",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-4",
+   "actor": "legendario-registeel-4",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-4",
+   "actor": "legendario-regieleki-4",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-4",
+   "actor": "legendario-regidrago-4",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-4",
+   "actor": "legendario-regigigas-4",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-5",
+   "actor": "legendario-regirock-5",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-5",
+   "actor": "legendario-regice-5",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-5",
+   "actor": "legendario-registeel-5",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-5",
+   "actor": "legendario-regieleki-5",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-5",
+   "actor": "legendario-regidrago-5",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-5",
+   "actor": "legendario-regigigas-5",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-6",
+   "actor": "legendario-regirock-6",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-6",
+   "actor": "legendario-regice-6",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-6",
+   "actor": "legendario-registeel-6",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-6",
+   "actor": "legendario-regieleki-6",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-6",
+   "actor": "legendario-regidrago-6",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-6",
+   "actor": "legendario-regigigas-6",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-regirock-7",
+   "actor": "legendario-regirock-7",
+   "grupo": "k-regirock-visto"
+  },
+  {
+   "id": "k-regice-7",
+   "actor": "legendario-regice-7",
+   "grupo": "k-regice-visto"
+  },
+  {
+   "id": "k-registeel-7",
+   "actor": "legendario-registeel-7",
+   "grupo": "k-registeel-visto"
+  },
+  {
+   "id": "k-regieleki-7",
+   "actor": "legendario-regieleki-7",
+   "grupo": "k-regieleki-visto"
+  },
+  {
+   "id": "k-regidrago-7",
+   "actor": "legendario-regidrago-7",
+   "grupo": "k-regidrago-visto"
+  },
+  {
+   "id": "k-regigigas-7",
+   "actor": "legendario-regigigas-7",
+   "grupo": "k-regigigas-visto"
+  },
+  {
+   "id": "k-volcanion",
+   "actor": "legendario-volcanion"
+  },
+  {
+   "id": "k-pecharunt",
+   "actor": "legendario-pecharunt"
+  },
+  {
+   "id": "k-blacephalon",
+   "actor": "legendario-blacephalon"
+  },
+  {
+   "id": "k-pheromosa",
+   "actor": "legendario-pheromosa"
+  },
+  {
+   "id": "k-stakataka",
+   "actor": "legendario-stakataka"
+  },
+  {
+   "id": "k-okidogi",
+   "actor": "legendario-okidogi"
+  },
+  {
+   "id": "k-fezandipiti",
+   "actor": "legendario-fezandipiti"
+  },
+  {
+   "id": "k-ogerpon",
+   "actor": "legendario-ogerpon"
+  },
+  {
+   "id": "k-manaphy",
+   "actor": "legendario-manaphy"
+  },
+  {
+   "id": "k-walking-wake",
+   "actor": "legendario-walking-wake"
+  },
+  {
+   "id": "k-uxie",
+   "actor": "legendario-uxie"
+  },
+  {
+   "id": "k-articuno-galar",
+   "actor": "legendario-articuno-galar"
+  },
+  {
+   "id": "k-zapdos-galar",
+   "actor": "legendario-zapdos-galar"
+  },
+  {
+   "id": "k-moltres-galar",
+   "actor": "legendario-moltres-galar"
+  },
+  {
+   "id": "k-keldeo",
+   "actor": "legendario-keldeo"
+  },
+  {
+   "id": "k-cobalion",
+   "actor": "legendario-cobalion"
+  },
+  {
+   "id": "k-landorus",
+   "actor": "legendario-landorus"
+  },
+  {
+   "id": "k-raging-bolt",
+   "actor": "legendario-raging-bolt"
+  },
+  {
+   "id": "k-gouging-fire",
+   "actor": "legendario-gouging-fire"
+  },
+  {
+   "id": "k-wo-chien",
+   "actor": "legendario-wo-chien"
+  },
+  {
+   "id": "k-ting-lu",
+   "actor": "legendario-ting-lu"
+  },
+  {
+   "id": "k-meloetta",
+   "actor": "legendario-meloetta"
+  },
+  {
+   "id": "k-deoxys",
+   "actor": "legendario-deoxys"
+  },
+  {
+   "id": "k-arceus-tierra",
+   "actor": "legendario-arceus-tierra"
+  },
+  {
+   "id": "k-arceus-fantasma",
+   "actor": "legendario-arceus-fantasma"
+  },
+  {
+   "id": "k-arceus-fuego",
+   "actor": "legendario-arceus-fuego"
+  },
+  {
+   "id": "k-arceus-hielo",
+   "actor": "legendario-arceus-hielo"
+  },
+  {
+   "id": "k-arceus-dragon",
+   "actor": "legendario-arceus-dragon"
+  },
+  {
+   "id": "k-arceus-normal",
+   "actor": "legendario-arceus-normal"
   }
  ],
- "graficos": []
+ "graficos": [],
+ "turnos": {
+  "rom-36-97-2": {
+   "desde": "e:k-celio-gema",
+   "fin": "t:rom-36-97-2&t:rom-36-97-3"
+  },
+  "rom-36-97-3": {
+   "desde": "e:k-celio-gema",
+   "fin": "t:rom-36-97-2&t:rom-36-97-3"
+  }
+ }
 }

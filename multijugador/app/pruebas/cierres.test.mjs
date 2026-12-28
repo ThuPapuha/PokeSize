@@ -59,7 +59,7 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
   const segun = (j, k) => {
     const abiertos = new Map([...porId].filter(([, m]) => historia.puedeEntrar(j, m)));
     const viajes = transportes.filter((t) => (t.requiere ?? 0) <= k && abiertos.has(t.mapa) && abiertos.has(t.destino.mapa)
-      && !historia.viajeCerrado(j, t.mapa, t.destino.mapa)).concat(pisos.filter((v) => (!v.abre || historia.hecho(j, v.abre)) && abiertos.has(v.destino.mapa)));
+      && !historia.viajeCerrado(j, t.mapa, t.destino.mapa, t)).concat(pisos.filter((v) => (!v.abre || historia.hecho(j, v.abre)) && abiertos.has(v.destino.mapa)));
     const ocultos = historia.ocultos(j);
     const buceo = (mo.buceo ?? 99) <= k && historia.hecho(j, 'buceo'), clave = [k, bici, buceo, abiertos.size, ...[...porId.keys()].filter((id) => !abiertos.has(id)), '|', ...viajes.map((t) => t.clave ?? `${t.mapa}>${t.destino.mapa}`), '|', ...ocultos].join(',');
     if (!cache.has(clave)) {
@@ -75,6 +75,7 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
   historia.legendarios.deja = (_, pide) => (pide.tras ?? []).every((id) => historia.hecho(j, id.startsWith('t:') ? id : `e:${id}`));
   historia.legendarios.esta = (_, actor) => historia.legendarios.deja(j, historia.actores[actor].pide);
   if (historia.cine) historia.cine.trae = () => true; // lleva lo que le piden (la BAYA de la MILTANK, el SPEAROW de la CARTA…)
+  j.mochila = new Map([[729, 1], [730, 1]]); // el MISTI-TICKET y el ORI-TICKET, que se compran en ISLA SECUNDA
   historia.marcado = () => true; // los que cambian de sitio (los FARFETCH'D del ENCINAR): en cualquiera de ellos
   if (partida) {
     for (let n = 1; n <= partida.medallas; n++) vencidos.add(`auto-gim-${n}`);
@@ -86,6 +87,7 @@ function porPaso(region, fn, partida = null, armada = armar(region)) {
   const verEscenas = (llega) => {
     const antes = j.historia.escenas.size + vencidos.size + placas.size, nuevas = [];
     for (const [id] of llega) for (const o of porId.get(id).acertijo?.placas ?? []) if (o.sella && junto(porId, llega, id, ...o.en[0])) placas.add(o.sella.hecho);
+    for (const [id] of llega) { const c = porId.get(id).acertijo; if (c?.hecho) placas.add(c.hecho); } // (que de verdad se puedan resolver: acertijos.test.mjs y sete.test.mjs)
     for (const [id] of llega) for (const n of porId.get(id).npcs) if (n?.ruta && !n.lider && !n.liga && !vencidos.has(n.ruta) && (!n.actor || historia.visible(j, n.actor)) && junto(porId, llega, id, n.x, n.y)) vencidos.add(n.ruta);
     for (const e of historia.cine?.escenas ?? []) {
       if (!historia.cine.toca(j, { ...e, dir: undefined }) || vistas.has(e.id)) continue;

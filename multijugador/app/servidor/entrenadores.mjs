@@ -317,7 +317,7 @@ export class Entrenadores {
     const h = this.juego.historiaDe(j), mapa = this.juego.mapaDe(j);
     // con varios destinos (o con su cinemática) primero pregunta, como en el juego; los que la historia cierra no salen
     if (!elegido && (n.destinos || h?.cine?.conViaje(j, n.clave))) {
-      const abiertos = [n, ...(n.destinos ?? [])].filter((d) => !h?.viajeCerrado(j, mapa.id, d.transporte.mapa));
+      const abiertos = [n, ...(n.destinos ?? [])].filter((d) => !h?.viajeCerrado(j, mapa.id, d.transporte.mapa, d));
       if (abiertos.length) {
         this.dialogo(j, textos, { seguir: true, opciones: n.destinos ? [...abiertos.map((d) => d.opcion ?? '¡Vamos!'), 'SALIR'] : ['SÍ', 'NO'] });
         j.historiaEspera = { tipo: 'destino', lista: abiertos, mapa: j.mapa, hasta: Date.now() + ESPERA_MS };

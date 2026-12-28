@@ -151,6 +151,12 @@ export class Cinematicas {
     return Boolean(sin);
   }
 
+  // Empieza la escena de ese actor sin hablarle (lo despertó un acertijo), si toca
+  deActor(j, actor) {
+    const e = this.libre(j) ? this.escenas.find((x) => x.actor === actor && x.mapa === j.mapa && this.toca(j, x)) : null;
+    return e ? this.empezarEscena(j, e) : false;
+  }
+
   // El número en la ROM de un NPC del mapa. Los que sacó herramientas/gente.mjs («evento-…») y los que salen o se van
   // (propios) son la gente de siempre; los personajes escritos a mano tienen lo suyo (`actor`).
   numero(n) {

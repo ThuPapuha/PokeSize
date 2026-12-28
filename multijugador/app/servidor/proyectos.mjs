@@ -18,7 +18,7 @@ export const VISTA_MAX = 8;
 const MAX_EQUIPO = 6;
 const TRUCOS_SET = ['mega', 'z', 'dinamax', 'tera'];
 const MAX_TEXTOS = 6;
-const MOMENTO = /^[a-z0-9:|-]{1,160}$/;
+const MOMENTO = /^[a-z0-9:|&-]{1,160}$/;
 const LARGO_TEXTO = 300;
 const LARGO_NOMBRE = 24;
 const LARGO_MEDALLA = 30;
@@ -29,6 +29,20 @@ const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
 export function proyectoVacio(nombre, region = null) {
   return { version: VERSION_PROYECTO, nombre, region, entrenadores: [], ocultos: {} };
+}
+
+// Un barco con varios puertos (el SURCAMAR VELOCE de las ISLAS SETE): en cada uno hay un marinero que te lleva a los demás.
+// barcos: { nombre, g (sprite), textos, puertos: [{ clave, mapa, x, y, dir, llega: [x, y, dir], opcion, requiere?, abre?,
+// cierre?, solo? }] }. abre: hasta ese momento de la historia no se va ahí (cierre: lo que te dicen si no hay a dónde ir);
+// solo: las claves de los únicos puertos que conecta. Devuelve los transportes: el primero de cada puerto y los demás `con` él.
+export function deBarcos(b, sprites) {
+  const puertos = (Array.isArray(b?.puertos) ? b.puertos : []).filter((p) => p && typeof p === 'object' && typeof p.clave === 'string' && Array.isArray(p.llega));
+  const s = sprites.findIndex((q) => q?.g === b?.g), une = (p, q) => p !== q && (!p.solo || p.solo.includes(q.clave)) && (!q.solo || q.solo.includes(p.clave));
+  return puertos.flatMap((p) => puertos.filter((q) => une(p, q)).map((q, k) => ({
+    clave: `barco-${p.clave}${k ? `-${q.clave}` : ''}`, ...(k ? { con: `barco-${p.clave}` } : {}),
+    mapa: p.mapa, x: p.x, y: p.y, s, dir: p.dir, nombre: b.nombre, textos: b.textos, eventoRom: p.eventoRom, opcion: q.opcion,
+    destino: { mapa: q.mapa, x: q.llega[0], y: q.llega[1], dir: q.llega[2] }, requiere: q.requiere, abre: q.abre, cierre: p.cierre,
+  })));
 }
 
 // Un lugar al que te llevan: { mapa, x, y, dir } en suelo de un mapa que existe, o null
@@ -202,7 +216,7 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
   }
   // quien te lleva a otro lado (barquero, teleférico, el guardia de la liga): se le habla y, si tienes las medallas,
   // te lleva a `destino`
-  const transportes = Array.isArray(p.transportes) ? p.transportes : [];
+  const transportes = [...(Array.isArray(p.transportes) ? p.transportes : []), ...deBarcos(p.barcos, sprites)];
   for (const t of transportes.slice(0, MAX_TRANSPORTES)) {
     if (!t || typeof t !== 'object') continue;
     const m = typeof t.mapa === 'string' ? mapa(t.mapa) : null;
@@ -233,6 +247,8 @@ export function limpiarProyecto(crudo, { mapa, datos, sprites = [], estricto = t
       ...(con ? { con: con.clave } : {}), ...(typeof t.opcion === 'string' && t.opcion.trim() ? { opcion: limpiarTexto(t.opcion, LARGO_NOMBRE) } : {}),
       ...(esEntero(t.eventoRom, 0, 255) ? { eventoRom: t.eventoRom } : {}), // (quien hace de él en la ROM: no se pone dos veces)
       ...(t.soloCampeones === true ? { soloCampeones: true } : {}), // (el barco a la Isla Coliseo: solo quien ganó la liga)
+      // (hasta ese momento de la historia no te lleva, y lo que dice mientras; ver Historia.viajeCerrado)
+      ...(typeof t.abre === 'string' && MOMENTO.test(t.abre) ? { abre: t.abre, ...(t.cierre ? { cierre: textos(t.cierre, []) } : {}) } : {}),
     });
   }
   // la liga: sus salas (si te desconectas ahí, vuelves a `salida`)
@@ -304,7 +320,7 @@ export function npcTransporte(m, t, otros = []) {
   return {
     x: t.x, y: t.y, e: el === 15 ? 0 : el, s: t.s, mov: 'quieto', dir: t.dir, textos: t.textos, nombre: t.nombre,
     transporte: t.destino, requiere: t.requiere, ...(t.falta ? { falta: t.falta } : {}), ...(t.soloCampeones ? { soloCampeones: true } : {}),
-    clave: t.clave, proyecto: true, ...(t.opcion ? { opcion: t.opcion } : {}),
+    clave: t.clave, proyecto: true, ...(t.opcion ? { opcion: t.opcion } : {}), ...(t.abre ? { abre: t.abre, ...(t.cierre ? { cierre: t.cierre } : {}) } : {}),
     ...(otros.length ? { destinos: otros.map((o) => npcTransporte(m, o)) } : {}), // a dónde más te lleva (los que dicen `con`)
   };
 }

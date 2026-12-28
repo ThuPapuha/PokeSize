@@ -13,15 +13,17 @@
 //   cubre    [12, 11]      entre todos están esos tipos; ambos: alguno tiene los dos a la vez
 //   cubreAtaques true      entre todos saben un movimiento de cada tipo
 //   alguno   { … }         llevas uno que lo cumple (vale todo lo de "cada uno")
+//   juntos   [1357, 1358]  llevas a todos esos, en el orden que sea
 // De los que van delante (de ellos no se mira lo de "cada uno"):
 //   delante  [243, 244]    los primeros son esas especies, en orden
 //   pareja   [[888, 288], [889, 289]]   los dos primeros son esos, en cualquier orden (y llevan ese objeto, si lo dice)
 //   aparte   1             cuántos se saltan sin ser de una especie fija
 //   primero  { … }         lo que cumple el primero (vale todo lo de "cada uno")
 //   primeros [3, { … }]    lo mismo, para los tres primeros
+//   primeroEs "lento"      es más lento que todos los demás (o "rapido")
 //   ultimo   { … }         lo que cumple el último, que también se salta
 // De cada uno de los demás (ver casa()):
-//   especies, lista, gen, tipos (puro), color, basica, gigamax, nivel, sexo, naturaleza, mas, destaca,
+//   especies, lista, gen, tipos (puro), cruce, color, basica, gigamax, nivel, sexo, naturaleza, mas, destaca, peor,
 //   mov, algunMov, bandera, ataques (clase), concurso, habilidad, objetos, bolsillo
 import { calcularStats, efectoNaturaleza, STATS } from '../publico/crecimiento.js';
 import { GIGAMAX } from './combate/datos.mjs';
@@ -55,8 +57,8 @@ function esBasica(datos, sp) {
   return datos.especie(sp).evo === 1 && !evolucionadas.get(datos).has(sp);
 }
 
-// ¿Este POKéMON es como dice f? naturaleza: "neutra", o "ofensiva" (sube un ataque o la velocidad y baja una defensa);
-// mas: ["at", "ae"], su ataque es mayor que su ataque especial; destaca: "at", es su característica más alta (sin los PS);
+// ¿Este POKéMON es como dice f? naturaleza: "neutra", "ofensiva" (sube un ataque o la velocidad y baja una defensa) o
+// "defensiva" (al revés); cruce: [8, 10], es de uno de esos tipos y sabe un movimiento del otro; mas: ["at", "ae"], su ataque es mayor que su ataque especial; destaca: "at", es su característica más alta (sin los PS); peor: la más baja (sin PS ni velocidad);
 // concurso: sus cuatro movimientos son de esa categoría; bandera: sabe uno con esa bandera (BANDERA, en datos.mjs)
 export function casa(p, f, datos) {
   const e = p && datos.especie(p.especie);
@@ -73,18 +75,21 @@ export function casa(p, f, datos) {
   if (f.sexo && generoDe(e, p) !== (f.sexo === 'f' ? '♀' : '♂')) return false;
   if (f.naturaleza) {
     const n = efectoNaturaleza(p.naturaleza ?? 0);
-    if (f.naturaleza === 'neutra' ? n : !(n && [1, 3, 5].includes(n.sube) && [2, 4].includes(n.baja))) return false;
+    const [sube, baja] = f.naturaleza === 'defensiva' ? ['baja', 'sube'] : ['sube', 'baja'];
+    if (f.naturaleza === 'neutra' ? n : !(n && [1, 3, 5].includes(n[sube]) && [2, 4].includes(n[baja]))) return false;
   }
-  if (f.mas || f.destaca) {
+  if (f.mas || f.destaca || f.peor) {
     const st = calcularStats(e.b, p.nivel, p.ivs, p.evs, p.naturaleza);
     if (f.mas && !(st[f.mas[0]] > st[f.mas[1]])) return false;
     if (f.destaca && !STATS.every((s) => s === 'ps' || s === f.destaca || st[f.destaca] > st[s])) return false;
+    if (f.peor && !['at', 'df', 'ae', 'de'].every((s) => s === f.peor || st[f.peor] < st[s])) return false;
   }
   const movs = movsDe(p);
   if (f.mov && !movs.includes(f.mov)) return false;
   if (f.algunMov && !f.algunMov.some((m) => movs.includes(m))) return false;
   if (f.bandera && !movs.some((m) => (datos.mov(m)?.f ?? 0) & f.bandera)) return false;
   if (f.ataques && !f.ataques.every((t) => movs.some((m) => { const q = datos.mov(m); return q?.t === t && (f.clase === undefined || q.c === f.clase); }))) return false;
+  if (f.cruce && ![f.cruce, [...f.cruce].reverse()].some(([a, b]) => e.t.includes(a) && movs.some((m) => datos.mov(m)?.t === b))) return false;
   if (f.concurso !== undefined && !(movs.length === 4 && movs.every((m) => datos.mov(m)?.k === f.concurso))) return false;
   if (f.habilidad && e.h[p.habilidad ?? 0] !== f.habilidad) return false;
   if (f.objetos && !f.objetos.includes(p.objeto)) return false;
@@ -104,6 +109,11 @@ export function cumple(j, pide, datos, visto = () => false) {
   if (pareja.length && ![[0, 1], [1, 0]].some(([a, b]) => es(equipo[0], pareja[a]) && es(equipo[1], pareja[b]))) return false;
   if (pide.primero && !casa(equipo[0], pide.primero, datos)) return false;
   if (pide.alguno && !equipo.some((p) => casa(p, pide.alguno, datos))) return false;
+  if (pide.juntos?.some((sp) => !equipo.some((p) => p.especie === sp))) return false;
+  if (pide.primeroEs) {
+    const vel = (p) => { const e = datos.especie(p.especie); return e ? calcularStats(e.b, p.nivel, p.ivs, p.evs, p.naturaleza).ve : 0; }, [mia, ...otras] = equipo.map(vel);
+    if (!otras.every((v) => (pide.primeroEs === 'lento' ? mia < v : mia > v))) return false;
+  }
   if (pide.primeros && !equipo.slice(0, pide.primeros[0]).every((p) => casa(p, pide.primeros[1], datos))) return false;
   if (pide.ultimo && !casa(equipo[n - 1], pide.ultimo, datos)) return false;
   // cada uno de los demás

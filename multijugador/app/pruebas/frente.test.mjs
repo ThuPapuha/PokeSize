@@ -110,8 +110,9 @@ test('CÚPULA: dieciséis, cuatro rondas, y el ASTRO siempre está en la final',
 });
 
 test('lo guardado en la cuenta se revisa', () => {
-  assert.deepEqual(limpiarFrente(null), { pb: 0, rachas: {}, simbolos: {}, escudos: [], bolsa: [], tiempos: {}, colina: { dia: '', dados: [] } });
-  assert.deepEqual(limpiarFrente({ pb: -3, rachas: { torre: { r: 9, m: 7 }, nada: { r: 1, m: 1 }, dojoL: { r: 'x', m: 2 } }, simbolos: { torre: 2, dojo: 7 }, escudos: [42, 5], abierto: 'torre' }), { pb: 0, rachas: { torre: { r: 7, m: 7 } }, simbolos: { torre: 2 }, escudos: [42], bolsa: [], tiempos: {}, colina: { dia: '', dados: [] }, abierto: 'torre' });
+  const sinCarreras = { tiempos: {}, colina: { dia: '', dados: [] }, tiemposTorre: {}, torreDesafio: { dia: '', dados: [] } };
+  assert.deepEqual(limpiarFrente(null), { pb: 0, rachas: {}, simbolos: {}, escudos: [], bolsa: [], ...sinCarreras });
+  assert.deepEqual(limpiarFrente({ pb: -3, rachas: { torre: { r: 9, m: 7 }, nada: { r: 1, m: 1 }, dojoL: { r: 'x', m: 2 } }, simbolos: { torre: 2, dojo: 7 }, escudos: [42, 5], abierto: 'torre' }), { pb: 0, rachas: { torre: { r: 7, m: 7 } }, simbolos: { torre: 2 }, escudos: [42], bolsa: [], ...sinCarreras, abierto: 'torre' });
 });
 
 // ------------------------------------------------------------ los desafíos, por el protocolo
@@ -197,7 +198,7 @@ test('el as de la TORRE: al llegar a 35, y su SÍMBOLO de PLATA', { skip: sin },
 test('dobles, CÚPULA, PALACIO, DOJO, FÁBRICA y las tres TIENDAS, enteros', { skip: sin }, async () => {
   const c = await preparar('Todera', ['Garchomp', 'Pikachu', 'Snorlax', 'Milotic', 'Gengar'], 45), { j, f } = c;
   j.equipo[1].objeto = 0;
-  const de = Object.entries(d.puestos).filter(([, [q]]) => SITIOS[q] && !['sierpe', 'piramide', 'colina'].includes(q));
+  const de = Object.entries(d.puestos).filter(([, [q]]) => SITIOS[q] && !['sierpe', 'piramide', 'colina', 'desafio'].includes(q));
   for (const [k, [sitio, extra]] of de) for (const libre of SITIOS[sitio].tienda ? [true] : [false, true]) {
     const [mapa, i] = k.split('#'), doble = extra === 'doble';
     let m = await hablar(c, mapa, Number(i), ...(SITIOS[sitio].tienda ? [0] : [0, libre ? 1 : 0]));

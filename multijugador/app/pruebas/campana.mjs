@@ -44,9 +44,9 @@ export function probarRegion(region, { iniciales, fama }) {
     assert.equal(new Set(pasos.map((p) => p.id)).size, pasos.length);
     const ids = new Set(pasos.map((p) => p.id)), escenas = new Map((h.region.escenas ?? []).map((e) => [e.id, e]));
     for (const e of h.region.escenas ?? []) if (e.grupo) escenas.set(e.grupo, e);
-    const claves = new Set(r.proyecto.entrenadores.map((t) => t.clave));
-    // un momento de la historia: un paso, una escena suelta (e:) o un entrenador vencido (t:); con | cualquiera de varios
-    const existe = (m) => m.split('|').every((k) => (k.startsWith('e:') ? escenas.has(k.slice(2)) : k.startsWith('t:') ? claves.has(k.slice(2)) : ids.has(k)));
+    const claves = new Set(r.proyecto.entrenadores.map((t) => t.clave)), hechos = new Set(crudos.map((m) => m.acertijo?.hecho).filter(Boolean).map((k) => `a:${k}`));
+    // un momento de la historia: un paso, una escena suelta (e:), un entrenador vencido (t:) o un acertijo hecho (a:); con | cualquiera de varios, con & todos
+    const existe = (m) => m.split(/[|&]/).every((k) => (k.startsWith('e:') ? escenas.has(k.slice(2)) : k.startsWith('t:') ? claves.has(k.slice(2)) : k.startsWith('a:') ? hechos.has(k) : ids.has(k)));
     const lugares = new Set(crudos.map((m) => lugarDe(m.nombre)));
     let gimnasio = 0;
     for (const p of pasos) {
