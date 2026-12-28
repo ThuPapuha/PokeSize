@@ -26,17 +26,17 @@ export const PREMIOS = {
 };
 
 const HORA = 3600000;
-const VALOR_FICHA_TESORO = 15; // más que en caja, menos que al comprar fichas
+const VALOR_FICHA_TESORO = 19; // más que en caja, menos que al comprar fichas
 // Una opción por grupo. Las listas tienen longitudes distintas para variar las combinaciones.
 const GRUPOS = [
-  [15, 180, ['Eevee', 'Riolu', 'Ralts', 'Vulpix', 'Zorua', 'Togepi', 'Growlithe', 'Shinx', 'Rockruff', 'Trapinch', 'Gastly']],
-  [22, 420, ['Charmander', 'Mudkip', 'Froakie', 'Treecko', 'Squirtle', 'Cyndaquil', 'Rowlet', 'Torchic', 'Totodile', 'Bulbasaur', 'Piplup', 'Sprigatito', 'Chimchar']],
-  [30, 850, ['Gible', 'Beldum', 'Axew', 'Larvitar', 'Dreepy', 'Bagon', 'Goomy', 'Deino', 'Jangmo-o', 'Frigibax']],
+  [30, 180, 3, ['Lucario', 'Gardevoir', 'Zoroark', 'Togekiss', 'Arcanine', 'Luxray', 'Gengar', 'Milotic', 'Umbreon', 'Sylveon', 'Espeon']],
+  [40, 420, 4, ['Charizard', 'Swampert', 'Greninja', 'Sceptile', 'Blastoise', 'Typhlosion', 'Decidueye', 'Blaziken', 'Feraligatr', 'Venusaur', 'Empoleon', 'Meowscarada', 'Infernape']],
+  [55, 850, 5, ['Garchomp', 'Metagross', 'Haxorus', 'Tyranitar', 'Dragapult', 'Salamence', 'Goodra', 'Hydreigon', 'Kommo-o', 'Baxcalibur']],
 ];
 const TESOROS = [
-  ['Pearl', 'Stardust', 'Big Mushroom', 'Rare Bone'],
-  ['Nugget', 'Big Pearl', 'Star Piece', 'Balm Mushroom'],
   ['Big Nugget', 'Pearl String', 'Comet Shard'],
+  ['Leftovers', 'Choice Scarf', 'Life Orb', 'Choice Band', 'Assault Vest', 'Focus Sash', 'Choice Specs'],
+  ['Master Ball', 'Ability Patch', 'IV Max', 'Max Candy'],
 ];
 
 export class Casino {
@@ -100,7 +100,7 @@ export class Casino {
   // Todo el servidor comparte la misma hora, incluso después de reiniciar.
   lista(cual, hora = Math.floor(this.ahora() / HORA)) {
     const elegir = (grupo) => grupo[hora % grupo.length];
-    const pokes = GRUPOS.map(([nivel, precio, nombres]) => pk(elegir(nombres), nivel, precio));
+    const pokes = GRUPOS.map(([nivel, precio, perfectos, nombres]) => ({ ...pk(elegir(nombres), nivel, precio), perfectos }));
     const tesoros = TESOROS.map(grupo => {
       const obj = elegir(grupo), id = this.datos.idObj(obj);
       if (!this.juego.mochila.vendible(id)) return null;
@@ -114,7 +114,7 @@ export class Casino {
       const id = p.obj ? this.datos.idObj(p.obj) : this.especies.get(p.poke);
       const mov = p.obj ? this.datos.reglas.movDeMT.get(id) : undefined;
       return p.obj ? { obj: id, venta: p.venta, nombre: `${this.datos.objetos[id].n}${mov ? ` (${this.datos.nombreMov(mov)})` : ''}`, precio: p.precio }
-        : { poke: id, nombre: this.datos.nombreEspecie(id), nivel: p.nivel, precio: p.precio };
+        : { poke: id, nombre: this.datos.nombreEspecie(id), nivel: p.nivel, precio: p.precio, perfectos: p.perfectos };
     });
   }
 
@@ -125,6 +125,13 @@ export class Casino {
     for (const p of premios) if (p.poke) {
       const azar = new Azar(hora * 4096 + p.poke);
       p.set = this.juego.historiaDe(j).prepararPokemon(p.poke, p.nivel, { azar });
+      if (p.set && p.perfectos) {
+        const indices = [0, 1, 2, 3, 4, 5];
+        for (let i = 0; i < p.perfectos; i++) {
+          const [indice] = indices.splice(azar.entero(indices.length), 1);
+          p.set.ivs[indice] = 31;
+        }
+      }
     }
     Object.assign(j.mostrador, { hora, premios, lote });
     return this.enviar(j, { premios, lote, restante: (hora + 1) * HORA - ahora, ...extra });

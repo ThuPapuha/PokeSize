@@ -125,6 +125,11 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
       m = await c.hasta('casino');
       assert.equal(m.abrir, 'premios');
       assert.equal(m.premios.length, 8);
+      for (const [k, nivel] of [30, 40, 55].entries()) {
+        const set = m.premios[k].set;
+        assert.equal(set.nivel, nivel);
+        assert.ok(set.ivs.filter(v => v === 31).length >= 3 + k);
+      }
       assert.ok(m.lote.startsWith(cual + '-'));
       assert.ok(m.restante > 0 && m.restante <= 3600000);
       for (const p of m.premios) assert.ok(p.poke ? datos.especie(p.poke)?.sel : datos.objetos[p.obj], JSON.stringify(p));
@@ -203,6 +208,8 @@ test('cada hora, Pokémon sin legendarios y tesoros vendibles sin arbitraje', { 
   for (const cual of Object.keys(PREMIOS)) for (let hora = 0; hora < 48; hora++) {
     const lista = casino.lista(cual, hora);
     assert.equal(lista.length, 8);
+    assert.ok(lista[3].venta >= 10000 && lista[4].venta >= 12500 && lista[5].venta >= 25000);
+    assert.ok(lista.every(p => p.precio <= MAX_FICHAS));
     assert.deepEqual(lista, casino.lista(cual, hora));
     assert.equal(lista.filter(p => p.venta).length, 3);
     assert.ok(lista.filter(p => p.poke).length >= 3);

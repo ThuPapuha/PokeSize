@@ -143,6 +143,7 @@ export class PanelCasino {
     this.premios.forEach((p, i) => {
       const li = el('li'), quien = el('div', 'quien');
       quien.append(el('b', null, p.nombre), el('small', null, `${p.poke && entero(p.nivel, 1, 100) ? `Nv. ${p.nivel} · ` : ''}${p.precio} FICHAS`));
+      if (p.set?.ivs) quien.append(el('small', 'valor-premio', p.set.ivs.filter(v => v === 31).length + ' IV perfectos'));
       if (p.venta) quien.append(el('small', 'valor-premio', 'Venta en tienda · ' + p.venta + '$'));
       const b = boton('Cambiar', () => this.enviar({ t: 'casino', accion: 'premio', i, lote }));
       b.disabled = p.precio > this.fichas;
