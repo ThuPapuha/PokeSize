@@ -136,6 +136,7 @@ export const BAYA_RESISTE = {
 export const OBJETOS_COMBATE = new Set([
   ...Object.keys(OBJETO_TIPO), ...Object.keys(BAYA_RESISTE), ...Object.keys(GEMA),
   'Everstone', 'Destiny Knot', // (no hacen nada en la pelea: son para la crianza)
+  'Macho Brace', 'Power Weight', 'Power Bracer', 'Power Belt', 'Power Lens', 'Power Band', 'Power Anklet',
   'Leftovers', 'Black Sludge', 'Life Orb', 'Choice Band', 'Choice Specs', 'Choice Scarf', 'Expert Belt', 'Muscle Band',
   'Wise Glasses', 'Focus Sash', 'Focus Band', 'Sitrus Berry', 'Oran Berry', 'Berry Juice', 'Lum Berry', 'Chesto Berry', 'Cheri Berry',
   'Pecha Berry', 'Rawst Berry', 'Aspear Berry', 'Persim Berry', 'Assault Vest', 'Eviolite', 'Rocky Helmet', 'Air Balloon',
@@ -171,12 +172,16 @@ export class DatosCombate {
     // qué puede tener cada Pokémon según su nivel y tus MT (publico/movimientos.js)
     this.reglas = new Aprendizaje({ especies: this.especies, aprendizaje: this.aprendizaje, infoObj: this.infoObj });
     // objetos que se pueden equipar: los de la lista, megapiedras, cristales Z
-    const megapiedras = new Set();
-    for (const e of this.especies) for (const [m, , p1] of e?.fc || []) if (m === 11 || m === 13 || m === 16 || m === 1 || m === 6) megapiedras.add(p1);
+    const otrosCambios = new Set();
+    this.megapiedras = new Set();
+    for (const e of this.especies) for (const [m, , p1] of e?.fc || []) {
+      if (m === 11) this.megapiedras.add(p1);
+      else if (m === 13 || m === 16 || m === 1 || m === 6) otrosCambios.add(p1);
+    }
     this.equipables = [];
     this.objetos.forEach((o, i) => {
       if (!i || !o.en) return;
-      if (OBJETOS_COMBATE.has(o.en) || megapiedras.has(i) || (i >= Z_PRIMERO && i <= 391)) this.equipables.push(i);
+      if (OBJETOS_COMBATE.has(o.en) || this.megapiedras.has(i) || otrosCambios.has(i) || (i >= Z_PRIMERO && i <= 391)) this.equipables.push(i);
     });
     this.equipablesSet = new Set(this.equipables);
   }

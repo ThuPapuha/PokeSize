@@ -212,7 +212,7 @@ test('la gente regala su objeto una vez; si pregunta, hay que decir que sí', { 
   assert.equal(c.j.mochila.get(obj), n + 1);
 });
 
-test('las tiendas conservan las gemas y los teralitos y excluyen las mejoras reservadas', { skip: sin }, async () => {
+test('los puestos especializados venden gemas, teralitos, mejoras de EV y megapiedras', { skip: sin }, async () => {
   const c = await conectar('Tendera'), moch = s.juego.mochila;
   const abre = async (mapa, i) => {
     const m = s.juego.mapas.get(mapa), k = m.npcs.findIndex((q) => q?.i === i), n = m.npcs[k], p = moch.frenteA(m, n);
@@ -222,7 +222,9 @@ test('las tiendas conservan las gemas y los teralitos y excluyen las mejoras res
     c.enviar({ t: 'hablar', i: k });
     return (await c.hasta('tienda')).venta;
   };
-  const gemas = await abre('13.20', 3);
+  const mostrador = await abre('13.20', 3);
+  assert.ok(mostrador.some(([id]) => datos.enObj(id) === 'Dragon Tera Shard'));
+  const gemas = mostrador.filter(([id]) => datos.enObj(id).endsWith(' Gem'));
   assert.equal(gemas.length, 18);
   assert.ok(gemas.every(([id, precio]) => datos.equipablesSet.has(id) && precio === 25000 && / Gem$/.test(datos.enObj(id))));
   c.j.dinero = 60000;
@@ -231,16 +233,24 @@ test('las tiendas conservan las gemas y los teralitos y excluyen las mejoras res
   assert.deepEqual([tengo(c, 'Normal Gem'), c.j.dinero], [2, 10000]);
   c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('Poké Ball'), n: 1 });
   assert.match((await c.hasta('mochila')).texto, /no se vende/);
-  for (const [mapa, npc] of [['0.1', 22], ['13.18', 4], ['0.1', 43], ['0.1', 8], ['0.1', 20]]) {
-    const lista = await abre(mapa, npc);
-    assert.ok(lista.length);
-    for (const [id] of lista) assert.doesNotMatch(datos.enObj(id), /Mochi|Mint|Candy|IV |Feather|Ability |Destiny Knot|Protein|Shiny Charm/);
+  for (const [mapa, npc, ...esperados] of [
+    ['0.1', 22, 'HP Up', 'Swift Feather', 'Fresh Start Mochi', 'Pomeg Berry'],
+    ['13.18', 4, 'Protein'], ['0.1', 8, 'Ability Patch', 'Ability Capsule', 'Adamant Mint'],
+    ['0.1', 20, 'Destiny Knot', 'Macho Brace', 'Power Bracer'], ['0.1', 43, 'Garchompite'],
+  ]) {
+    const lista = (await abre(mapa, npc)).map(([id]) => datos.enObj(id));
+    for (const en of [...esperados, 'Max Revive', 'Max Potion']) assert.ok(lista.includes(en), en);
+    assert.ok(!lista.includes('Poké Ball'));
+    for (const en of lista) assert.doesNotMatch(en, /Candy|IV |Bottle Cap/);
   }
   const saldo = c.j.dinero;
   c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('IV Max'), n: 1 });
   assert.match((await c.hasta('mochila')).texto, /no se vende/);
   assert.equal(c.j.dinero, saldo);
-  assert.ok((await abre('0.1', 6)).some(([id]) => datos.nombreObj(id).startsWith('Teralito ')));
+  c.enviar({ t: 'mochila', accion: 'comprar', obj: datos.idObj('Garchompite'), n: 1 });
+  await c.hasta('mochila');
+  assert.equal(tengo(c, 'Garchompite'), 1);
+  assert.equal((await abre('0.1', 6)).filter(([id]) => datos.enObj(id).endsWith(' Tera Shard')).length, 19);
 });
 
 test('los árboles: recoger, plantar, regar y esperar a que crezca', { skip: sin }, async () => {

@@ -1,7 +1,7 @@
 // Los objetos que mejoran a un POKéMON fuera de la pelea: vitaminas, plumas y mochis (EV), los de IV y las chapas, mentas
 // (naturaleza), la Cápsula y el Parche de habilidad, los caramelos y los teralitos. Lo que hace cada uno es lo que dice su
 // descripción en la ROM. Los usa Mochila.usar. Se calcula sobre una copia: nada de aquí toca la cuenta.
-import { NATURALEZAS, NIVEL_MAX, MAX_EV, MAX_EV_TOTAL, MAX_IV, expParaNivel, nivelPorExp } from '../publico/crecimiento.js';
+import { BAYAS_EV, NATURALEZAS, NIVEL_MAX, MAX_EV, MAX_EV_TOTAL, MAX_IV, expParaNivel, nivelPorExp } from '../publico/crecimiento.js';
 import { TIPOS } from '../publico/reglas.js';
 import { curvaDe } from './combate/pokemon.mjs';
 
@@ -14,13 +14,13 @@ const EVS = {
 };
 const UN_IV = new Set(['IV Up', 'Bottle Cap']), TODOS_IV = new Set(['IV Max', 'Gold Bottle Cap']);
 const EXP = { 'Exp. Candy XS': 100, 'Exp. Candy S': 800, 'Exp. Candy M': 3000, 'Exp. Candy L': 10000, 'Exp. Candy XL': 30000 };
-// Bloqueo de compra y canje. No afecta al uso de objetos que ya están en la mochila.
+// Las tiendas no venden niveles, experiencia ni IV. El casino y el Frente conservan sus propias restricciones.
+const SIN_VENTA = new Set([...Object.keys(EXP), ...UN_IV, ...TODOS_IV, 'Rare Candy', 'Max Candy']);
+export const sinVenta = (en) => SIN_VENTA.has(en);
+export const PRODUCTOS_EV = [...Object.keys(EVS), 'Fresh Start Mochi', ...BAYAS_EV];
+export const EQUIPO_EV = ['Macho Brace', 'Power Weight', 'Power Bracer', 'Power Belt', 'Power Lens', 'Power Band', 'Power Anklet', 'Destiny Knot'];
 const RESERVADOS = new Set([
-  ...Object.keys(EVS), ...Object.keys(EXP), ...UN_IV, ...TODOS_IV,
-  'Fresh Start Mochi', 'Rare Candy', 'Max Candy', 'Ability Capsule', 'Ability Patch',
-  'Shiny Charm', 'Destiny Knot', 'Macho Brace', 'Power Weight', 'Power Bracer',
-  'Power Belt', 'Power Lens', 'Power Band', 'Power Anklet',
-  'Pomeg Berry', 'Kelpsy Berry', 'Qualot Berry', 'Hondew Berry', 'Grepa Berry', 'Tamato Berry',
+  ...PRODUCTOS_EV, ...EQUIPO_EV, ...SIN_VENTA, 'Ability Capsule', 'Ability Patch', 'Shiny Charm',
 ]);
 export const reservado = (en) => RESERVADOS.has(en) || en?.endsWith(' Mint');
 
@@ -36,7 +36,7 @@ const teralito = (nombre) => (/^Teralito /.test(nombre) ? TIPOS.indexOf(nombre.s
 // ¿Es de estos?
 export function esMejora(datos, id) {
   const en = datos.enObj(id), n = datos.nombreObj(id);
-  return Boolean(EVS[en] || UN_IV.has(en) || TODOS_IV.has(en) || EXP[en] || ['Ability Capsule', 'Ability Patch', 'Fresh Start Mochi', 'Max Candy', 'Reset Tera Shard'].includes(en) || menta(n) >= 0 || teralito(n) >= 0);
+  return Boolean(EVS[en] || BAYAS_EV.includes(en) || UN_IV.has(en) || TODOS_IV.has(en) || EXP[en] || ['Ability Capsule', 'Ability Patch', 'Fresh Start Mochi', 'Max Candy', 'Reset Tera Shard'].includes(en) || menta(n) >= 0 || teralito(n) >= 0);
 }
 
 // Subirle la experiencia: { set, textos }. Aprende lo de cada nivel si le cabe
@@ -58,6 +58,13 @@ export function conExp(datos, s, exp, quien) {
 // Usar uno: { set, texto, sube? } (sube: cambió de nivel) o null si no tendría efecto. azar(n): entero de 0 a n-1; tope: ver topeDe
 export function mejorar(datos, s, id, { quien, azar = (n) => Math.floor(Math.random() * n), tope = NIVEL_MAX }) {
   const en = datos.enObj(id), n = datos.nombreObj(id), e = datos.especie(s.especie);
+  const baja = BAYAS_EV.indexOf(en);
+  if (baja >= 0) {
+    if (!s.evs[baja]) return null;
+    const evs = [...s.evs];
+    evs[baja] = Math.max(0, evs[baja] - 10);
+    return { set: { ...s, evs }, texto: `Disminuyeron los puntos base de ${STAT[baja]} de ${quien}.` };
+  }
   if (EVS[en]) {
     const [k, cuantos] = EVS[en], total = s.evs.reduce((a, b) => a + b, 0), cabe = Math.min(cuantos, MAX_EV - s.evs[k], MAX_EV_TOTAL - total);
     return cabe > 0 ? { set: { ...s, evs: s.evs.map((v, i) => (i === k ? v + cabe : v)) }, texto: `¡Aumentó ${STAT[k]} de ${quien}!` } : null;

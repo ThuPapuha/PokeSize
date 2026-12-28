@@ -12,6 +12,8 @@ export const NATURALEZAS = [
   'Serena', 'Amable', 'Grosera', 'Cauta', 'Rara',
 ];
 export const NUM_NATURALEZAS = NATURALEZAS.length;
+// En el mismo orden que los EV del equipo.
+export const BAYAS_EV = ['Pomeg Berry', 'Kelpsy Berry', 'Qualot Berry', 'Hondew Berry', 'Grepa Berry', 'Tamato Berry'];
 // Características en el orden de este proyecto: PS, Ataque, Defensa, Ataque Especial, Defensa Especial, Velocidad
 export const STATS = ['ps', 'at', 'df', 'ae', 'de', 've'];
 export const NOMBRE_CORTO = ['PS', 'Ata', 'Def', 'AtE', 'DfE', 'Vel'];

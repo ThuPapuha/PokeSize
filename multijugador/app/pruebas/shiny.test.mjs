@@ -184,7 +184,7 @@ test('mochila: los objetos que no son MT llevan su cantidad (el movimiento 0 se 
 
 // ---------------------------------------------------------------- tienda
 
-test('Amuleto Iris: no se vende y los que ya tienes se gastan al usarlos', { skip: sin }, () => {
+test('Amuleto Iris: se vende desde la tercera medalla y se gasta al usarlo', { skip: sin }, () => {
   assert.ok(obj(AMULETO) > 0, 'el Amuleto Iris existe en la ROM');
   assert.equal(datos.bolsillo(obj(AMULETO)), 11, 'está con los objetos clave');
   const { juego } = armar();
@@ -192,13 +192,13 @@ test('Amuleto Iris: no se vende y los que ya tienes se gastan al usarlos', { ski
   const con2 = juego.entra('Ana', { medallas: 2 });
   assert.ok(!juego.mochila.listaTienda(con2).some(([id]) => id === am), 'con 2 medallas no');
   const j = juego.entra('Beto', { medallas: 3, dinero: 70000 });
-  assert.ok(!juego.mochila.listaTienda(j).some(([id]) => id === am));
+  const ids = new Map(juego.mochila.listaTienda(j));
+  assert.equal(ids.get(am), 10000);
   assert.ok(!juego.mochila.listaTienda(j, true).some(([id]) => id === am), 'el herbolario no lo vende');
-  j.tienda = { mapa: j.mapa, ids: new Map([[am, 10000]]), hasta: Date.now() + 60000 };
+  j.tienda = { mapa: j.mapa, ids, hasta: Date.now() + 60000 };
   juego.mochila.comprar(j, am, 3);
-  assert.equal(j.mochila.has(am), false);
-  assert.equal(j.dinero, 70000);
-  juego.mochila.sumar(j, am, 3);
+  assert.equal(j.mochila.get(am), 3);
+  assert.equal(j.dinero, 40000);
   assert.equal(juego.mochila.vendible(am), false, 'no se vende de vuelta');
   // tenerlo en la mochila no hace nada: hay que usarlo
   assert.equal(juego.probShiny(j), 1 / 4096);

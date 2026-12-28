@@ -478,7 +478,7 @@ no existe, la crea con una contraseña al azar que deja en `cuentas/prueba-<nomb
   USAR gasta uno y durante **30 minutos** los shiny salen **3 veces más** (1 de 1365). Usar otro con el efecto
   andando le suma 30 minutos (hasta 4 horas). El tiempo es de reloj (corre aunque no estés conectado) y se
   guarda en la cuenta (`cuenta.amuleto`); al acabarse te avisa. Cuánto le queda sale en la mochila (en su
-  descripción), en «Pokémon de la zona» (H) y en el panel de admin. Las tiendas no lo venden ni lo recompran.
+  descripción), en «Pokémon de la zona» (H) y en el panel de admin. Las tiendas generales lo venden desde la tercera medalla por 10 000 $. No se puede revender.
 - **Panel de admin (K):** quién es admin lo dice `cuentas/admin.json` (se crea solo la primera vez, junto a
   las cuentas; no se sirve por la red ni va a git):
 
@@ -665,7 +665,16 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   siguen, con su forma, y dan su grito al hablarles.
 - **Ascensores, barcos y puertas** con sus reglas: se elige el piso y se sale caminando (`ascensor`), un paso puede cerrar un
   camino hasta otro (`cerrados`, `cierra`) y hay viajes que solo abren después (`transportes` del proyecto).
-- **Revivir Máximo** cuesta 4 000 $ en las tiendas del vestíbulo de la Liga de Hoenn, Kanto y Johto.
+- **Tiendas**. Todos los tenderos venden Revivir Máximo (4 000 $) y Poción Máxima (2 500 $) desde el principio.
+  Las máquinas siguen ofreciendo bebidas. Las tiendas generales añaden productos de la zona y las MT se desbloquean con medallas.
+  En Portual, Carmín y Trigal hay puestos separados de megapiedras (10 000 o 25 000 $), teralitos (10 000 $), mentas y habilidad,
+  entrenamiento y evolución. Usa AvPág y RePág para avanzar por los catálogos largos. Las tiendas excluyen los Caramelos
+  Raros, los Caramelos Exp., el Maxicaramelo, las chapas y las mejoras de IV.
+- **Grandes almacenes**. Busca el mostrador de combate en Calagua (tercera planta, a la derecha), Azulona (P2)
+  y Trigal (2F, a la derecha). Los seis primeros artículos son MT que cambian a cada hora en punto. Al abrir la tienda
+  verás cuántos minutos faltan para el cambio. Las tres ciudades ofrecen selecciones distintas de las 17 MT que no
+  venden las tiendas generales ni regalan los líderes. Las otras secciones ofrecen entrenamiento, mentas, objetos
+  de habilidad, megapiedras y teralitos. En Calagua hay megapiedras en la cuarta planta y teralitos junto a las gemas en la quinta.
 - **Jefe Papu** espera en la sala de Máximo de Cueva Granito. Con las ocho medallas de Hoenn puedes retar a su equipo
   de nivel 100 con seis IV perfectos y EV entrenados (252/252/4). Cada victoria da 20 000 $ e inicia una espera de 12 horas por cuenta. La primera incluye un ticket
   para capturar a Lugia, Ho-Oh, Deoxys, Latias o Latios al nivel 70. Canjéalo con Papu, incluso durante la espera.

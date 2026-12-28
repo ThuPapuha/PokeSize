@@ -11,7 +11,7 @@ import { movsPorNivel } from './historia.mjs';
 import { CANAS } from './hallazgos.mjs';
 import { BICIS } from './mo.mjs';
 import { evolutivos, porObjeto } from './evoluciones.mjs';
-import { esMejora, mejorar, reservado, topeDe } from './mejoras.mjs';
+import { EQUIPO_EV, PRODUCTOS_EV, esMejora, mejorar, sinVenta, topeDe } from './mejoras.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
 import { precioVenta } from '../publico/venta.js';
 
@@ -30,10 +30,36 @@ const REPELENTES = { Repel: 100, 'Super Repel': 200, 'Max Repel': 250 };
 const TIENDA = [
   [0, ['Poké Ball', 'Potion', 'Antidote', 'Paralyze Heal', 'Repel']],
   [1, ['Great Ball', 'Super Potion', 'Burn Heal', 'Ice Heal', 'Awakening', 'Super Repel']],
-  [3, ['Hyper Potion', 'Revive', 'Full Heal', 'Max Repel']],
-  [5, ['Ultra Ball', 'Max Potion']],
+  [3, ['Hyper Potion', 'Revive', 'Full Heal', 'Max Repel', AMULETO]],
+  [5, ['Ultra Ball']],
   [7, ['Full Restore']],
 ];
+const MEDICINAS_COMUNES = ['Max Potion', 'Max Revive'];
+// Cada tienda general conserva los básicos y añade productos propios de la zona.
+const LOCALES = new Map();
+for (const [mapas, productos] of [
+  [['2.4', '34.20', '38.0'], ['Heal Ball', 'Friend Ball']],
+  [['6.3', '38.18'], ['Nest Ball', 'Leaf Stone']],
+  [['8.6', '34.65', '38.36'], ['Silk Scarf', 'Luxury Ball']],
+  [['9.13', '38.32', '35.10'], ['Net Ball', 'Lure Ball', 'Mystic Water']],
+  [['10.7', '39.5'], ['Quick Ball', 'Magnet', 'Thunder Stone']],
+  [['11.7', '38.6'], ['Heavy Ball', 'Hard Stone', 'Rocky Helmet']],
+  [['12.4', '34.4', '38.56'], ['Nest Ball', 'Silver Powder', 'Miracle Seed']],
+  [['14.5', '38.80'], ['Twisted Spoon', 'Light Clay', 'Moon Stone']],
+  [['15.4', '39.17'], ['Dive Ball', 'Water Stone', 'Shell Bell']],
+  [['4.4', '38.72'], ['Heat Rock', 'Charcoal', 'Fire Stone']],
+  [['5.0', '35.106'], ['Sharp Beak', 'Repeat Ball']],
+  [['34.40', '38.26'], ['Dusk Ball', 'Spell Tag', 'Dusk Stone']],
+  [['34.12'], ['Dragon Fang', 'Dragon Scale', 'Ice Stone']],
+  [['39.27', '38.114'], ['Sun Stone', 'Dawn Stone', 'Timer Ball']],
+  [['16.10', '34.96', '38.73', '26.60'], ['Focus Sash', 'Life Orb', 'Leftovers']],
+]) for (const mapa of mapas) LOCALES.set(mapa, productos);
+// Puestos cuyos productos originales todavía no tienen efecto en el motor.
+const ALTERNATIVAS = {
+  'X Speed': ['Choice Scarf', 'Choice Band', 'Choice Specs', 'Muscle Band', 'Wise Glasses', 'Scope Lens'],
+  'Sea Incense': ['Mystic Water', 'Miracle Seed', 'Charcoal', 'Twisted Spoon', 'Hard Stone', 'Sharp Beak'],
+  'Pewter Crunchies': ['Fresh Water', 'Soda Pop', 'Lemonade', 'Full Heal'],
+};
 // Las MT que se venden (por el movimiento que enseñan): también van llegando con las medallas. Una MT no se gasta.
 const TIENDA_MT = [
   [1, ['Protect', 'Facade', 'Hidden Power']],
@@ -47,6 +73,23 @@ const TIENDA_MT = [
 ];
 // La MT que regala cada líder con su medalla (como en los juegos)
 const MT_DE_MEDALLA = { 1: 'Giga Drain', 2: 'Attract', 3: 'Brick Break', 4: 'Water Pulse', 5: 'Aerial Ace', 6: 'Thunderbolt', 7: 'Rock Tomb', 8: 'Dragon Claw' };
+const MT_FIJAS = new Set([...TIENDA_MT.flatMap(([, movs]) => movs), ...Object.values(MT_DE_MEDALLA)]);
+const HORA = 3600000, MT_POR_TURNO = 6;
+// Mapa y número del dependiente. El desfase da a cada ciudad su propia selección de MT.
+const COMBATE = ['Focus Sash', 'Life Orb', 'Leftovers', 'Rocky Helmet', 'Assault Vest', 'Heavy-Duty Boots', 'Eviolite', 'Weakness Policy'];
+const ALMACENES = {
+  // Calagua
+  '13.18#4': { nombre: 'ENTRENAMIENTO', extras: [...PRODUCTOS_EV, ...EQUIPO_EV] },
+  '13.18#5': { nombre: 'MT Y COMBATE', desfase: 0, extras: COMBATE },
+  '13.19#4': { nombre: 'MEGAPIEDRAS', mega: true },
+  '13.20#3': { nombre: 'GEMAS Y TERALITOS', tera: true },
+  // Azulona
+  '38.37#1': { nombre: 'MT Y COMBATE', desfase: 1, extras: [...COMBATE, ...EQUIPO_EV] },
+  '38.38#3': { nombre: 'CUIDADOS Y MENTAS', extras: PRODUCTOS_EV, mentas: true },
+  '38.39#3': { nombre: 'MEGAS Y TERALITOS', mega: true, tera: true },
+  // Trigal ya tiene puestos propios de EV, mentas, teralitos y megapiedras.
+  '34.65#2': { nombre: 'MT Y COMBATE', desfase: 2, extras: COMBATE },
+};
 // Billetes de barco: los vende el tendero de ISLA SECUNDA desde ese momento de la historia (servidor/proyectos.mjs, deBarcos)
 const BILLETES = { 'Mystic Ticket': 'e:k-celio-rubi', 'Aurora Ticket': 'e:k-celio-rubi' };
 const PIDEN = new Set(['Prison Bottle', ...Object.keys(BILLETES)]); // en la mochila, para algún legendario (servidor/legendarios.mjs: `lleva`)
@@ -299,19 +342,86 @@ export class Mochila {
   tienda(j, n) {
     if (!this.activa(j)) return this.dialogo(j, ['¡Hola! Para comprar necesitas entrar con tu cuenta. (De invitado tienes de todo en la mochila de las peleas.)']);
     const herbolario = (n.textos || []).some((t) => /HERBOLARIO/i.test(t));
-    // (una lista propia puede traer el precio de cada cosa: las máquinas de bebidas)
-    const suya = (this.juego.hallazgos?.loQueVende(j.mapa, n.i) ?? []).map((v) => (Array.isArray(v) ? v : [v, this.precio(v)])).filter(([id]) => this.sirve(id));
-    // (los billetes, solo cuando toca; y además vende lo de siempre)
-    const billete = ([id]) => BILLETES[this.datos.enObj(id)], hay = suya.filter((v) => !billete(v) || this.juego.historiaDe(j)?.hecho(j, billete(v)));
-    const lista = hay.some((v) => !billete(v)) ? hay : [...hay, ...this.listaTienda(j, herbolario)];
-    j.tienda = { mapa: j.mapa, ids: new Map(lista), hasta: Date.now() + TIENDA_MS };
-    this.juego.enviar(j, { t: 'tienda', nombre: n.maquina ? 'MÁQUINA' : herbolario ? 'HERBOLARIO' : 'TIENDA', venta: lista, ...this.estado(j) });
+    const catalogo = this.juego.hallazgos?.loQueVende(j.mapa, n.i) ?? [];
+    const puesto = ALMACENES[`${j.mapa}#${n.i}`], ahora = Date.now(), hora = Math.floor(ahora / HORA);
+    const base = this.catalogoTienda(j, catalogo, herbolario, n.maquina);
+    const ids = puesto ? this.almacen(puesto, base, hora) : new Map(base);
+    const rota = puesto?.desfase !== undefined;
+    j.tienda = { mapa: j.mapa, ids, hasta: ahora + TIENDA_MS, cambioMT: rota ? (hora + 1) * HORA : null };
+    const nombre = puesto?.nombre ?? (n.maquina ? 'MÁQUINA' : herbolario ? 'HERBOLARIO' : this.nombreTienda(base));
+    const minutosMT = rota ? Math.ceil((j.tienda.cambioMT - ahora) / 60000) : undefined;
+    this.juego.enviar(j, { t: 'tienda', nombre, venta: [...ids], minutosMT, ...this.estado(j) });
+  }
+
+  almacen(puesto, base, hora) {
+    const venta = new Map();
+    if (puesto.desfase !== undefined) {
+      // Solo MT con precio que no procedan de las medallas ni del catálogo general. Nunca MO.
+      const candidatas = [...this.datos.reglas.movDeMT].filter(([id, mov]) =>
+        /^TM\d+$/.test(this.datos.enObj(id)) && !MT_FIJAS.has(this.datos.mov(mov)?.en) && this.sirve(id));
+      const inicio = (hora + puesto.desfase) * MT_POR_TURNO;
+      for (let i = 0; i < Math.min(candidatas.length, MT_POR_TURNO); i++) {
+        const [id] = candidatas[(inicio + i) % candidatas.length];
+        venta.set(id, this.precio(id));
+      }
+    }
+    for (const [id, precio] of base) venta.set(id, precio);
+    this.agregarProductos(venta, puesto.extras ?? []);
+    if (puesto.mentas) this.agregarProductos(venta, ['Ability Capsule', 'Ability Patch']);
+    if (puesto.tera || puesto.mentas) {
+      const sufijo = puesto.tera ? ' Tera Shard' : ' Mint';
+      this.agregarProductos(venta, this.datos.objetos.filter(o => o?.en?.endsWith(sufijo)).map(o => o.en));
+    }
+    if (puesto.mega) this.agregarMegapiedras(venta);
+    return venta;
+  }
+
+  agregarMegapiedras(venta) {
+    const piedras = [...this.datos.megapiedras].filter(id => this.sirve(id));
+    piedras.sort((a, b) => this.nombre(a).localeCompare(this.nombre(b), 'es'));
+    for (const id of piedras) venta.set(id, this.precio(id));
+  }
+
+  nombreTienda(lista) {
+    const id = lista[0]?.[0];
+    if (this.datos.megapiedras?.has(id)) return 'MEGAPIEDRAS';
+    const en = this.datos.enObj(id);
+    if (en?.endsWith(' Tera Shard')) return 'TERALITOS';
+    if (en?.endsWith(' Gem')) return 'GEMAS';
+    if (en === 'Ability Capsule') return 'MENTAS Y HABILIDAD';
+    if (en === 'Macho Brace') return 'ENTRENAMIENTO';
+    if (en === 'HP Up' || en === 'Protein') return 'VITAMINAS';
+    if (en === 'Water Stone') return 'EVOLUCIÓN';
+    return 'TIENDA';
+  }
+
+  catalogoTienda(j, catalogo, herbolario, maquina) {
+    const entradas = catalogo.map(v => Array.isArray(v) ? v : [v, this.precio(v)]);
+    const nombres = entradas.map(([id]) => this.datos.enObj(id));
+    const venta = new Map(entradas.filter(([id]) => {
+      const requisito = BILLETES[this.datos.enObj(id)];
+      return this.sirve(id) && (!requisito || this.juego.historiaDe(j)?.hecho(j, requisito));
+    }));
+    if (maquina) return [...venta];
+    if (nombres.every(en => BILLETES[en])) return [...venta, ...this.listaTienda(j, herbolario)];
+    // Los antiguos puestos de IV y caramelos de Portual, Carmín y Trigal pasan a vender megapiedras.
+    if (nombres.includes('IV Max')) this.agregarMegapiedras(venta);
+    if (!venta.size) this.agregarProductos(venta, ALTERNATIVAS[nombres[0]] ?? []);
+    this.agregarProductos(venta, MEDICINAS_COMUNES);
+    return [...venta];
+  }
+
+  agregarProductos(venta, nombres) {
+    for (const en of nombres) {
+      const id = this.datos.idObj(en);
+      if (!venta.has(id) && this.sirve(id)) venta.set(id, this.precio(id));
+    }
   }
 
   // Los vendedores con catálogo propio usan los mismos límites que la tienda general.
   sirve(id) {
     const en = this.datos.enObj(id);
-    if (!this.existe(id) || reservado(en) || !(this.precio(id) > 0)) return false;
+    if (!this.existe(id) || sinVenta(en) || !(this.precio(id) > 0)) return false;
     return Boolean(this.datos.equipablesSet.has(id) || MEDICINAS[en] || REPELENTES[en] || esBall(en) || PIDEN.has(en) || esMejora(this.datos, id)
       || this.datos.reglas.movDeMT.has(id) || evolutivos(this.datos).has(id));
   }
@@ -321,20 +431,27 @@ export class Mochila {
     const medallas = j.historia?.medallas?.length ?? 0;
     const nombres = herbolario ? HERBOLARIO : TIENDA.filter(([m]) => medallas >= m).flatMap(([, l]) => l);
     const ids = nombres.map((en) => this.datos.idObj(en));
-    const vestibulo = this.juego.proyectoDe?.(j)?.resumen?.liga?.salida?.mapa;
-    if (!herbolario && vestibulo && j.mapa === vestibulo) ids.push(this.datos.idObj('Max Revive'));
-    if (!herbolario) ids.push(...TIENDA_MT.filter(([m]) => medallas >= m).flatMap(([, l]) => l).map((en) => this.mtDe(en)));
-    return ids.filter((id) => id > 0 && this.precio(id) > 0 && !reservado(this.datos.enObj(id))).map((id) => [id, this.precio(id)]);
+    const venta = new Map(ids.filter(id => id > 0 && this.precio(id) > 0 && !sinVenta(this.datos.enObj(id))).map(id => [id, this.precio(id)]));
+    this.agregarProductos(venta, MEDICINAS_COMUNES);
+    if (!herbolario) {
+      this.agregarProductos(venta, LOCALES.get(j.mapa) ?? []);
+      for (const [min, movimientos] of TIENDA_MT) if (medallas >= min) for (const mov of movimientos) {
+        const id = this.mtDe(mov);
+        if (id > 0 && this.precio(id) > 0) venta.set(id, this.precio(id));
+      }
+    }
+    return [...venta];
   }
 
-  precio(id) { return this.datos.precio(id); }
+  precio(id) { return this.esAmuleto(id) ? 10000 : this.datos.precio(id); }
 
   enTienda(j) { const t = j.tienda; return Boolean(t && t.mapa === j.mapa && t.hasta > Date.now() && !j.pelea); }
 
   comprar(j, id, n) {
     if (!this.enTienda(j)) return this.enviar(j, 'Ya no estás en la tienda.');
-    if (!j.tienda.ids.has(id) || reservado(this.datos.enObj(id)) || !esEntero(n, 1, MAX_COMPRA)) return this.enviar(j, 'Eso no se vende aquí.');
+    if (!j.tienda.ids.has(id) || sinVenta(this.datos.enObj(id)) || !esEntero(n, 1, MAX_COMPRA)) return this.enviar(j, 'Eso no se vende aquí.');
     if (this.datos.bolsillo(id) === BOLSILLO_MT) { // una MT no se gasta: con una basta
+      if (j.tienda.cambioMT && Date.now() >= j.tienda.cambioMT) return this.enviar(j, 'Cambiaron las MT. Vuelve a hablar con el vendedor.');
       if (j.mochila.has(id)) return this.enviar(j, 'Ya tienes esa MT: sirve todas las veces que quieras.');
       n = 1;
     }

@@ -2,7 +2,7 @@
 // (datos/interfaz/objetos.png) y la descripción de cada uno (datos/combate/objetos-info.json, de la tabla de
 // objetos de la ROM). Todo a 240x160 (se amplía sin suavizar).
 // Lo que se hace (usar, dar, tirar, comprar, vender) lo decide el servidor: aquí solo se elige y se manda.
-import { calcularStats } from './crecimiento.js';
+import { BAYAS_EV, calcularStats } from './crecimiento.js';
 import { precioVenta } from './venta.js';
 import { ICONOS } from './combate.js';
 
@@ -86,11 +86,12 @@ export class PantallaMochila {
   }
 
   abrirTienda(m) {
-    const venta = (Array.isArray(m.venta) ? m.venta : []).slice(0, 40).filter((p) => Array.isArray(p) && entero(p[0], 1, 4095) && entero(p[1], 1, 999999));
+    const venta = (Array.isArray(m.venta) ? m.venta : []).slice(0, 400).filter((p) => Array.isArray(p) && entero(p[0], 1, 4095) && entero(p[1], 1, 999999));
     this.tienda = { nombre: texto(m.nombre, 20) || 'TIENDA', venta, vender: false };
     this.modo = 'tienda';
     this.cursor = 0; this.desde = 0; this.paso = 'lista';
-    this.mensaje = '¡Hola! ¿En qué puedo ayudarte?';
+    this.mensaje = venta.length > FILAS ? `${this.tienda.nombre} · ${venta.length} artículos. AvPág y RePág para recorrer la lista.` : '¡Hola! ¿En qué puedo ayudarte?';
+    if (entero(m.minutosMT, 1, 60)) this.mensaje = `MT Y COMBATE · 6 MT por hora. Nueva selección en ${m.minutosMT} min.`;
     this.ponerEstado(m);
   }
 
@@ -139,6 +140,14 @@ export class PantallaMochila {
 
   // dir: 1 abajo, 2 arriba, 3 izquierda, 4 derecha; a, b: los botones. true si la usó.
   tecla(e) {
+    if (this.modo === 'tienda' && this.paso === 'lista' && ['PageDown', 'PageUp'].includes(e.code)) {
+      this.cursor += e.code === 'PageDown' ? FILAS : -FILAS;
+      this.ajustarCursor();
+      this.mensaje = '';
+      this.sonido.efecto('seleccion');
+      this.pintar();
+      return true;
+    }
     const dir = { ArrowDown: 1, KeyS: 1, ArrowUp: 2, KeyW: 2, ArrowLeft: 3, KeyA: 3, ArrowRight: 4, KeyD: 4 }[e.code] ?? 0;
     const a = ['KeyZ', 'Space', 'Enter', 'NumpadEnter'].includes(e.code), b = ['KeyX', 'Backspace'].includes(e.code);
     if (!dir && !a && !b) return false;
@@ -183,7 +192,8 @@ export class PantallaMochila {
 
   accionesDe(id) {
     const b = this.bolsilloDe(id), r = [];
-    if (USABLES.has(b) || this.esAmuleto(id) || this.esCana(id) || PERGAMINO.test(this.enObj(id))) r.push('USAR');
+    const en = this.enObj(id);
+    if (USABLES.has(b) || BAYAS_EV.includes(en) || en.endsWith(' Tera Shard') || this.esAmuleto(id) || this.esCana(id) || PERGAMINO.test(en)) r.push('USAR');
     if ((this.equipables() ?? []).includes(id)) r.push('DAR');
     if (b !== 11 && b !== 100) r.push('TIRAR'); // lo importante y las MT no se tiran
     r.push('SALIR');
@@ -321,7 +331,8 @@ export class PantallaMochila {
       this.escribir(g, `${this.dinero}$`, 96, 28, TINTA, 'derecha');
     }
     // el icono grande de lo elegido
-    if (o) this.icono(g, o.id, 52, 76);
+    if (o) this.icono(g, o.id, 52, this.modo === 'tienda' ? 72 : 76);
+    if (o && this.modo === 'tienda') this.escribir(g, `${this.cursor + 1} / ${l.length}`, 52, 96, TINTA, 'centro', 'pequena');
     // la lista
     this.ventana(g, 104, 0, 136, 112);
     const filas = [...l.map((x) => x), { cerrar: true }];

@@ -118,6 +118,18 @@ test('en la mochila y en la tienda mueven WASD y las flechas sin que camines; al
     const va = [];
     for (const c of ['KeyS', 'ArrowDown', 'KeyW', 'ArrowUp']) { tecla(c); va.push(pantalla.cursor); }
     assert.deepEqual(va, [1, 2, 1, 0], cual);
+    if (cual === 'tienda') {
+      const venta = s.juego.mochila.catalogoTienda(j, s.juego.hallazgos.loQueVende('0.1', 43));
+      pantalla.abrirTienda({ nombre: 'MEGAPIEDRAS', venta });
+      assert.ok(venta.length > 90);
+      assert.equal(pantalla.lista().length, venta.length);
+      for (let i = 0; i < 10; i++) tecla('PageDown');
+      assert.equal(pantalla.cursor, 60);
+      tecla('PageUp');
+      assert.equal(pantalla.lista()[pantalla.cursor].id, venta[54][0]);
+      pantalla.abrirTienda({ nombre: 'MT Y COMBATE', venta: [...s.juego.mochila.almacen({ desfase: 0 }, [], 1)], minutosMT: 28 });
+      assert.match(pantalla.mensaje, /6 MT por hora.*28 min/);
+    }
   }
   n.cuadros(20);
   assert.deepEqual([n.estado.yo.x, n.estado.yo.y], [x, y]);

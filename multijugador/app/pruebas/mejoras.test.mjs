@@ -21,6 +21,8 @@ const usar = (s, en, op = {}) => mejorar(datos, s, typeof en === 'number' ? en :
 test('EV, IV y habilidad', { skip: sin }, () => {
   const s = uno('Pikachu', 20);
   assert.deepEqual(usar(s, 'Protein').set.evs, [0, 10, 0, 0, 0, 0]);
+  assert.equal(usar(s, 'Kelpsy Berry'), null);
+  assert.deepEqual(usar({ ...s, evs: [5, 7, 0, 0, 0, 0] }, 'Kelpsy Berry').set.evs, [5, 0, 0, 0, 0, 0]);
   assert.deepEqual(usar({ ...s, evs: [0, 0, 0, 0, 0, 250] }, 'Carbos').set.evs[5] <= 255, true);
   assert.equal(usar({ ...s, evs: [255, 255, 0, 0, 0, 0] }, 'Iron'), null); // ya no caben más
   assert.deepEqual(usar({ ...s, evs: [9, 8, 7, 6, 5, 4] }, 'Fresh Start Mochi').set.evs, [0, 0, 0, 0, 0, 0]);
