@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import { regionViva, leerJson, fuerte, especie, datos } from './regionViva.mjs';
-import { prepararMapa, bucearEn, cabeBuceando, conBici, salvajesEn, MOS } from '../publico/reglas.js';
+import { prepararMapa, bucearEn, cabeBuceando, conBici, salvajesEn, puedePisar, DIRECCIONES, MOS } from '../publico/reglas.js';
 import { recorrerRegion } from '../herramientas/alcance.mjs';
 import { LETRAS_BRAILLE } from '../publico/braille.js';
 import { validarEquipo } from '../servidor/combate/pokemon.mjs';
@@ -213,4 +213,33 @@ test('REGIGIGAS pide a los cinco REGI y nivel 100; las MO llegan a quien ya pas�
   const lista = viva.h.regalos(j).map((i) => datos.nombreMov?.(datos.movDeMT?.(i)) ?? i);
   viva.h.activa = antes;
   for (const en of ['HM05', 'HM08']) assert.ok(viva.h.regalos.call(Object.assign(Object.create(viva.h), { activa: () => true }), j).includes(datos.idObj(en)), `${en}: ${lista}`);
+});
+
+test('todos los árboles y rocas de las MO están marcados en las tres regiones, y las de FUERZA se empujan', { skip: sin }, async () => {
+  const { OBSTACULOS } = await import('../herramientas/npcs.mjs'), { indice, leerJson } = await import('./regionViva.mjs'), faltan = [];
+  for (const id of Object.keys(indice.mapas)) {
+    if (!['hoenn', 'kanto', 'johto'].includes(indice.mapas[id].region)) continue;
+    const { npcs = [], rocas } = leerJson('datos', 'mapas', `${id}.json`);
+    npcs.forEach((n, i) => {
+      const mo = n?.textos?.length ? OBSTACULOS[indice.npcs[n.s]?.g] : null;
+      if (mo && (n.mo !== mo || (mo === 'fuerza' && !rocas?.r.some(([k]) => k === i)))) faltan.push(`${id}#${i}`);
+    });
+  }
+  assert.deepEqual(faltan, []);
+});
+
+test('CAVERNA ABISAL: con las medallas se rompen y se empujan sus rocas', { skip: sin }, async () => {
+  const { c, j, dice, lleva } = await jugador('Coral'), { juego } = viva.s;
+  for (const [id, i, k] of [['24.28', 2, 'golpe'], ['24.28', 1, 'fuerza'], ['24.29', 0, 'fuerza'], ['24.30', 0, 'fuerza'], ['24.32', 0, 'fuerza'], ['24.35', 0, 'fuerza']]) {
+    const m = juego.mapas.get(id), n = m.npcs[i];
+    assert.equal(n.mo, k, `${id}#${i}`);
+    const lado = Object.entries(DIRECCIONES).map(([d, [dx, dy]]) => [Number(d), n.x - dx, n.y - dy]).find(([, x, y]) => puedePisar(m, x, y, n.e) && !juego.npcs.en(m, x, y));
+    await lleva(id, lado[1], lado[2], lado[0]);
+    c.enviar({ t: 'hablar', i });
+    assert.match(await dice(), k === 'golpe' ? /^¡Coral usó GOLPE ROCA/ : /^¡Coral usó FUERZA/, `${id}#${i}`);
+    assert.equal(k === 'golpe' ? juego.npcs.de(m)[i].quitado : j.vista.est.f, k === 'golpe' ? true : 1);
+    c.enviar({ t: 'historia_seguir' });
+    Object.assign(j, { visto: null, historiaEspera: null });
+    await espera();
+  }
 });
