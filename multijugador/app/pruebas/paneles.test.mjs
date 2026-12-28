@@ -36,6 +36,10 @@ test('casino: abre lo que dice el servidor, juega y se para donde él dijo', (t)
   assert.equal(p.recibir({ fichas: 60, abrir: 'fichas' }), true);
   pinta(p).clic('500 FICHAS');
   assert.deepEqual(enviados.pop(), { t: 'casino', accion: 'fichas', k: 1 });
+  const caja = pinta(p);
+  caja.clic('Todas');
+  caja.clic('Cobrar 600$');
+  assert.deepEqual(enviados.pop(), { t: 'casino', accion: 'cobrar', n: 60 });
   assert.equal(p.recibir({ fichas: 60, abrir: 'constructor' }), false);
   p.recibir({ fichas: 60, abrir: 'tragaperras' });
   let c = pinta(p);
@@ -61,12 +65,14 @@ test('casino: abre lo que dice el servidor, juega y se para donde él dijo', (t)
   pinta(p).clic('Apostar 1');
   pasar(4500);
   assert.equal(p.girando, false, 'si el servidor no contesta, se puede volver a jugar');
-  p.recibir({ fichas: 347, abrir: 'premios', premios: [{ poke: 63, nombre: 'Abra', nivel: 9, precio: 180 }, { obj: 5, nombre: 'Caro', precio: 5000 }, { precio: 1 }, null] });
+  p.recibir({ fichas: 347, abrir: 'premios', lote: 'hora-1', restante: 1500, premios: [{ poke: 63, nombre: 'Abra', nivel: 9, precio: 180 }, { obj: 5, nombre: 'Caro', precio: 5000 }, { precio: 1 }, null] });
   c = pinta(p);
   assert.equal(c.todos((n) => n.tag === 'li').length, 2);
   assert.equal(c.todos((n) => n.tag === 'button')[1].disabled, true);
   c.clic('Cambiar');
-  assert.deepEqual(enviados.pop(), { t: 'casino', accion: 'premio', i: 0 });
+  assert.deepEqual(enviados.pop(), { t: 'casino', accion: 'premio', i: 0, lote: 'hora-1' });
+  pasar(2200);
+  assert.deepEqual(enviados.pop(), { t: 'casino', accion: 'actualizar' });
 });
 
 test('guardería: dejar, sacar y los huevos', () => {

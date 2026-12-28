@@ -13,7 +13,7 @@ import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
 import { crearServidor, PROTOCOLO } from '../servidor/servidor.mjs';
 import { cargarHistoria } from '../servidor/historia.mjs';
-import { equipoDe, evolucionar, casillasQueVe, CLAVE_ENTRENADOR, VISTA_MAX } from '../servidor/entrenadores.mjs';
+import { Entrenadores, equipoDe, evolucionar, casillasQueVe, CLAVE_ENTRENADOR, VISTA_MAX } from '../servidor/entrenadores.mjs';
 import { claveDe, crearArmador, leerReglas, revisarEntrenadores, dibujarEnTexto } from '../herramientas/entrenadores.mjs';
 import { DIRECCIONES, OPUESTA, celda, puedePisar } from '../publico/reglas.js';
 import { expParaNivel } from '../publico/crecimiento.js';
@@ -48,6 +48,20 @@ const CONF = {
 };
 const npc = (i, mas = {}) => ({ i, x: i, y: 1, e: 3, s: 0, mov: 'quieto', dir: 1, textos: ['¡A pelear!'], entrenador: true, ...mas });
 const armador = (conf = CONF) => crearArmador({ conf, mundo: MUNDO, mayab: MAYAB, especies: ESPECIES, sprites: SPRITES });
+
+test('Algaria conserva la vista y dirección propias de cada entrenador desplazado', () => {
+  const entrenadores = new Entrenadores({}, null);
+  const mapa = { ancho: 5, alto: 5, celdas: Array(25).fill(3), puertasSet: new Set() };
+  const base = { n: { vista: 2, e: 3, alerta: true }, x: 0, y: 0, dir: 1 };
+  const movido = Object.assign(Object.create(base), { x: 2, y: 2, dir: 4 });
+  const ver = (x, y) => entrenadores.teVe(mapa, [movido], movido, { x, y });
+  assert.deepEqual(ver(4, 2), [1, 4]);
+  assert.deepEqual(ver(2, 1), [0, 2]);
+  assert.deepEqual([movido.dir, base.dir], [4, 1]);
+  base.n.alerta = false;
+  assert.deepEqual(ver(2, 1), [-1]);
+  assert.deepEqual(entrenadores.teVe(mapa, [base], base, { x: 0, y: 1 }), [0, 1]);
+});
 
 test('la clave de un entrenador de la ROM sale de su instancia y su número', () => {
   assert.equal(claveDe('15.1@gym-progreso', 2), '15-1-gym-progreso-2');
@@ -366,7 +380,7 @@ function buscarCaso(cumple, { deLado = false, atras = false } = {}) {
         const ve = casillasQueVe(m, n, st.x, st.y, dir, ocupada);
         for (let k = ve.length - 1; k >= 0; k--) {
           const [tx, ty] = ve[k];
-          if (lista.some((o) => o && o !== st && o.n.ruta && [1, 2, 3, 4].some((d) => e.pasosHasta(m, lista, { ...o, dir: d }, { x: tx, y: ty }) >= 0))) continue;
+          if (lista.some((o) => o && o !== st && o.n.ruta && [1, 2, 3, 4].some((d) => e.pasosHasta(m, lista, o, { x: tx, y: ty }, d) >= 0))) continue;
           if (!deLado) return { m, i, n, st, dir, tx, ty, pasos: k };
           const [dx, dy] = DIRECCIONES[dir];
           for (const [px, py] of [[tx + dy, ty + dx], [tx - dy, ty - dx]]) {

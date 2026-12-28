@@ -3,6 +3,7 @@
 import { casillaDeEnfrente } from './reglas.js';
 
 export const MAX_FICHAS = 9999;
+export const PAGO_FICHA = 10; // dinero recibido en caja por una ficha
 export const VENTA_FICHAS = [[50, 1000], [500, 10000]]; // [fichas, dinero], como en la ROM
 
 // Por mapa: el número (en la ROM) de quien vende fichas, de los mostradores de premios y de quien te regala unas pocas

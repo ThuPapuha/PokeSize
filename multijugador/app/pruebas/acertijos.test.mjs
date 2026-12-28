@@ -184,6 +184,23 @@ test('con el servidor: cada quien ve su acertijo, y lo cerrado se dice en la pue
     assert.deepEqual(m.acertijo.parches, juego.mapas.get(id).acertijo.apagado);
   });
 
+  await t.test('ALGARIA: tras activar cada botón los entrenadores pueden seguir buscando al jugador', async () => {
+    const base = juego.mapas.get('14.0');
+    let revisados = 0;
+    for (const [x, y] of base.acertijo.botones) {
+      await ir(a, base.id, x, y);
+      for (let giro = 0; giro < 4; giro++) {
+        juego.acertijos.alPisar(a.j);
+        const m = juego.mapaDe(a.j), lista = juego.npcs.de(m);
+        for (const npc of m.propios.values()) if (npc.n.ruta) {
+          juego.entrenadores.teVe(m, lista, npc, a.j);
+          revisados++;
+        }
+      }
+    }
+    assert.ok(revisados > 0);
+  });
+
   await t.test('en el hielo de una cueva sigues derecho: no se puede doblar a medio camino', async () => {
     const con = [...juego.mapas.values()].find((m) => m.empujes?.h), sueltas = con.empujes.h.flatMap(([k, n]) => Array.from({ length: n }, (_, i) => k + i));
     const libre = (q) => con.celdas[q] >> 4 === 0 && !juego.npcs.en(con, q % con.ancho, Math.floor(q / con.ancho), a.j);

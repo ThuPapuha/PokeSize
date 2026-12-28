@@ -213,8 +213,8 @@ export class Entrenadores {
   }
 
   // Si el entrenador s, mirando hacia donde está volteado, ve a j: cuántos pasos da para llegar a su lado. Si no, -1.
-  pasosHasta(mapa, lista, s, j) {
-    const ve = casillasQueVe(mapa, s.n, s.x, s.y, s.dir, (x, y) => lista.some((o) => o && o !== s && !o.quitado && o.x === x && o.y === y
+  pasosHasta(mapa, lista, s, j, dir = s.dir) {
+    const ve = casillasQueVe(mapa, s.n, s.x, s.y, dir, (x, y) => lista.some((o) => o && o !== s && !o.quitado && o.x === x && o.y === y
       && (!o.n.actor || this.juego.historiaDe(j)?.visible(j, o.n.actor) !== false)));
     return ve.findIndex(([x, y]) => x === j.x && y === j.y);
   }
@@ -223,7 +223,8 @@ export class Entrenadores {
   teVe(mapa, lista, s, j) {
     if (s.n.doble && enPie(j.equipo) < 2) return [-1]; // las parejas solo retan a quien trae dos
     for (const dir of s.n.alerta ? [s.dir, ...[1, 2, 3, 4].filter((d) => d !== s.dir)] : [s.dir]) {
-      const pasos = this.pasosHasta(mapa, lista, { ...s, dir }, j);
+      // En Algaria el NPC desplazado hereda s.n del original. Copiarlo con spread pierde esos datos.
+      const pasos = this.pasosHasta(mapa, lista, s, j, dir);
       if (pasos >= 0) return [pasos, dir];
     }
     return [-1];

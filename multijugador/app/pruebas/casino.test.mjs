@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import {
   CASINOS, MAX_FICHAS, RODILLOS, FIGURAS, PAGOS, RULETA_CASILLAS, maquinaDe, pagoTragaperras, pagoRuleta, apuestaValida, figuraEn,
 } from '../publico/casinoReglas.js';
-import { PREMIOS } from '../servidor/casino.mjs';
+import { Casino, PREMIOS } from '../servidor/casino.mjs';
+import { MAX_DINERO, Mochila } from '../servidor/mochila.mjs';
+import { esLegendario } from '../servidor/tiendaPk.mjs';
+import { PAGO_FICHA, VENTA_FICHAS } from '../publico/casinoReglas.js';
 import { DIRECCIONES, puedePisar } from '../publico/reglas.js';
 import { regionViva, datos } from './regionViva.mjs';
 
@@ -69,6 +72,12 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
     assert.match((await c.hasta('casino')).nota, /dinero/);
     assert.equal(casino.cuenta(j).fichas, 500);
 
+    c.enviar({ t: 'casino', accion: 'cobrar', n: 50 });
+    assert.equal((await c.hasta('casino')).fichas, 450);
+    assert.equal(j.cuenta.dinero, 1500 + 50 * PAGO_FICHA);
+    c.enviar({ t: 'casino', accion: 'fichas', k: 0 });
+    assert.equal((await c.hasta('casino')).fichas, 500);
+
     // Las máquinas: cada una desde donde se mira
     const vistas = new Set();
     for (const k of mapa.carteles) for (const dir of [1, 2, 3, 4]) {
@@ -105,6 +114,9 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
     c.enviar({ t: 'casino', accion: 'tragaperras', apuesta: 3 });
     assert.match((await c.hasta('casino')).nota, /alcanzan/);
 
+    // El primer turno de cada mostrador incluye su primer premio clásico.
+    let ahora = 0;
+    casino.ahora = () => ahora;
     // Los premios: existen, se pagan y no se repiten las MT
     casino.cuenta(j).fichas = MAX_FICHAS;
     const donde = region === 'kanto' ? '38.50' : sala;
@@ -112,22 +124,50 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
       await quien(donde, Number(npc));
       m = await c.hasta('casino');
       assert.equal(m.abrir, 'premios');
-      assert.equal(m.premios.length, PREMIOS[cual].length);
+      assert.equal(m.premios.length, 8);
+      assert.ok(m.lote.startsWith(cual + '-'));
+      assert.ok(m.restante > 0 && m.restante <= 3600000);
       for (const p of m.premios) assert.ok(p.poke ? datos.especie(p.poke)?.sel : datos.objetos[p.obj], JSON.stringify(p));
       casino.cuenta(j).fichas = MAX_FICHAS;
-      const teniaObj = j.mochila.get(m.premios[0].obj) ?? 0, eran = j.equipo.length;
-      c.enviar({ t: 'casino', accion: 'premio', i: 0 });
+      const i = 6, teniaObj = j.mochila.get(m.premios[i].obj) ?? 0, eran = j.equipo.length;
+      c.enviar({ t: 'casino', accion: 'premio', i, lote: m.lote });
       const tras = await c.hasta('casino');
-      assert.equal(tras.fichas, MAX_FICHAS - m.premios[0].precio);
-      if (m.premios[0].poke) assert.deepEqual([j.equipo.length, j.equipo.at(-1).especie, j.equipo.at(-1).nivel], [eran + 1, m.premios[0].poke, m.premios[0].nivel]);
-      else assert.equal(j.mochila.get(m.premios[0].obj), teniaObj + 1);
-      if (/^MT/.test(m.premios[0].nombre)) {
-        c.enviar({ t: 'casino', accion: 'premio', i: 0 });
+      assert.equal(tras.fichas, MAX_FICHAS - m.premios[i].precio);
+      if (m.premios[i].poke) assert.deepEqual([j.equipo.length, j.equipo.at(-1).especie, j.equipo.at(-1).nivel], [eran + 1, m.premios[i].poke, m.premios[i].nivel]);
+      else assert.equal(j.mochila.get(m.premios[i].obj), teniaObj + 1);
+      if (/^MT/.test(m.premios[i].nombre)) {
+        c.enviar({ t: 'casino', accion: 'premio', i, lote: m.lote });
         assert.match((await c.hasta('casino')).nota, /ya la tienes/);
       }
-      c.enviar({ t: 'casino', accion: 'premio', i: 99 });
+      c.enviar({ t: 'casino', accion: 'premio', i: 99, lote: m.lote });
       assert.equal((await c.hasta('error')).codigo, 'mensaje_malo');
     }
+
+    const anterior = casino.cuenta(j).fichas;
+    ahora = 3600000;
+    c.enviar({ t: 'casino', accion: 'premio', i: 0, lote: m.lote });
+    const nuevo = await c.hasta('casino');
+    assert.notEqual(nuevo.lote, m.lote);
+    assert.notEqual(nuevo.premios[0].poke, m.premios[0].poke);
+    assert.equal(nuevo.fichas, anterior);
+    c.enviar({ t: 'casino', accion: 'actualizar' });
+    const actualizado = await c.hasta('casino');
+    assert.deepEqual(actualizado.premios, nuevo.premios);
+    assert.equal(actualizado.lote, nuevo.lote);
+    const tesoro = nuevo.premios[3], cuantos = j.mochila.get(tesoro.obj) ?? 0;
+    c.enviar({ t: 'casino', accion: 'premio', i: 3, lote: nuevo.lote });
+    assert.equal((await c.hasta('casino')).fichas, anterior - tesoro.precio);
+    assert.equal(j.mochila.get(tesoro.obj), cuantos + 1);
+    const saldo = j.dinero;
+    j.tienda = { mapa: j.mapa, hasta: Date.now() + 60000 };
+    s.juego.mochila.vender(j, tesoro.obj, 1);
+    j.tienda = null;
+    assert.equal(j.dinero, saldo + tesoro.venta);
+    assert.equal(j.mochila.get(tesoro.obj) ?? 0, cuantos);
+    const equipo = j.equipo.length;
+    c.enviar({ t: 'casino', accion: 'premio', i: 0, lote: nuevo.lote });
+    assert.equal((await c.hasta('casino')).fichas, anterior - tesoro.precio - nuevo.premios[0].precio);
+    assert.equal(j.equipo.length, equipo + 1);
 
     // Quien te regala unas fichas, una sola vez
     for (const [npc, n] of Object.entries(CASINOS[sala].regalan ?? {})) {
@@ -137,3 +177,34 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
     assert.equal(j.cuenta.casino.fichas, casino.cuenta(j).fichas, 'se guarda en la cuenta');
   });
 }
+
+test('caja: cantidades inválidas, saldo insuficiente y tope de dinero no consumen fichas', () => {
+  const j = { cuenta: { casino: { fichas: 51 } }, dinero: MAX_DINERO - PAGO_FICHA };
+  const casino = new Casino({ enviar() {}, mochila: { pagar(o, n) { o.dinero += n; } } });
+  for (const n of [0, -1, 1.1, '1', 52, 2, Infinity, null]) casino.cobrar(j, n);
+  assert.deepEqual([j.dinero, casino.cuenta(j).fichas], [MAX_DINERO - PAGO_FICHA, 51]);
+  casino.cobrar(j, 1);
+  assert.deepEqual([j.dinero, casino.cuenta(j).fichas], [MAX_DINERO, 50]);
+});
+
+test('cada hora, Pokémon sin legendarios y tesoros vendibles sin arbitraje', { skip: !datos }, () => {
+  const mochila = new Mochila({}, datos), casino = new Casino({ mochila }, datos);
+  const compra = Math.min(...VENTA_FICHAS.map(([n, precio]) => precio / n));
+  for (const cual of Object.keys(PREMIOS)) for (let hora = 0; hora < 48; hora++) {
+    const lista = casino.lista(cual, hora);
+    assert.equal(lista.length, 8);
+    assert.deepEqual(lista, casino.lista(cual, hora));
+    assert.equal(lista.filter(p => p.venta).length, 3);
+    assert.ok(lista.filter(p => p.poke).length >= 3);
+    for (const p of lista) {
+      if (p.poke) assert.ok(!esLegendario(datos.especie(p.poke).num));
+      if (p.venta) {
+        assert.ok(mochila.vendible(p.obj));
+        assert.equal(p.venta, Math.floor(datos.precio(p.obj) / 2));
+        assert.ok(p.venta > p.precio * PAGO_FICHA && p.venta < p.precio * compra);
+      }
+    }
+    const otros = casino.lista(cual, hora + 1);
+    assert.ok(lista.every(p => !otros.some(q => q.nombre === p.nombre)));
+  }
+});

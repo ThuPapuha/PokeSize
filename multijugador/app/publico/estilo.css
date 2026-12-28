@@ -1618,6 +1618,11 @@ ol.salon { display: flex; flex-direction: column; gap: calc(3 * var(--p)); margi
 .barra-huevo { height: calc(4 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(2 * var(--p)); background: var(--hundido); }
 
 /* Casino */
+.canje-fichas { display: flex; align-items: center; flex-wrap: wrap; gap: calc(3 * var(--p)); }
+.canje-fichas input[type="number"] { width: calc(58 * var(--p)); min-width: 5em; }
+.canje-fichas .primario { flex: 1; white-space: nowrap; }
+.reloj-premios { margin: 0 0 calc(3 * var(--p)); font-variant-numeric: tabular-nums; }
+.reloj-premios, .lista-gente .quien .valor-premio { color: var(--amarillo); }
 .saldo-fichas { color: var(--amarillo); }
 .nota-casino { min-height: var(--renglon); text-align: center; color: var(--amarillo); }
 .maquina { display: grid; grid-template-columns: repeat(3, calc(38 * var(--p))); justify-content: center; gap: calc(2 * var(--p)); padding: calc(4 * var(--p)); margin-bottom: calc(3 * var(--p)); border: var(--p) solid var(--orilla); border-radius: calc(4 * var(--p)); background: #7a1f2c; }
