@@ -26,17 +26,17 @@ export const PREMIOS = {
 };
 
 const HORA = 3600000;
-const VALOR_FICHA_TESORO = 19; // más que en caja, menos que al comprar fichas
+const VALOR_FICHA_TESORO = 14; // más que en caja, menos que al comprar fichas
 // Una opción por grupo. Las listas tienen longitudes distintas para variar las combinaciones.
 const GRUPOS = [
-  [30, 180, 3, ['Lucario', 'Gardevoir', 'Zoroark', 'Togekiss', 'Arcanine', 'Luxray', 'Gengar', 'Milotic', 'Umbreon', 'Sylveon', 'Espeon']],
-  [40, 420, 4, ['Charizard', 'Swampert', 'Greninja', 'Sceptile', 'Blastoise', 'Typhlosion', 'Decidueye', 'Blaziken', 'Feraligatr', 'Venusaur', 'Empoleon', 'Meowscarada', 'Infernape']],
-  [55, 850, 5, ['Garchomp', 'Metagross', 'Haxorus', 'Tyranitar', 'Dragapult', 'Salamence', 'Goodra', 'Hydreigon', 'Kommo-o', 'Baxcalibur']],
+  [18, 180, 1, ['Riolu', 'Kirlia', 'Zorua', 'Togetic', 'Growlithe', 'Luxio', 'Gastly', 'Eevee', 'Rockruff', 'Vulpix', 'Shinx']],
+  [25, 420, 2, ['Charmeleon', 'Marshtomp', 'Frogadier', 'Grovyle', 'Wartortle', 'Quilava', 'Dartrix', 'Combusken', 'Croconaw', 'Ivysaur', 'Prinplup', 'Floragato', 'Monferno']],
+  [35, 850, 3, ['Gabite', 'Metang', 'Axew', 'Pupitar', 'Dreepy', 'Shelgon', 'Goomy', 'Deino', 'Hakamo-o', 'Arctibax']],
 ];
 const TESOROS = [
-  ['Big Nugget', 'Pearl String', 'Comet Shard'],
-  ['Leftovers', 'Choice Scarf', 'Life Orb', 'Choice Band', 'Assault Vest', 'Focus Sash', 'Choice Specs'],
-  ['Master Ball', 'Ability Patch', 'IV Max', 'Max Candy'],
+  ['Nugget', 'Big Pearl', 'Star Piece', 'Balm Mushroom'],
+  ['Rare Candy', 'Bottle Cap', 'Max Mushrooms'],
+  ['Pearl String', 'Focus Sash', 'Comet Shard', 'Leftovers', 'Life Orb'],
 ];
 
 export class Casino {
