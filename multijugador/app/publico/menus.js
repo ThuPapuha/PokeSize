@@ -585,7 +585,7 @@ export class MenusMMO {
       ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));
     }
     for (const [tecla, para] of [
-      ['WASD / Flechas', 'Caminar, o elegir en la ventana activa (toca el mapa para volver a caminar)'], ['Shift / X', 'Correr (en el agua, nadar más rápido)'], ['U', 'Subir o bajar de la BICI'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
+      ['WASD / Flechas', 'Caminar, o elegir en la ventana activa (toca el mapa para volver a caminar)'], ['Shift / X', 'Activar o desactivar la carrera (en el agua, nadar más rápido)'], ['U', 'Subir o bajar de la BICI'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
       ['E', 'Tu equipo'], ...CON_TECLA.filter((b) => b !== BOTON_ADMIN || this.esAdmin).map((b) => [b.letra, b.nombre]), ['R', 'Retar a quien tienes enfrente'], ['V', 'Mirar una pelea'],
       ['Q', 'Minimizar o restaurar la historia'], ['Arrastrar título', 'Mover ventana'], ['Esc', 'Cerrar ventana activa'], ['M', 'Sonido'], ['+ / -', 'Acercar o alejar'], ['F', 'Pantalla completa'],
     ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));

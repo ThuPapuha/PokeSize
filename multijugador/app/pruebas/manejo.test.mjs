@@ -22,10 +22,11 @@ before(async () => {
 after(apagar);
 
 const apretar = (code) => disparar('window', 'keydown', { code, key: code }), soltar = (code) => disparar('window', 'keyup', { code, key: code });
+const toca = (code) => { apretar(code); soltar(code); };
 async function llevar(mapa, x, y, dir) {
   n.j.cineViaje = true;
   assert.ok(s.juego.teletransportar(n.j, mapa, x, y, dir), mapa);
-  await n.jugar(() => n.libre() && n.estado.mundo.mapa.id === mapa, `llegar a ${mapa}`, 1500);
+  await n.jugar(() => n.libre() && n.estado.mundo.mapa.id === mapa && n.estado.yo.x === x && n.estado.yo.y === y, `llegar a ${mapa}`, 1500);
   n.j.cineViaje = false;
 }
 // Una casilla del mapa de donde se pueden dar `pasos` pasos seguidos hacia una dirección (por agua o por tierra), sin nadie
@@ -106,14 +107,44 @@ test('en el agua solo se ve un WAILMER, y corriendo va el doble de rápido', { s
   assert.deepEqual(dibujado().filter((d) => !d.startsWith('576.png')), []);
   const dura = [];
   for (const corre of [false, true]) {
-    if (corre) apretar('ShiftLeft');
+    if (corre) toca('ShiftLeft'); // un toque basta: no hay que mantenerlo
     apretar(FLECHA[dir]);
     const antes = [j.x, j.y].join();
     await jugar(() => { if (estado.yo.mov && dura.length < (corre ? 2 : 1)) dura.push(estado.yo.mov.total); return dura.length === (corre ? 2 : 1) && [j.x, j.y].join() !== antes; }, 'nadar', 600);
-    soltar(FLECHA[dir]); soltar('ShiftLeft');
+    soltar(FLECHA[dir]);
     await jugar(() => !estado.yo.mov, 'parar');
   }
   assert.deepEqual(dura, [16, 8]);
+  toca('ShiftLeft');
+});
+
+test('correr se prende y se apaga con un toque de Shift o X, o con el botón del celular', { skip: sin, timeout: 60000 }, async () => {
+  const { estado, jugar } = n, { x, y, dir } = carril('0.23', true, 12);
+  await llevar('0.23', x, y, dir);
+  const boton = document.getElementById('correr');
+  let hacia = dir;
+  const da = async () => { // un paso (ida y vuelta por el carril): cuánto dura
+    apretar(FLECHA[hacia]);
+    let dura = 0;
+    await jugar(() => { dura ||= estado.yo.mov?.quieto === false ? estado.yo.mov.total : 0; return dura > 0; }, 'dar un paso', 600);
+    soltar(FLECHA[hacia]);
+    await jugar(() => !estado.yo.mov, 'parar');
+    hacia = { 1: 2, 2: 1, 3: 4, 4: 3 }[hacia];
+    return dura;
+  };
+  assert.equal(await da(), 16);
+  toca('KeyX');
+  assert.match(estado.aviso?.texto ?? '', /Correr activado/);
+  assert.deepEqual([await da(), await da()], [8, 8], 'sigue corriendo sin tener nada apretado');
+  assert.equal(boton.getAttribute('aria-pressed'), 'true', 'el botón del celular dice lo mismo');
+  for (let i = 0; i < 3; i++) disparar('window', 'keydown', { code: 'ShiftLeft', key: 'Shift', repeat: true });
+  assert.equal(await da(), 8, 'mantenerla no lo cambia a cada rato');
+  toca('ShiftRight');
+  assert.equal(await da(), 16);
+  disparar(boton, 'click');
+  assert.equal(await da(), 8);
+  disparar(boton, 'click');
+  assert.equal(await da(), 16);
 });
 
 test('los demás también te ven nadar rápido', { skip: sin }, () => {

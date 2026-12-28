@@ -105,11 +105,13 @@ export function instalarMando({ pulsar, soltar, limpiar }) {
       soltar(c);
     });
   }
-  correr.addEventListener('click', () => {
+  // Correr se prende y se apaga con un toque: este botón, o Shift o X en el teclado (devuelve cómo quedó)
+  function alternarCarrera() {
     carrera = !carrera;
     correr.setAttribute('aria-pressed', String(carrera));
-    correr.blur();
-  });
+    return carrera;
+  }
+  correr.addEventListener('click', () => { alternarCarrera(); correr.blur(); });
   menu.addEventListener('click', () => {
     if (!pantalla.classList.contains('en-dialogo')) desplegar(!pantalla.classList.contains('ver-menu'));
     menu.blur();
@@ -145,7 +147,8 @@ export function instalarMando({ pulsar, soltar, limpiar }) {
   window.visualViewport?.addEventListener('resize', ajustarTeclado);
   ajustar();
   return {
-    corre: () => carrera && document.body.classList.contains('con-mando'),
+    corre: () => carrera,
+    alternarCarrera,
     actualizar(activo, combate) {
       if (jugando !== activo) { jugando = activo; ajustar(); }
       if ($('especial').hidden === combate) { $('especial').hidden = !combate; correr.hidden = combate; }

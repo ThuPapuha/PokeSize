@@ -151,7 +151,7 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
 | Flechas y Z · X | Cuando la historia te da a elegir (tu inicial, a dónde va el colectivo): mover y escoger · salir |
 | Q | Minimizar o restaurar la historia. El navegador recuerda tu preferencia. |
 | H | Abrir o cerrar **Pokémon de la zona** (también con el botón de arriba a la derecha) |
-| Shift o X (mantener) | Correr |
+| Shift o X | Empezar o dejar de correr (un toque; en el celular, el botón **Correr**) |
 | T o Enter | Abrir el chat; Enter manda, Esc cancela |
 | M | Quitar o poner el sonido (se recuerda) |
 | E | Abrir tu equipo (también con clic en tu equipo de la izquierda o en el botón de la Poké Ball) |

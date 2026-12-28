@@ -2012,7 +2012,7 @@ $('lienzo').addEventListener('click', (e) => {
 const DIR_TECLA = {
   ArrowDown: 1, KeyS: 1, ArrowUp: 2, KeyW: 2, ArrowLeft: 3, KeyA: 3, ArrowRight: 4, KeyD: 4,
 };
-// como en el juego (y en las peleas): Z o espacio es el botón A (hablar, leer, seguir), Shift o X el B (correr)
+// como en el juego (y en las peleas): Z o espacio es el botón A (hablar, leer, seguir), Shift o X el B (correr: un toque lo prende y otro lo apaga)
 const CORRER = new Set(['ShiftLeft', 'ShiftRight', 'KeyX']);
 const BOTON_A = new Set(['KeyZ', 'Space']);
 const teclas = new Map();
@@ -2122,10 +2122,17 @@ function procesarTecla(e) {
     avisar(sonido.alternarMudo() ? 'Sonido apagado (M para encenderlo)' : 'Sonido encendido');
     return;
   }
-  if (DIR_TECLA[e.code] || CORRER.has(e.code)) {
+  if (CORRER.has(e.code)) { // (la B del celular no: allí está el botón Correr)
+    e.preventDefault();
+    if (e.repeat || e.tactil) return;
+    estado.aviso = null;
+    avisar(mando.alternarCarrera() ? 'Correr activado (Shift o X para apagarlo)' : 'Correr desactivado');
+    return;
+  }
+  if (DIR_TECLA[e.code]) {
     e.preventDefault();
     if (!teclas.has(e.code)) teclas.set(e.code, ++orden);
-    if (DIR_TECLA[e.code] && !e.repeat) toque = DIR_TECLA[e.code];
+    if (!e.repeat) toque = DIR_TECLA[e.code];
   }
 }
 addEventListener('keydown', procesarTecla);
@@ -2143,13 +2150,13 @@ function direccionPulsada() {
   for (const [c, o] of teclas) if (DIR_TECLA[c] && o > mayor) { mayor = o; dir = DIR_TECLA[c]; }
   return dir || toque;
 }
-const corriendo = () => mando.corre() || [...teclas.keys()].some((c) => CORRER.has(c));
+const corriendo = () => mando.corre();
 
 const mando = instalarMando({
   pulsar(code, repeat) {
     const panel = panelDeTeclas(), enMapa = !estado.dialogo && !estado.opciones && !iniciales.abierta;
     if (enMapa && code === 'KeyX' && !['combate', 'mochila', 'tienda'].includes(panel)) code = 'Escape';
-    procesarTecla({ code, repeat, target: null, preventDefault() {} });
+    procesarTecla({ code, repeat, tactil: true, target: null, preventDefault() {} });
     return code;
   },
   soltar(code) { teclas.delete(code); },
