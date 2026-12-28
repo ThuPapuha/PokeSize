@@ -10,6 +10,26 @@ export const SALTITO = 3; // pixeles que se levanta en cada paso
 export const SALTO_BORDILLO = 10;
 const PRIMER_CUADRO = [0, 0, 4, 2, 2]; // por dirección: 1 abajo, 2 arriba, 3 izquierda, 4 derecha
 
+// El cuadro (0-5) de quien mira hacia dir, con un pie o con el otro, y si va en espejo
+export const cuadroDe = (dir, pie) => ({ f: PRIMER_CUADRO[dir] + pie, espejo: dir === 4 });
+
+// La ROM anima a todos en ese orden, pero estos gráficos traen la hoja con las espaldas antes que el lado (vistos uno por
+// uno): sin cambiarlos, al ir a la derecha miraban hacia arriba, y hacia arriba, de lado. [del, al] o uno solo
+const VOLTEADOS = new Set([
+  397, 615, 664, 666, [750, 754], [757, 759], [762, 763], 767, [773, 774], 776, 783, 785, 792, 798, 800, 803, 810, 813, [818, 819],
+  [821, 823], 828, 830, [833, 834], 838, 840, 842, 846, 850, [853, 854], 858, [861, 862], 869, 871, 874, 890, [910, 911], 914, 920, 922,
+  928, [930, 932], 934, 936, 938, [940, 941], [943, 944], [946, 948], [950, 951], [954, 955], 958, [962, 963], 968, 970, 973, 975, 977,
+  988, 999, 1005, [1009, 1011], 1013, 1016, 1033, 1035, [1039, 1040], 1052, 1056, [1066, 1067], [1070, 1073], 1079, [1082, 1083], 1087,
+  1096, 1100, 1102, 1107, 1110, [1112, 1114], [1120, 1123], 1131, 1133, [1136, 1139], 1141, 1143, [1155, 1160], [1169, 1170], 1174,
+  [1177, 1179], 1184, 1188, 1192, [1194, 1197], [1201, 1204], [1208, 1209], [1212, 1214], [1216, 1218], 1221, 1224, [1226, 1227],
+  [1229, 1231], 1233, 1237, 1239, 1242, [1245, 1246], 1248, [1251, 1252], 1254, 1258, 1260, [1262, 1263], [1267, 1268], 1270,
+  [1273, 1276], [1280, 1285], 1287, [1289, 1293], 1329, [1331, 1334], [1444, 1446], [3064, 3065], [3079, 3097], 3110, [3112, 3121],
+  3509, 3514, 3524, 3527,
+].flatMap((r) => (Array.isArray(r) ? Array.from({ length: r[1] - r[0] + 1 }, (_, k) => r[0] + k) : r)));
+export const volteado = (grafico) => VOLTEADOS.has(grafico);
+// En qué columna de la hoja está el cuadro f
+export const columnaDe = (f, volteada) => (volteada && f > 1 ? (f < 4 ? f + 2 : f - 2) : f);
+
 const dirDe = (dx, dy) => (dy > 0 ? 1 : dy < 0 ? 2 : dx < 0 ? 3 : 4);
 const misma = (a, b) => a.x === b.x && a.y === b.y;
 
@@ -121,8 +141,7 @@ export class Seguidor {
 
   // El cuadro que toca (0-5) y si va en espejo
   cuadro(ahora) {
-    const paso = this.mov ? this.pie : Math.floor(ahora / QUIETO_MS) % 2;
-    return { f: PRIMER_CUADRO[this.dir] + paso, espejo: this.dir === 4 };
+    return cuadroDe(this.dir, this.mov ? this.pie : Math.floor(ahora / QUIETO_MS) % 2);
   }
 }
 
@@ -134,8 +153,9 @@ export class HojasSeguidores {
     Object.assign(this, { cargarImagen, pedirJson });
     this.indice = null;
     this.conShiny = new Set(); // gráficos que tienen versión shiny
-    this.pidiendo = false;
-    this.imagenes = new Map(); // gráfico -> imagen (null mientras carga o si no hay)
+    this.pidiendo = null; // la promesa del índice
+    this.imagenes = new Map(); // gráfico -> imagen (null mientras carga o si no hay); `volteada`: ver columnaDe
+    this.cargas = new Map(); // gráfico -> la promesa de su carga
   }
 
   grafico(especie) {
@@ -143,26 +163,33 @@ export class HojasSeguidores {
     return Number.isInteger(g) && g > 0 ? g : 0;
   }
 
+  cargarIndice() {
+    this.pidiendo ??= this.pedirJson('/datos/seguidores/indice.json')
+      .then((d) => {
+        this.indice = Array.isArray(d?.especies) ? d.especies : [];
+        this.conShiny = new Set(Array.isArray(d?.shiny) ? d.shiny.filter(Number.isInteger) : []);
+      })
+      .catch(() => { this.indice = []; });
+    return this.pidiendo;
+  }
+
+  // Pide ya las hojas que harán falta de golpe (los que te llevan por el agua y por tierra, los personajes POKéMON) y
+  // espera a que lleguen
+  async precargar(especies) {
+    await this.cargarIndice();
+    await Promise.all(especies.map((e) => { this.imagen(e); return this.cargas.get(String(this.grafico(e))); }));
+  }
+
   // La imagen de esa especie (shiny: la de sus colores shiny, si la hay), o null (todavía no llega, o no tiene)
   imagen(especie, shiny = false) {
-    if (!this.indice) {
-      if (!this.pidiendo) {
-        this.pidiendo = true;
-        this.pedirJson('/datos/seguidores/indice.json')
-          .then((d) => {
-            this.indice = Array.isArray(d?.especies) ? d.especies : [];
-            this.conShiny = new Set(Array.isArray(d?.shiny) ? d.shiny.filter(Number.isInteger) : []);
-          })
-          .catch(() => { this.indice = []; });
-      }
-      return null;
-    }
+    if (!this.indice) { this.cargarIndice(); return null; }
     const g = this.grafico(especie);
     if (!g) return null;
     const clave = shiny === true && this.conShiny.has(g) ? `${g}s` : String(g);
     if (!this.imagenes.has(clave)) {
       this.imagenes.set(clave, null);
-      this.cargarImagen(`/datos/seguidores/${clave}.png`).then((i) => { this.imagenes.set(clave, i); }).catch(() => {});
+      this.cargas.set(clave, this.cargarImagen(`/datos/seguidores/${clave}.png`)
+        .then((i) => { i.volteada = volteado(g); this.imagenes.set(clave, i); }).catch(() => {}));
     }
     return this.imagenes.get(clave) ?? (clave !== String(g) ? this.imagen(especie) : null); // mientras carga, el normal
   }

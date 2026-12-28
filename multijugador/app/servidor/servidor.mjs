@@ -689,9 +689,7 @@ export class Juego {
       if (dir !== j.dir) { j.dir = dir; this.difundirEn(j.mapa, { t: 'gira', id: j.id, dir }, j); }
       return;
     }
-    // Solo pasos enviados desde el mapa de la pelea vigente. Un paso en tránsito
-    // de antes o después de la pelea no debe aplicar al estado siguiente.
-    if ((j.pelea || m.pelea !== undefined) && (!j.pelea || j.pelea.torneo || m.pelea !== j.pelea.id)) return this.corregir(j);
+    if (j.pelea) return this.corregir(j); // peleando no se camina (ni vale el paso que venía en camino)
     if (j.visto) { // un entrenador te vio y viene caminando: no te escapas
       if (j.visto.hasta > Date.now() && j.visto.mapa === j.mapa) return this.corregir(j);
       j.visto = null;
@@ -699,21 +697,19 @@ export class Juego {
     const [dx, dy] = DIRECCIONES[dir];
     if (x !== j.x + dx || y !== j.y + dy || !j.pasos.tomar(j.bici ? 0.6 : 1)) return this.corregir(j);
     if (celda(mapa, x, y) === null && eventos?.rescate(j) && eventos.bloquea(j, x, y)) return this.corregir(j);
-    if (celda(mapa, x, y) === null) return j.pelea ? this.corregir(j) : this.cruzar(j, mapa, x, y, dir, m.correr === true, empuje);
+    if (celda(mapa, x, y) === null) return this.cruzar(j, mapa, x, y, dir, m.correr === true, empuje);
     // las mismas reglas que el navegador: SURF, CASCADA y bordillos (en un bordillo se salta a la casilla de después)
     const r = pasoPosible(mapa, j.x, j.y, x, y, dir, { elev: j.elev, surf: Boolean(j.surf) }, this.mo.puede(j));
     if (!r || this.npcs.en(mapa, r.x, r.y, j)) return this.corregir(j);
     if (eventos?.bloquea(j, r.x, r.y)) return this.corregir(j);
-    if (j.pelea && warpEn(mapa, r.x, r.y, r.elev, w => w.tipo === 'pisar') >= 0) return this.corregir(j);
     if (!this.acertijos.girar(j, r.x, r.y, dir)) return this.corregir(j); // una puerta giratoria que no puede girar
     Object.assign(j, { x: r.x, y: r.y, dir, elev: r.elev, surf: r.surf, giro: empuje?.giro ?? 0 });
     this.mo.alMover(j, mapa);
-    // dentro de los edificios no se corre (como en el juego)
+    // dentro de los edificios no se corre (como en el juego); en el agua sí: el SURF va el doble de rápido
     this.difundirEn(j.mapa, {
-      t: 'paso', id: j.id, ...this.alturaCruce(j), x: r.x, y: r.y, dir, correr: m.correr === true && mapa.correr !== false && !r.surf,
+      t: 'paso', id: j.id, ...this.alturaCruce(j), x: r.x, y: r.y, dir, correr: m.correr === true && mapa.correr !== false,
       ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}), ...(j.bici ? { bici: true } : {}), ...(empuje ? { desliza: empuje.giro ? 2 : 1 } : {}),
     }, j);
-    if (j.pelea) return; // sin viajes, eventos ni encuentros simultáneos
     this.crianza.alPisar(j); // los pasos de la GUARDERÍA y de los HUEVOS
     this.npcs.imitar(j, dir);
     if (this.acertijos.alPisar(j)) return; // un interruptor, el hielo que se rompe...
@@ -738,13 +734,13 @@ export class Juego {
     }
     if (this.otraRegion(j, destino)) { this.corregir(j); return this.aviso(j, this.avisoRegion(j)); }
     // los de aquí te ven dar el paso y desaparecer; los de allá, llegar caminando
-    this.difundirEn(origen.id, { t: 'paso', id: j.id, x, y, dir, correr: correr && origen.correr !== false && !j.surf, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}) }, j);
+    this.difundirEn(origen.id, { t: 'paso', id: j.id, x, y, dir, correr: correr && origen.correr !== false, ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}) }, j);
     this.difundirEn(origen.id, { t: 'se_va', id: j.id, como: 'borde' }, j);
     const e = celda(destino, c.x, c.y) & 15;
     Object.assign(j, { mapa: destino.id, x: c.x, y: c.y, dir, elev: r.surf ? 1 : e === 0 || e === 15 ? j.elev : e, surf: r.surf });
     this.mo.alMover(j, destino);
     this.enviar(j, { t: 'cruce', mapa: destino.id, x: c.x, y: c.y, dir, ...(r.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), jugadores: this.vecinos(j).map((o) => this.publico(o)), npcs: this.npcs.lista(destino), npcsVecinos: this.npcs.vecinos(destino), ...this.llegada(j) });
-    this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false && !r.surf }, j);
+    this.difundirEn(destino.id, { t: 'llega', jugador: this.publico(j), como: 'borde', correr: correr && destino.correr !== false }, j);
     historia?.alLlegar(j, destino);
     this.partidas.alLlegar(j, destino);
     this.dejarSalas(j);

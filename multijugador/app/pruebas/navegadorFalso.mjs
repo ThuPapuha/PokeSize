@@ -29,7 +29,7 @@ export async function prender(cual = 'hoenn', { activarGrupo } = {}) {
   for (const id of ponerActores(crudos, h).cambiados) r.mapasJson.set(id, JSON.stringify(crudos.find((m) => m.id === id)));
   s = crearServidor({
     puerto: 0, host: '127.0.0.1', mapa: crudos.find((m) => m.id === indice.regiones[region].inicio), mapas: crudos, max: 8,
-    personajes: ['chica', 'chico'], cuentas, combate: datos, log: () => {}, opcionesPelea: { encuentro: 0 }, hallazgos: leerHallazgos(DATOS),
+    personajes: ['chica', 'chico', 'snivy', 'pancham', 'scyther'], cuentas, combate: datos, log: () => {}, opcionesPelea: { encuentro: 0 }, hallazgos: leerHallazgos(DATOS),
     proyectos: [{ id: region, nombre: r.proyecto.nombre, mapasJson: r.mapasJson, resumen: r.proyecto, region, nombreRegion: indice.regiones[region].nombre, inicio: indice.regiones[region].inicio, historia: h }],
   });
   base = `127.0.0.1:${await s.escuchar()}`;
@@ -54,7 +54,7 @@ function lienzo(el) {
       if (k in o) return o[k];
       if (k === 'measureText') return (t) => ({ width: String(t).length * 6 });
       if (k === 'getImageData' || k === 'createImageData') return (a, b, w, h) => { const [an, al] = w === undefined ? [a, b] : [w, h]; return { width: an, height: al, data: new Uint8ClampedArray(Math.max(4, an * al * 4)) }; };
-      return (...a) => { cuenta.dibujos++; if (k === 'drawImage') cuenta.alDibujar?.(a[0]); for (const x of a) if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(`${String(k)}(${a.join(', ')})`); return { addColorStop() {} }; };
+      return (...a) => { cuenta.dibujos++; if (k === 'drawImage') cuenta.alDibujar?.(a[0], a); for (const x of a) if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(`${String(k)}(${a.join(', ')})`); return { addColorStop() {} }; };
     },
     set(o, k, v) { o[k] = v; return true; },
   });

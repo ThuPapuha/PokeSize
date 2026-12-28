@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Seguidor, HojasSeguidores, CUADROS, SALTITO, distanciaPara } from '../publico/seguidores.js';
+import { Seguidor, HojasSeguidores, CUADROS, SALTITO, distanciaPara, cuadroDe, columnaDe, volteado } from '../publico/seguidores.js';
 import { graficoDe, especiesPorGrafico, cuadrosFFP2 } from '../herramientas/seguidores.mjs';
 import { cargarDatos } from '../servidor/combate/datos.mjs';
 import { Cuentas } from '../servidor/cuentas.mjs';
@@ -171,6 +171,18 @@ test('seguidor: las imágenes se piden una vez, según el índice', async () => 
   assert.equal(h.imagen(2).url, '/datos/seguidores/257.png'); // la misma para las dos especies
   assert.equal(h.imagen(3), null); // sin gráfico
   assert.deepEqual(pedidas, ['/datos/seguidores/257.png']);
+});
+
+test('seguidor: los que traen la hoja con las espaldas antes que el lado miran hacia donde van', async () => {
+  assert.deepEqual([1, 2, 3, 4].map((dir) => columnaDe(cuadroDe(dir, 1).f, false)), [1, 5, 3, 3]);
+  assert.deepEqual([1, 2, 3, 4].map((dir) => columnaDe(cuadroDe(dir, 1).f, true)), [1, 3, 5, 5]);
+  assert.ok(volteado(1184) && volteado(751) && !volteado(961) && !volteado(379)); // SLIGGOO de Hisui y SNIVY; no SLIGGOO ni SCYTHER
+  const h = new HojasSeguidores(async (url) => ({ url }), async () => ({ especies: [0, 1184, 961], shiny: [1184] }));
+  await h.precargar([1, 2]);
+  assert.deepEqual([h.imagen(1).volteada, h.imagen(2).volteada], [true, false]);
+  h.imagen(1, true);
+  await new Promise((ok) => setTimeout(ok, 0));
+  assert.deepEqual({ ...h.imagen(1, true) }, { url: '/datos/seguidores/1184s.png', volteada: true }); // y los shiny
 });
 
 // ---------------------------------------------------------------- la ROM

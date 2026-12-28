@@ -103,9 +103,10 @@ function retratoVS(retrato, p, lado) {
   g.imageSmoothingEnabled = false;
   const r = retrato?.(p);
   if (r?.foto) {
-    const { img, x, y } = r.foto;
+    const { img, x, y, pokemon } = r.foto;
     if ((p.personaje === 'chico') === (lado === 'der')) { g.translate(40, 0); g.scale(-1, 1); }
-    g.drawImage(img, x + 16, y + 5, 32, 32, 0, 0, 40, 40);
+    if (pokemon) g.drawImage(img, x + 13, y + 12, 40, 40, 0, 0, 40, 40);
+    else g.drawImage(img, x + 16, y + 5, 32, 32, 0, 0, 40, 40);
   } else if (r?.img) {
     const mini = figura(retrato, p);
     const rgba = mini.getContext('2d').getImageData(0, 0, 16, 32).data;

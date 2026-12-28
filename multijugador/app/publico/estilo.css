@@ -471,6 +471,7 @@ button.mov:hover:not(:disabled), button.mov:focus-visible { background: var(--ta
   background: radial-gradient(ellipse 50% 9% at 50% 93%, rgba(0, 0, 0, 0.35), transparent), linear-gradient(#a8e0f8 0 55%, #88d078 55% 100%);
 }
 
+#vista.ancha { width: calc(48 * var(--p)); }
 #nombre-personaje { color: var(--amarillo); font: var(--t)/var(--renglon) var(--letra-titulo); }
 
 #boton { width: 100%; padding: calc(5 * var(--p)); font: var(--t)/var(--renglon) var(--letra-titulo); }
@@ -532,6 +533,7 @@ legend + * { clear: both; }
 .celda:has(input:checked) { border-color: var(--orilla); background: linear-gradient(#88d4f8 0 48%, #5cb0ec 48% 100%); outline: var(--p) solid #f8a830; }
 .celda:has(input:focus-visible) { outline: var(--p) solid var(--amarillo); }
 .celda canvas { width: calc(16 * var(--p)); height: calc(32 * var(--p)); }
+.celda canvas.ancha { width: calc(24 * var(--p)); }
 
 .zonas { display: flex; flex-wrap: wrap; gap: calc(3 * var(--p)) calc(6 * var(--p)); margin-bottom: calc(4 * var(--p)); }
 .panel .zonas label { flex-direction: row; align-items: center; gap: calc(3 * var(--p)); }

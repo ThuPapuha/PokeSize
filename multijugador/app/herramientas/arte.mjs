@@ -5,6 +5,8 @@
 //   animación de lanzar de su personaje base.
 // - arte/<x>-frente.png: su dibujo de frente de 64x64; va al final de rivales.png y rivales.json lo apunta en
 //   `porPersonaje` (con el chico y la chica de la ROM), para verlo de frente cuando peleas contra él.
+// - Los personajes POKéMON (Snivy, Pancham y Scyther) no traen dibujo aparte: el juego usa su hoja de seguidor
+//   (datos/seguidores) y su dibujo de combate; aquí se apuntan en el índice, con su especie.
 // Reglas de un dibujo (como en la GBA): fondo transparente, sin semitransparencias, a lo más 15 colores.
 // El extractor lo corre después de sacar espaldas y rivales; también solo: node herramientas/arte.mjs
 import fs from 'node:fs';
@@ -12,6 +14,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { Imagen } from './rom.mjs';
+import { cuadroDe, columnaDe, volteado } from '../publico/seguidores.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const CARPETA_ARTE = path.join(AQUI, '..', 'arte');
@@ -35,6 +38,10 @@ export const ARTE = [
       '#e34352', '#bc2944', '#781b37', '#99e574', '#619c52', '#305544', '#ffffff', '#000000',
     ],
   },
+];
+// Los personajes que son un POKéMON: su especie (la de datos/combate/especies.json)
+export const POKEMON = [
+  { id: 'snivy', nombre: 'Snivy', especie: 495 }, { id: 'pancham', nombre: 'Pancham', especie: 674 }, { id: 'scyther', nombre: 'Scyther', especie: 123 },
 ];
 // el dibujo de frente de la ROM de los protagonistas en rivales.png (el chico es como Brendan, la chica como May)
 export const FRENTE_ROM = { chico: 71, chica: 72 };
@@ -139,6 +146,41 @@ export function conArteMapa({ atlas, personajes }, carpeta = CARPETA_ARTE, arte 
   return { atlas: salida, personajes: lista };
 }
 
+// Agrega (o rehace en su lugar) los personajes POKéMON. En su fila del atlas va lo que cabe en 16x32 de su hoja de seguidor,
+// en el orden de los demás (de pie abajo, arriba y de lado, y dos pasos de cada uno): con eso se hacen los retratos chiquitos.
+// carpeta: datos/seguidores; al que le falte su hoja no se agrega
+export function conPokemon({ atlas, personajes }, carpeta, lista = POKEMON) {
+  const f = path.join(carpeta, 'indice.json');
+  if (!fs.existsSync(f)) return { atlas, personajes };
+  const { especies } = leerJson(f), nuevos = [...personajes], hojas = [];
+  for (const { id, nombre, especie } of lista) {
+    const g = especies[especie], archivo = path.join(carpeta, `${g}.png`);
+    if (!g || !fs.existsSync(archivo)) continue;
+    const img = leerPng(fs.readFileSync(archivo)), lado = img.w / 6;
+    const anterior = nuevos.findIndex((p) => p.id === id), fila = anterior < 0 ? nuevos.length : anterior;
+    nuevos[fila] = { id, cuadros: 9, nombre, especie };
+    hojas.push({ img, lado, fila, volteada: volteado(g) });
+  }
+  const salida = new Imagen(atlas.w, nuevos.length * 32);
+  atlas.px.copy(salida.px);
+  for (const { img, lado, fila, volteada } of hojas) {
+    [[1, 0], [2, 0], [3, 0], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]].forEach(([dir, pie], k) => {
+      copiar(img, salida, columnaDe(cuadroDe(dir, pie).f, volteada) * lado + lado / 2 - 8, img.h - 32, 16, 32, k * 16, fila * 32);
+    });
+  }
+  return { atlas: salida, personajes: nuevos };
+}
+
+// Pone el arte de mapa y los personajes POKéMON en datos/personajes.png y datos/indice.json
+export function agregarPersonajes(datos) {
+  const rutaIndice = path.join(datos, 'indice.json'), rutaAtlas = path.join(datos, 'personajes.png');
+  if (!fs.existsSync(rutaIndice) || !fs.existsSync(rutaAtlas)) return;
+  const indice = leerJson(rutaIndice);
+  const { atlas, personajes } = conPokemon(conArteMapa({ atlas: leerPng(fs.readFileSync(rutaAtlas)), personajes: indice.personajes }), path.join(datos, 'seguidores'));
+  fs.writeFileSync(rutaAtlas, atlas.png());
+  fs.writeFileSync(rutaIndice, JSON.stringify({ ...indice, personajes }, null, 1));
+}
+
 // Agrega las espaldas del arte propio a espaldas.png/json (rehace sus filas si ya estaban)
 function agregarEspaldas(interfaz, carpeta, arte, avisos) {
   const fj = path.join(interfaz, 'espaldas.json'), fp = path.join(interfaz, 'espaldas.png');
@@ -208,14 +250,7 @@ export function agregarArte(interfaz = INTERFAZ, carpeta = CARPETA_ARTE, arte = 
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const datos = path.join(AQUI, '..', 'datos');
-  const rutaIndice = path.join(datos, 'indice.json'), rutaAtlas = path.join(datos, 'personajes.png');
-  if (fs.existsSync(rutaIndice) && fs.existsSync(rutaAtlas)) {
-    const indice = leerJson(rutaIndice);
-    const { atlas, personajes } = conArteMapa({ atlas: leerPng(fs.readFileSync(rutaAtlas)), personajes: indice.personajes });
-    fs.writeFileSync(rutaAtlas, atlas.png());
-    fs.writeFileSync(rutaIndice, JSON.stringify({ ...indice, personajes }, null, 1));
-  }
+  agregarPersonajes(path.join(AQUI, '..', 'datos'));
   const r = agregarArte();
   console.log(`arte propio: espaldas [${r.espaldas.join(', ')}], frentes [${r.frentes.join(', ')}]${r.avisos.length ? ` (${r.avisos.length} avisos)` : ''}`);
   if (r.avisos.length) process.exitCode = 1;

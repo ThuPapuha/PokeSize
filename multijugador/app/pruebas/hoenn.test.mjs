@@ -324,7 +324,6 @@ test('Hoenn por WebSocket desde la mudanza hasta Plubio, sin conceder pasos, med
       await a.hasta('dialogo',4000,m => m.seguir);
       a.enviar({t:'historia_seguir'});
       const inicio = await a.hasta('combate');
-      assert.equal(inicio.caminar, false);
       assert.equal((await pelear(a,inicio)).ganador,0);
       assert.equal((await a.hasta('viaje')).mapa,'1.4');
     } else if (paso.elegir) {

@@ -83,7 +83,7 @@ const FANFARRIA_ATRAPADO = 531, MUS_ATRAPADO = 352;
 // la ball de la animación: el objeto es su número de PokeBall (1 Poké ... 26 Ente); la Gloria Ball (27) no
 // termina en el código de Quetzal (y no se consigue), así que esa y cualquier otra cosa van como Poké Ball
 const idBall = (objeto) => (entero(objeto, 1, 26) ? objeto : 1);
-const AYUDA = 'W A S D: mover · Z/Enter: aceptar · X/Esc: volver · E: megaevolución/Z/Dinamax/Tera';
+const AYUDA = 'WASD o flechas: mover · Z/Enter: aceptar · X/Esc: volver · E: megaevolución/Z/Dinamax/Tera';
 // Los datos de los movimientos (con su descripción de la ROM), para la ayuda al elegir uno: por número y por nombre
 // (el servidor manda el nombre; el número, desde que lo agrega)
 let infoMovs = null;
@@ -99,7 +99,7 @@ function cargarInfoMovs() {
 const STAT_ANIM_VARIAS = { sube: 55, subeMucho: 56, baja: 57, bajaMucho: 58 };
 const TIRA = { mensaje: 0, accion: 160, movs: 320 }; // franjas de caja.png (se ven sus filas 112-159)
 const TRUCOS = ['mega', 'z', 'dinamax', 'tera'];
-const MOVER_MENU = { KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
+const MOVER_MENU = { KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const NV = ''; // la letra "Nv" de la fuente pequeña
 const BLANCO = [[255, 255, 255], [107, 90, 115]];
 const GRIS = [[173, 173, 181], [231, 231, 231]];
@@ -187,11 +187,13 @@ export class VentanaCombate {
   //   (el chico, la chica, Potter); los demás usan el del chico
   // graficoNpc(s): el graphicsId de la ROM del sprite s de un NPC (para el dibujo de frente de quien te reta)
   // personajeDe(nombre): el personaje del jugador con ese nombre (para verlo de frente si te reta otro jugador)
-  constructor({ raiz, enviar, sonido, alCerrar, espalda = null, graficoNpc = null, personajeDe = null }) {
+  // especieDe(id): si ese personaje es un POKéMON, su especie (entra él, con su dibujo de combate); si no, 0
+  constructor({ raiz, enviar, sonido, alCerrar, espalda = null, graficoNpc = null, personajeDe = null, especieDe = null }) {
     this.raiz = raiz;
     this.espalda = espalda;
     this.graficoNpc = graficoNpc;
     this.personajeDe = personajeDe;
+    this.especieDe = (id) => (typeof id === 'string' && especieDe?.(id)) || 0;
     this.enviar = enviar;
     this.sonido = sonido;
     this.alCerrar = alCerrar;
@@ -286,7 +288,6 @@ export class VentanaCombate {
     this.anim.cargar();
     this.anim.terminar();
     this.pelea = m.pelea;
-    this.caminar = m.caminar === true;
     this.enTorneo = Boolean(m.torneo);
     this.ultimo = false;
     this.raiz.classList.remove('ultimo-pk');
@@ -336,15 +337,17 @@ export class VentanaCombate {
     let quien = 'chico';
     try { const p = this.espalda?.(); if (typeof p === 'string' && p) quien = p; } catch { /* el chico */ }
     this.entrenador = this.rol === 'jugador' && eventos.some((e) => e?.e === 'entra' && e.l === this.lado)
-      ? { quien, k: 0, lanza: null } : null;
+      ? { quien, sp: this.especieDe(quien), k: 0, lanza: null } : null;
     // el entrenador que te reta: entra de frente desde la izquierda y se va por la derecha cuando saca a su Pokémon
     // (contra otro jugador, solo si su personaje tiene dibujo de frente: rivales.json porPersonaje)
     let g = null, personaje = null;
     try { g = m.npc && entero(m.npc.s, 0, 4095) ? this.graficoNpc?.(m.npc.s) ?? null : null; } catch { /* sin sprite */ }
     if (this.tipo === 'jugadores') try { personaje = this.personajeDe?.(nombres[1 - this.lado]) ?? null; } catch { /* sin dibujo */ }
-    const conFoto = this.tipo === 'entrenador' || (this.tipo === 'jugadores' && tieneFoto(this.rivales?.info, personaje));
+    const conFoto = this.tipo === 'entrenador' || (this.tipo === 'jugadores' && (tieneFoto(this.rivales?.info, personaje) || this.especieDe(personaje) > 0));
     this.entrenadorRival = conFoto && eventos.some((e) => e?.e === 'entra' && e.l === 1 - this.lado)
       ? { foto: m.npc?.foto, g: entero(g, 0, 65535) ? g : null, personaje: this.tipo === 'jugadores' ? personaje : typeof m.npc?.personaje === 'string' ? m.npc.personaje : null, nombre: nombres[1 - this.lado] ?? '', k: 0, sale: null } : null;
+    if (this.entrenadorRival) this.entrenadorRival.sp = this.especieDe(this.entrenadorRival.personaje);
+    for (const e of [this.entrenador, this.entrenadorRival]) if (e?.sp) spriteDe(e.sp); // que llegue antes de que entre
     if (eventos.length) this.cola.push(...eventos.slice(0, 500), { e: '_estado', estado: m.estado });
     else {
       this.sincronizar(m.estado);
@@ -427,20 +430,28 @@ export class VentanaCombate {
     return i >= 0 ? { fila: i, ...this.espaldas.info.anims[i] } : null;
   }
 
+  // Un personaje POKéMON entrando a la pelea (lado 0: de frente; 1: de espaldas), pisando donde pisan los entrenadores
+  pintarPokemon(g, sp, lado, x, y) {
+    const s = spriteDe(sp);
+    if (s.listo && x > -32 && x < ANCHO + 32) g.drawImage(s.marcos[lado], Math.round(x) - 32, y - 32 + s.des[lado]);
+  }
+
   pintarLanzar(g) {
     const er = this.entrenadorRival;
     if (er && this.rivales) {
       const R = LANZAR.rival, info = this.rivales.info, f = fotoDe(info, er);
       const x = er.sale > 0 ? xRivalSaliendo(er.sale) : xRivalEntrando(er.k);
       const sx = (f % info.porFila) * 64, sy = Math.floor(f / info.porFila) * 64;
-      if (x > -32 && x < ANCHO + 32) g.drawImage(this.rivales.img, sx, sy, 64, 64, Math.round(x) - 32, R.y - 32, 64, 64);
+      if (er.sp) this.pintarPokemon(g, er.sp, 0, x, R.y);
+      else if (x > -32 && x < ANCHO + 32) g.drawImage(this.rivales.img, sx, sy, 64, 64, Math.round(x) - 32, R.y - 32, 64, 64);
     }
     const e = this.entrenador, anim = e ? this.animEspalda(e) : null;
     if (e && anim) {
       const lanzando = e.lanza !== null && xEntrando(e.k) === LANZAR.x;
       const x = lanzando ? xLanzando(e.lanza) : xEntrando(e.k);
       const cuadro = lanzando ? cuadroAnim(anim.lanzar, e.lanza) : anim.quieto;
-      if (x > -32 && x < ANCHO + 32) g.drawImage(this.espaldas.img, cuadro * 64, anim.fila * 64, 64, 64, Math.round(x) - 32, LANZAR.y - 32, 64, 64);
+      if (e.sp) this.pintarPokemon(g, e.sp, 1, x, LANZAR.y);
+      else if (x > -32 && x < ANCHO + 32) g.drawImage(this.espaldas.img, cuadro * 64, anim.fila * 64, 64, 64, Math.round(x) - 32, LANZAR.y - 32, 64, 64);
     }
     const r = this.tiro;
     if (!r || r.mano || !this.iconos) return;
@@ -1483,10 +1494,8 @@ export class VentanaCombate {
   tecla(e) {
     if (!this.abierta) return false;
     const c = e.code;
-    // el menú se mueve con W A S D (las flechas ya no, pero no se van al mapa ni mueven la página)
     const paso = MOVER_MENU[c];
     if (paso) { this.mover(...paso); return true; }
-    if (c.startsWith('Arrow')) return true;
     if (e.repeat) return true;
     if (c === 'KeyZ' || c === 'Enter' || c === 'NumpadEnter' || c === 'Space') { this.aceptar(); return true; }
     if (c === 'KeyX' || c === 'Escape' || c === 'Backspace') { this.cancelar(); return true; }

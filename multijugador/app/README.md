@@ -2,7 +2,7 @@
 
 Un mundo multijugador **en el navegador** hecho con los mapas, sprites, música y sonidos de **tu**
 ROM de Pokémon Quetzal. Sin emulador: tú y tus amigos abren un link, crean una cuenta (o entran de
-invitados), arman su personaje (uno de los 133 sprites del juego, Potter, Des o Papuha, todos con los colores que quieras, o uno
+invitados), arman su personaje (uno de los 133 sprites del juego, Potter, Des o Papuha, todos con los colores que quieras, los POKéMON Snivy, Pancham o Scyther, o uno
 propio eligiendo peinado, ropa, gorro, lentes y accesorios) y caminan juntos
 viendo a los demás con su nombre encima, con la música de cada lugar de fondo. Hay chat.
 
@@ -60,7 +60,7 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
    servidor andando), agrega `--solo-mapas`.
    De cada mapa salen también las casillas de las **MO**: el agua donde se surfea (y el suelo seco de
    elevación 1 que no lo es), las cascadas, los bordillos y hacia dónde se saltan, y los árboles y rocas
-   que se quitan con CORTE, GOLPE ROCA o FUERZA; y el POKéMON de SURF (`datos/interfaz/surf.png`). Para
+   que se quitan con CORTE, GOLPE ROCA o FUERZA; y el POKéMON de SURF (`datos/interfaz/surf.png`; ya no se dibuja: ver «Cómo se ve»). Para
    rehacer solo eso en los mapas ya extraídos, agrega `--solo-mo`.
    También saca los **POKéMON que te siguen al caminar** (`datos/seguidores/`, ver «Cómo se ve»); para
    rehacer solo eso (con el servidor andando), agrega `--solo-seguidores`.
@@ -158,7 +158,7 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
 | B | Abrir la mochila (en la historia, con cuenta): usar, dar o tirar objetos y ver tu dinero |
 | R | Retar al jugador más cercano (a 4 casillas o menos); el otro acepta con Y o rechaza con N |
 | V, o clic en «⚔ Peleando» | Mirar la pelea de alguien (hasta 8 por pelea); Esc para dejar de mirar |
-| W A S D, Z/Enter/Espacio, X/Esc | En una pelea: mover el cursor (las flechas no, para no confundirse con caminar), aceptar o pasar el texto, volver atrás (también con clic) |
+| WASD o flechas, Z/Enter/Espacio, X/Esc | En una pelea, la mochila y las tiendas: mover el cursor, aceptar o pasar el texto, volver atrás (también con clic) |
 | E | En una pelea, en Luchar: activar Mega, Z, Dinamax o Tera (cambia entre las que se puedan; el botón lleva una «E») |
 | 1 a 4 | En una pelea, en Luchar: elegir ese movimiento |
 | + y − | Acercar o alejar la vista (se recuerda) |
@@ -168,9 +168,9 @@ En una terminal, dentro de esta carpeta (`quetzal-multi\app`):
 | K | Solo admins: abrir o cerrar el **panel de admin** |
 | I | **Cambiar personaje**: guarda, sale del mapa y vuelve a la pantalla del principio |
 
-Puedes abrir varias ventanas a la vez. Arrastra la barra de título con el ratón o el dedo. Al pulsar una ventana pasa delante. El botón **−** la pliega y **×** la cierra. El navegador guarda la posición de cada una. **Esc** actúa sobre la que está delante. **WASD** permite caminar con los menús abiertos. Las flechas sirven para navegar por el panel activo. Al escribir en un campo, el personaje se queda quieto.
+Puedes abrir varias ventanas a la vez. Arrastra la barra de título con el ratón o el dedo. Al pulsar una ventana pasa delante. El botón **−** la pliega y **×** la cierra. El navegador guarda la posición de cada una. **Esc** actúa sobre la que está delante. **WASD** y las **flechas** mueven el panel activo (la mochila, la tienda...); toca el mapa para volver a caminar con los menús abiertos. Al escribir en un campo, el personaje se queda quieto.
 
-Tu pelea (con un salvaje, un entrenador u otro jugador) no se puede minimizar ni cerrar hasta que termine. Puedes pulsar el mapa de fondo para caminar por el mismo escenario mientras sigue y los tiempos de turno corren. Haz clic en el combate para volver a controlar sus acciones con WASD. Termina la pelea para pasar a otro mapa. Los torneos mantienen a los participantes en su ring.
+Tu pelea (con un salvaje, un entrenador u otro jugador) no se puede minimizar ni cerrar hasta que termine. Mientras dura no caminas (el servidor tampoco te deja) y las teclas van a la pelea aunque toques el mapa. Mirando la de otros sí puedes caminar. Los torneos mantienen a los participantes en su ring.
 
 El juego llena toda la ventana: no se estira la pantalla del GBA, se ve **más mapa** cuanto más
 grande sea la ventana, siempre con pixeles enteros. Sin zoom se ven unas 17 casillas de alto
@@ -189,7 +189,8 @@ grande sea la ventana, siempre con pixeles enteros. Sin zoom se ven unas 17 casi
   Busca por nombre o número en **Del juego**. Intro elige el primer resultado, Esc limpia el filtro y **Al azar** elige entre las coincidencias.
   Primero van el chico y la chica de Quetzal, **Papuha** (camiseta roja y mochila verde), **Des** (gorro blanco de orejas largas) y **Potter** (el de la foto: pelo largo, bandana ninja,
   lentes redondos y sudadera con estampado manga, dibujado sobre el chico con sus 18 cuadros, así que
-  también corre; sus colores se cambian por partes: piel, bandana y pantalón, pelo, sudadera); después
+  también corre; sus colores se cambian por partes: piel, bandana y pantalón, pelo, sudadera), y los POKéMON
+  **Snivy**, **Pancham** y **Scyther** (sin colores: se ven con su hoja de seguidor en el mapa y con su dibujo de combate al entrar a pelear); después
   los que tienen nombre: **Red** y **Leaf**
   (Kanto), **Brendan** y **May** (Hoenn) y la **Enfermera Joy** (dos versiones). Son los únicos
   protagonistas de otras generaciones que Quetzal trae para caminar; de Johto, Sinnoh o Teselia no
@@ -205,7 +206,8 @@ grande sea la ventana, siempre con pixeles enteros. Sin zoom se ven unas 17 casi
   azar** prueba combinaciones. Estas piezas no vienen de la ROM: están dibujadas en
   `publico/vestuario.js` al estilo del GBA (16×32, con sus sombras y contorno), y también corren.
 - El chico, la chica, Potter, Des, Papuha y los personajes propios son los que tienen animación de correr; los demás
-  caminan más rápido cuando corres.
+  caminan más rápido cuando corres. En el agua también se corre: con SURF vas el doble de rápido (7.5 casillas por segundo).
+- En el agua solo se ve un **WAILMER** y en BICI un **SUICUNE**, sin nadie encima (`especieDe` en `juego.js`, con las hojas de los seguidores).
 
 Mientras escribes en el chat, el personaje no se mueve. Si se cae la conexión, la página se
 reconecta sola (con cuenta, usando el pase).
@@ -240,7 +242,8 @@ reconecta sola (con cuenta, usando el pase).
   `herramientas/seguidores.mjs` del formato comprimido propio de Quetzal («FFP2»). Te sigue el primero de tu
   equipo; en la ventana del equipo (E), **Que me siga** elige a otro y **Que no me siga** lo guarda en su POKé
   BALL. Con cuenta queda guardado. Los demás jugadores lo ven. Debilitado, surfeando o en el agua va en su ball;
-  al cruzar una puerta vuelve a ella y sale al dar el siguiente paso.
+  al cruzar una puerta vuelve a ella y sale al dar el siguiente paso. 239 de esas hojas (Snivy, Sliggoo de Hisui, Absol...) traen en
+  la ROM las espaldas donde va el lado, y miraban mal al caminar: su lista está en `VOLTEADOS` (`seguidores.js`).
 
 ## Peleas
 
@@ -325,7 +328,7 @@ reconecta sola (con cuenta, usando el pase).
   que dan (tabla `MEGAS` de `herramientas/dificultad.mjs`).
 - **Lanzar la Poké Ball** (`publico/lanzamiento.js`): al empezar tu pelea entra desde la derecha
   tu personaje de espaldas si tiene dibujo grande: el chico y la chica de la ROM tal cual vienen en el juego, y
-  **Potter**, **Des** y **Papuha** con sus dibujos (`arte/`); los demás personajes usan el del chico. Al sacar a tu Pokémon hace su animación de lanzar de la ROM (sus 4 cuadros
+  **Potter**, **Des** y **Papuha** con sus dibujos (`arte/`), y Snivy, Pancham y Scyther con el suyo de combate; los demás personajes usan el del chico. Al sacar a tu Pokémon hace su animación de lanzar de la ROM (sus 4 cuadros
   con los tiempos de la tabla de animaciones) mientras se va por la izquierda; la Poké Ball sale de
   su mano a los 31 cuadros, vuela en arco y sale tu Pokémon, con los mismos tiempos que el código de
   Quetzal. Al cambiar de Pokémon solo vuela la Poké Ball. **El entrenador que te reta** (uno del
@@ -666,7 +669,7 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   dan la MO02, también si ya la tenías), un Pokémon que sepa VUELO y estar al aire libre.
 - **BICI:** con una en la mochila aparece su botón arriba a la derecha (tecla `U`) para montarte y bajarte: vas a 12 casillas
   por segundo, los demás te ven en ella y tu POKéMON espera en su POKé BALL. Afuera y en las cuevas, no dentro de los
-  edificios (`servidor/mo.mjs`; el dibujo, `herramientas/bici.mjs`). Por el Camino de Bicis, los rieles, las cuestas de barro
+  edificios (`servidor/mo.mjs`; se ve como un SUICUNE). Por el Camino de Bicis, los rieles, las cuestas de barro
   y las casetas que la ROM guarda solo se pasa en ella (`biciMap` en `reglas.js`; los saca `detalles.mjs`): si la llevas, te
   subes solo. Sin ella, el aviso dice dónde te la dan en tu región; a quien quedó del otro lado se le presta una hasta que
   salga de ese mapa.
@@ -900,7 +903,7 @@ app/
 │   └── reglas.js      ← reglas compartidas con el servidor (dónde se puede pisar, limpiar texto)
 ├── pruebas/           ← servidor, cuentas, rutas y NPCs, mundo, combate, crecimiento, social, historia, gba, ventana, foto
 ├── arte/              ← Potter, Des y Papuha de frente (64×64) y de espaldas (4 cuadros de 64×64), y Des y Papuha en el mapa (18 cuadros de 16×32).
-│                         Para actualizar las hojas ejecuta `node herramientas/arte.mjs`. Reinicia el servidor al añadir personajes.
+│                         Para actualizar las hojas ejecuta `node herramientas/arte.mjs` (también apunta en el índice a los personajes POKéMON). Reinicia el servidor al añadir personajes.
 ├── historia/          ← la historia de Mayab: guion para leer (mayab.md), datos (mayab.json), mapas (mundo.json) y lo que se juega (guion.json); y las de Hoenn, Kanto y Johto (<región>.md y <región>.json)
 ├── cuentas/           ← (se crea solo; no va a git ni se sirve) cuentas.json, con la historia de cada cuenta
 └── datos/             ← (se genera; no va a git) mapas, personajes.png, npcs.png, audio/, combate/, pokemon/, anim/, seguidores/
@@ -1096,6 +1099,8 @@ npm test
 - **En un navegador de mentiras** (el `juego.js` de verdad sin pantalla; un minuto, a la vez): `navegador`, `navegadorKanto` y
   `navegadorJohto` ven todas las escenas; `navegadorMapas`, `navegadorMapasKanto` y `navegadorMapasJohto` se paran en cada mapa
   con gente o cosas; `navegadorPeleas` cuida que la pelea que sale de una escena se vea, ganes o pierdas, y luego puedas caminar.
+  `manejo`, que WASD y las flechas muevan la pelea, la mochila y la tienda, que peleando no camines, y que en el agua, en BICI
+  o de POKéMON se te vea como toca.
 - 7 de las casillas que se mueven (`tiles.test.mjs`): el intérprete de Thumb (bucles, funciones, ganchos y
   que una función sin fin no cuelgue), qué cuadro toca en cada momento y qué casillas se pintan, que los datos de
   cada mapa quepan en su mapa y, con la ROM, que el tileset de Hoenn anime el agua, la orilla, la cascada y las
@@ -1125,7 +1130,7 @@ npm test
 - 7 del BUCEO y de los REGI (`buceo.test.mjs`): dónde se baja y por dónde se sale, que sin la MO no se llegue, las letras del
   braille y el evento completo hasta REGIGIGAS. Y 2 de que nada de lo que manda el servidor al entrar se pierda
   (`enOrden.test.mjs`).
-- 14 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
+- 15 del POKéMON que te sigue (`seguidores.test.mjs`): que camine detrás a tu paso, que los grandes vayan a dos
   casillas por tu camino, el saltito de cada paso, que cambie de lugar contigo al darte la vuelta, brinque los bordillos, vaya guardado en el agua y al cruzar puertas, sus cuadros de la ROM, el
   formato FFP2, qué sprite le toca a cada especie (y, con la ROM, que todas las que se pueden tener tengan uno) y
   en el servidor: elegir otro o nadie, que los demás lo vean, que quede en la cuenta y que al reordenar siga el mismo.

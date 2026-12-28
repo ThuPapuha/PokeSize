@@ -36,7 +36,7 @@ import { juntarGritosRed } from './gritosRed.mjs';
 import { extraerInterfaz, escribirFuentesWeb } from './interfaz.mjs';
 import { extraerEspaldas } from './espaldas.mjs';
 import { extraerRivales } from './rivales.mjs';
-import { agregarArte } from './arte.mjs';
+import { agregarArte, agregarPersonajes } from './arte.mjs';
 import { extraerSeguidores, especiesPorGrafico } from './seguidores.mjs';
 import { extraerMarcos, marcoAmpliado, NUM_MARCOS } from './marcos.mjs';
 import { extraerRegion } from './region.mjs';
@@ -783,6 +783,7 @@ function soloMapas(rom, pedidos) {
   Object.assign(indice, { margen: MARGEN, base, mapas, npcs, regiones: resumenRegiones(regiones), mapasMayab: paraMayab(lista, disenos) });
   fs.writeFileSync(`${rutaIndice}.tmp`, JSON.stringify(indice, null, 1));
   fs.renameSync(`${rutaIndice}.tmp`, rutaIndice);
+  agregarPersonajes(DATOS);
   console.log(`Listo: ${lista.length + extra.length} mapas (${extra.length} de Kanto, Johto y Hoenn), ${nuevas.length} canciones nuevas`);
   if (mundo) armarMayab();
   armarHabitat();
@@ -807,6 +808,7 @@ function escribirSeguidores(rom) {
   const especies = JSON.parse(fs.readFileSync(path.join(DATOS, 'combate', 'especies.json'), 'utf8'));
   const r = extraerSeguidores(rom, especies, path.join(DATOS, 'seguidores'));
   if (!r) { console.warn('Aviso: no encontré los seguidores donde se esperan; no habrá Pokémon que te sigan.'); return; }
+  agregarPersonajes(DATOS); // los personajes POKéMON salen de ellos
   console.log(`Seguidores: ${r.hechos} sprites (${r.shiny} con versión shiny) para ${r.especies} especies${r.fallos.length ? ` (no salieron: ${r.fallos.join(', ')})` : ''}.`);
 }
 
@@ -921,6 +923,7 @@ function main() {
   escribirGritos(rom);
 
   fs.writeFileSync(path.join(DATOS, 'indice.json'), JSON.stringify(indice, null, 1));
+  agregarPersonajes(DATOS);
   console.log(`Listo: ${DATOS}`);
   if (mundo) armarMayab();
   armarHabitat();

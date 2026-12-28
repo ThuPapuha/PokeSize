@@ -39,7 +39,7 @@ test('de todos los sitios a los que se llega se puede salir, también surfeando'
 
 test('la página usa la misma regla que el servidor, sin preguntar si surfeas', () => {
   const juego = fs.readFileSync(path.join(APP, 'publico', 'juego.js'), 'utf8');
-  assert.match(juego, /const salida = !enPelea && viajesActivos\(\) && !empuje \? salidaHacia\(/);
+  assert.match(juego, /const salida = viajesActivos\(\) && !empuje \? salidaHacia\(/);
 });
 
 test('GRUTA SOLAR y GUARIDA AQUA: surfeando hasta la salida y empujando hacia abajo, se sale', { skip: v.sin }, async () => {

@@ -380,15 +380,11 @@ test('hierba alta: encuentro, "peleando" para los demás, espectador y huida', {
   const p = await b.hasta('peleando');
   assert.equal(p.id, a.yo.id);
   assert.equal(p.pelea, c.pelea);
-  // Un paso sin el identificador de combate no se aplica.
-  a.enviar({ t: 'paso', x: a.yo.x + 1, y: 6, dir: 4 });
-  assert.equal((await a.hasta('corrige')).y, 6);
-  assert.equal(c.caminar, true);
-  a.enviar({ t:'paso', x:a.yo.x, y:7, dir:1, pelea:c.pelea + 1 });
-  assert.equal((await a.hasta('corrige')).y,6);
-  a.enviar({ t:'paso', x:a.yo.x, y:7, dir:1, pelea:c.pelea });
-  const paso = await b.hasta('paso');
-  assert.equal(paso.y, 7);
+  // peleando no se camina, tampoco con una página de antes (mandaba el número de la pelea)
+  for (const extra of [{}, { pelea: c.pelea }]) {
+    a.enviar({ t: 'paso', x: a.yo.x, y: 7, dir: 1, ...extra });
+    assert.equal((await a.hasta('corrige')).y, 6);
+  }
   // Beto mira la pelea
   b.enviar({ t: 'espectar', id: a.yo.id });
   const vista = await b.hasta('combate');

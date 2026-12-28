@@ -9,7 +9,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { Imagen } from '../herramientas/rom.mjs';
-import { ARTE, CARPETA_ARTE, FRENTE_ROM, agregarArte, conArteMapa, leerPng, revisarDibujo } from '../herramientas/arte.mjs';
+import { ARTE, CARPETA_ARTE, FRENTE_ROM, agregarArte, conArteMapa, conPokemon, leerPng, revisarDibujo } from '../herramientas/arte.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const INTERFAZ = path.join(AQUI, '..', 'datos', 'combate', 'interfaz');
@@ -174,6 +174,25 @@ test('los datos del juego ya traen a Potter grande', { skip: hayDatos ? false : 
   assert.equal(riv.porPersonaje.papu, riv.propios.papu);
   assert.equal(riv.porPersonaje.chico, 71);
   assert.equal(riv.porPersonaje.chica, 72);
+});
+
+test('los personajes POKéMON van al final del atlas con su especie, cada quien mirando a donde toca', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pokemon-')), base = { atlas: pintar(288, 32, () => [99, 50, 1]), personajes: [{ id: 'papu' }] };
+  // cada cuadro de un color: [abajo, abajo, 2, 2, 4, 4] y la fila de arriba vacía
+  const hoja = (v) => pintar(192, 32, (x, y) => (y ? [Math.floor(x / 32) * 40, v, 0] : null));
+  const lista = [{ id: 'uno', nombre: 'Uno', especie: 1 }, { id: 'dos', nombre: 'Dos', especie: 2 }, { id: 'nada', nombre: 'Nada', especie: 3 }];
+  try {
+    assert.deepEqual(conPokemon(base, dir, lista), base, 'sin los seguidores no cambia nada');
+    fs.writeFileSync(path.join(dir, 'indice.json'), JSON.stringify({ especies: [0, 379, 751, 0] }));
+    fs.writeFileSync(path.join(dir, '379.png'), hoja(1).png());
+    fs.writeFileSync(path.join(dir, '751.png'), hoja(2).png());
+    const una = conPokemon(base, dir, lista), dos = conPokemon(una, dir, lista);
+    assert.deepEqual(una.personajes.slice(1), [{ id: 'uno', cuadros: 9, nombre: 'Uno', especie: 1 }, { id: 'dos', cuadros: 9, nombre: 'Dos', especie: 2 }]);
+    assert.deepEqual(dos, una, 'otra vez deja lo mismo');
+    const columnas = (fila) => Array.from({ length: 9 }, (_, k) => pixel(una.atlas, k * 16 + 8, fila * 32 + 9)[0] / 40);
+    assert.deepEqual(columnas(1), [0, 4, 2, 0, 1, 4, 5, 2, 3]);
+    assert.deepEqual(columnas(2), [0, 2, 4, 0, 1, 2, 3, 4, 5], 'el de la hoja volteada');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('Des y Papuha conservan las 18 poses, sus paletas y la fila de Potter al regenerar', () => {

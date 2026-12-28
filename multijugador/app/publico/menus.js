@@ -578,14 +578,14 @@ export class MenusMMO {
     if (document.body.classList.contains('con-mando')) {
       for (const [tecla, para] of [
         ['Cruceta', 'Mantén y desliza para caminar o elegir'], ['A', 'Hablar y aceptar'], ['B', 'Volver o cancelar'],
-        ['Correr', 'Activar o desactivar la carrera'], ['Botón de la bici', 'Subir o bajar de la BICI (arriba a la derecha, si llevas una)'], ['Menú', 'Abrir equipo, mochila y otras ventanas'],
+        ['Correr', 'Activar o desactivar la carrera (también en el agua)'], ['Botón de la bici', 'Subir o bajar de la BICI (arriba a la derecha, si llevas una)'], ['Menú', 'Abrir equipo, mochila y otras ventanas'],
         ['Chat', 'Escribir un mensaje'], ['Retar', 'Desafiar al jugador más cercano'],
         ['Pelea', 'Ver una pelea cercana o volver a la tuya'], ['Especial', 'Cambiar la acción especial en combate'],
         ['Pantalla', 'Entrar en pantalla completa'], ['Salir', 'Volver a la vista del navegador'],
       ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));
     }
     for (const [tecla, para] of [
-      ['WASD', 'Caminar con ventanas abiertas'], ['Flechas', 'Moverse o elegir en la ventana activa'], ['Shift / X', 'Correr'], ['U', 'Subir o bajar de la BICI'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
+      ['WASD / Flechas', 'Caminar, o elegir en la ventana activa (toca el mapa para volver a caminar)'], ['Shift / X', 'Correr (en el agua, nadar más rápido)'], ['U', 'Subir o bajar de la BICI'], ['Z / Espacio', 'Hablar, leer y aceptar'], ['T / Enter', 'Chatear'],
       ['E', 'Tu equipo'], ...CON_TECLA.filter((b) => b !== BOTON_ADMIN || this.esAdmin).map((b) => [b.letra, b.nombre]), ['R', 'Retar a quien tienes enfrente'], ['V', 'Mirar una pelea'],
       ['Q', 'Minimizar o restaurar la historia'], ['Arrastrar título', 'Mover ventana'], ['Esc', 'Cerrar ventana activa'], ['M', 'Sonido'], ['+ / -', 'Acercar o alejar'], ['F', 'Pantalla completa'],
     ]) ayuda.append(el('span', 'tecla', tecla), el('span', 'para', para));

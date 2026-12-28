@@ -33,7 +33,7 @@ import { Muneco, munecosDe } from './base.js';
 import { TilesAnimados } from './tilesAnimados.js';
 import { EfectosCampo } from './efectos.js';
 import { dibujarBraille } from './braille.js';
-import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, distanciaPara } from './seguidores.js';
+import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, QUIETO_MS, cuadroDe, columnaDe, distanciaPara } from './seguidores.js';
 import { Clima, climaDe, CLIMAS } from './clima.js';
 import { Cinematica } from './cinematica.js';
 import { enOrden } from './enOrden.js';
@@ -83,8 +83,6 @@ const estado = {
   hallazgos: null, // { bolas: Set de las que ya recogiste, arboles: Map(árbol -> [baya, fase]) }; null de invitado
   imgBayas: null, // datos/interfaz/bayas.png
   hojaNpcs: null, // datos/npcs.png y sus sprites [{ y, w, h, n }]
-  bici: null, // datos/interfaz/bici.png: la BICI (sin quien la lleva), 9 cuadros como los de caminar
-  surf: null, // datos/interfaz/surf.png: el POKéMON que te lleva por el agua (abajo, arriba, izquierda)
   mo: {}, // las MO que puedes usar ahora (te lo dice el servidor): { corte, golpe, fuerza, surf, cascada, vuelo } y si llevas la bici
   region: null, // la que elegiste al entrar (al reconectar se vuelve a mandar sola)
   dialogo: null, // cuadro de texto abierto (hablando con un NPC o leyendo un cartel)
@@ -138,6 +136,7 @@ const ventana = new VentanaCombate({
   graficoNpc: (s) => estado.hojaNpcs?.sprites[s]?.g ?? null,
   // el personaje del jugador que te reta (lo ves de frente si tiene dibujo grande)
   personajeDe: (nombre) => [...estado.otros.values()].find((o) => o.nombre === nombre)?.personaje ?? null,
+  especieDe: (id) => especieDePersonaje(id), // si es un personaje POKéMON, en la pelea se ve él
   alCerrar: () => {
     espectaculo.cerrarGradas(); // (las del torneo del Coliseo)
     if (estado.mundo) sonido.musica(temaDe(estado.mundo.mapa, estado.historia));
@@ -211,6 +210,8 @@ const iniciales = new PantallaIniciales({
 });
 const TINTA = [[98, 98, 98], [208, 208, 200]]; // texto gris con su sombra, como en las ventanas del juego
 const personajeValido = (id) => (id === PROPIO || (esIdPersonaje(id) && estado.personajes.has(id)) ? id : PERSONAJE_INICIAL);
+// La especie de un personaje que es un POKéMON (Snivy, Pancham, Scyther), o 0
+const especieDePersonaje = (id) => estado.personajes.get(id)?.especie ?? 0;
 const cuadrosDe = (id) => (id === PROPIO ? NUM_CUADROS : estado.personajes.get(id)?.cuadros ?? 9);
 // copia limpia de una apariencia (de la ROM con colores por zona, o la propia por capas)
 const aparienciaLimpia = (a) => (a?.base === PROPIO ? limpiarPropio(a) : { base: personajeValido(a?.base), colores: limpiarColores(a?.colores) });
@@ -659,15 +660,20 @@ async function cargarPersonajes(indice) {
     if (!p || !esIdPersonaje(p.id) || !Number.isInteger(p.cuadros) || p.cuadros < 9) return;
     const paleta = Array.isArray(p.paleta) && p.paleta.length === 16 && p.paleta.every(esColor) ? p.paleta.map(deHex) : null;
     const nombre = typeof p.nombre === 'string' && /^[\p{L}\p{N} ()'.-]{1,30}$/u.test(p.nombre) ? p.nombre : null;
-    estado.personajes.set(p.id, { fila, cuadros: p.cuadros, numero: ++numero, paleta, zonas: paleta ? zonasDe(paleta) : [], nombre });
+    const especie = Number.isInteger(p.especie) && p.especie > 0 && p.especie < 4096 ? p.especie : 0;
+    estado.personajes.set(p.id, { fila, cuadros: p.cuadros, numero: ++numero, paleta, zonas: paleta ? zonasDe(paleta) : [], nombre, especie });
   });
   if (!estado.personajes.has(PERSONAJE_INICIAL)) throw new Error('faltan los personajes: vuelve a correr el extractor');
   estado.atlas = await cargarImagen('/datos/personajes.png');
+  // los personajes POKéMON se dibujan con su hoja de seguidor (en el atlas va lo que cabe en 16x32, para los retratos)
+  const pokemon = [...estado.personajes.values()].filter((p) => p.especie);
+  await hojasSeguidores.precargar(pokemon.map((p) => p.especie));
+  for (const p of pokemon) cargarImagen(`/datos/pokemon/${p.especie}.png`).then((img) => { p.foto = img; }).catch(() => {});
 
-  // en la rejilla van primero los protagonistas (Potter, Des y Papuha), luego los que tienen nombre (Red, Leaf...) y luego el resto
+  // en la rejilla van primero los protagonistas (Potter, Des y Papuha) y los POKéMON, luego los que tienen nombre (Red, Leaf...) y luego el resto
   const rejilla = $('rejilla');
   rejilla.replaceChildren();
-  const orden = (id, p) => (['chico', 'chica', 'papu', 'des', 'papuha'].includes(id) ? 0 : p.nombre ? 1 : 2);
+  const orden = (id, p) => (p.especie || ['chico', 'chica', 'papu', 'des', 'papuha'].includes(id) ? 0 : p.nombre ? 1 : 2);
   for (const [id, p] of [...estado.personajes].sort(([a, pa], [b, pb]) => orden(a, pa) - orden(b, pb) || pa.fila - pb.fila)) {
     const etiqueta = document.createElement('label');
     etiqueta.className = 'celda';
@@ -678,9 +684,11 @@ async function cargarPersonajes(indice) {
     radio.value = id;
     radio.setAttribute('aria-label', nombrePersonaje(id));
     const lienzoCelda = document.createElement('canvas');
-    lienzoCelda.width = 16;
     lienzoCelda.height = 32;
-    lienzoCelda.getContext('2d').drawImage(estado.atlas, 0, p.fila * 32, 16, 32, 0, 0, 16, 32);
+    if (!dibujarPokemon(lienzoCelda, p.especie, 1, 0)) {
+      lienzoCelda.width = 16;
+      lienzoCelda.getContext('2d').drawImage(estado.atlas, 0, p.fila * 32, 16, 32, 0, 0, 16, 32);
+    }
     etiqueta.append(radio, lienzoCelda);
     rejilla.append(etiqueta);
   }
@@ -690,6 +698,20 @@ async function cargarPersonajes(indice) {
     elegirPersonaje(personajeValido(estado.delJuego.base), false, estado.delJuego.colores);
     elegirPropio(a, false);
   } else elegirPersonaje(personajeValido(a.base), false, a.base === personajeValido(a.base) ? a.colores : {});
+}
+
+// Un personaje POKéMON en un lienzo suelto (la rejilla y la vista): 24x32, que es lo que ocupan. false si no lo es (o si no
+// llegó su hoja)
+const ANCHO_POKEMON = 24;
+function dibujarPokemon(lienzo, especie, dir, pie) {
+  const img = especie ? hojasSeguidores.imagen(especie) : null;
+  lienzo.classList.toggle('ancha', Boolean(img));
+  if (!img) return false;
+  if (lienzo.width !== ANCHO_POKEMON) lienzo.width = ANCHO_POKEMON;
+  const c = lienzo.getContext('2d');
+  c.clearRect(0, 0, ANCHO_POKEMON, 32);
+  dibujarCuadroSeguidor(img, cuadroDe(dir, pie), Math.floor((ANCHO_POKEMON - img.width / CUADROS_SEGUIDOR) / 2), 32 - img.height, c);
+  return true;
 }
 
 // Sprites con los colores elegidos: la fila del personaje en el atlas con su paleta cambiada. Se guardan hechos
@@ -754,9 +776,9 @@ function retratoDe(p) {
   const personaje = personajeValido(p.personaje);
   const a = personaje === PROPIO ? limpiarPropio({ partes: p.partes, colores: p.colores }) : { colores: personaje === p.personaje ? limpiarColores(p.colores) : {}, partes: null };
   const [img, sy] = spriteDe(personaje, a.colores, a.partes);
-  const atlas = ventana.rivales;
+  const atlas = ventana.rivales, frente = estado.personajes.get(personaje)?.foto;
   const i = atlas?.info.porPersonaje?.[personaje];
-  const foto = Number.isInteger(i) && i >= 0 && i < atlas.info.cuantos && !Object.keys(a.colores).length
+  const foto = frente ? { img: frente, x: 0, y: 0, pokemon: true } : Number.isInteger(i) && i >= 0 && i < atlas.info.cuantos && !Object.keys(a.colores).length
     ? { img: atlas.img, x: (i % atlas.info.porFila) * 64, y: Math.floor(i / atlas.info.porFila) * 64 } : null;
   return img ? { img, sy, foto } : null;
 }
@@ -779,15 +801,6 @@ async function cargarHojaNpcs(indice) {
   try { estado.hojaNpcs = { img: await cargarImagen('/datos/npcs.png'), sprites }; } catch { /* sin NPCs */ }
 }
 
-// El POKéMON de SURF (lo saca el extractor de la ROM); sin él se nada sin dibujarlo
-async function cargarSurf(indice) {
-  if (!indice.surf) return;
-  try { estado.surf = await cargarImagen('/datos/interfaz/surf.png'); } catch { /* sin dibujo */ }
-}
-async function cargarBici(indice) {
-  if (!indice.bici) return;
-  try { estado.bici = await cargarImagen('/datos/interfaz/bici.png'); } catch { /* sin dibujo */ }
-}
 
 function nombrePersonaje(id) {
   if (id === 'chico') return 'Chico';
@@ -1022,7 +1035,10 @@ function dibujarVista(ahora) {
   const paso = Math.floor(t / (corre ? 110 : 180)) % 4; // pie, quieto, otro pie, quieto
   const quieto = [0, 0, 1, 2, 2][dir];
   const f = (corre ? 9 : 0) + (paso % 2 ? quieto : [0, 3, 5, 7, 7][dir] + (paso >> 1));
-  const c = $('vista').getContext('2d');
+  const lienzoVista = $('vista');
+  if (dibujarPokemon(lienzoVista, especieDePersonaje(base), dir, (paso >> 1) ^ (paso & 1))) return;
+  if (lienzoVista.width !== 16) lienzoVista.width = 16;
+  const c = lienzoVista.getContext('2d');
   c.clearRect(0, 0, 16, 32);
   c.save();
   if (dir === 4) { c.scale(-1, 1); c.translate(-16, 0); }
@@ -2002,6 +2018,14 @@ const BOTON_A = new Set(['KeyZ', 'Space']);
 const teclas = new Map();
 let orden = 0;
 
+const peleando = () => ventana.abierta && ventana.rol === 'jugador';
+// A qué ventana van las teclas: la que tocaste (si está delante; el objetivo de la historia no cuenta) o, si estás
+// peleando, tu pelea aunque hayas tocado el mapa
+function panelDeTeclas() {
+  const id = ventanas.foco === ventanas.activa ? ventanas.foco?.dataset.ventana : null;
+  return id && id !== 'historia' ? id : peleando() ? 'combate' : null;
+}
+
 function procesarTecla(e) {
   if (estado.fase !== 'jugando' || document.activeElement === entradaChat) return;
   sonido.activar(); // por si el navegador pausó el audio
@@ -2048,7 +2072,7 @@ function procesarTecla(e) {
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const activa = ventanas.activa, id = activa?.dataset.ventana;
-  const propia = ventana.abierta && ventana.rol === 'jugador';
+  const propia = peleando();
   if (e.code === 'KeyQ' && estado.historia?.activa) {
     e.preventDefault();
     if (!e.repeat) ventanas.plegar(objetivo);
@@ -2068,18 +2092,14 @@ function procesarTecla(e) {
     if (!e.repeat) ventanas.mostrar($('combate'));
     return;
   }
-  // WASD controla al personaje salvo cuando el combate tiene foco. Las flechas
-  // y la confirmación se dirigen al panel con foco, nunca a los de detrás.
-  const caminar = /^Key[WASD]$/.test(e.code);
-  if (propia && id === 'combate' && ventanas.foco === activa && ventana.tecla(e)) { e.preventDefault(); return; }
-  if (!caminar && activa && ventanas.foco === activa) {
-    if (id === 'combate' && !propia && !DIR_TECLA[e.code] && ventana.tecla(e)) { e.preventDefault(); return; }
-    if (id === 'equipo' ? editor.tecla(e) : menus.tecla(e,id)) { e.preventDefault(); return; }
-  }
-  if (propia && (BOTON_A.has(e.code) || (!caminarEnPelea() && (DIR_TECLA[e.code] || CORRER.has(e.code))))) {
+  // Las teclas (WASD igual que las flechas) van al panel que las tiene, nunca a los de detrás; lo que ese panel no usa
+  // sigue de largo. Mirando una pelea ajena se puede caminar; en la tuya, no.
+  const panel = panelDeTeclas();
+  if (panel === 'combate' ? (propia || !DIR_TECLA[e.code]) && ventana.tecla(e) : panel === 'equipo' ? editor.tecla(e) : panel && menus.tecla(e, panel)) {
     e.preventDefault();
     return;
   }
+  if (propia && (BOTON_A.has(e.code) || DIR_TECLA[e.code] || CORRER.has(e.code))) { e.preventDefault(); return; }
   if (BOTON_A.has(e.code) && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); hablar(); return; }
   if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
     if (e.code === 'KeyE') { e.preventDefault(); abrirEquipo(); return; }
@@ -2127,12 +2147,7 @@ const corriendo = () => mando.corre() || [...teclas.keys()].some((c) => CORRER.h
 
 const mando = instalarMando({
   pulsar(code, repeat) {
-    // El combate navega con WASD. Las demás ventanas y los iniciales usan las flechas.
-    const panel = ventanas.activa === ventanas.foco ? ventanas.foco?.dataset.ventana : null;
-    const enMapa = !estado.dialogo && !estado.opciones && !iniciales.abierta;
-    if (enMapa && panel === 'combate' && ventana.rol === 'jugador') {
-      code = ({ ArrowLeft: 'KeyA', ArrowRight: 'KeyD', ArrowUp: 'KeyW', ArrowDown: 'KeyS' })[code] || code;
-    }
+    const panel = panelDeTeclas(), enMapa = !estado.dialogo && !estado.opciones && !iniciales.abierta;
     if (enMapa && code === 'KeyX' && !['combate', 'mochila', 'tienda'].includes(panel)) code = 'Escape';
     procesarTecla({ code, repeat, target: null, preventDefault() {} });
     return code;
@@ -2767,11 +2782,6 @@ function pintarFlecha(x, y, dir) {
 
 // ---------------------------------------------------------------- lógica (60 veces por segundo)
 
-function caminarEnPelea() {
-  return ventana.abierta && ventana.rol === 'jugador' && ventana.caminar && !ventana.terminada
-    && (ventanas.foco !== $('combate') || $('combate').hasAttribute('data-mini'));
-}
-
 // El suelo que te lleva (hielo, flechas, corrientes): { dir, giro } del paso que toca, o null si te mueves tú
 function empujeMio(yo) {
   const { mapa } = estado.mundo;
@@ -2791,31 +2801,24 @@ function empujeMio(yo) {
 
 // empuje: el paso te lo hace dar el suelo (lo que devolvió empujeMio)
 function intentarPaso(yo, dir, empuje = null) {
-  const enPelea = caminarEnPelea();
   const mapa = estado.mundo.mapa;
   const [dx, dy] = DIRECCIONES[dir];
   const tx = yo.x + dx, ty = yo.y + dy;
-  const salida = !enPelea && viajesActivos() && !empuje ? salidaHacia(mapa, yo.x, yo.y, yo.elev, dir) : null;
+  const salida = viajesActivos() && !empuje ? salidaHacia(mapa, yo.x, yo.y, yo.elev, dir) : null;
   if (salida) {
     if (!estaCerrado(yo, dir, 'warps', salida.i)) empezarViaje({ tipo: salida.tipo, dir, warp: mapa.warps[salida.i] });
     return;
   }
-  if (!enPelea && celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty, empuje)) return;
+  if (celda(mapa, tx, ty) === null && estado.info?.rutas && cruzarBorde(yo, dir, tx, ty, empuje)) return;
   // las mismas reglas que el servidor: SURF y CASCADA (si puedes usarlas) y los bordillos que se saltan
   const r = pasoPosible(mapa, yo.x, yo.y, tx, ty, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
-  if (enPelea && (celda(mapa,tx,ty) === null || esPuerta(mapa,tx,ty) ||
-      (r && warpEn(mapa, r.x, r.y, r.elev, w => w.tipo === 'pisar') >= 0))) {
-    yo.enMarcha = false;
-    if (!estado.aviso) avisar('Termina la pelea para cambiar de mapa.');
-    return;
-  }
-  if (r && !enPelea && !empuje) { // una escalera o una cueva a la que todavía no toca entrar
+  if (r && !empuje) { // una escalera o una cueva a la que todavía no toca entrar
     const w = warpEn(mapa, r.x, r.y, r.elev, (q) => q.tipo === 'pisar');
     if (w >= 0 && estaCerrado(yo, dir, 'warps', w)) return;
   }
   const giratoria = r && giroAlEntrar(mapa, r.x, r.y, dir); // una puerta giratoria: gira o no te deja pasar
   if (r && !giratoria?.choca && !npcEn(estado.mundo, r.x, r.y)) {
-    const correr = corriendo() && mapa.correr !== false && !r.surf && !r.salto && !yo.bici; // dentro de los edificios no se corre
+    const correr = corriendo() && mapa.correr !== false && !r.salto && !yo.bici; // dentro de los edificios no se corre; en el agua sí
     if (giratoria) { estado.mundo.acertijo?.girar(giratoria.i, giratoria.orientacion); sonido.efecto('giratoria'); }
     yo.dir = dir;
     yo.elev = r.elev;
@@ -2824,12 +2827,12 @@ function intentarPaso(yo, dir, empuje = null) {
     yo.giro = empuje?.giro ?? 0;
     yo.empezar(dx, dy, correr, r.salto, empuje ? (empuje.giro ? 2 : 1) : 0);
     yo.enMarcha = true;
-    enviar({ t: 'paso', x: tx, y: ty, dir, correr, ...(enPelea ? { pelea: ventana.pelea } : {}) });
+    enviar({ t: 'paso', x: tx, y: ty, dir, correr });
     return;
   }
   yo.enMarcha = false;
   if (dir !== yo.dir) { yo.dir = dir; enviar({ t: 'paso', x: yo.x, y: yo.y, dir }); }
-  const roca = !enPelea && !yo.surf && estado.mundo.fuerza ? estado.mundo.npcs.find((n) => n && n.n.mo === 'fuerza' && n.x === tx && n.y === ty && !oculto(n)) : null;
+  const roca = !yo.surf && estado.mundo.fuerza ? estado.mundo.npcs.find((n) => n && n.n.mo === 'fuerza' && n.x === tx && n.y === ty && !oculto(n)) : null;
   if (roca) { // con FUERZA, una casilla por empujón
     if (roca.mov || roca.cola.length || performance.now() < (estado.empujeHasta ?? 0)) return;
     estado.empujeHasta = performance.now() + 450;
@@ -2860,7 +2863,7 @@ function cruzarBorde(yo, dir, tx, ty, empuje = null) {
   const r = pasoPosible(otro.mapa, c.x, c.y, c.x, c.y, dir, { elev: yo.elev, surf: yo.surf }, estado.mo);
   if (!r || r.salto || npcEn(otro, c.x, c.y)) return false;
   const [dx, dy] = DIRECCIONES[dir];
-  const correr = corriendo() && mapa.correr !== false && !r.surf;
+  const correr = corriendo() && mapa.correr !== false;
   enviar({ t: 'paso', x: tx, y: ty, dir, correr });
   const antes = mapa;
   ponerMundo(otro, true); // la gente de los dos lados se sigue viendo (mundosVecinos)
@@ -2987,7 +2990,7 @@ function tick() {
   }
   if (!yo.mov && !estado.cine) {
     const quieto = estado.viaje || estado.dialogo || estado.chatAbierto || estado.fase !== 'jugando'
-      || ((ventana.abierta && ventana.rol === 'jugador' || yo.pelea > 0) && !caminarEnPelea())
+      || peleando() || yo.pelea > 0
       || iniciales.abierta || evolucion.abierta || (estado.escena && estado.escena.fase !== 'baja') || estado.visto || estado.sorpresa;
     const empuje = quieto ? null : empujeMio(yo), dir = quieto || empuje ? 0 : direccionPulsada();
     if (empuje) { yo.espera = 0; intentarPaso(yo, empuje.dir, empuje); }
@@ -3276,14 +3279,22 @@ function dibujarSeguidor(s, cx, cy) {
     g.fillStyle = 'rgba(0, 0, 0, 0.3)';
     g.fillRect(x + w / 2 - 6, y + h - 3 + s.brinco, 12, 2);
   }
-  const { f, espejo } = s.cuadro(performance.now());
-  if (espejo) {
-    g.save();
-    g.scale(-1, 1);
-    g.drawImage(img, f * w, 0, w, h, -x - w, y, w, h);
-    g.restore();
-  } else g.drawImage(img, f * w, 0, w, h, x, y, w, h);
+  dibujarCuadroSeguidor(img, s.cuadro(performance.now()), x, y);
 }
+function dibujarCuadroSeguidor(img, { f, espejo }, x, y, c = g) {
+  const w = Math.floor(img.width / CUADROS_SEGUIDOR), h = img.height, sx = columnaDe(f, img.volteada) * w;
+  if (espejo) {
+    c.save();
+    c.scale(-1, 1);
+    c.drawImage(img, sx, 0, w, h, -x - w, y, w, h);
+    c.restore();
+  } else c.drawImage(img, sx, 0, w, h, x, y, w, h);
+}
+
+// Quien va por el agua (o por el fondo del mar) se ve como un WAILMER, y quien va en BICI, como un SUICUNE: solo el
+// POKéMON, sin nadie encima. Son especies: sus hojas son las de los que te siguen. (Y los personajes POKéMON, como ellos.)
+const MONTURA = { agua: 320, bici: 245 };
+const especieDe = (p) => (p.surf || estado.mundo.mapa.sumergido === true ? MONTURA.agua : p.bici ? MONTURA.bici : especieDePersonaje(p.personaje));
 
 function dibujarPersonaje(p, cx, cy) {
   if (p instanceof Seguidor) { dibujarSeguidor(p, cx, cy); return; }
@@ -3298,45 +3309,25 @@ function dibujarPersonaje(p, cx, cy) {
   if (!info || !estado.atlas) return;
   const f = p.cuadro();
   const x = Math.round(p.px) - cx, y = Math.round(p.py) - cy - 16 - (p.brinco || 0);
-  if (x < -16 || y < -32 || x > estado.cam.VW || y > estado.cam.VH) return;
+  if (x < -24 || y < -32 || x > estado.cam.VW + 8 || y > estado.cam.VH) return; // (los POKéMON son de 32 de ancho)
   const [img, sy] = spriteDe(personajeValido(p.personaje), p.colores, p.partes);
   if (p.brinco && !efectos.sombra(g, p.px, p.py, cx, cy)) { // la sombra en el suelo mientras salta un bordillo
     g.fillStyle = 'rgba(0, 0, 0, 0.3)';
     g.fillRect(x + 3, y + 29 + p.brinco, 10, 2);
   }
-  // en el agua: el POKéMON de SURF debajo (sube y baja) y de ti solo se ve de la cintura para arriba
-  let alto = 32, dy = 0;
-  const nada = p.surf || estado.mundo.mapa.sumergido === true; // en el fondo del mar también te lleva tu POKéMON
-  if (p.bici && estado.bici && !nada) { dibujarEnBici(p, img, sy, x, y); return; }
-  if (nada && estado.surf) {
-    const bob = Math.floor(performance.now() / 533) % 2;
-    const fs = [0, 0, 1, 2, 2][p.dir] * 32, bx = x - 8, by = y + 10 + bob;
-    if (p.dir === 4) {
-      g.save();
-      g.scale(-1, 1);
-      g.drawImage(estado.surf, fs, 0, 32, 32, -bx - 32, by, 32, 32);
-      g.restore();
-    } else g.drawImage(estado.surf, fs, 0, 32, 32, bx, by, 32, 32);
-    alto = 22;
-    dy = 2 + bob;
-  } else if (nada) { alto = 24; dy = 6; }
+  const especie = especieDe(p), pokemon = especie ? hojasSeguidores.imagen(especie) : null;
+  if (pokemon) {
+    const compas = Math.floor(performance.now() / QUIETO_MS) % 2, pie = p.mov && !p.mov.quieto ? p.pie : compas;
+    // con los pies en la casilla, como los que te siguen; en el agua sube y baja
+    dibujarCuadroSeguidor(pokemon, cuadroDe(p.mira, pie), x + 8 - Math.floor(pokemon.width / CUADROS_SEGUIDOR / 2), y + 32 - pokemon.height + (especie === MONTURA.agua ? compas : 0));
+    return;
+  }
   if (p.mira === 4) {
     g.save();
     g.scale(-1, 1);
-    g.drawImage(img, f * 16, sy, 16, alto, -x - 16, y + dy, 16, alto);
+    g.drawImage(img, f * 16, sy, 16, 32, -x - 16, y, 16, 32);
     g.restore();
-  } else g.drawImage(img, f * 16, sy, 16, alto, x, y + dy, 16, alto);
-}
-
-// En la BICI: tú de la cintura para arriba (como parado) y encima la bici, que pedalea
-function dibujarEnBici(p, img, sy, x, y) {
-  const quieto = [0, 0, 1, 2, 2][p.dir], f = p.mov && p.mov.t < p.mov.total / 2 ? [0, 3, 5, 7, 7][p.dir] + p.pie : quieto;
-  g.save();
-  g.translate(x + 8, y - 1);
-  if (p.dir === 4) g.scale(-1, 1);
-  g.drawImage(img, quieto * 16, sy, 16, 25, p.dir > 2 ? -7 : -8, 0, 16, 25);
-  g.drawImage(estado.bici, f * 32, 0, 32, 32, -16, 1, 32, 32);
-  g.restore();
+  } else g.drawImage(img, f * 16, sy, 16, 32, x, y, 16, 32);
 }
 
 // Cuadro actual de cada puerta que se está abriendo o cerrando (encima del suelo, debajo de los personajes)
@@ -3614,7 +3605,7 @@ function dibujar(ahora) {
   }
   // con el cuadro de texto abierto (alguien habla, eliges algo) o una cinemática se quitan las ventanas, la barra de
   // botones y tu equipo; pero en la pelea de una escena no: la escena espera quieta detrás y la pelea tiene que verse
-  const enPelea = ventana.abierta && (ventana.rol === 'jugador' || ventana.demo);
+  const enPelea = peleando() || (ventana.abierta && ventana.demo);
   const tapado = Boolean(estado.dialogo || estado.opciones || estado.escena || (estado.cine && !enPelea) || iniciales.abierta);
   if (tapado !== estado.tapado) {
     estado.tapado = tapado;
@@ -3817,8 +3808,9 @@ async function iniciar() {
     fuente.cargar().catch(() => {}); // sin las letras del juego, se usan las del navegador
     if (indice.interfaz) cargarLetras();
     if (indice.interfaz?.marcos) marcos.cargar().then(aplicarMarco).catch(() => {}); // sin marcos, los de la página
+    hojasSeguidores.precargar(Object.values(MONTURA)); // para que no se te vea a ti sobre el agua mientras llegan
     if (indice.iniciales) iniciales.cargar().catch(() => {}); // sin la pantalla de iniciales, el menú de texto
-    await Promise.all([cargarPersonajes(indice), cargarHojaNpcs(indice), cargarSurf(indice), cargarBici(indice), cargarMundo(String(info.mapa))]);
+    await Promise.all([cargarPersonajes(indice), cargarHojaNpcs(indice), cargarMundo(String(info.mapa))]);
   } catch (e) {
     $('info').textContent = 'No pude hablar con el servidor.';
     $('error').textContent = e.message;
@@ -3828,7 +3820,7 @@ async function iniciar() {
 // Para probar: con #depurar en la dirección, el estado queda a la vista en la consola, y cuadros(n) avanza el juego
 // n cuadros aunque la pestaña esté escondida (el navegador pausa requestAnimationFrame en segundo plano)
 if (location.hash === '#depurar') {
-  globalThis.quetzal = { estado, cuadros(n = 1) { for (let i = 0; i < n; i++) tick(); dibujar(performance.now()); } };
+  globalThis.quetzal = { estado, ventanas, ventana, menus, cuadros(n = 1) { for (let i = 0; i < n; i++) tick(); dibujar(performance.now()); } };
 }
 
 iniciar();
