@@ -665,6 +665,11 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   siguen, con su forma, y dan su grito al hablarles.
 - **Ascensores, barcos y puertas** con sus reglas: se elige el piso y se sale caminando (`ascensor`), un paso puede cerrar un
   camino hasta otro (`cerrados`, `cierra`) y hay viajes que solo abren después (`transportes` del proyecto).
+- **Jefe Papu** espera en la sala de Máximo de Cueva Granito. Con las ocho medallas de Hoenn puedes retar a su equipo
+  de nivel 120. Cada victoria da 20 000 $ e inicia una espera de 12 horas por cuenta. La primera incluye un ticket
+  para capturar a Lugia, Ho-Oh, Deoxys, Latias o Latios al nivel 70. Canjéalo con Papu, incluso durante la espera.
+  El ticket solo se gasta al capturar. Las revanchas dan un dragón no legendario de nivel 50 con al menos tres IV
+  perfectos, de 5 a 9 Caramelos Raros, de 2 a 10 Maxipepitas o una megapiedra para un Pokémon de tipo Dragón (25 % cada opción). Papu guarda los premios que no caben.
 - **Excavar** en rutas, bosques y cuevas. Mira hacia un montículo brillante desde la casilla vecina y pulsa A (Z o espacio).
   Hace falta tener la MT28 o llevar un Pokémon que sepa Excavar. La MT se conserva. Cada punto da un objeto por jugador
   y día del servidor. Hay un 40 % de Polvo Estelar, 20 % de Pepita, 25 % de bayas u objetos de combate, 12 % de Caramelo

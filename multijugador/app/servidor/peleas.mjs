@@ -2,6 +2,7 @@
 // historia (entrenadores con equipo fijo y encuentros con legendarios; los arma servidor/historia.mjs).
 // El motor (combate/motor.mjs) decide todo; los navegadores solo mandan qué quieren hacer
 // y aquí se limpia cada acción antes de pasársela. Nada de lo que llega se ejecuta.
+import { finPapu } from './jefePapu.mjs';
 import { Batalla } from './combate/motor.mjs';
 import { Azar, validarEquipo, revisarMovimientos, equipoInicial, salvaje, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { salvajesEn, probEncuentro, pesosDe } from '../publico/reglas.js';
@@ -211,6 +212,8 @@ export class Peleas {
     if (j.pelea || !puedePelear(j.equipo)) return;
     const v = validarEquipo(this.datos, r.sets);
     if (v.error) { this.juego.log(`Aviso: el equipo de ${r.nombre} (${paso}) no valió: ${v.error}`); return; }
+    // El límite de los equipos enviados o guardados sigue siendo 100.
+    if (extra.jefePapu) for (const p of v.equipo) p.nivel = 120;
     const Motor = r.doble && enPie(j.equipo) >= 2 && v.equipo.length >= 2 ? BatallaDoble : Batalla;
     const b = new Motor({
       datos: this.datos, azar: new Azar(), tipo: 'entrenador',
@@ -238,16 +241,16 @@ export class Peleas {
   }
 
   // Un Pokémon de la historia que se puede atrapar (los legendarios del final)
-  empezarFijo(j, set, paso, estilo = null) {
+  empezarFijo(j, set, paso, estilo = null, { ticketPapu = null } = {}) {
     if (j.pelea || !puedePelear(j.equipo)) return;
     const v = validarEquipo(this.datos, [set]);
     if (v.error) { this.juego.log(`Aviso: el encuentro de ${paso} no valió: ${v.error}`); return; }
-    this.tirarShiny(j, v.equipo[0]); // los que se pueden atrapar también pueden salir shiny (como en los juegos)
+    if (!ticketPapu) this.tirarShiny(j, v.equipo[0]); // los que se pueden atrapar también pueden salir shiny (como en los juegos)
     const b = new Batalla({
       datos: this.datos, azar: new Azar(), tipo: 'salvaje', lugar: this.lugarDe(j),
       lados: [this.ladoDe(j), { nombre: 'Salvaje', equipo: v.equipo, ivs: [set.ivs], ia: true, salvaje: true }],
     });
-    this.crear(b, [j, null], 'salvaje', { historia: paso, estilo });
+    this.crear(b, [j, null], 'salvaje', { historia: paso, estilo, ticketPapu });
   }
 
   // ------------------------------------------------------------ retos entre jugadores
@@ -455,6 +458,7 @@ export class Peleas {
       if (pelea.ruta && b.fase === 'fin') this.juego.entrenadores?.alTerminar(j, pelea, lado);
       if (pelea.enBase && b.fase === 'fin') this.juego.bases?.alTerminar(j, pelea, lado);
       this.juego.mochila?.alTerminar(j, pelea, lado, textos ?? []);
+      if (gano && b.fase === 'fin' && (pelea.jefePapu || pelea.ticketPapu)) finPapu(historia, j, pelea);
       this.juego.partidas?.trasPelea(j);
     });
   }

@@ -193,7 +193,12 @@ export class Mochila {
 
   // Lo que se le manda al navegador: [[objeto, cantidad]] y el dinero (null de invitado)
   // y los segundos que le quedan al Amuleto Iris (0 si no está activo)
-  estado(j) { return this.activa(j) ? { objetos: [...j.mochila], dinero: j.dinero, amuleto: Math.ceil(restanteAmuleto(j) / 1000) } : null; }
+  estado(j) {
+    if (!this.activa(j)) return null;
+    const ticket = j.cuenta?.jefePapu?.ticket;
+    return { objetos: [...j.mochila], dinero: j.dinero, amuleto: Math.ceil(restanteAmuleto(j) / 1000),
+      ...(ticket ? { ticketPapu: { obj: ticket.obj, nombre: this.datos.nombreEspecie(ticket.sp) } } : {}) };
+  }
 
   enviar(j, texto) {
     this.juego.enviar(j, { t: 'mochila', ...(this.estado(j) ?? { objetos: null, dinero: null }), texto });
@@ -557,7 +562,7 @@ export class Mochila {
     const b = pelea.b, r = [];
     pelea.jugadores.forEach((j, lado) => {
       if (!j || !this.apuesta(j, pelea)) return;
-      if (pelea.tipo === 'entrenador' && b.ganador === lado && b.resultado === 'debilitados') {
+      if (pelea.tipo === 'entrenador' && !pelea.jefePapu && b.ganador === lado && b.resultado === 'debilitados') {
         const nivel = Math.max(...b.lados[1 - lado].equipo.map((p) => p.nivel));
         const premio = (PREMIO[pelea.estilo] ?? PREMIO.entrenador) * nivel;
         pelea.premios = { ...pelea.premios, [lado]: premio };

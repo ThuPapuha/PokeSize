@@ -71,6 +71,8 @@ export class PantallaMochila {
       this.objetos = new Map();
       for (const par of m.objetos.slice(0, 400)) if (Array.isArray(par) && entero(par[0], 1, 4095) && entero(par[1], 1, 999)) this.objetos.set(par[0], par[1]);
     } else if (m.objetos === null) this.objetos = null;
+    if (m.objetos !== undefined) this.ticketPapu = entero(m.ticketPapu?.obj, 1, 4095)
+      ? { obj: m.ticketPapu.obj, nombre: texto(m.ticketPapu.nombre) } : null;
     if (entero(m.dinero, 0, 999999)) this.dinero = m.dinero;
     if (entero(m.amuleto, 0, 4 * 3600)) this.amuletoFin = m.amuleto ? Date.now() + m.amuleto * 1000 : 0;
     const t = texto(m.texto);
@@ -340,6 +342,7 @@ export class PantallaMochila {
     this.ventana(g, 0, 112, 240, 48);
     let t = this.mensaje;
     if (!t && this.modo === 'mochila' && !this.objetos) t = 'La mochila es de la historia: entra con tu cuenta. (De invitado tienes de todo en las peleas.)';
+    if (!t && o && this.ticketPapu?.obj === o.id) t = `Evento de ${this.ticketPapu.nombre}. Canjea con el Jefe Papu en Cueva Granito.`;
     if (!t && o && this.esAmuleto(o.id)) t = this.amuletoQueda ? `Activo: le quedan ${minutos(this.amuletoQueda)} (shiny ×3). Usar otro suma 30 minutos.` : TEXTO_AMULETO;
     if (!t && o) t = this.info[o.id]?.d || this.nombreObj(o.id);
     if (!t && this.cursor >= l.length) t = this.modo === 'tienda' ? '¡Vuelve pronto!' : 'Cerrar la mochila.';

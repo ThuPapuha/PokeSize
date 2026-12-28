@@ -9,6 +9,7 @@
 // El navegador solo manda "hablé con el NPC n" y "seguir" (con la opción elegida): todo lo demás se decide aquí.
 import fs from 'node:fs';
 import path from 'node:path';
+import { hablarPapu, responderPapu } from './jefePapu.mjs';
 import { Azar, validarEquipo, sanearMovimientos, curvaDe, conservarPP, sinSalud, puedePelear, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { T } from './combate/datos.mjs';
 import { expParaNivel, NUM_NATURALEZAS } from '../publico/crecimiento.js';
@@ -840,6 +841,7 @@ export class Historia {
     if (!n || (!n.actor && !this.cine)) return false;
     const [tx, ty] = casillaDeEnfrente(mapa, j.x, j.y, j.dir);
     if (s.x !== tx || s.y !== ty || (n.actor && !this.visible(j, n.actor)) || j.pelea) return true;
+    if (n.actor === 'jefe-papu') { hablarPapu(this, j, i); return true; }
     if (this.cine?.alHablar(j, n)) return true;
     if (!n.actor) return false;
     if (n.actor.startsWith('parada-')) { this.transporte(j, n.actor.slice(7)); return true; }
@@ -916,6 +918,7 @@ export class Historia {
     const e = j.historiaEspera;
     j.historiaEspera = null;
     if (!e || e.hasta < Date.now() || e.mapa !== j.mapa || j.pelea) return;
+    if (e.tipo === 'papu') return responderPapu(this, j, e, m.opcion);
     if (e.tipo === 'centro') return this.juego.mochila?.seguirCentro(j, m);
     if (e.tipo === 'regalo' || e.tipo === 'arbol' || e.tipo === 'excavar') return this.juego.hallazgos?.seguir(j, m, e);
     if (e.tipo === 'ruta') return this.juego.entrenadores?.pelear(j, e);

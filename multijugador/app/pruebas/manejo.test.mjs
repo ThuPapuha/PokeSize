@@ -51,6 +51,17 @@ function dibujado() {
   return vistos;
 }
 
+test('Jefe Papu se ve con el personaje Papuha en la sala de Máximo', { skip: sin }, async () => {
+  await llevar('24.10', 9, 9, 2);
+  const papu = n.estado.mundo.npcs.find(p => p?.n.actor === 'jefe-papu');
+  assert.deepEqual([papu.x, papu.y, papu.personaje, papu.nombre], [9, 8, 'papuha', 'Jefe Papu']);
+  assert.ok(!n.estado.historia.ocultos.has(papu.n.actor));
+  n.cuadros(2);
+  tecla('KeyZ');
+  await n.jugar(() => n.estado.dialogo || n.estado.colaDialogos.length, 'hablar con Papu', 200);
+  await n.jugar(n.libre, 'cerrar el diálogo de las medallas');
+});
+
 test('el botón A abre EXCAVAR y el montículo desaparece al confirmar', { skip: sin }, async () => {
   const ruta = '0.16', m = s.juego.mapas.get(ruta);
   await llevar(ruta, ...m.inicio, 1);

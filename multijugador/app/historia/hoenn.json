@@ -703,6 +703,15 @@
    ],
    "eventoRom": 1
   },
+  "jefe-papu": {
+   "nombre": "Jefe Papu",
+   "mapa": "24.10",
+   "x": 9,
+   "y": 8,
+   "dir": 1,
+   "g": 134,
+   "charla": ["Jefe Papu: ¿Traes las ocho medallas de Hoenn?"]
+  },
   "maximo-carta": {
    "nombre": "MÁXIMO",
    "mapa": "24.10",

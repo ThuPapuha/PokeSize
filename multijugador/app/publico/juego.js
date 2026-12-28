@@ -312,6 +312,11 @@ class Npc extends Personaje {
     super({ id: -1 - i, nombre: '', personaje: '', x: n.x, y: n.y, dir: n.dir });
     this.i = i;
     this.n = n;
+    if (n.actor === 'jefe-papu') {
+      this.persona = true;
+      this.personaje = 'papuha';
+      this.nombre = 'Jefe Papu';
+    }
     this.elev = n.e;
     this.giro = MIRAR_CADA[0] + Math.floor(Math.random() * MIRAR_CADA[1]);
     this.quietoHasta = 0; // hablando: no gira
@@ -3680,6 +3685,16 @@ function dibujar(ahora) {
   clima.poner(estado.cine?.clima ?? climaDe(mapa, estado.historia?.climas), ahora);
   clima.dibujar(g, ahora, cx, cy, VW, VH);
   dibujarMarcas(enOrden, lejos, cx, cy, ahora);
+  if (mapa.id === '24.10' && fuente.listo && !cine) {
+    const jefe = todos.find(p => p.n?.actor === 'jefe-papu');
+    if (jefe) {
+      const x = Math.round(jefe.px) + 8 - cx, y = Math.round(jefe.py) - 33 - cy;
+      const ancho = fuente.ancho(jefe.nombre, 'pequena') + 8;
+      g.fillStyle = '#302238';
+      g.fillRect(x - Math.floor(ancho / 2), y, ancho, 15);
+      fuente.escribir(g, jefe.nombre, x, y, { fuente: 'pequena', alinear: 'centro', colores: [[255,214,92],[102,51,32]] });
+    }
+  }
   if (miraTierra && fuente.listo && !cine && !estado.viaje && !estado.dialogo && !estado.opciones && !estado.escena)
     indicarExcavar(g, fuente, yo.x * 16 + 8 - cx, yo.y * 16 - 38 - cy);
   acertijo?.dibujarOscuro(g, Math.round(yo.px) + 8 - cx, Math.round(yo.py) + 8 - cy, VW, VH);
