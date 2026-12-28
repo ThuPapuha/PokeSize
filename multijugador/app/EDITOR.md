@@ -130,8 +130,8 @@ fin** con entrenadores de relleno (genéricos, para cambiarlos por los tuyos):
   media liga). Al ganarle al campeón se avisa a todos y la región queda ganada (`liga` en tu cuenta).
 - **Guardias de la liga** (`auto-guardia-<n>`): con 8 medallas te llevan a la primera sala.
 - **MO** (`mo` en la receta: cuántas medallas pide cada una). CORTE, GOLPE ROCA y FUERZA quitan árboles y rocas
-  unos minutos para todos (hablándoles); SURF deja nadar y CASCADA subir cascadas. Se usan si algún POKéMON de
-  tu equipo sabe el movimiento y ya tienes esas medallas. Los bordillos se saltan (solo hacia el lado al que caen).
+  unos minutos para todos (hablándoles); SURF deja nadar y CASCADA subir cascadas. Se usan en cuanto tienes
+  esas medallas, aunque nadie de tu equipo sepa el movimiento. Los bordillos se saltan (solo hacia el lado al que caen).
 
   | Región | CORTE | GOLPE ROCA | FUERZA | SURF | CASCADA |
   |---|---|---|---|---|---|

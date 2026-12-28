@@ -41,18 +41,18 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
       assert.equal(juego.proyectoDe(c.j).resumen.mo.vuelo, pide);
     });
 
-    await t.test('sin el movimiento o sin las medallas dice qué falta', async () => {
+    await t.test('sin las medallas dice cuántas faltan', async () => {
       libre();
       const r = await preguntar();
       assert.equal(r.puede, false);
-      assert.match(r.motivo, /POKéMON que sepa VUELO/);
+      assert.match(r.motivo, /^Para usar VUELO necesitas \d medallas \(tienes 0\)\.$/);
       c.enviar({ t: 'volar', lugar: alla.lugar });
       assert.equal((await c.hasta('error')).codigo, 'vuelo');
     });
 
     await t.test('con todo, se vuela a los pueblos que ya conoces (y solo a esos)', async () => {
       fuerte(c.j);
-      c.j.equipo[0].movimientos[0] = mov('Fly');
+      assert.ok(!c.j.equipo.some((s) => s.movimientos.includes(mov('Fly'))), 'nadie sabe VUELO: basta la medalla');
       juego.entrenadores.medallas = () => Array.from({ length: 8 }, (_, k) => `M${k}`);
       h.puedeEntrar = () => true;
       h.conectado = () => true;

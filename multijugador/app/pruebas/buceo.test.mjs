@@ -87,9 +87,12 @@ test('con el servidor: se baja y se sube', { skip: sin }, async () => {
   const [x, y] = celdas(m).find(([a, b]) => bucearEn(m, a, b) && cabeBuceando(viva.s.juego.mapas.get('0.52'), a, b) && bucearEn(viva.s.juego.mapas.get('0.52'), a, b) && !viva.s.juego.npcs.en(m, a, b));
   await lleva('0.42', x, y);
   assert.equal(j.surf, true);
+  const { entrenadores } = viva.s.juego, conTodas = entrenadores.medallas;
+  entrenadores.medallas = () => [1, 2, 3, 4, 5, 6];
   c.enviar({ t: 'bucear' });
-  assert.match(await dice(), /necesitas un POKéMON que sepa BUCEO/);
-  j.equipo[0] = miembro('Wailord', ['Dive', 'Surf']);
+  assert.match(await dice(), /necesitas 7 medallas \(tienes 6\)/);
+  entrenadores.medallas = conTodas; // con la medalla basta: nadie del equipo sabe BUCEO
+  assert.equal(viva.s.juego.mo.quien(j, 'buceo'), null);
   c.enviar({ t: 'bucear' });
   assert.match(await dice(), /usar BUCEO/);
   c.enviar({ t: 'historia_seguir', opcion: 1 });

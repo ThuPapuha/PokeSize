@@ -671,7 +671,7 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   especies llevas), las cañas de pescar, las tiendas con su propia lista y las máquinas de bebidas.
 - **VUELO** (`servidor/vuelo.mjs`): en el Mapa (G) sale la lista de pueblos con Centro Pokémon que ya visitaste; eliges uno y
   aterrizas en su puerta. Hace falta la medalla de la región (la 6.ª en Hoenn, la 3.ª en Kanto, la 5.ª en Johto; al ganarla te
-  dan la MO02, también si ya la tenías), un Pokémon que sepa VUELO y estar al aire libre.
+  dan la MO02, también si ya la tenías) y estar al aire libre. Como todas las MO, no pide un Pokémon que la sepa: solo la medalla.
 - **BICI:** con una en la mochila aparece su botón arriba a la derecha (tecla `U`) para montarte y bajarte: vas a 12 casillas
   por segundo, los demás te ven en ella y tu POKéMON espera en su POKé BALL. Afuera y en las cuevas, no dentro de los
   edificios (`servidor/mo.mjs`; se ve como un SUICUNE). Por el Camino de Bicis, los rieles, las cuestas de barro

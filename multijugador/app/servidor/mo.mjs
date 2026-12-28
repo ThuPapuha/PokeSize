@@ -4,8 +4,8 @@
 // están en publico/reglas.js (pasoPosible), las mismas en el navegador, el servidor y herramientas/alcance.mjs. Con BUCEO se
 // baja al fondo desde el agua honda y se vuelve a subir (A sin nada enfrente, o la tecla U).
 //
-// Una MO se puede usar si alguien de tu equipo sabe el movimiento y, en un proyecto de región, si ya tienes las
-// medallas que pide (el `mo` del proyecto: { corte: 2, surf: 5, ... }). En la historia de Mayab no hay MO.
+// Una MO se puede usar en cuanto tienes las medallas que pide la región (el `mo` del proyecto: { corte: 2, surf: 5, ... }):
+// no hace falta que nadie de tu equipo sepa el movimiento. En la historia de Mayab no hay MO.
 // La BICI va con ellas: con cualquiera en la mochila te montas (tecla U) y vas más rápido, y te subes solo donde solo se
 // pasa en bici (`bici` del mapa), así que con llevarla nunca te quedas sin paso.
 import { MOS, DIRECCIONES, casillaDeEnfrente, pideBici, conBici, biciTras, celda, cruce, warpEn, pasoPosible, bucearEn, cabeBuceando } from '../publico/reglas.js';
@@ -47,6 +47,12 @@ export class Mo {
   quien(j, k) {
     const id = this.movs[k];
     return id > 0 ? (j.equipo || []).find((s) => s?.movimientos?.includes(id)) ?? null : null;
+  }
+
+  // Quién se dice que la usó: ese Pokémon o, si nadie la sabe, tú
+  usa(j, k) {
+    const p = this.quien(j, k);
+    return p ? this.datos.nombreEspecie(p.especie).toUpperCase() : j.nombre;
   }
 
   // ¿Lleva una BICI? (de invitado no hay mochila: se tiene de todo)
@@ -104,20 +110,19 @@ export class Mo {
       return true;
     }
     if (!mapa.sumergido && !this.puede(j).buceo) { t.dialogo(j, ['El mar es muy profundo aquí…', this.falta(j, 'buceo')]); return true; }
-    const p = this.quien(j, 'buceo'), nombre = p ? this.datos.nombreEspecie(p.especie).toUpperCase() : null;
     const pregunta = mapa.sumergido ? ['La luz se cuela desde arriba. ¿Quieres salir a la superficie?'] : ['El mar es muy profundo aquí. ¿Quieres usar BUCEO?'];
-    this.juego.acertijos.preguntar(j, pregunta, () => this.alFondo(j, mapa, a, nombre));
+    this.juego.acertijos.preguntar(j, pregunta, () => this.alFondo(j, mapa, a));
     return true;
   }
 
-  alFondo(j, mapa, a, nombre) {
+  alFondo(j, mapa, a) {
     const destino = this.juego.mapas.get(a.a), sigue = bucearEn(this.juego.mapaDe(j), j.x, j.y), historia = this.juego.historiaDe(j);
     if (j.mapa !== mapa.id || sigue?.a !== a.a || sigue.x !== a.x || sigue.y !== a.y || j.visto) return; // se movió mientras contestaba
     if (!destino || !cabeBuceando(destino, a.x, a.y)) return this.juego.aviso(j, mapa.sumergido ? 'Justo arriba hay tierra: por aquí no se sale.' : 'Justo abajo hay rocas: por aquí no se baja.');
     if (historia && !historia.puedeEntrar(j, destino)) return this.juego.aviso(j, historia.avisoCerrado(destino));
     if (this.juego.npcs.en(destino, a.x, a.y, j)) return this.juego.aviso(j, 'Hay alguien justo ahí. Muévete un poco.');
     if (!this.juego.teletransportar(j, a.a, a.x, a.y, j.dir)) return undefined;
-    if (nombre && !mapa.sumergido) this.juego.log(`${j.nombre} usó BUCEO con ${nombre} en ${mapa.nombre} (${mapa.id})`);
+    if (!mapa.sumergido) this.juego.log(`${j.nombre} usó BUCEO en ${mapa.nombre} (${mapa.id})`);
     return undefined;
   }
 
@@ -125,7 +130,7 @@ export class Mo {
   puede(j) {
     if (!this.activas()) return {};
     const medallas = this.juego.entrenadores.medallas(j).length;
-    return { ...Object.fromEntries(MOS.map((k) => [k, Boolean(this.quien(j, k)) && medallas >= this.pide(j, k)])), bici: this.tieneBici(j) };
+    return { ...Object.fromEntries(MOS.map((k) => [k, medallas >= this.pide(j, k)])), bici: this.tieneBici(j) };
   }
 
   // Al navegador (para que camine igual que el servidor): al entrar, al cambiar el equipo o la mochila y al ganar una medalla
@@ -140,10 +145,7 @@ export class Mo {
   // Por qué no se puede (lo que se dice al hablarle a un obstáculo o al empujar contra el agua)
   falta(j, k) {
     const pide = this.pide(j, k), tiene = this.juego.entrenadores.medallas(j).length;
-    const partes = [];
-    if (!this.quien(j, k)) partes.push(`un POKéMON que sepa ${NOMBRE_MO[k]}`);
-    if (tiene < pide) partes.push(`${pide} ${pide === 1 ? 'medalla' : 'medallas'} (tienes ${tiene})`);
-    return partes.length ? `Para usar ${NOMBRE_MO[k]} necesitas ${partes.join(' y ')}.` : '';
+    return tiene < pide ? `Para usar ${NOMBRE_MO[k]} necesitas ${pide} ${pide === 1 ? 'medalla' : 'medallas'} (tienes ${tiene}).` : '';
   }
 
   // Le hablas a un obstáculo (ya se revisó que está enfrente). true si era uno.
@@ -155,12 +157,12 @@ export class Mo {
     const textos = Array.isArray(s.n.textos) ? s.n.textos.slice(0, 2) : [];
     if (!this.activas()) { this.juego.entrenadores.dialogo(j, textos); return true; }
     if (!this.puede(j)[k]) { this.juego.entrenadores.dialogo(j, [...textos, this.falta(j, k)]); return true; }
-    const p = this.quien(j, k);
-    if (k === 'fuerza' && esRoca(mapa, i) && this.juego.acertijos.fuerza(j, EMPUJA(this.datos.nombreEspecie(p.especie).toUpperCase()))) return true;
+    const quien = this.usa(j, k);
+    if (k === 'fuerza' && esRoca(mapa, i) && this.juego.acertijos.fuerza(j, EMPUJA(quien))) return true;
     this.quitar(mapa, i, s);
     const salvaje = k === 'golpe' ? this.juego.peleas.bajoLaRoca(j) : null; // al cerrar el texto, a pelear
     const hallado = k === 'golpe' && !salvaje ? this.juego.hallazgos?.bajoRoca(j) ?? [] : [];
-    this.juego.entrenadores.dialogo(j, [HECHO[k](this.datos.nombreEspecie(p.especie).toUpperCase()), ...hallado], salvaje ? { seguir: true } : hallado.length ? { fan: [1, 370] } : {});
+    this.juego.entrenadores.dialogo(j, [HECHO[k](quien), ...hallado], salvaje ? { seguir: true } : hallado.length ? { fan: [1, 370] } : {});
     if (salvaje) j.historiaEspera = { tipo: 'salvaje', tabla: salvaje, mapa: j.mapa, hasta: Date.now() + 60000 };
     this.juego.log(`${j.nombre} usó ${NOMBRE_MO[k]} en ${mapa.nombre} (${mapa.id})`);
     this.juego.historiaDe(j)?.cine?.alRomper(j, s.x, s.y); // la que cerraba el TÚNEL FERVERGAL

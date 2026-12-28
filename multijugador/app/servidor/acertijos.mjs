@@ -228,9 +228,10 @@ const TIPOS = {
     },
     usar(q) {
       const { a, j, c } = q, d = a.juego.mo.datos, id = d?.idMov(c.puerta.mov), mov = d?.nombreMov(id)?.toUpperCase();
-      const p = id > 0 ? j.equipo.find((s) => s?.movimientos?.includes(id)) : null, quien = p && d.nombreEspecie(p.especie).toUpperCase();
-      if (!p) a.decir(j, [`Quizá un POKéMON que sepa ${mov} podría hacer algo aquí…`]);
-      else a.preguntar(j, [`${quien} sabe ${mov}. ¿Quieres que lo use aquí?`], () => { if (!TIPOS.braille.abierta(q) && TIPOS.braille.aqui(q)) TIPOS.braille.abre(q, `¡${quien} usó ${mov}!`); });
+      const p = id > 0 ? j.equipo.find((s) => s?.movimientos?.includes(id)) : null, mo = a.juego.mo, k = Object.keys(mo.movs).find((q2) => mo.movs[q2] === id);
+      const conMedalla = Boolean(k) && mo.puede(j)[k] === true, quien = p ? d.nombreEspecie(p.especie).toUpperCase() : j.nombre; // una MO solo pide su medalla
+      if (!p && !conMedalla) a.decir(j, [`Quizá un POKéMON que sepa ${mov} podría hacer algo aquí…`]);
+      else a.preguntar(j, [p ? `${quien} sabe ${mov}. ¿Quieres que lo use aquí?` : `¿Quieres usar ${mov} aquí?`], () => { if (!TIPOS.braille.abierta(q) && TIPOS.braille.aqui(q)) TIPOS.braille.abre(q, `¡${quien} usó ${mov}!`); });
     },
     frente(q, x, y) {
       const { a, j, c, e } = q, placa = c.placas.find((o) => esta(o.en, x, y)), cerrada = !TIPOS.braille.abierta(q), usa = cerrada && TIPOS.braille.aqui(q);

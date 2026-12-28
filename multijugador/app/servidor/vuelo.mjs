@@ -1,6 +1,6 @@
 // VUELO fuera de las peleas: desde el mapa de la región (tecla G) vuelas a un pueblo que ya conoces y caes frente a su
-// Centro Pokémon, como en el juego. Hace falta lo de cualquier MO (servidor/mo.mjs): un POKéMON de tu equipo que sepa
-// VUELO y las medallas que pide la región (el `mo` del proyecto).
+// Centro Pokémon, como en el juego. Hace falta lo de cualquier MO (servidor/mo.mjs): las medallas que pide la
+// región (el `mo` del proyecto).
 //   navegador -> servidor   { t: 'vuelo' }  pregunta a dónde se puede;  { t: 'volar', lugar }  vuela
 //   servidor -> navegador   { t: 'vuelo', puede, motivo?, lugares: [{ lugar, nombre, mapa }] }
 import { DIRECCIONES, celda, esAgua, puedePisar } from '../publico/reglas.js';
@@ -89,9 +89,8 @@ export class Vuelo {
     if (motivo) return this.juego.error(j, 'vuelo', motivo);
     const s = this.lugares(j).find((q) => q.lugar === m.lugar);
     if (!s) return this.juego.error(j, 'vuelo', 'Todavía no puedes volar a ese lugar.');
-    const p = this.juego.mo.quien(j, 'vuelo');
     if (!this.juego.teletransportar(j, s.mapa, s.x, s.y, 1)) return this.juego.error(j, 'vuelo', 'Ahora no puedes volar a ese lugar.');
-    this.juego.enviar(j, { t: 'aviso', texto: `¡${this.datos.nombreEspecie(p.especie).toUpperCase()} usó VUELO!` });
+    this.juego.enviar(j, { t: 'aviso', texto: `¡${this.juego.mo.usa(j, 'vuelo')} usó VUELO!` });
     return undefined;
   }
 }

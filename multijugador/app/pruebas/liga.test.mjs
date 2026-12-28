@@ -413,8 +413,8 @@ test('MO: CORTE quita el árbol para todos un rato y SURF deja entrar al agua, c
   s.juego.teletransportar(j, '0.19', ax, ay, dir);
   await c.hasta('viaje');
   c.enviar({ t: 'hablar', i });
-  assert.match((await c.hasta('dialogo')).textos.at(-1), /necesitas un POKéMON que sepa CORTE y 1 medalla/);
-  j.equipo = fuerte(['Cut']);
+  assert.match((await c.hasta('dialogo')).textos.at(-1), /necesitas 1 medalla \(tienes 0\)/);
+  assert.equal(s.juego.mo.quien(j, 'corte'), null, 'nadie sabe CORTE: basta la medalla');
   ponerMedallas(j, 1);
   c.enviar({ t: 'hablar', i });
   const npc = await c.hasta('npc', 4000, (x) => x.i === i);
@@ -437,15 +437,14 @@ test('MO: CORTE quita el árbol para todos un rato y SURF deja entrar al agua, c
   s.juego.teletransportar(j, '0.6', orilla.x, orilla.y, orilla.d);
   await c.hasta('viaje');
   c.enviar({ t: 'agua' });
-  assert.match((await c.hasta('aviso')).texto, /SURF necesitas un POKéMON que sepa SURF y 5 medallas \(tienes 1\)/);
+  assert.match((await c.hasta('aviso')).texto, /SURF necesitas 5 medallas \(tienes 1\)/);
   c.enviar({ t: 'paso', x: orilla.wx, y: orilla.wy, dir: orilla.d });
   await c.hasta('corrige');
   assert.equal(j.surf, false);
-  j.equipo = fuerte(['Cut', 'Surf']);
   ponerMedallas(j, 5);
   s.juego.mo.enviar(j);
   const mo = await c.hasta('mo');
-  assert.deepEqual(mo.puede, { corte: true, golpe: false, fuerza: false, surf: true, cascada: false, vuelo: false, buceo: false, bici: true });
+  assert.deepEqual(mo.puede, { corte: true, golpe: true, fuerza: true, surf: true, cascada: false, vuelo: false, buceo: false, bici: true });
   c.enviar({ t: 'agua' }); // si su página no se enteró y todavía empuja contra el agua, se le dice otra vez
   assert.deepEqual((await c.hasta('mo')).puede, mo.puede);
   c.enviar({ t: 'paso', x: orilla.wx, y: orilla.wy, dir: orilla.d });
