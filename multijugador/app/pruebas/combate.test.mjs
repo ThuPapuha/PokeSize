@@ -591,6 +591,30 @@ test('un fallo gasta el último PP sin animar el ataque y un acierto se anima an
   assert.equal(mov.pp, mov.max);
 });
 
+test('solo quienes pelearon ganan EV, incluso con cambios, dobles y objetos recios', { skip: sin }, () => {
+  for (const doble of [false, true]) {
+    const equipo = [
+      set('Pikachu', ['Thunderbolt']),
+      set('Eevee', ['Tackle'], { objeto: ob('Power Bracer') }),
+      set('Ditto', ['Transform'], { objeto: ob('Power Bracer'), evs: [3, 4, 0, 0, 0, 0] }),
+      set('Meowth', ['Scratch']),
+    ];
+    const rivales = [set('Chansey', ['Pound']), set('Eevee', ['Tackle'])];
+    const bt = doble ? dobles(equipo, rivales) : pelea(equipo, rivales.slice(0, 1), { salvaje: true }).bt;
+    if (!doble) bt.cambiar(0, 1);
+    const antes = bt.lados[0].equipo.map(p => ({ exp: p.exp, evs: [...p.evs] }));
+    repartirExp(bt, 0, bt.activo(1), doble);
+    const final = bt.equipoFinal(0);
+    assert.ok(final[0].evs[0] > antes[0].evs[0]);
+    assert.equal(final[1].evs[0], final[0].evs[0]);
+    assert.equal(final[1].evs[1], antes[1].evs[1] + 8);
+    for (const i of [2, 3]) {
+      assert.deepEqual(final[i].evs, antes[i].evs);
+      assert.ok(final[i].exp > antes[i].exp);
+    }
+  }
+});
+
 test('XP animada solo para el activo, un tramo por nivel y el sobrante', { skip: sin }, () => {
   const { bt } = pelea([set('Pikachu', ['Thunderbolt'], { nivel: 5 }), set('Eevee', ['Tackle'])], [set('Chansey', ['Pound'])]);
   repartirExp(bt, 0);

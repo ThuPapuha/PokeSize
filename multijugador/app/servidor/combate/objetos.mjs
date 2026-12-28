@@ -209,14 +209,19 @@ export function repartirExp(b, li, caido = null, entrenador = false) {
   const resto = crecen.filter((k) => !lado.participantes.has(k)), juntos = resto.length > 1;
   const suma = { ganadas: [], subieron: [], textos: [] }; // lo de los que van juntos
   const crece = (k) => {
-    const p = lado.equipo[k], junto = juntos && !lado.participantes.has(k), desde = p.nivel;
+    const p = lado.equipo[k], participo = lado.participantes.has(k), junto = juntos && !participo, desde = p.nivel;
     const di = (t) => { if (junto) suma.textos.push(t); else b.t(t); };
     const e = b.datos.especie(p.original), curva = curvaDe(e);
     const n = () => b.llama(p);
     const lleva = b.datos.enObj(p.objetoOriginal), huevo = lleva === 'Lucky Egg' ? 1.5 : 1;
-    const ganada = Math.floor(huevo * expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo: lado.participantes.has(k), entrenador, ajeno: Boolean(p.eo) }));
+    const ganada = Math.floor(huevo * expGanada({ base: er.x, nivelRival: rival.nivel, nivel: p.nivel, participo, entrenador, ajeno: Boolean(p.eo) }));
     p.exp = Math.min(expParaNivel(curva, NIVEL_MAX), p.exp + ganada);
-    p.evs = sumarEvs(p.evs, [0, 1, 2, 3, 4, 5].map((i) => (er.y?.[i] ?? 0) * (lleva === 'Macho Brace' ? 2 : 1) + (RECIOS[lleva] === i ? 8 : 0)));
+    // La reserva comparte experiencia. Los EV y sus bonificaciones requieren haber participado.
+    if (participo) {
+      const multiplicador = lleva === 'Macho Brace' ? 2 : 1;
+      p.evs = sumarEvs(p.evs, [0, 1, 2, 3, 4, 5].map(i =>
+        (er.y?.[i] ?? 0) * multiplicador + (RECIOS[lleva] === i ? 8 : 0)));
+    }
     if (junto) suma.ganadas.push(ganada); else b.t(`¡${n()} ganó ${ganada} puntos de experiencia!`);
     const nuevo = nivelPorExp(curva, p.exp);
     // Una barra por nivel para que la vista pueda llenarla antes de anunciar la subida.

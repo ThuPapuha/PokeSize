@@ -267,7 +267,8 @@ reconecta sola (con cuenta, usando el pase).
   medalla, las tiendas venden más según tus medallas y se usan desde la mochila o desde esa pestaña.
   Los equipos guardados de antes con movimientos imposibles se arreglan solos una vez.
 - **Crecer:** al vencer a un salvaje, tu equipo gana experiencia (fórmula escalada de la 5.ª
-  generación; los que no pelearon, la mitad, y se dice en un solo mensaje para todos ellos) y los EV que da esa especie en la ROM. Sube de nivel,
+  generación). Los que no pelearon reciben la mitad de experiencia. Solo los que participaron
+  contra el rival derrotado reciben sus EV y los adicionales de sus objetos. Al subir de nivel, el Pokémon
   aprende los movimientos de ese nivel (si ya sabe 4, te avisa para cambiarlos en el editor) y
   puede evolucionar por nivel: al terminar la pelea (o con un Caramelo Raro) se te pregunta, **Z** lo deja y **X** lo
   cancela, y si cancelas se vuelve a preguntar al subir otro nivel; con una Piedra Eterna no se pregunta

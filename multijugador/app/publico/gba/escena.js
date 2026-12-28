@@ -209,6 +209,8 @@ export class EscenaGba {
       n.$G.CreateBattlerSprite(b);
     }
     this.animando = false;
+    this.afinSuspendido = false;
+    this.spritesTera = null;
     this.paso(); this.paso();
     void f;
   }
@@ -283,6 +285,7 @@ export class EscenaGba {
     n.$w8(sim('gAnimFriendship'), amistad);
     n.$w32(sim('gAnimDisableStructPtr'), sim('gDisableStructs') + atacante * this.p.tam('DisableStruct'));
     this.modoAfin(0);
+    this.afinSuspendido = true;
     n.$w8(sim('gBattleAnimAttacker'), atacante);
     n.$w8(sim('gBattleAnimTarget'), objetivo);
     this.iniciarGuion(script, mov, mov !== MOVE_TRANSFORM);
@@ -306,6 +309,17 @@ export class EscenaGba {
     if (!script) return false;
     this.tipoMovimiento = null;
     if (tabla === 'estado') objetivo = atacante;
+    // Tera puede ocultar también a otro combatiente. Conservar el estado de
+    // todos los presentes, incluidos los que ya estaban ocultos antes del efecto.
+    if (tabla === 'general' && (id === 50 || id === 51)) {
+      this.spritesTera = [];
+      for (let b = 0; b < n.$r8(sim('gBattlersCount')); b++) {
+        const idSprite = n.$r8(sim('gBattlerSpriteIds') + b);
+        if (idSprite >= MAX_SPRITES) continue;
+        const spr = this.p.sprite(idSprite);
+        this.spritesTera.push({ spr, callback: this.p.leer(spr, 'Sprite', 'callback'), invisible: this.p.leer(spr, 'Sprite', 'invisible') });
+      }
+    }
     const datos = n.$r32(sim('gBattleSpritesDataPtr'));
     const info = n.$r32(datos + off('BattleSpriteData', 'animationData'));
     poner(info, 'BattleAnimationInfo', 'animArg', arg & 0xFFFF);
@@ -393,7 +407,20 @@ export class EscenaGba {
     // callbacks del combate
     if (this.animando) {
       if (n.$r8(sim('gAnimScriptActive'))) n.$F(n.$r32(sim('gAnimScriptCallback')))();
-      if (!n.$r8(sim('gAnimScriptActive'))) { this.animando = false; this.modoAfin(1); this.alTerminar?.(); }
+      if (!n.$r8(sim('gAnimScriptActive'))) {
+        this.animando = false;
+        // Solo los movimientos guardan las matrices. Restaurarlas tras una Ball
+        // asignaba al rival la matriz 0, compartida con el Pokémon del jugador.
+        if (this.afinSuspendido) { this.modoAfin(1); this.afinSuspendido = false; }
+        for (const { spr, callback, invisible } of this.spritesTera ?? []) {
+          if (this.p.leer(spr, 'Sprite', 'callback') === sim('SpriteCB_SetInvisible')) {
+            this.p.poner(spr, 'Sprite', 'callback', callback);
+            this.p.poner(spr, 'Sprite', 'invisible', invisible);
+          }
+        }
+        this.spritesTera = null;
+        this.alTerminar?.();
+      }
     }
     fn('AnimateSprites')();
     fn('BuildOamBuffer')();

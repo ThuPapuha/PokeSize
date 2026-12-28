@@ -198,7 +198,7 @@ test('ganar a un salvaje: experiencia, EV, niveles, movimiento nuevo y evolució
   assert.ok(expValida(3, ch.nivel, ch.exp), 'la experiencia cuadra con el nivel');
   const yMagikarp = datos.especie(sp('Magikarp')).y;
   assert.deepEqual(ch.evs, yMagikarp, 'EV de Magikarp (Velocidad)');
-  assert.deepEqual(pk.evs, yMagikarp, 'el que no peleó también gana EV');
+  assert.deepEqual(pk.evs, [0, 0, 0, 0, 0, 0], 'el que no peleó conserva sus EV');
   // el que no peleó gana la mitad
   const gCh = Number(tx.find((t) => /Charmander ganó/.test(t)).match(/ganó (\d+)/)[1]);
   const gPk = Number(tx.find((t) => /Pikachu ganó/.test(t)).match(/ganó (\d+)/)[1]);

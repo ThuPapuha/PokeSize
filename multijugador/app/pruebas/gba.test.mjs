@@ -188,3 +188,52 @@ test('atrapar: la animación de la Poké Ball del juego con cada final, sus soni
     }
   }
 });
+
+// En una misma escena: reiniciarla entre animaciones ocultaría los errores de estado.
+test('capturas consecutivas y Tera conservan los sprites de cada combatiente', { skip: !hayMotor }, async () => {
+  const modulo = await import(new URL('motor.js', DATOS).href);
+  const { EscenaGba } = await import('../publico/gba/escena.js');
+  const rom = expandirRom(new Uint8Array(fs.readFileSync(new URL('rom.bin', DATOS))));
+  const esc = new EscenaGba(modulo, rom, { idBall: x => x });
+  const { sim, sprite, leer } = esc.p;
+  const spr = b => sprite(esc.n.$r8(sim('gBattlerSpriteIds') + b));
+  const matriz = b => leer(spr(b), 'OamData', 'matrixNum');
+  const escala = b => esc.n.$r16(sim('gOamMatrices') + 8 * matriz(b));
+  const terminar = (iniciada, verificar) => {
+    assert.ok(iniciada);
+    for (let k = 0; k < 900 && esc.animando; k++) {
+      esc.paso({ dibujar: false });
+      verificar?.();
+    }
+    assert.equal(esc.animando, false);
+  };
+  esc.preparar({ jugador: [{ especie: 6 }], rival: [{ especie: 263 }], terreno: 0 });
+  const normal = escala(0);
+  for (const caso of [2, 0, 4]) {
+    let encoge = false;
+    terminar(esc.lanzarAnimacion('especial', 3, 0, 1, { bola: { objeto: 1, caso } }), () => {
+      assert.equal(escala(0), normal);
+      if (escala(1) > normal) encoge = true;
+    });
+    assert.ok(encoge);
+    if (caso !== 4) { // cuando lo captura, el motor ya liberó el sprite del rival
+      assert.notEqual(matriz(0), matriz(1));
+      terminar(esc.lanzarMovimiento(33, 1, 0));
+    }
+  }
+
+  for (const dobles of [false, true]) {
+    const equipo = (a, b) => (dobles ? [a, b] : [a]).map(especie => ({ especie }));
+    esc.preparar({ dobles, jugador: equipo(6, 25), rival: equipo(263, 52), terreno: 0 });
+    const estado = () => Array.from({ length: dobles ? 4 : 2 }, (_, b) =>
+      ['invisible', 'callback'].map(campo => leer(spr(b), 'Sprite', campo)));
+    const antes = estado();
+    for (let b = 0; b < antes.length; b++) {
+      for (const id of [50, 51]) terminar(esc.lanzarAnimacion('general', id, b, b));
+      esc.paso({ dibujar: false });
+      assert.deepEqual(estado(), antes);
+      terminar(esc.lanzarMovimiento(33, b, b ^ 1));
+      assert.deepEqual(estado(), antes);
+    }
+  }
+});

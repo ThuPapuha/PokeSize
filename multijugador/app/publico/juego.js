@@ -11,6 +11,7 @@ import {
   DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, sobrePuente, puedePisar, celda, esPuerta, esHierba, salvajesEn,
   warpEn, salidaHacia, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, bucearEn, MOS,
 } from './reglas.js';
+import { dibujarCierres } from './cierres.js';
 import { VistaAcertijo } from './acertijos.js';
 import { Fuente } from './texto.js';
 import { Marcos } from './marcos.js';
@@ -32,7 +33,7 @@ import { atiendeConcurso, licuadoraEn, marcoEn } from './concursoReglas.js';
 import { Muneco, munecosDe } from './base.js';
 import { TilesAnimados } from './tilesAnimados.js';
 import { EfectosCampo } from './efectos.js';
-import { dibujarBraille } from './braille.js';
+import { dibujarBraille, ANCHO_BRAILLE } from './braille.js';
 import { Seguidor, HojasSeguidores, CUADROS as CUADROS_SEGUIDOR, QUIETO_MS, cuadroDe, columnaDe, distanciaPara } from './seguidores.js';
 import { Clima, climaDe, CLIMAS } from './clima.js';
 import { Cinematica } from './cinematica.js';
@@ -491,7 +492,7 @@ function ponerNpcs(lista, mundo = estado.mundo) {
 
 // Por dónde todavía no puedes pasar en este mapa (la historia, otra región): se dice en la puerta, sin entrar
 function ponerCierres(c) {
-  const textos = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 256).map(([k, v]) => [k, limpiarTexto(v, 160)]).filter(([, v]) => v));
+  const textos = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 256).map(([k, v]) => [k, limpiarTexto(v, 300)]).filter(([, v]) => v));
   estado.cierres = c && ID_MAPA.test(String(c.mapa)) ? { mapa: c.mapa, warps: textos(c.warps), bordes: textos(c.bordes) } : null;
 }
 // ¿Está cerrada esa salida (el número de un warp) o ese borde (el mapa de al lado)? Si sí, lo dice y no pasa nada más
@@ -1419,30 +1420,13 @@ function ponerHistoria(h) {
   pistaAparte.hidden = !hActual.aparte;
 }
 
-// Partir un texto en líneas de n letras (si todavía no cargan las letras del juego)
-function partirLetras(t, n) {
-  const lineas = [];
-  let l = '';
-  for (const p of t.split(' ')) {
-    if (l && [...l].length + 1 + [...p].length > n) { lineas.push(l); l = p; } else l = l ? `${l} ${p}` : p;
-  }
-  if (l) lineas.push(l);
-  return lineas;
-}
-
-// Un diálogo de la historia: sus textos se parten al ancho del cuadro con las letras del juego
 function abrirDialogoServidor(d) {
-  const jugador = estado.yo?.nombre ?? '';
-  const ancho = Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 18;
-  const textos = d.braille ? d.textos : d.textos.map((t) => {
-    const limpio = t.replaceAll('{JUGADOR}', jugador).replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
-    return (fuente.listo ? fuente.partir(limpio, ancho) : partirLetras(limpio, 34)).join('\n');
-  });
-  abrirDialogo(textos, null);
+  const textos = d.textos.map(t => t.replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })));
+  abrirDialogo(textos, null, d.braille);
   if (estado.dialogo) {
     estado.dialogo.servidor = d;
     if (d.braille) estado.dialogo.puntos = 0; // la pantalla que se ve en BRAILLE: al apretar A sale en letras
-    if (d.fan) estado.dialogo.fan = [pantallasMias(textos.slice(0, d.fan[0])).length, d.fan[1]];
+    if (d.fan) estado.dialogo.fan = [pantallasMias(textos.slice(0, d.fan[0]), d.braille).length, d.fan[1]];
     tocarFanfarria();
   }
   else {
@@ -2506,13 +2490,8 @@ function empezarCine({ m, cierra }) {
   });
 }
 
-// Lo que dicen: los textos de la ROM ya traen sus renglones; los del servidor se parten al ancho del cuadro
 function textoCine(t, pregunta) {
-  let texto = t.replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
-  if (!/[\n\r\f]/.test(texto)) {
-    texto = texto.replaceAll('{JUGADOR}', estado.yo?.nombre ?? '');
-    texto = (fuente.listo ? fuente.partir(texto, Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 18) : partirLetras(texto, 34)).join('\n');
-  }
+  const texto = t.replaceAll('{HORA}', new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
   abrirDialogo([texto], null);
   if (estado.dialogo) Object.assign(estado.dialogo, { cine: true, pregunta });
   else estado.cine?.c.seguir(1);
@@ -2931,9 +2910,17 @@ function hablar() {
   else if (!n && (estado.hallazgos || seBucea() || mapa.acertijo?.aqui?.some(([x, y]) => x === yo.x && y === yo.y))) enviar({ t: 'buscar' }); // ¿habrá algo escondido?
 }
 
-const pantallasMias = (textos) => pantallasDe(textos, { jugador: estado.yo?.nombre ?? '', rival: rivalEsBruno(estado.yo?.personaje) ? 'BRUNO' : 'AURA' });
-function abrirDialogo(textos, npc) {
-  const pantallas = pantallasMias(textos);
+function pantallasMias(textos, braille = false) {
+  const medir = s => fuente.listo ? fuente.ancho(s) : [...s].length * 8;
+  return pantallasDe(textos, {
+    jugador: estado.yo?.nombre ?? '', rival: rivalEsBruno(estado.yo?.personaje) ? 'BRUNO' : 'AURA',
+    ancho: Math.min(DIALOGO.ancho, estado.cam.VW - 4) - 24,
+    medir: braille ? s => Math.max(medir(s), [...s].length * ANCHO_BRAILLE) : medir,
+  });
+}
+
+function abrirDialogo(textos, npc, braille = false) {
+  const pantallas = pantallasMias(textos, braille);
   if (!pantallas.length) return;
   teclas.clear();
   toque = 0;
@@ -3639,6 +3626,7 @@ function dibujar(ahora) {
   acertijo?.dibujarGiros(g, cx, cy);
   if (mapa.id === '91.0' && mapa.adornos) isla.dibujar(g,estado,cx,cy,ahora,final,campeon,retratoDe); // gradas y luces de la isla de antes
   dibujarPuertas(cx, cy);
+  dibujarCierres(g, estado.mundo, estado.cierres, estado.historia, cx, cy);
   efectos.dibujarSuelo(g, cx, cy);
   if ((estado.escena?.camion || estado.cine?.camion) && camion.naturalWidth) g.drawImage(camion,80,0,48,48,16-cx,128-cy,48,48);
   const todos = [...estado.mundo.cosas.filter((c) => c.visible), ...(estado.mundo.munecos ?? []), ...estado.mundo.npcs.filter((n) => n && !oculto(n)), ...(estado.escena?.npc ? [estado.escena.npc] : []), ...(cine?.actores.map((a) => a.p) ?? []), ...otrosVisibles(), ...(estado.viaje?.oculto || cine?.yoSeVe === false ? [] : [yo])].sort((a, b) => a.py - b.py || (a === yo) - (b === yo));
