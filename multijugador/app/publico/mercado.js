@@ -3,6 +3,7 @@
 // (especie y nivel mínimo), objetos y dinero. Lo revisa y lo hace todo el servidor (servidor/mercado.mjs); aquí solo
 // se enseña y se pide. También están aquí la TIENDA de 5 Pokémon y el GTS (servidor/tiendaPk.mjs). Todo se arma con nodos y textContent; los valores que cambian van con style.setProperty.
 import { el, boton, iconoPk, iconoObjeto, dibujoPk, tiposDe, marcaShiny, nombrePk } from './piezas.js';
+import { botonFicha } from './fichas.js';
 import { describirNaturaleza } from './crecimiento.js';
 
 const MAX_PK = 3, MAX_OBJ = 4, MAX_DINERO = 999999, MAX_CANT = 999;
@@ -246,6 +247,7 @@ export class PanelMercado {
       for (const m of movs.slice(0, 4)) l.append(el('span', 'mov-chip', m));
       datos.append(l);
     }
+    datos.append(botonFicha(s, this.datos));
     p.append(foto, datos);
     p.title = `${this.nombreEsp(s.especie)}${s.shiny === true ? ' shiny' : ''} Nv.${s.nivel}${movs.length ? `: ${movs.join(', ')}` : ''}`;
     return p;
@@ -380,6 +382,9 @@ export class PanelMercado {
       }
       if (!fila.childElementCount) fila.append(el('p', 'vacio-mercado', 'No tienes ninguno que sirva.'));
       caja.append(fila);
+      const seleccionado = elegidos[k];
+      const actual = seleccionado && tuyo[seleccionado.de]?.[seleccionado.i];
+      if (actual) caja.append(botonFicha(actual, this.datos));
       c.append(caja);
     });
     const pie = el('div', 'pie-oferta grande');
@@ -641,7 +646,7 @@ export class PanelMercado {
 
   pintar_tienda(c) {
     const { tienda, tuyo, activo } = this.estado;
-    c.append(el('p', 'ayuda-mercado', `Cinco Pokémon al azar, uno solo de cada uno: el primero que lo compra se lo lleva. Pueden ser shiny. Llegan otros en ${cuantoFalta(this.falta(tienda.faltan))}.`));
+    c.append(el('p', 'ayuda-mercado', `Cada hora llegan cinco Pokémon al azar, uno solo de cada uno: el primero que lo compra se lo lleva. Pueden ser shiny. Llegan otros en ${cuantoFalta(this.falta(tienda.faltan))}.`));
     const lista = el('div', 'tablero');
     tienda.lista.forEach((x, i) => {
       const t = el('article', `tarjeta-oferta${x.vendido ? ' vendido' : ''}`), pie = el('div', 'pie-oferta');
@@ -660,7 +665,7 @@ export class PanelMercado {
 
   pintar_gts(c) {
     const { gts, tuyo, activo } = this.estado, queda = this.falta(gts.faltan);
-    c.append(el('p', 'ayuda-mercado', 'Da uno de tus Pokémon y te llegará otro al azar que vale más o menos lo mismo: cuanto mejor sea su especie y sus IV, mejor será el que llegue, y si das un shiny es más fácil que llegue un shiny. No acepta legendarios. Lo que lleva puesto vuelve a tu mochila.'));
+    c.append(el('p', 'ayuda-mercado', 'Una vez por hora, da uno de tus Pokémon y te llegará otro al azar que vale más o menos lo mismo: cuanto mejor sea su especie y sus IV, mejor será el que llegue, y si das un shiny es más fácil que llegue un shiny. No acepta legendarios. Lo que lleva puesto vuelve a tu mochila.'));
     if (gts.dio && gts.recibio) {
       const t = el('article', 'tarjeta-oferta'), mesa = el('div', 'mesa-oferta'), da = el('div', 'lado-oferta pide'), recibe = el('div', 'lado-oferta da');
       da.append(el('h4', 'rotulo-lado', 'DISTE'), this.piezaPk(gts.dio));

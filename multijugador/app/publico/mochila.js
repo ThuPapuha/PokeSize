@@ -3,6 +3,7 @@
 // objetos de la ROM). Todo a 240x160 (se amplía sin suavizar).
 // Lo que se hace (usar, dar, tirar, comprar, vender) lo decide el servidor: aquí solo se elige y se manda.
 import { calcularStats } from './crecimiento.js';
+import { precioVenta } from './venta.js';
 import { ICONOS } from './combate.js';
 
 const W = 240, H = 160;
@@ -117,8 +118,10 @@ export class PantallaMochila {
     const r = [];
     for (const [id, n] of this.objetos ?? []) {
       const b = this.bolsilloDe(id);
-      if (this.modo === 'tienda') { if (this.precio(id) > 0 && b !== 11 && b !== 100) r.push({ id, n, precio: Math.floor(this.precio(id) / 2) }); }
-      else if (BOLSILLOS[this.bolsillo][1].includes(b)) r.push({ id, n });
+      if (this.modo === 'tienda') {
+        const precio = precioVenta(id, this.precio(id));
+        if (precio > 0 && b !== 11 && b !== 100) r.push({ id, n, precio });
+      } else if (BOLSILLOS[this.bolsillo][1].includes(b)) r.push({ id, n });
     }
     return r.sort((a, b) => a.id - b.id);
   }

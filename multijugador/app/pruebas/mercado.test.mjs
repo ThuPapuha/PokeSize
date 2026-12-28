@@ -235,13 +235,14 @@ test('comercio: las ofertas y lo por recoger se guardan con las cuentas y se rev
 
 const num = (sp) => datos.especie(sp).num;
 
-test('tienda: 5 distintos sin legendarios, uno solo de cada uno, y a las 5 horas llegan otros', { skip: sin }, () => {
+test('tienda: 5 distintos sin legendarios, uno solo de cada uno, y cada hora llegan otros', { skip: sin }, () => {
   const g = armar(), { tienda } = g.mercado;
   const ana = g.entra('Ana', { equipo: [pk('Mudkip', 20)], dinero: 999999 }), beto = g.entra('Beto', { equipo: [pk('Mudkip', 20)], dinero: 999999 });
   g.mercado.mensaje(ana, { t: 'mercado' });
   const e = ultimo(ana, 'mercado').tienda;
   assert.equal(e.lista.length, 5);
   assert.equal(new Set(e.lista.map((x) => num(x.set.especie))).size, 5);
+  assert.equal(ESPERA_MS, 3600000);
   assert.ok(e.faltan > ESPERA_MS - 5000 && e.faltan <= ESPERA_MS);
   g.mercado.mensaje(ana, { t: 'mercado_comprar', lote: e.lote, i: 2 });
   assert.equal(ana.dinero, 999999 - e.lista[2].precio);
@@ -257,7 +258,7 @@ test('tienda: 5 distintos sin legendarios, uno solo de cada uno, y a las 5 horas
   g.mercado.mensaje(beto, { t: 'mercado_comprar', lote: e.lote, i: 0 });
   assert.match(ultimoError(beto), /No te caben/);
   for (const i of [-1, 5, '0', 1.5]) { g.mercado.mensaje(ana, { t: 'mercado_comprar', lote: e.lote, i }); assert.match(ultimoError(ana), /ya no está/); }
-  // se guarda tal cual, y al pasar las 5 horas llegan otros (lo del lote viejo ya no vale)
+  // se guarda tal cual, y al pasar una hora llegan otros (lo del lote viejo ya no vale)
   const igual = new Mercado(g, { mercado: JSON.parse(JSON.stringify({ tienda: tienda.paraGuardar() })), guardar() {} }, datos).tienda;
   assert.deepEqual([igual.hasta, igual.lista], [tienda.hasta, tienda.lista]);
   tienda.hasta = Date.now() - 1;
@@ -286,7 +287,7 @@ test('tienda: en muchas tandas, ni un legendario, niveles posibles, precios sens
   for (const n of ['Mewtwo', 'Rayquaza', 'Mew', 'Miraidon']) assert.equal(esLegendario(num(especie(n))), true, n);
 });
 
-test('GTS: das uno y llega otro parecido, una vez cada 5 horas', { skip: sin }, () => {
+test('GTS: das uno y llega otro parecido, una vez por hora', { skip: sin }, () => {
   const g = armar();
   const j = g.entra('Ana', { equipo: [pk('Mudkip', 20), { ...pk('Garchomp', 60), objeto: obj('Leftovers') }], caja: [pk('Mewtwo', 70), pk('Magikarp', 9)] });
   g.mercado.mensaje(j, { t: 'mercado' });
@@ -303,6 +304,12 @@ test('GTS: das uno y llega otro parecido, una vez cada 5 horas', { skip: sin }, 
   assert.equal(j.mochila.get(obj('Leftovers')), 1, 'lo que llevaba vuelve a la mochila');
   assert.equal(ultimo(j, 'mercado').gts.recibio.especie, llego.especie);
   assert.ok(ultimo(j, 'mercado').gts.faltan > ESPERA_MS - 5000);
+  assert.deepEqual(ultimo(j, 'mercado').gts.recibio.ivs, llego.ivs);
+  const anterior = { cuenta: { gts: { hasta: Date.now() + 4.5 * ESPERA_MS } } };
+  const restante = g.mercado.tienda.espera(anterior);
+  assert.ok(restante <= 1800000 && restante > 1795000);
+  anterior.cuenta.gts.hasta -= ESPERA_MS;
+  assert.equal(g.mercado.tienda.espera(anterior), 0);
   dar('caja', 1);
   assert.match(ultimoError(j), /Todavía no/);
   assert.equal(j.caja.length, 2);

@@ -14,7 +14,7 @@ const esEntero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const clave = (n) => n.toLocaleLowerCase('es');
 
 export const TIPOS_SOCIAL = new Set([
-  'dex', 'conectados', 'amigos', 'amigo_pedir', 'amigo_responder', 'amigo_quitar',
+  'dex', 'conectados', 'perfil', 'amigos', 'amigo_pedir', 'amigo_responder', 'amigo_quitar',
   'trato_pedir', 'trato_responder', 'trato_ofrecer', 'trato_confirmar', 'trato_cancelar',
 ]);
 
@@ -49,6 +49,7 @@ export class Social {
     switch (m.t) {
       case 'dex': return this.mandarDex(j);
       case 'conectados': return this.mandarConectados(j);
+      case 'perfil': return this.perfil(j, m);
       case 'amigos': return this.mandarAmigos(j);
       case 'amigo_pedir': return this.pedirAmistad(j, m);
       case 'amigo_responder': return this.responderAmistad(j, m);
@@ -130,6 +131,32 @@ export class Social {
     return null;
   }
 
+  // Los perfiles muestran el progreso y la alineación. La caja, los movimientos
+  // y los datos privados de la cuenta nunca viajan en este mensaje.
+  perfil(j, m) {
+    if (!j.cuenta) return this.juego.error(j, 'invitado', 'Entra con una cuenta para ver perfiles.');
+    const nombre = limpiarNombre(m.nombre);
+    const o = m.yo === true ? j : nombre && this.conectadoComo(nombre);
+    const amigo = nombre && j.cuenta.amigos.some(n => clave(n) === clave(nombre));
+    const c = o?.cuenta ?? (amigo ? this.cuentaDe(nombre) : null);
+    if (!c) return this.juego.error(j, 'amigo', 'Ese jugador ya no está disponible.');
+    const jugador = o || { region: c.region };
+    const proyecto = this.juego.proyectoDe(jugador);
+    const historia = this.juego.historiaDe(jugador);
+    const h = o?.historia ?? c.proyectos?.[proyecto?.id]?.historia ?? c.historia;
+    const cap = h?.cap ?? 0;
+    const dex = o?.dex ?? { vistos: deBits(c.dex?.v), atrapados: deBits(c.dex?.a) };
+    const especies = lista => new Set([...lista].map(sp => this.datos?.especie(sp)?.num ?? sp)).size;
+    const equipo = (o?.equipo ?? c.equipo ?? []).slice(0, 6)
+      .map(({ especie, nivel, shiny }) => ({ especie, nivel, shiny: shiny === true }));
+    this.juego.enviar(j, {
+      t: 'perfil', nombre: c.nombre, conectado: Boolean(o), region: proyecto?.nombreRegion ?? jugador.region ?? '',
+      cap, completa: Boolean(historia && cap >= historia.ultimo),
+      titulo: historia?.capitulo(cap)?.titulo ?? historia?.guion.fin?.titulo ?? '',
+      medallas: h?.medallas?.length ?? 0, vistos: especies(dex.vistos), atrapados: especies(dex.atrapados), equipo,
+    });
+  }
+
   mandarAmigos(j) {
     if (!j.cuenta) return this.juego.enviar(j, { t: 'amigos', invitado: true, amigos: [], solicitudes: [], enviadas: [] });
     const c = j.cuenta;
@@ -142,7 +169,9 @@ export class Social {
       if (Array.isArray(otra.solicitudes) && otra.solicitudes.some((n) => clave(n) === clave(c.nombre))) enviadas.push(otra.nombre);
       if (enviadas.length >= MAX_SOLICITUDES) break;
     }
-    this.juego.enviar(j, { t: 'amigos', invitado: false, amigos, solicitudes: [...c.solicitudes], enviadas });
+    const otros = [...this.juego.jugadores.values()].filter(o => o.cuenta && o !== j &&
+      !c.amigos.some(n => clave(n) === clave(o.cuenta.nombre))).slice(0, 100).map(o => o.cuenta.nombre);
+    this.juego.enviar(j, { t: 'amigos', invitado: false, amigos, solicitudes: [...c.solicitudes], enviadas, otros });
   }
 
   // Al conectarse o irse, sus amigos conectados ven la lista al día

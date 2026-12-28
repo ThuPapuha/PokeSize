@@ -96,6 +96,33 @@ test('amigos: pedir, aceptar, ver conectado y quitar; los invitados no tienen', 
   assert.deepEqual(cuentas.cuenta('Beto').amigos, []);
 });
 
+test('perfiles: equipo público sin datos privados, propio y de otros jugadores', { skip: sin }, async () => {
+  const a = await entrar('Ana'), b = await entrar('Beto');
+  const otro = s.juego.jugadores.get(b.yo.id);
+  otro.equipo = [set('Pikachu', { shiny: true, objeto: ob('Leftovers') })];
+  otro.historia = { cap: 2, medallas: [1, 2] };
+  a.enviar({ t: 'amigos' });
+  assert.ok((await a.hasta('amigos')).otros.includes('Beto'));
+  a.enviar({ t: 'perfil', nombre: 'Beto' });
+  const perfil = await a.hasta('perfil');
+  assert.equal(perfil.medallas, 2);
+  assert.deepEqual(perfil.equipo, [{ especie: sp('Pikachu'), nivel: 40, shiny: true }]);
+  assert.ok(!('cuenta' in perfil || 'caja' in perfil || 'dinero' in perfil));
+  a.enviar({ t: 'perfil', yo: true });
+  assert.equal((await a.hasta('perfil')).nombre, 'Ana');
+  a.enviar({ t: 'perfil', nombre: 'Caro' });
+  assert.equal((await a.hasta('error')).codigo, 'amigo');
+  otro.historia = null;
+  const cuenta = cuentas.cuenta('Ana');
+  cuenta.amigos.push('Caro');
+  try {
+    a.enviar({ t: 'perfil', nombre: 'Caro' });
+    const sinConexion = await a.hasta('perfil');
+    assert.equal(sinConexion.nombre, 'Caro');
+    assert.equal(sinConexion.conectado, false);
+  } finally { cuenta.amigos.pop(); }
+});
+
 test('conectados: la lista para comerciar no te incluye', { skip: sin }, async () => {
   const a = await entrar('Ana'), b = await entrar('Beto');
   a.enviar({ t: 'conectados' });

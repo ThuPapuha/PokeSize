@@ -1812,7 +1812,7 @@ async function recibir(m) {
       }
       break;
     }
-    case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles': case 'concurso': case 'licua': case 'base': case 'frente':
+    case 'perfil': case 'dex': case 'conectados': case 'amigos': case 'trato_pide': case 'trato': case 'mercado': case 'admin': case 'coliseo': case 'vuelo': case 'casino': case 'guarderia': case 'paneles': case 'concurso': case 'licua': case 'base': case 'frente':
       menus.recibir(m);
       break;
     case 'coliseo_anuncio': { // el torneo de la Isla Coliseo: a todo el servidor (arriba y en el chat)

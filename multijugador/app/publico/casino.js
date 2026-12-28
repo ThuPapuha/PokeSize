@@ -1,5 +1,6 @@
 // La ventana del CASINO: la caja de FICHAS, los premios, las TRAGAPERRAS y la RULETA. El servidor sortea y cobra
 // (servidor/casino.mjs); aquí se ven girar y se paran donde él dijo. Las reglas están en casinoReglas.js.
+import { botonFicha } from './fichas.js';
 import { el, boton, iconoPk, iconoObjeto } from './piezas.js';
 import {
   VENTA_FICHAS, PAGO_FICHA, FIGURAS, PAGOS, RODILLOS, LINEAS, RULETA_POKEMON, RULETA_COLORES, RULETA_CASILLAS, APUESTAS_RULETA, MAX_FICHAS, figuraEn,
@@ -14,7 +15,8 @@ const entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const texto = (v, n = 160) => (typeof v === 'string' ? v.slice(0, n) : '');
 
 export class PanelCasino {
-  constructor({ enviar, sonido, repintar }) {
+  constructor({ enviar, sonido, repintar, datos }) {
+    this.datos = datos;
     Object.assign(this, { enviar, sonido, repintar, vista: 'fichas', fichas: 0, premios: [], nota: '', girando: false, paradas: [0, 0, 0], brillan: [], apuesta: 1, sobre: null, bola: null, reloj: 0 });
   }
 
@@ -26,7 +28,7 @@ export class PanelCasino {
       this.lote = texto(m.lote, 80);
       this.vence = entero(m.restante, 1, 3600000) ? performance.now() + m.restante : 0;
       this.premios = m.premios.slice(0, 20).filter((p) => (entero(p?.obj, 1, 4095) || entero(p?.poke, 1, 4095)) && entero(p.precio, 1, MAX_FICHAS))
-        .map((p) => ({ obj: p.obj, poke: p.poke, nivel: p.nivel, precio: p.precio, venta: entero(p.venta, 1, 999999) ? p.venta : 0, nombre: texto(p.nombre, 60) }));
+        .map((p) => ({ obj: p.obj, poke: p.poke, set: p.set, nivel: p.nivel, precio: p.precio, venta: entero(p.venta, 1, 999999) ? p.venta : 0, nombre: texto(p.nombre, 60) }));
     }
     const abre = Object.hasOwn(VISTAS, m.abrir ?? '');
     if (abre) { this.parar(); Object.assign(this, { vista: m.abrir, brillan: [], bola: null, sobre: null }); }
@@ -144,7 +146,9 @@ export class PanelCasino {
       if (p.venta) quien.append(el('small', 'valor-premio', 'Venta en tienda · ' + p.venta + '$'));
       const b = boton('Cambiar', () => this.enviar({ t: 'casino', accion: 'premio', i, lote }));
       b.disabled = p.precio > this.fichas;
-      li.append(p.poke ? iconoPk(p.poke) : iconoObjeto(p.obj), quien, b);
+      li.append(p.poke ? iconoPk(p.poke) : iconoObjeto(p.obj), quien);
+      if (p.poke && p.set) li.append(botonFicha(p.set, this.datos));
+      li.append(b);
       lista.append(li);
     });
     c.append(lista);

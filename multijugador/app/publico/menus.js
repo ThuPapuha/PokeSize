@@ -10,6 +10,7 @@ import { PantallaMochila, minutos as minutosAmuleto } from './mochila.js';
 import { PanelMercado } from './mercado.js';
 import { PanelAdmin } from './admin.js';
 import { PanelColiseo, ICONO_COLISEO } from './coliseo.js';
+import { botonFicha, mostrarPerfil } from './fichas.js';
 import { PanelCasino } from './casino.js';
 import { PanelConcurso } from './concurso.js';
 import { PanelBase } from './base.js';
@@ -120,7 +121,7 @@ export class MenusMMO {
       retrato: (p) => this.dibujo?.retratoDe?.(p) ?? null, repintar: () => this.repintarColiseo(), nota: (t, e) => this.nota(t, e, 'coliseo'),
     });
     this.piezas = new PanelPiezas({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('paneles')) this.pintar('paneles'); }, cerrar: () => this.cerrar('paneles') });
-    this.casino = new PanelCasino({ enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('casino')) this.pintar('casino'); } });
+    this.casino = new PanelCasino({ datos: () => this.datos, enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('casino')) this.pintar('casino'); } });
     this.concurso = new PanelConcurso({
       enviar: (m) => this.enviar(m), sonido: this.sonido, repintar: () => { if (this.abierta('concurso')) this.pintar('concurso'); },
       cerrar: () => this.cerrar('concurso'), nombreObjeto: (o) => this.datos?.objetos?.[o]?.n ?? `BAYA ${o}`,
@@ -251,6 +252,7 @@ export class MenusMMO {
       this.cargarDatos().then(() => this.pintar(id)).catch(() => {});
     }
     if (id === 'amigos') this.enviar({ t:'amigos' });
+    if (id === 'casino') this.cargarDatos().catch(() => {});
     if (id === 'coliseo') {
       this.enviar({ t:'coliseo' });
       this.cargarDatos().then(() => this.repintarColiseo()).catch(() => {});
@@ -350,6 +352,11 @@ export class MenusMMO {
         this.pintar('comercio');
         return true;
       }
+      case 'perfil':
+        this.cargarDatos().then(() => {
+          if (this.abierta('amigos')) mostrarPerfil(m, this.datos);
+        }).catch(() => this.nota('No se pudo mostrar el perfil.', true, 'amigos'));
+        return true;
       case 'amigos': {
         const nombres = (v) => (Array.isArray(v) ? v : []).map(limpiarNombre).filter(Boolean).slice(0, MAX_LISTA);
         this.amigos = {
@@ -357,7 +364,7 @@ export class MenusMMO {
           amigos: (Array.isArray(m.amigos) ? m.amigos : []).slice(0, MAX_LISTA).map((a) => ({
             nombre: limpiarNombre(a?.nombre), conectado: a?.conectado === true, id: entero(a?.id, 1, 2 ** 31) ? a.id : 0, lugar: texto(a?.lugar, 40),
           })).filter((a) => a.nombre),
-          solicitudes: nombres(m.solicitudes), enviadas: nombres(m.enviadas),
+          solicitudes: nombres(m.solicitudes), enviadas: nombres(m.enviadas), otros: nombres(m.otros),
         };
         this.pintar('amigos');
         return true;
@@ -1093,6 +1100,8 @@ export class MenusMMO {
     equipo.slice(0, 6).forEach((s, i) => {
       mio.append(ranura(s, especies[s.especie], { elegida: t.ofertas[yoLado]?.i === i, alClic: () => this.enviar({ t: 'trato_ofrecer', i }) }));
     });
+    const ofrecido = t.ofertas[yoLado]?.set;
+    if (ofrecido) mio.append(botonFicha(ofrecido, () => this.datos));
     const suyo = el('div', 'lado-trato');
     suyo.append(el('h4', null, t.ok[otroLado] ? `${t.con.nombre} ofrece (confirmado)` : `${t.con.nombre} ofrece`));
     const oferta = t.ofertas[otroLado], carta = el('div', 'oferta');
@@ -1100,7 +1109,7 @@ export class MenusMMO {
     if (s && entero(s.especie, 1, 4095) && entero(s.nivel, 1, 100)) {
       const r = ranura(s, especies[s.especie], { elegida: true });
       r.disabled = true;
-      carta.append(r);
+      carta.append(r, botonFicha(s, () => this.datos));
       for (const l of this.descripcionSet(s).slice(1)) carta.append(el('span', null, l));
     } else carta.append(el('span', null, 'Todavía no elige.'));
     suyo.append(carta);
@@ -1119,6 +1128,8 @@ export class MenusMMO {
     const a = this.amigos;
     if (!a) { c.append(el('p', 'cargando', 'Cargando tus amigos...')); return; }
     if (a.invitado) { c.append(el('p', 'vacio', 'Los invitados no tienen lista de amigos. Crea una cuenta (en la pantalla de inicio) para guardar amigos, tu Pokédex y tu personaje.')); return; }
+    const perfil = nombre => boton('Perfil', () => this.enviar({ t: 'perfil', nombre }), 'boton chico');
+    c.append(boton('Mi perfil', () => this.enviar({ t: 'perfil', yo: true })));
     const forma = el('form', 'agregar-amigo');
     const nombre = el('input');
     nombre.maxLength = 16; nombre.placeholder = 'Nombre de su cuenta'; nombre.autocomplete = 'off';
@@ -1158,12 +1169,23 @@ export class MenusMMO {
         this.quitando = null;
         this.enviar({ t: 'amigo_quitar', nombre: f.nombre });
       }, 'secundario');
-      li.append(el('span', 'luz'), info, comerciar, quitar);
+      li.classList.add('amigo-perfil');
+      li.append(el('span', 'luz'), info, perfil(f.nombre), comerciar, quitar);
       ul.append(li);
     }
     if (!a.amigos.length) ul.append(el('li', 'vacio', 'Aún no tienes amigos agregados. Pide amistad con el nombre de su cuenta.'));
     c.append(ul);
     if (a.enviadas.length) c.append(el('p', 'nota', `Esperando respuesta de: ${a.enviadas.join(', ')}`));
+    if (a.otros?.length) {
+      c.append(el('h3', 'titulo-seccion', 'Otros jugadores en línea'));
+      const lista = el('ul', 'lista-gente');
+      for (const n of a.otros) {
+        const li = el('li', 'conectado');
+        li.append(el('span', 'luz'), el('b', 'quien', n), perfil(n));
+        lista.append(li);
+      }
+      c.append(lista);
+    }
     c.append(boton('Actualizar', () => this.enviar({ t: 'amigos' }), 'secundario'));
   }
 }

@@ -1,8 +1,8 @@
 // La TIENDA DE POKéMON y el GTS, dos pestañas del comercio (servidor/mercado.mjs):
 // - La tienda tiene 5 Pokémon al azar (nunca legendarios), los mismos para todos y uno solo de cada uno: el primero que lo
-//   paga se lo lleva. Cada 5 horas llegan otros 5. Cada uno puede ser shiny. Va guardada en cuentas.mercado.tienda.
+//   paga se lo lleva. Cada hora llegan otros 5. Cada uno puede ser shiny. Va guardada en cuentas.mercado.tienda.
 // - En el GTS das uno de los tuyos y te llega otro al azar que vale más o menos lo mismo: se mira qué tan fuerte es su
-//   especie, sus IV y si es shiny; a veces hay suerte y llega uno mejor. Cada cuenta espera 5 horas entre uno y otro:
+//   especie, sus IV y si es shiny; a veces hay suerte y llega uno mejor. Cada cuenta espera una hora entre uno y otro:
 //   cuenta.gts = { hasta, dio, recibio }.
 //   navegador -> servidor   { t: 'mercado_comprar', lote, i }   { t: 'mercado_gts', de: 'equipo' | 'caja', i, sp, nv }
 import { Azar, validarEquipo, curvaDe, MAX_EQUIPO } from './combate/pokemon.mjs';
@@ -11,7 +11,7 @@ import { previas } from './crianza.mjs';
 import { MAX_DINERO } from './mochila.mjs';
 import { NUM_NATURALEZAS, expParaNivel } from '../publico/crecimiento.js';
 
-export const ESPERA_MS = 5 * 60 * 60 * 1000;
+export const ESPERA_MS = 60 * 60 * 1000;
 export const CUANTOS = 5;
 export const SHINY_TIENDA = 64, SHINY_GTS = 128, SHINY_POR_SHINY = 4; // 1 de cada tantos
 const SUERTE = 12; // % de que en el GTS llegue uno mejor
@@ -77,7 +77,7 @@ export class TiendaPk {
     return Math.min(MAX_DINERO, Math.max(500, Math.round(base / 100) * 100) * (set.shiny ? 5 : 1));
   }
 
-  // Si ya pasaron las 5 horas, llegan otros
+  // Si ya pasó una hora, llegan otros
   alDia(ahora = Date.now()) {
     if (!this.candidatos.length || (this.lista.length && ahora < this.hasta)) return;
     const lista = [], nums = new Set();
@@ -128,7 +128,13 @@ export class TiendaPk {
     });
   }
 
-  espera(j) { const h = j.cuenta?.gts?.hasta; return Number.isFinite(h) ? Math.max(0, Math.min(ESPERA_MS, h - Date.now())) : 0; }
+  espera(j) {
+    const gts = j.cuenta?.gts;
+    if (!Number.isFinite(gts?.hasta)) return 0;
+    // Las partidas anteriores guardaban un vencimiento a cinco horas.
+    const fin = gts.duracion === undefined ? gts.hasta - 4 * ESPERA_MS : gts.hasta;
+    return Math.max(0, Math.min(ESPERA_MS, fin - Date.now()));
+  }
 
   gts(j, m) {
     const no = this.mercado.impedimento(j), error = (t) => this.mercado.error(j, t);
@@ -144,8 +150,9 @@ export class TiendaPk {
     if (s.objeto) this.juego.mochila.sumar(j, s.objeto, 1); // lo que llevaba se queda contigo
     const otra = lista.map((x, i) => (i === m.i ? nuevo : x));
     if (deCaja) j.caja = otra; else j.equipo = otra;
-    const corto = (x) => ({ especie: x.especie, nivel: x.nivel, ...(x.shiny ? { shiny: true } : {}) });
-    j.cuenta.gts = { hasta: Date.now() + ESPERA_MS, dio: corto(s), recibio: corto(nuevo) };
+    const corto = ({ especie, nivel, shiny, habilidad, objeto, naturaleza, ivs, evs, movimientos, tera }) =>
+      ({ especie, nivel, shiny, habilidad, objeto, naturaleza, ivs: [...ivs], evs: [...evs], movimientos: [...movimientos], tera });
+    j.cuenta.gts = { hasta: Date.now() + ESPERA_MS, duracion: ESPERA_MS, dio: corto(s), recibio: corto(nuevo) };
     const llega = `${this.datos.nombreEspecie(nuevo.especie)}${nuevo.shiny ? ' shiny' : ''}`;
     this.hecho(j, [nuevo.especie], `GTS: diste a ${nombre} y recibiste a ${llega} (Nv. ${nuevo.nivel}).`, `GTS: ¡adiós, ${nombre}! ¡Llegó ${llega}!`);
     return undefined;

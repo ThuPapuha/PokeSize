@@ -1792,3 +1792,58 @@ button.ficha-frente:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 640px) {
   .grupos-frente.dos { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Fichas de solo lectura del comercio, casino y perfiles. */
+.ficha-lectura {
+  --p: clamp(1px, .42vw, 2px);
+  width: min(410px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 0;
+  margin: auto;
+  color: var(--texto);
+  background: var(--fondo);
+  border: 3px solid var(--orilla);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--brillo), 0 12px 34px #0009;
+  font: 15px/1.25 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+}
+.ficha-lectura::backdrop { background: #080e21ae; }
+.ficha-cabecera, .ficha-dato, .ficha-arriba { display: flex; align-items: center; gap: 8px; }
+.ficha-cabecera {
+  position: sticky; top: 0; z-index: 1; justify-content: space-between;
+  padding: 8px 12px; background: var(--tarjeta-2); border-bottom: 2px solid var(--orilla);
+}
+.ficha-interior { display: grid; gap: 10px; padding: 14px; }
+.ficha-interior strong { color: var(--amarillo); font-size: 17px; }
+.ficha-info { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.ficha-dato { font-size: 13px; gap: 4px; }
+.ficha-dato b { text-align: right; overflow-wrap: anywhere; }
+.ficha-dato span { color: var(--suave); margin-right: auto; }
+.ficha-sprite { width: min(24vw, 96px); aspect-ratio: 1; image-rendering: pixelated; }
+.ficha-stats { width: 100%; border-collapse: collapse; text-align: right; }
+.ficha-stats :is(th,td) { padding: 4px 8px; }
+.ficha-stats :is(th,td):first-child { text-align: left; }
+.ficha-stats th { background: var(--hundido); color: var(--suave); font-size: 13px; }
+.ficha-stats tr:nth-child(even) { background: var(--tarjeta); }
+.ficha-stats td:nth-child(2) { color: var(--amarillo); font-weight: bold; }
+.ficha-stats .perfecto { color: #87eca2; }
+.ficha-movs, .perfil-cifras, .perfil-equipo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ficha-movs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ficha-movs span, .perfil-cifras div, .perfil-equipo div {
+  display: grid; place-items: center; background: var(--tarjeta); border-radius: 5px;
+  padding: 6px 2px; font-size: 13px; overflow-wrap: anywhere; text-align: center;
+}
+.perfil-cifras span, .perfil-equipo span { color: var(--suave); }
+.perfil-equipo .ficha-sprite { width: min(100%, 80px); }
+.lista-gente li.amigo-perfil, .lista-gente li:has(.ver-ficha) { flex-wrap: wrap; }
+.lista-gente li.amigo-perfil .quien, .lista-gente li:has(.ver-ficha) .quien { min-width: 11ch; }
+.datos-pk .ver-ficha { align-self: flex-start; margin-top: 3px; }
+@media (max-width: 380px) {
+  .ficha-interior { padding: 9px; }
+  .ficha-arriba { flex-direction: column; }
+  .ficha-info { width: 100%; }
+  .perfil-cifras div, .perfil-equipo div { font-size: 12px; }
+}

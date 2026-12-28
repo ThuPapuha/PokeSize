@@ -13,6 +13,7 @@ import { BICIS } from './mo.mjs';
 import { evolutivos, porObjeto } from './evoluciones.mjs';
 import { esMejora, mejorar, topeDe } from './mejoras.mjs';
 import { AMULETO, MULT_AMULETO, DURACION_AMULETO, restanteAmuleto, activarAmuleto, probShiny, unoDe, minutos } from './shiny.mjs';
+import { precioVenta } from '../publico/venta.js';
 
 export const DINERO_INICIAL = 3000;
 export const MAX_DINERO = 999999;
@@ -359,14 +360,14 @@ export class Mochila {
 
   vendible(id) {
     const b = this.datos.bolsillo(id);
-    return this.datos.precio(id) > 0 && b !== BOLSILLO_CLAVE && b !== BOLSILLO_MT;
+    return precioVenta(id, this.datos.precio(id)) > 0 && b !== BOLSILLO_CLAVE && b !== BOLSILLO_MT;
   }
 
   vender(j, id, n) {
     if (!this.enTienda(j)) return this.enviar(j, 'Ya no estás en la tienda.');
     if (!esEntero(n, 1, MAX_CANTIDAD) || (j.mochila.get(id) ?? 0) < n) return this.enviar(j, 'No tienes tantos.');
     if (!this.vendible(id)) return this.enviar(j, 'Eso no lo podemos comprar.');
-    const paga = Math.floor(this.datos.precio(id) / 2) * n;
+    const paga = precioVenta(id, this.datos.precio(id)) * n;
     this.quitar(j, id, n);
     j.dinero = Math.min(MAX_DINERO, j.dinero + paga);
     this.guardar(j);

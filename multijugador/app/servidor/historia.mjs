@@ -996,20 +996,29 @@ export class Historia {
 
   // Un Pokémon nuevo para j (al equipo o, si está lleno, a la caja). shiny: de otros colores (el admin lo puede dar así);
   // objeto, naturaleza y mov (su primer movimiento): los que ya traen algunos que te regalan
-  darPokemon(j, nombre, nivel, { shiny = false, objeto = 0, naturaleza = null, mov = 0 } = {}) {
+  darPokemon(j, nombre, nivel, opciones) {
+    return this.entregarPokemon(j, this.prepararPokemon(nombre, nivel, opciones));
+  }
+
+  prepararPokemon(nombre, nivel, { shiny = false, objeto = 0, naturaleza = null, mov = 0, azar = new Azar() } = {}) {
     const sp = typeof nombre === 'number' ? nombre : this.especieDe(nombre);
     if (sp === undefined || !this.datos?.especie(sp)) return false;
-    const azar = new Azar(), sabe = this.movsPorNivel(sp, nivel);
+    const sabe = this.movsPorNivel(sp, nivel);
     const set = {
       especie: sp, nivel, movimientos: this.datos.aprende[sp]?.has(mov) ? [mov, ...sabe.filter((m) => m !== mov)].slice(0, 4) : sabe, habilidad: 0,
       objeto: this.datos.equipablesSet?.has(objeto) ? objeto : 0, tera: this.datos.especie(sp).t[0],
       naturaleza: naturaleza ?? azar.entero(NUM_NATURALEZAS), ivs: Array.from({ length: 6 }, () => azar.entero(32)), evs: [0, 0, 0, 0, 0, 0],
       exp: expParaNivel(curvaDe(this.datos.especie(sp)), nivel), ...(shiny ? { shiny: true } : {}),
     };
-    const r = validarEquipo(this.datos, [set]);
-    if (r.error) return false;
-    if (j.equipo.length < MAX_EQUIPO) j.equipo = [...j.equipo, r.equipo[0]];
-    else j.caja = [...(j.caja ?? []), r.equipo[0]].slice(-MAX_CAJA);
+    return validarEquipo(this.datos, [set]).equipo?.[0] ?? null;
+  }
+
+  entregarPokemon(j, set) {
+    if (!set) return false;
+    const sp = set.especie;
+    const copia = structuredClone(set);
+    if (j.equipo.length < MAX_EQUIPO) j.equipo = [...j.equipo, copia];
+    else j.caja = [...(j.caja ?? []), copia].slice(-MAX_CAJA);
     this.guardarEquipo(j);
     this.juego.enviar(j, { t: 'equipo_ok', equipo: j.equipo, desde: 'historia', caja: j.caja });
     this.juego.social?.atrapar(j, [sp]);

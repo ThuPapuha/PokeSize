@@ -168,6 +168,16 @@ for (const [region, sala, medallasDe] of [['hoenn', '10.3', '10.4'], ['kanto', '
     c.enviar({ t: 'casino', accion: 'premio', i: 0, lote: nuevo.lote });
     assert.equal((await c.hasta('casino')).fichas, anterior - tesoro.precio - nuevo.premios[0].precio);
     assert.equal(j.equipo.length, equipo + 1);
+    assert.deepEqual(j.equipo.at(-1), nuevo.premios[0].set);
+    j.tienda = { mapa: j.mapa, hasta: Date.now() + 60000 };
+    for (const [moneda, valor] of [['Relic Copper', 1000], ['Relic Silver', 5000], ['Relic Gold', 10000]]) {
+      const id = datos.idObj(moneda), antes = j.dinero;
+      j.mochila.set(id, 2);
+      s.juego.mochila.vender(j, id, 2);
+      assert.equal(j.dinero, antes + valor * 2);
+      assert.equal(j.mochila.get(id) ?? 0, 0);
+    }
+    j.tienda = null;
 
     // Quien te regala unas fichas, una sola vez
     for (const [npc, n] of Object.entries(CASINOS[sala].regalan ?? {})) {

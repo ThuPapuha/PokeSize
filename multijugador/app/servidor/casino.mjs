@@ -10,7 +10,7 @@ import { esLegendario } from './tiendaPk.mjs';
 import {
   CASINOS, MAX_FICHAS, PAGO_FICHA, VENTA_FICHAS, RODILLOS, RULETA_CASILLAS, APUESTAS_RULETA, maquinaDe, pagoTragaperras, pagoRuleta, apuestaValida,
 } from '../publico/casinoReglas.js';
-import { MAX_EQUIPO } from './combate/pokemon.mjs';
+import { Azar, MAX_EQUIPO } from './combate/pokemon.mjs';
 import { MAX_CAJA } from './historia.mjs';
 
 export const MONEDERO = 'Coin Case';
@@ -121,6 +121,11 @@ export class Casino {
   catalogo(j, extra = {}) {
     const ahora = this.ahora(), hora = Math.floor(ahora / HORA), { cual } = j.mostrador;
     const premios = this.lista(cual, hora), lote = cual + '-' + hora;
+    // El mismo ejemplar durante toda la hora, aunque vuelvas a abrir el mostrador.
+    for (const p of premios) if (p.poke) {
+      const azar = new Azar(hora * 4096 + p.poke);
+      p.set = this.juego.historiaDe(j).prepararPokemon(p.poke, p.nivel, { azar });
+    }
     Object.assign(j.mostrador, { hora, premios, lote });
     return this.enviar(j, { premios, lote, restante: (hora + 1) * HORA - ahora, ...extra });
   }
@@ -188,7 +193,7 @@ export class Casino {
     if (this.cuenta(j).fichas < p.precio) return this.enviar(j, { nota: 'No te alcanzan las FICHAS.' });
     if (p.poke) {
       if (j.equipo.length >= MAX_EQUIPO && (j.caja ?? []).length >= MAX_CAJA) return this.enviar(j, { nota: 'Tu equipo y tu caja están llenos.' });
-      if (!this.juego.historiaDe(j).darPokemon(j, p.poke, p.nivel)) return this.enviar(j, { nota: 'Ese premio se agotó.' });
+      if (!this.juego.historiaDe(j).entregarPokemon(j, p.set)) return this.enviar(j, { nota: 'Ese premio se agotó.' });
     } else {
       const id = p.obj;
       if (this.datos.reglas.movDeMT.has(id) && j.mochila.has(id)) return this.enviar(j, { nota: 'Esa MT ya la tienes (no se gastan).' });

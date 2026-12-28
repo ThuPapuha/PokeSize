@@ -398,15 +398,19 @@ Unión y el Memorín) abren ventanas con el marco que elegiste:
   Tienda, GTS, Publicar, Mis ofertas e Historial, y te dice qué te falta para aceptar una. **Se
   abre con la 1.ª medalla de cualquier región** (Mayab, Kanto, Johto u Hoenn) y desde entonces queda abierto
   para siempre. Solo con cuenta y con lo tuyo de verdad (el dinero es el que ganas venciendo entrenadores). El
-  intercambio directo de antes sigue en **Amigos**.
+  intercambio directo de antes sigue en **Amigos**. Cada Pokémon del comercio (ofertas, tienda, GTS, los tuyos e intercambios
+  directos) tiene **Ver ficha** (`publico/fichas.js`): características con sus IV y EV, naturaleza, habilidad, objeto que lleva,
+  teratipo y movimientos.
   - **Tienda** (`servidor/tiendaPk.mjs`): cinco Pokémon al azar, los mismos para todos y uno solo de cada uno; el primero que
     lo paga se lo lleva. Nunca legendarios, singulares ni ultraentes. Cada uno sale shiny 1 de cada 64 veces (y cuesta cinco veces más).
-    A las 5 horas llegan otros.
+    Cada hora llegan otros.
   - **GTS:** das uno de los tuyos (no legendarios) y llega otro al azar del mismo nivel que vale más o menos lo mismo, según
     las características base de su especie y sus IV; el 12 % de las veces llega uno mejor. Si das un shiny, llega un shiny 1 de
-    cada 4 veces (si no, 1 de 128). Lo que llevaba puesto vuelve a tu mochila. Cada cuenta espera 5 horas entre uno y otro.
+    cada 4 veces (si no, 1 de 128). Lo que llevaba puesto vuelve a tu mochila. Cada cuenta espera una hora entre uno y otro.
 - **Amigos (L):** solo con cuenta. Pides amistad por el nombre de la cuenta, aceptas o rechazas
-  solicitudes, ves quién está conectado y dónde, y desde ahí le propones un intercambio.
+  solicitudes, ves quién está conectado y dónde, y desde ahí le propones un intercambio. **Perfil** enseña los avances de un amigo
+  (aunque no esté) o de cualquiera que esté en línea: región, capítulo, medallas, Pokédex y su equipo (especie y nivel). Nunca su
+  dinero, su caja ni lo que lleva cada Pokémon. **Mi perfil** es el tuyo.
 - **Coliseo (J):** el botón de la corona de laurel abre la ventana del torneo de la **Isla Coliseo** (ver abajo).
 - **Admin (K):** el botón de la Master Ball solo les sale a los admins (ver «Shiny y panel de admin»).
 
@@ -704,7 +708,8 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
 - **SURF desde la orilla:** al agua solo se entra a la altura del suelo (elevación 3), como en la ROM. Desde un borde alto
   se caía a charcos sin salida; quien se guardó en uno aparece en su último Centro POKéMON al volver a entrar.
 - **CASINO** de Malvalona, Azulona y Trigal (`servidor/casino.mjs`, `publico/casinoReglas.js`): con el MONEDERO compras FICHAS en el mostrador (hasta 9999, van en
-  la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos. Todo lo sortea el servidor.
+  la cuenta), juegas en las tragaperras y la ruleta y las cambias por Pokémon, MT y objetos, o por dinero en la caja. Los premios cambian
+  cada hora, iguales para todos; **Ver ficha** enseña el Pokémon exacto que te llega. Todo lo sortea el servidor.
 - **Oficios** (`servidor/oficios.mjs`, leídos por `herramientas/oficios.mjs`): 17 personas te cambian un POKéMON por el suyo (el
   que piden y los datos del que dan son los de la ROM); en DEVON, en ISLA CANELA y en las RUINAS ALFA reviven FÓSILES (los de
   GALAR, de dos en dos), que salen en la TORRE ESPEJISMO y, a veces, al romper piedras con GOLPE ROCA (esto último es de aquí:
@@ -890,6 +895,8 @@ app/
 │   ├── equipo.js      ← la ventana de tu equipo: datos, características, movimientos y caja
 │   ├── sonido.js      ← música de fondo en bucle y efectos
 │   ├── mercado.js     ← el tablón del comercio (C), con la tienda y el GTS
+│   ├── fichas.js      ← la ficha de un Pokémon (comercio y casino) y el perfil de un jugador
+│   ├── venta.js       ← a cuánto te compran cada objeto (también los REALES, que en la ROM no valen nada)
 │   ├── casino.js      ← la ventana del casino (casinoReglas.js: las reglas, compartidas con el servidor)
 │   ├── crianza.js     ← la ventana de la guardería
 │   ├── evolucion.js   ← la ventana de evolucionar (Z) o cancelar (X) y la del HUEVO que se abre
@@ -1109,7 +1116,7 @@ npm test
 - 8 del comercio (`mercado.test.mjs`): que se abra con la 1.ª medalla de cualquier región y no se cierre,
   publicar, aceptar (Pokémon, objetos y dinero, los que evolucionan al cambiarse), retirar, los límites, lo que
   no cabe y que todo se guarde con las cuentas y se revise al leerlo; la tienda (5 distintos, uno de cada uno, sin legendarios,
-  se renueva a las 5 horas) y el GTS (la espera y que lo bueno traiga bueno).
+  se renueva cada hora) y el GTS (la espera y que lo bueno traiga bueno).
 - 5 del casino (`casino.test.mjs`): cuánto devuelven las máquinas y los tres casinos jugados de verdad; 4 de la guardería
   (`crianza.test.mjs`); 9 de evolucionar o cancelar, y de que ninguna evolución de la ROM sea imposible (`evoluciones.test.mjs`); VUELO y los pasos de bici en las tres regiones
   (`vuelo.test.mjs`) y 3 de las ventanas nuevas (`paneles.test.mjs`).
