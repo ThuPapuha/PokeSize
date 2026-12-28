@@ -633,7 +633,7 @@ Lo que el motor sabe hacer en estas historias (todo en el JSON):
   mapa) o encadenados (`cadena`); que salgan solo en ciertos capítulos (`ver`) o desde un paso (`desde`).
 - **Zonas cerradas** hasta un capítulo (`cerrados`), NPCs de la ROM que se esconden porque cuentan la historia
   oficial (`ocultar`), **regalos** por medalla (las MO y los objetos de Mega, Z, Tera y Dinamax), la liga como
-  paso (`campeon`) y transportes de la historia (el Vuelo Eón de Latios en Hoenn).
+  paso (`campeon`) y transportes de la historia (`paradas`, como los colectivos de Mayab).
 - **Cinemáticas de la ROM** (`datos/cinematicas.json`): `herramientas/cinematicas.mjs` sigue los guiones originales y
   guarda quién camina, a dónde, qué dice, qué suena y cuándo empieza la pelea. Qué guion es cada una está en
   `historia/<región>-cinematicas.json`; el navegador las repite (`publico/cinematica.js`) y el servidor decide cuándo

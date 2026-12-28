@@ -102,11 +102,9 @@ test('el guion de Hoenn cuadra: personajes, combates, lugares, medallas y regalo
     for (const l of r.lugares ?? []) assert.ok(lugares.has(l), `clima: ${l} es un lugar de Hoenn`);
     for (const p of [r.desde, r.hasta].filter(Boolean)) assert.ok(ids.has(p), `clima: el paso ${p} existe`);
   }
-  // el VUELO EÓN: cada parada tiene su LATIOS y su llegada
-  for (const id of Object.keys(crudo.paradas ?? {})) {
-    assert.ok(h.sitios.paradas[id], `la parada ${id} quedó en el mapa`);
-    assert.ok(h.sitios.actores[`parada-${id}`], `su LATIOS (parada-${id}) quedó en el mapa`);
-  }
+  // entre ciudades se vuelve con VUELO (servidor/vuelo.mjs): ya no hay un LATIOS esperando en cada pueblo
+  assert.deepEqual(Object.entries(crudo.actores).filter(([id, a]) => id.startsWith('parada-') || a.nombre === 'LATIOS').map(([id]) => id), []);
+  assert.equal(crudo.paradas, undefined);
 });
 
 test('a cada personaje se le habla con las medallas de su capítulo y ninguno tapa el paso', { skip: sin }, () => {

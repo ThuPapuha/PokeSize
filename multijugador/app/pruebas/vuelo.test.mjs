@@ -25,6 +25,12 @@ for (const region of ['hoenn', 'kanto', 'johto']) {
       }
     });
 
+    // los 13 a los que llevaban los LATIOS de antes
+    if (region === 'hoenn') await t.test('se vuela a todos los pueblos y ciudades de Hoenn', () => {
+      const van = new Set([...sitios.values()].map((q) => q.mapa));
+      assert.deepEqual(['0.9', '0.10', '0.0', '0.3', '0.11', '0.1', '0.2', '0.12', '0.13', '0.14', '0.4', '0.6', '0.7'].filter((id) => !van.has(id)), []);
+    });
+
     const c = await v.conectar('Vera'), pide = MEDALLAS[region], pueblos = [...sitios.values()];
     const [aqui, alla] = [pueblos[0], pueblos.find((q) => q.mapa !== pueblos[0].mapa)];
     const preguntar = async () => { c.enviar({ t: 'vuelo' }); return c.hasta('vuelo'); };
