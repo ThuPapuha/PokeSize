@@ -8,7 +8,7 @@ import { temaDe, rescateActivo, persecucion, interior } from './mudanza.js';
 // y el chat se dibujan encima a resolución completa para que se lean nítidos. Todo el texto se pinta
 // en el canvas (nunca se mete HTML que venga del servidor).
 import {
-  DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, puedePisar, celda, esPuerta, esHierba, salvajesEn,
+  DIRECCIONES, empujon, giroAlEntrar, CHAT_MAX, PERSONAJE_INICIAL, esIdPersonaje, rivalEsBruno, prepararMapa, sobrePuente, puedePisar, celda, esPuerta, esHierba, salvajesEn,
   warpEn, salidaHacia, cruce, casillaDeEnfrente, OPUESTA, limpiarNombre, limpiarTexto, pasoPosible, esAgua, esCascada, pideBici, conBici, biciTras, bucearEn, MOS,
 } from './reglas.js';
 import { VistaAcertijo } from './acertijos.js';
@@ -231,7 +231,7 @@ class Personaje {
     this.color = colorDe(d.id);
     this.espera = 0;
     this.enMarcha = false;
-    this.elev = 0;
+    this.elev = d.elev ?? 0;
     this.pelea = Number.isInteger(d.pelea) && d.pelea > 0 ? d.pelea : 0; // id de la pelea en la que está
     this.surf = d.surf === true; // va sobre el agua (SURF)
     this.bici = d.bici === true; // va en BICI
@@ -1491,7 +1491,7 @@ async function recibir(m) {
       if (estado.sesion) ponerModo('pase');
       const nuevo = jugadorDe({ ...m, nombre: d.nombre, personaje: ap.base, colores: ap.colores, partes: ap.partes });
       if (!nuevo) return;
-      nuevo.elev = celda(estado.mundo.mapa, nuevo.x, nuevo.y) & 15;
+      nuevo.elev = m.elev ?? (celda(estado.mundo.mapa, nuevo.x, nuevo.y) & 15);
       estado.yo = nuevo;
       ponerHallazgos(m.hallazgos);
       estado.otros.clear();
@@ -1693,7 +1693,7 @@ async function recibir(m) {
     }
     case 'paso': {
       const o = estado.otros.get(m.id);
-      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true, bici: m.bici === true, desliza: [1, 2].includes(m.desliza) ? m.desliza : 0 });
+      if (o && entero(m.x) && entero(m.y) && dirValida(m.dir)) o.cola.push({ x: m.x, y: m.y, elev: m.elev, dir: m.dir, correr: m.correr === true, surf: m.surf === true, salto: m.salto === true, bici: m.bici === true, desliza: [1, 2].includes(m.desliza) ? m.desliza : 0 });
       break;
     }
     case 'bici': { // alguien (o tú) se montó en su BICI o se bajó
@@ -1719,7 +1719,7 @@ async function recibir(m) {
       }
       if (yo && entero(m.x) && entero(m.y) && dirValida(m.dir)) {
         yo.colocar(m.x, m.y, m.dir);
-        yo.elev = celda(estado.mundo.mapa, m.x, m.y) & 15;
+        yo.elev = m.elev ?? (celda(estado.mundo.mapa, m.x, m.y) & 15);
         yo.surf = m.surf === true;
         yo.bici = m.bici === true;
         yo.giro = dirValida(m.giro) ? m.giro : 0;
@@ -3013,6 +3013,7 @@ function tick() {
         const dx = s.x - o.x, dy = s.y - o.y;
         o.dir = s.dir;
         o.surf = s.surf === true;
+        o.elev = s.elev ?? (celda(estado.mundo.mapa, s.x, s.y) & 15);
         if (s.bici !== undefined) o.bici = s.bici;
         if (Math.abs(dx) + Math.abs(dy) === 1) o.empezar(dx, dy, s.correr, false, s.desliza);
         else if (s.salto && Math.abs(dx) + Math.abs(dy) === 2 && (!dx || !dy)) o.empezar(Math.sign(dx), Math.sign(dy), false, true);
@@ -3653,16 +3654,23 @@ function dibujar(ahora) {
   const seguidores = [...otrosVisibles(), ...(estado.viaje?.oculto ? [] : [yo])].map((p) => (p.bici || mapa.sumergido ? null : p.seguidor)).filter((s) => s?.visible);
   const enOrden = lejos.size || seguidores.length
     ? [...todos, ...seguidores, ...lejos.keys()].sort((a, b) => fila(a) - fila(b) || (a === yo) - (b === yo)) : todos;
-  for (const p of enOrden) {
-    efectos.dibujarHasta(g, cx, cy, ahora, fila(p)); // la hierba que se mueve, el polvo... de las filas de arriba
+  // La capa superior contiene el tablero. Mantener el orden de las filas en cada altura.
+  const encima = [];
+  const pintarPersona = (p) => {
     const v = lejos.get(p);
     if (v) { dibujarPersonaje(p, cx - v.ox, cy - v.oy); taparConHierba(p, cx, cy, v); }
     else { dibujarPersonaje(p, cx, cy); taparConHierba(p, cx, cy); }
+  };
+  for (const p of enOrden) {
+    efectos.dibujarHasta(g, cx, cy, ahora, fila(p));
+    if (sobrePuente(lejos.get(p)?.mundo.mapa ?? mapa, p)) encima.push(p);
+    else pintarPersona(p);
   }
   efectos.dibujarHasta(g, cx, cy, ahora);
   g.drawImage(arriba, -M - cx, -M - cy);
   pintarAnimados(1, M, cx, cy, ahora);
   acertijo?.dibujarPiezas(g, 1, cx, cy, ahora);
+  for (const p of encima) pintarPersona(p);
   if (mapa.id === '91.0' && mapa.adornos) isla.banderas(g,cx,cy);
   if (mapa.id === '91.0' && campeon) {
     g.save();

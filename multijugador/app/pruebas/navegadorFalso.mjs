@@ -17,13 +17,15 @@ export const sin = hay && leerJson('datos', 'indice.json').regiones?.hoenn ? fal
 
 export let s, historia, base, pase;
 let region = 'hoenn';
-export async function prender(cual = 'hoenn') {
+export async function prender(cual = 'hoenn', { activarGrupo } = {}) {
   region = cual;
   const indice = leerJson('datos', 'indice.json'), datos = cargarDatos(path.join(DATOS, 'combate'));
   const cuentas = new Cuentas({ scryptOpciones: { N: 1024, r: 8, p: 1 } });
   const crudos = Object.entries(indice.mapas).filter(([, m]) => m.region === region).map(([id]) => leerJson('datos', 'mapas', `${id}.json`));
   const r = cargarProyecto(leerJson('proyectos', `${region}.json`), { mapas: crudos, datos, sprites: indice.npcs ?? [] });
-  const h = cargarHistoriaRegion(leerJson('historia', `${region}.json`), { proyecto: region, dirDatos: DATOS, datos });
+  const guion = leerJson('historia', `${region}.json`);
+  if (activarGrupo) guion.gruposPausados = guion.gruposPausados?.filter(g => g !== activarGrupo);
+  const h = cargarHistoriaRegion(guion, { proyecto: region, dirDatos: DATOS, datos });
   for (const id of ponerActores(crudos, h).cambiados) r.mapasJson.set(id, JSON.stringify(crudos.find((m) => m.id === id)));
   s = crearServidor({
     puerto: 0, host: '127.0.0.1', mapa: crudos.find((m) => m.id === indice.regiones[region].inicio), mapas: crudos, max: 8,
@@ -52,7 +54,7 @@ function lienzo(el) {
       if (k in o) return o[k];
       if (k === 'measureText') return (t) => ({ width: String(t).length * 6 });
       if (k === 'getImageData' || k === 'createImageData') return (a, b, w, h) => { const [an, al] = w === undefined ? [a, b] : [w, h]; return { width: an, height: al, data: new Uint8ClampedArray(Math.max(4, an * al * 4)) }; };
-      return (...a) => { cuenta.dibujos++; for (const x of a) if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(`${String(k)}(${a.join(', ')})`); return { addColorStop() {} }; };
+      return (...a) => { cuenta.dibujos++; if (k === 'drawImage') cuenta.alDibujar?.(a[0]); for (const x of a) if (typeof x === 'number' && !Number.isFinite(x)) throw new Error(`${String(k)}(${a.join(', ')})`); return { addColorStop() {} }; };
     },
     set(o, k, v) { o[k] = v; return true; },
   });

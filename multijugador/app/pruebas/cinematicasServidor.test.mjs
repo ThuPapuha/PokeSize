@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { validarEquipo, curvaDe } from '../servidor/combate/pokemon.mjs';
 import { DIRECCIONES, OPUESTA, puedePisar } from '../publico/reglas.js';
 import { expParaNivel } from '../publico/crecimiento.js';
-import { regionViva, datos, especie, fuerte, pelear } from './regionViva.mjs';
+import { regionViva, leerJson, datos, especie, fuerte, pelear } from './regionViva.mjs';
 
 const v = regionViva('hoenn'), { sin, conectar, seguir, pararse, hablarCon, embarcar, escenasDespues, hacerPaso } = v;
 let s, hoenn;
@@ -95,7 +95,14 @@ test('una escena que acaba donde empieza (una puerta cerrada) no se repite sola:
   }
 });
 
-test('el Team Rocket: se le gana en un pueblo, da su PIKACHU y se va de todos', { skip: sin, timeout: 30000 }, async () => {
+const rocketPausado = leerJson('historia', 'hoenn.json').gruposPausados?.includes('team-rocket');
+test('Hoenn sin el evento de las ciudades: no hay actores, colisiones ni combates del Team Rocket', { skip: sin || !rocketPausado }, () => {
+  assert.ok(!Object.keys(hoenn.actores).some(id => id.startsWith('rocket-')));
+  assert.ok(!hoenn.cine.escenas.some(e => e.grupo === 'team-rocket'));
+  for (const m of s.juego.mapas.values()) assert.ok(!m.npcs.some(n => n?.actor?.startsWith('rocket-')), m.id);
+});
+
+test('el Team Rocket: se le gana en un pueblo, da su PIKACHU y se va de todos', { skip: sin || rocketPausado, timeout: 30000 }, async () => {
   const c = await campeona('Rita'), suyos = Object.keys(hoenn.actores).filter((k) => k.startsWith('rocket-'));
   assert.equal(suyos.length, 64);
   assert.ok(suyos.every((k) => seVe(c, k)));

@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id), abierta = () => !$('combate').hid
 let n;
 before(async () => {
   if (sin) return;
-  await prender();
+  await prender('hoenn', { activarGrupo: 'team-rocket' }); // probar también la escena temporalmente pausada
   n = await entrar();
   await n.jugar(n.libre, 'terminar la mudanza', 6000);
 });

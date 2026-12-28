@@ -228,7 +228,10 @@ export class Juego {
       const r = j.cuenta.centro, mc = r && this.mapas.get(r.mapa), k = mc ? celda(mc, r.x, r.y) : null;
       if (k !== null && !(k >> 4)) return { mapa: mc, x: r.x, y: r.y, dir: esEntero(r.dir, 1, 4) ? r.dir : 2 };
     }
-    return { mapa: m, x: l.x, y: l.y, dir: esEntero(l.dir, 1, 4) ? l.dir : 1 };
+    // En un cruce la casilla por sí sola no distingue el puente del camino inferior.
+    // Las partidas anteriores no guardaban la altura: 15 como altura impediría salir del puente.
+    const altura = c === 15 ? { elev: esEntero(l.elev, 1, 14) ? l.elev : 4, surf: l.surf === true && l.elev === 1 } : {};
+    return { ...altura, mapa: m, x: l.x, y: l.y, dir: esEntero(l.dir, 1, 4) ? l.dir : 1 };
   }
 
   // Guarda dónde está j (al salir y al apagar). En las salas de la liga, en su vestíbulo (y la liga empieza otra vez).
@@ -236,6 +239,9 @@ export class Juego {
     const pr = this.proyectoDe(j);
     if (!pr || !j.cuenta || !j.id || !this.mapas.has(j.mapa)) return;
     let lugar = this.partidas.lugar(j) ?? this.bases.lugar(j) ?? { mapa: j.mapa, x: j.x, y: j.y, dir: j.dir };
+    if (lugar.mapa === j.mapa && lugar.x === j.x && lugar.y === j.y && celda(this.mapaDe(j), j.x, j.y) === 15) {
+      lugar = { ...lugar, elev: j.elev, surf: Boolean(j.surf) };
+    }
     const liga = pr.resumen?.liga;
     if (liga?.salas?.includes(j.mapa) && liga.salida) {
       lugar = { ...liga.salida };
@@ -256,9 +262,15 @@ export class Juego {
     };
   }
 
+  // Solo las casillas de cruce necesitan indicar por qué nivel pasa cada jugador.
+  alturaCruce(j) {
+    const m = this.mapaDe(j);
+    return m?.conPuentes && celda(m, j.x, j.y) === 15 ? { elev: j.elev } : {};
+  }
+
   publico(j) {
     return {
-      id: j.id, nombre: j.nombre, personaje: j.personaje, colores: j.colores, partes: j.partes, mapa: j.mapa, x: j.x, y: j.y, dir: j.dir,
+      id: j.id, nombre: j.nombre, personaje: j.personaje, colores: j.colores, partes: j.partes, mapa: j.mapa, ...this.alturaCruce(j), x: j.x, y: j.y, dir: j.dir,
       pelea: this.peleas.idPelea(j), ...(j.surf ? { surf: true } : {}), ...(j.bici ? { bici: true } : {}), ...(this.seguidorDe(j) ? { seguidor: this.seguidorDe(j) } : {}),
     };
   }
@@ -317,7 +329,7 @@ export class Juego {
 
   // te devuelve a donde el servidor cree que estás (un paso que no valió)
   corregir(j) {
-    this.enviar(j, { t: 'corrige', mapa: j.mapa, x: j.x, y: j.y, dir: j.dir, surf: Boolean(j.surf), ...(j.bici ? { bici: true } : {}), ...(j.giro ? { giro: j.giro } : {}) });
+    this.enviar(j, { t: 'corrige', mapa: j.mapa, ...this.alturaCruce(j), x: j.x, y: j.y, dir: j.dir, surf: Boolean(j.surf), ...(j.bici ? { bici: true } : {}), ...(j.giro ? { giro: j.giro } : {}) });
     if (j.vista) this.acertijos.refrescar(j); // quizá no veía el acertijo como está
   }
 
@@ -610,7 +622,7 @@ export class Juego {
     });
     // con cuenta, en un proyecto: donde te quedaste (en la liga, en su vestíbulo)
     const lugar = this.lugarGuardado(j);
-    if (lugar) Object.assign(j, { mapa: lugar.mapa.id, x: lugar.x, y: lugar.y, dir: lugar.dir, elev: celda(lugar.mapa, lugar.x, lugar.y) & 15, surf: esAgua(lugar.mapa, lugar.x, lugar.y) });
+    if (lugar) Object.assign(j, { mapa: lugar.mapa.id, x: lugar.x, y: lugar.y, dir: lugar.dir, elev: lugar.elev ?? (celda(lugar.mapa, lugar.x, lugar.y) & 15), surf: lugar.surf ?? esAgua(lugar.mapa, lugar.x, lugar.y) });
     this.peleas.preparar(j);
     // con cuenta y la historia: su equipo, su progreso y donde se quedó
     const historia = this.historiaDe(j);
@@ -626,7 +638,7 @@ export class Juego {
     this.jugadores.set(j.id, j);
     this.social.alEntrar(j);
     this.enviar(j, {
-      t: 'bienvenida', id: j.id, version: VERSION, mapa: j.mapa, x: j.x, y: j.y, dir: j.dir, combate: this.peleas.infoBienvenida(j),
+      t: 'bienvenida', id: j.id, version: VERSION, mapa: j.mapa, ...this.alturaCruce(j), x: j.x, y: j.y, dir: j.dir, combate: this.peleas.infoBienvenida(j),
       jugadores: this.vecinos(j).map((o) => this.publico(o)), total: this.jugadores.size, npcs: this.npcs.lista(this.mapaDe(j)),
       npcsVecinos: this.npcs.vecinos(this.mapaDe(j)),
       apariencia, cuenta: cuenta ? { nombre, pase: modo === 'pase' ? undefined : pase } : null, seguidor: this.seguidorDe(j), sigue: j.sigue,
@@ -698,7 +710,7 @@ export class Juego {
     this.mo.alMover(j, mapa);
     // dentro de los edificios no se corre (como en el juego)
     this.difundirEn(j.mapa, {
-      t: 'paso', id: j.id, x: r.x, y: r.y, dir, correr: m.correr === true && mapa.correr !== false && !r.surf,
+      t: 'paso', id: j.id, ...this.alturaCruce(j), x: r.x, y: r.y, dir, correr: m.correr === true && mapa.correr !== false && !r.surf,
       ...(r.surf ? { surf: true } : {}), ...(r.salto ? { salto: true } : {}), ...(j.bici ? { bici: true } : {}), ...(empuje ? { desliza: empuje.giro ? 2 : 1 } : {}),
     }, j);
     if (j.pelea) return; // sin viajes, eventos ni encuentros simultáneos
